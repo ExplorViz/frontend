@@ -4,6 +4,7 @@ import Landscapes from 'explorviz-frontend/src/pages/landscapes.tsx';
 import Settings from 'explorviz-frontend/src/pages/settings.tsx';
 import Visualization from 'explorviz-frontend/src/pages/visualization.tsx';
 import 'explorviz-frontend/src/scss/app.scss';
+import 'explorviz-frontend/src/utils/instrumentation/otel-setup.ts';
 import 'explorviz-frontend/src/utils/prototype-extensions/instancedmesh2.js';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
