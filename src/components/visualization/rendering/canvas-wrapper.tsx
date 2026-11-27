@@ -5,6 +5,7 @@ import type { XRStore } from '@react-three/xr';
 import { createXRStore, IfInSessionMode, TeleportTarget, XR, XROrigin } from '@react-three/xr';
 import SnapshotCameraRestore from 'explorviz-frontend/src/components/visualization/rendering/snapshot-camera-restore';
 import useLandscapeDataWatcher from 'explorviz-frontend/src/hooks/landscape-data-watcher';
+import { useMinimizedDistrictIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
 import {
   CLICK_PREVENTION_DEFAULTS,
   maxPointerDriftDuringDelay,
@@ -321,6 +322,7 @@ function CanvasWrapper({
   );
 
   const relayout = useLandscapeDataWatcher(landscapeData);
+  const minimizedDistrictIds = useMinimizedDistrictIds();
 
   const { resetVisualizationState } = useVisualizationStore(
     useShallow((state) => ({
@@ -413,6 +415,7 @@ function CanvasWrapper({
     districtPadding,
     layoutEngine,
     layoutRevision,
+    minimizedDistrictIds,
     removedDistrictIds,
     roomLayout,
     spiralCenterOffset,

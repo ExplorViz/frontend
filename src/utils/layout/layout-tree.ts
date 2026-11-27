@@ -11,6 +11,8 @@ export const LANDSCAPE_ID = 'landscape';
 export type LayoutNode = {
   id: string;
   isBuilding: boolean;
+  /** Whether the entity keeps its size when its container has room to spare (a minimized District). */
+  keepsSize?: boolean;
   width: number;
   depth: number;
   x: number;

@@ -3,9 +3,11 @@ import { City, District, FlatLandscape } from 'explorviz-frontend/src/utils/land
 import { getUnfilteredLandscape } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
+  addMinimizedDistrictContents,
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement,
   getVisualizationSettings,
@@ -47,6 +49,8 @@ import { IRectangleInput, MaxRectsBin, PACKING_LOGIC, Rectangle } from 'maxrects
  * Filters are a view on the data, not a change of it: the places are always
  * made from the landscape before any filter, and a filtered landscape is shown
  * with the room of the filtered entities closed up, without changing them.
+ * The same holds for minimized Districts: the places are made for their full
+ * size, and the room they do not need is closed up.
  *
  * The remembered arrangement is discarded, and the landscape packed afresh,
  * when the user asks for it (`useLayoutStore.recomputeLayout`), when a setting
@@ -77,6 +81,7 @@ type LayoutContext = {
   arrange: Arranger;
   landscape: FlatLandscape;
   removedDistrictIds: Set<string>;
+  minimizedDistrictIds: Set<string>;
   vs: VisualizationSettings;
   buildingSizing: BuildingSizing;
   cityPadding: Padding;
@@ -387,6 +392,12 @@ function measureContents(context: LayoutContext, buildingIds: string[], district
 }
 
 function measureDistrict(context: LayoutContext, district: District): LayoutNode {
+  if (context.minimizedDistrictIds.has(district.id)) {
+    // Only its label is shown, so its contents are not arranged
+    const size = getMinimizedDistrictSize(district, context.vs);
+    return { id: district.id, isBuilding: false, ...size, x: 0, z: 0, children: [] };
+  }
+
   const children = measureContents(context, district.buildingIds, district.districtIds);
   const { slots, width, depth } = context.arrange(
     district.id,
@@ -527,7 +538,8 @@ function measureLandscape(context: LayoutContext): LayoutNode {
  */
 export default function layoutLandscapeWithMaxRects(
   landscape: FlatLandscape,
-  removedDistrictIds: Set<string>
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string> = new Set()
 ): Map<string, BoxLayout> {
   const vs = getVisualizationSettings();
   const labelPlacement = vs.districtLabelPlacement.value;
@@ -557,6 +569,7 @@ export default function layoutLandscapeWithMaxRects(
     ...common,
     landscape: unfiltered,
     removedDistrictIds: new Set(),
+    minimizedDistrictIds: new Set(),
     arrange: (containerId, children, spacing, aspectRatio) => {
       unfilteredChildren.set(
         containerId,
@@ -567,16 +580,19 @@ export default function layoutLandscapeWithMaxRects(
   });
   if (!shared) layoutArrangementChanged();
 
-  const isFiltered = unfiltered !== landscape || removedDistrictIds.size > 0;
+  const isFiltered = unfiltered !== landscape || removedDistrictIds.size > 0 || minimizedDistrictIds.size > 0;
   const shownNode = isFiltered
     ? measureLandscape({
         ...common,
         landscape,
         removedDistrictIds,
+        minimizedDistrictIds,
         arrange: (containerId, children, spacing, aspectRatio) =>
           arrangeFiltered(target.arrangements, unfilteredChildren, containerId, children, spacing, aspectRatio),
       })
     : unfilteredNode;
 
-  return toBoxLayouts(shownNode, landscape, vs);
+  const layoutMap = toBoxLayouts(shownNode, landscape, vs);
+  addMinimizedDistrictContents(layoutMap, landscape, minimizedDistrictIds, removedDistrictIds, common.buildingSizing);
+  return layoutMap;
 }

@@ -123,6 +123,9 @@ interface EntityFilteringStoreState {
   // (layout unchanged); in Remove mode they are removed and their inner
   // districts move up to the parent, compacting the layout.
   hideEmptyDistricts: boolean;
+  // Closed districts shrink to the room their label needs. Only takes effect
+  // in Remove mode (see `minimizesClosedDistricts`).
+  minimizeClosedDistricts: boolean;
   baselineFlatLandscape: FlatLandscape | null;
   baselineLanguageStats: readonly LanguageCount[];
   baselineLanguageFileExtensionStats: LanguageFileExtensionStats;
@@ -134,11 +137,20 @@ interface EntityFilteringStoreState {
     setMetricRanges: (ranges: Record<string, MetricRange>) => void;
     setMinMethodCount: (value: number) => void;
     setHideEmptyDistricts: (hide: boolean) => void;
+    setMinimizeClosedDistricts: (minimize: boolean) => void;
     setBaselineFlatLandscape: (flatLandscape: FlatLandscape) => void;
     setBaselineLanguageStats: (stats: readonly LanguageCount[]) => void;
     setBaselineLanguageFileExtensionStats: (stats: LanguageFileExtensionStats) => void;
     resetFilters: () => void;
   };
+}
+
+/** Whether closed districts are minimized: the option is ticked and the filter mode lets it take effect. */
+export function minimizesClosedDistricts(state: {
+  filterMode: EntityFilterMode;
+  minimizeClosedDistricts: boolean;
+}): boolean {
+  return state.filterMode === 'Remove' && state.minimizeClosedDistricts;
 }
 
 export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) => ({
@@ -147,6 +159,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
   exclusionExpressions: [],
   metricRanges: getDefaultMetricRanges(),
   hideEmptyDistricts: false,
+  minimizeClosedDistricts: false,
   baselineFlatLandscape: null,
   baselineLanguageStats: [],
   baselineLanguageFileExtensionStats: {},
@@ -167,6 +180,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         },
       })),
     setHideEmptyDistricts: (hide) => set({ hideEmptyDistricts: hide }),
+    setMinimizeClosedDistricts: (minimize) => set({ minimizeClosedDistricts: minimize }),
     setBaselineFlatLandscape: (flatLandscape) => set({ baselineFlatLandscape: flatLandscape }),
     setBaselineLanguageStats: (stats) => set({ baselineLanguageStats: stats }),
     setBaselineLanguageFileExtensionStats: (stats) => set({ baselineLanguageFileExtensionStats: stats }),
@@ -180,6 +194,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         exclusionExpressions: [],
         metricRanges: getDefaultMetricRanges(),
         hideEmptyDistricts: false,
+        minimizeClosedDistricts: false,
       });
     },
   },

@@ -89,6 +89,9 @@ _Avoid_: Class, Clazz, File (as a synonym; a file is one kind of Building)
 A grouping of Buildings and nested Districts within a City, such as a package, a directory or an endpoint path segment, depending on what the analysis grouped by.
 _Avoid_: Package, Component (as synonyms; a package is one kind of District)
 
+**Minimized District**:
+A closed District that is shown only as large as its label, instead of keeping the room of its contents. Closed Districts are minimized while the filter option "Minimize closed districts" is ticked in Remove mode.
+
 **Web View**:
 A web page embedded next to a City (e.g., the running application's UI), opened from the context menu of the City's foundation.
 _Avoid_: Embedded Browser, iFrame (as names for the feature)

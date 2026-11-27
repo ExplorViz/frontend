@@ -41,9 +41,11 @@ const StructureFiltering = function StructureFiltering({
     exclusionExpressions,
     metricRanges,
     hideEmptyDistricts,
+    minimizeClosedDistricts,
     baselineFlatLandscape,
     setMetricRange,
     setHideEmptyDistricts,
+    setMinimizeClosedDistricts,
     setMinMethodCount,
     resetFilters,
   } = useEntityFilteringStore(
@@ -53,9 +55,11 @@ const StructureFiltering = function StructureFiltering({
       exclusionExpressions: state.exclusionExpressions,
       metricRanges: state.metricRanges,
       hideEmptyDistricts: state.hideEmptyDistricts,
+      minimizeClosedDistricts: state.minimizeClosedDistricts,
       baselineFlatLandscape: state.baselineFlatLandscape,
       setMetricRange: state.actions.setMetricRange,
       setHideEmptyDistricts: state.actions.setHideEmptyDistricts,
+      setMinimizeClosedDistricts: state.actions.setMinimizeClosedDistricts,
       setMinMethodCount: state.actions.setMinMethodCount,
       resetFilters: state.actions.resetFilters,
     }))
@@ -166,6 +170,23 @@ const StructureFiltering = function StructureFiltering({
         checked={hideEmptyDistricts}
         onChange={(event) => setHideEmptyDistricts(event.target.checked)}
       />
+      {/* The title is on a wrapper, as a disabled checkbox does not show one in every browser */}
+      <div
+        title={
+          filterMode === 'Remove'
+            ? 'Shrinks closed districts to the size of their label, so the layout becomes more compact.'
+            : 'Only available in Remove mode.'
+        }
+      >
+        <Form.Check
+          type="checkbox"
+          id="minimize-closed-districts"
+          label="Minimize closed districts"
+          disabled={filterMode !== 'Remove'}
+          checked={minimizeClosedDistricts}
+          onChange={(event) => setMinimizeClosedDistricts(event.target.checked)}
+        />
+      </div>
 
       <h6 className="mb-3 mt-3">
         <strong>

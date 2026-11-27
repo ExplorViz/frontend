@@ -2,9 +2,11 @@ import { getUnfilteredLandscape } from 'explorviz-frontend/src/utils/city-render
 import { City, District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
+  addMinimizedDistrictContents,
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement,
   getVisualizationSettings,
@@ -68,6 +70,7 @@ type Tile = {
 type LayoutContext = {
   landscape: FlatLandscape;
   removedDistrictIds: Set<string>;
+  minimizedDistrictIds: Set<string>;
   vs: VisualizationSettings;
   buildingSizing: BuildingSizing;
   cityPadding: Padding;
@@ -120,7 +123,8 @@ function getContentTarget(target: Size, area: number, spacing: number, aspectRat
 
 /**
  * Spreads the contents of a container, which take up the area `from`, over the
- * area `to`: containers grow, Buildings move to the middle of their share.
+ * area `to`: containers grow, Buildings and whatever else keeps its size move
+ * to the middle of their share.
  * Scaling places and sizes alike (including spacing) keeps everything apart.
  */
 function spread(children: LayoutNode[], from: Size, to: Size, spacing: number): void {
@@ -131,7 +135,7 @@ function spread(children: LayoutNode[], from: Size, to: Size, spacing: number): 
     const depth = (child.depth + spacing) * factorZ - spacing;
     child.x *= factorX;
     child.z *= factorZ;
-    if (child.isBuilding) {
+    if (child.isBuilding || child.keepsSize) {
       child.x += (width - child.width) / 2;
       child.z += (depth - child.depth) / 2;
     } else {
@@ -382,12 +386,12 @@ function createContainerTile(
   return { id, natural: { width, depth }, shape, isFlexible: true, isGroup: false };
 }
 
-/** A tile of a fixed size. */
-function createFixedTile(id: string, size: Size): Tile {
+/** A tile of a fixed size, which it optionally keeps even if its container has room to spare. */
+function createFixedTile(id: string, size: Size, keepsSize = false): Tile {
   return {
     id,
     natural: size,
-    shape: () => ({ id, isBuilding: false, ...size, x: 0, z: 0, children: [] }),
+    shape: () => ({ id, isBuilding: false, keepsSize, ...size, x: 0, z: 0, children: [] }),
     isFlexible: false,
     isGroup: false,
   };
@@ -410,6 +414,11 @@ function getDistrictTiles(context: LayoutContext, districtIds: string[]): Tile[]
     if (context.removedDistrictIds.has(districtId)) continue;
     const district: District | undefined = context.landscape.districts[districtId];
     if (!district || !hasVisibleBuildingsRecursively(context.landscape, district, context.removedDistrictIds)) continue;
+    if (context.minimizedDistrictIds.has(districtId)) {
+      // Only its label is shown, so its contents are not arranged
+      tiles.push(createFixedTile(districtId, getMinimizedDistrictSize(district, context.vs), true));
+      continue;
+    }
     const arrange = createContentsArranger(context, district)!;
     tiles.push(createContainerTile(districtId, arrange, context.districtPadding));
   }
@@ -476,7 +485,8 @@ function placeContents(context: LayoutContext, node: LayoutNode, level: number):
 
 export default function layoutLandscapeWithTreemap(
   landscape: FlatLandscape,
-  removedDistrictIds: Set<string>
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string> = new Set()
 ): Map<string, BoxLayout> {
   const vs = getVisualizationSettings();
   const labelPlacement = vs.districtLabelPlacement.value;
@@ -485,6 +495,7 @@ export default function layoutLandscapeWithTreemap(
   const context: LayoutContext = {
     landscape,
     removedDistrictIds,
+    minimizedDistrictIds,
     vs,
     buildingSizing: {
       vs,
@@ -508,5 +519,7 @@ export default function layoutLandscapeWithTreemap(
   const landscapeTile = createContainerTile(LANDSCAPE_ID, arrange, context.cityPadding);
   const landscapeNode = landscapeTile.shape({ width: 0, depth: 0 });
   placeContents(context, landscapeNode, 0);
-  return toBoxLayouts(landscapeNode, landscape, vs);
+  const layoutMap = toBoxLayouts(landscapeNode, landscape, vs);
+  addMinimizedDistrictContents(layoutMap, landscape, minimizedDistrictIds, removedDistrictIds, context.buildingSizing);
+  return layoutMap;
 }

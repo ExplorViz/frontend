@@ -19,18 +19,20 @@ export function isLayoutStable(): boolean {
 /**
  * Layouts the landscape with the layout engine chosen in the settings:
  * ELK and treemap recompute the layout for every change of the landscape,
- * maxrects keeps it stable until the user asks for a new one.
+ * maxrects keeps it stable until the user asks for a new one. The minimized
+ * Districts only get the room their label needs.
  */
 export default async function layoutLandscape(
   landscape: FlatLandscape,
-  removedDistrictIds: Set<string>
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string> = new Set()
 ): Promise<Map<string, BoxLayout>> {
   switch (getLayoutEngine()) {
     case 'maxrects':
-      return layoutLandscapeWithMaxRects(landscape, removedDistrictIds);
+      return layoutLandscapeWithMaxRects(landscape, removedDistrictIds, minimizedDistrictIds);
     case 'treemap':
-      return layoutLandscapeWithTreemap(landscape, removedDistrictIds);
+      return layoutLandscapeWithTreemap(landscape, removedDistrictIds, minimizedDistrictIds);
     default:
-      return layoutLandscapeWithElk(landscape, removedDistrictIds);
+      return layoutLandscapeWithElk(landscape, removedDistrictIds, minimizedDistrictIds);
   }
 }

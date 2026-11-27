@@ -11,6 +11,7 @@ import {
   computeBuildingCommunication,
 } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
 import { reconcileDistrictStatesWithTree } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import { getMinimizedDistrictIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import {
@@ -137,7 +138,8 @@ export default function useLandscapeDataWatcher(landscapeData: LandscapeData | n
     try {
       const boxLayoutMap = await layoutLandscape(
         flatLandscapeStructure,
-        useVisualizationStore.getState().removedDistrictIds
+        useVisualizationStore.getState().removedDistrictIds,
+        getMinimizedDistrictIds()
       );
       if (generation !== layoutGenerationRef.current) {
         return;
@@ -175,7 +177,7 @@ export default function useLandscapeDataWatcher(landscapeData: LandscapeData | n
 
       log('Layouting landscape ...');
       structureUpdate.layoutStarted = true;
-      const boxLayoutMap = await layoutLandscape(flatLandscapeStructure, removedDistrictIds);
+      const boxLayoutMap = await layoutLandscape(flatLandscapeStructure, removedDistrictIds, getMinimizedDistrictIds());
       if (generation !== layoutGenerationRef.current) {
         return;
       }

@@ -11,9 +11,11 @@ import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { applyCircleLayoutToClasses as applyCircleLayoutToBuildings } from 'explorviz-frontend/src/utils/layout/circle-layouter';
 import getElk from 'explorviz-frontend/src/utils/layout/elk-instance';
 import {
+  addMinimizedDistrictContents,
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement as getPadding,
   hasVisibleBuildingsRecursively,
@@ -84,7 +86,11 @@ function layoutCoversLandscape(layoutMap: Map<string, BoxLayout>, landscape: Fla
   return true;
 }
 
-function layoutInputSignature(landscape: FlatLandscape, removedDistrictIds: Set<string>): string {
+function layoutInputSignature(
+  landscape: FlatLandscape,
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string>
+): string {
   const { visualizationSettings: vs } = useUserSettingsStore.getState();
   const settings = Object.entries(vs)
     .map(([id, setting]) => `${id}=${(setting as { value: unknown }).value}`)
@@ -93,7 +99,7 @@ function layoutInputSignature(landscape: FlatLandscape, removedDistrictIds: Set<
   const cityIdsAndLabels = Object.values(landscape.cities)
     .map((city) => `${city.id}:${city.name}`)
     .join(',');
-  return `${settings};removed=${[...removedDistrictIds].join(',')};cities=${cityIdsAndLabels}`;
+  return `${settings};removed=${[...removedDistrictIds].join(',')};minimized=${[...minimizedDistrictIds].join(',')};cities=${cityIdsAndLabels}`;
 }
 
 function setVisualizationSettings() {
@@ -121,7 +127,11 @@ function getPaddingForLabelPlacement(labelPlacement: string, labelMargin: number
   return `[top=${top},left=${left},bottom=${bottom},right=${right}]`;
 }
 
-export default async function layoutLandscape(landscape: FlatLandscape, removedDistrictIds: Set<string>) {
+export default async function layoutLandscape(
+  landscape: FlatLandscape,
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string> = new Set()
+) {
   setVisualizationSettings();
   const generation = ++layoutGeneration;
   const animationState = useEvolutionAnimationStore.getState();
@@ -130,7 +140,7 @@ export default async function layoutLandscape(landscape: FlatLandscape, removedD
   if (cacheable) {
     latestCacheableGeneration = generation;
   }
-  const signature = layoutInputSignature(landscape, removedDistrictIds);
+  const signature = layoutInputSignature(landscape, removedDistrictIds, minimizedDistrictIds);
   const landscapeSignature = getFlatLandscapeStructureSignature(landscape);
 
   if (
@@ -146,7 +156,7 @@ export default async function layoutLandscape(landscape: FlatLandscape, removedD
 
   // The landscape watcher and the canvas both request a layout when new
   // landscape data arrives. Since the result is fully determined by the
-  // landscape, the removed districts and the visualization settings, an
+  // landscape, the removed and minimized districts and the visualization settings, an
   // in-flight run with identical inputs can always be shared instead of paying
   // for a second ELK pass.
   if (
@@ -159,7 +169,7 @@ export default async function layoutLandscape(landscape: FlatLandscape, removedD
     return pendingLayout;
   }
 
-  const run = computeLayout(landscape, removedDistrictIds);
+  const run = computeLayout(landscape, removedDistrictIds, minimizedDistrictIds);
 
   pendingLayout = run;
   pendingLandscapeRef = landscape;
@@ -187,12 +197,16 @@ export default async function layoutLandscape(landscape: FlatLandscape, removedD
   }
 }
 
-async function computeLayout(landscape: FlatLandscape, removedDistrictIds: Set<string>) {
-  BUILDING_SIZING = {
+async function computeLayout(
+  landscape: FlatLandscape,
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string>
+) {
+  const buildingSizing = (BUILDING_SIZING = {
     vs: VISUALIZATION_SETTINGS,
     widthBounds: getCachedBuildingMetricBounds(landscape.buildings, VISUALIZATION_SETTINGS.buildingWidthMetric.value),
     depthBounds: getCachedBuildingMetricBounds(landscape.buildings, VISUALIZATION_SETTINGS.buildingDepthMetric.value),
-  };
+  });
 
   const useCircleLayout = BUILDING_ALGORITHM === 'circle';
   const useSpiralLayout = BUILDING_ALGORITHM === 'spiral';
@@ -220,7 +234,7 @@ async function computeLayout(landscape: FlatLandscape, removedDistrictIds: Set<s
       );
       // Layout without special class layout algorithm
     } else {
-      landscapeGraph.children.push(createCityGraph(landscape, city, removedDistrictIds));
+      landscapeGraph.children.push(createCityGraph(landscape, city, removedDistrictIds, minimizedDistrictIds));
     }
   });
 
@@ -240,10 +254,16 @@ async function computeLayout(landscape: FlatLandscape, removedDistrictIds: Set<s
       applySpiralLayoutToBuildings(boxLayoutMap, landscape, cities);
     }
   }
+  addMinimizedDistrictContents(boxLayoutMap, landscape, minimizedDistrictIds, removedDistrictIds, buildingSizing);
   return boxLayoutMap;
 }
 
-function createCityGraph(landscape: FlatLandscape, city: City, removedDistrictIds: Set<string>) {
+function createCityGraph(
+  landscape: FlatLandscape,
+  city: City,
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string>
+) {
   const minimumSize = getMinimumCitySize(city, VISUALIZATION_SETTINGS);
   const cityGraph = {
     id: CITY_PREFIX + city.id,
@@ -257,7 +277,7 @@ function createCityGraph(landscape: FlatLandscape, city: City, removedDistrictId
     },
   };
 
-  populateCityGraph(cityGraph, landscape, city, removedDistrictIds);
+  populateCityGraph(cityGraph, landscape, city, removedDistrictIds, minimizedDistrictIds);
 
   return cityGraph;
 }
@@ -278,13 +298,34 @@ function createdFixedSizeCity(city: City, size: { width: number; depth: number }
   return buildingGraph;
 }
 
-function populateCityGraph(cityGraph: any, landscape: FlatLandscape, city: City, removedDistrictIds: Set<string>) {
+/** A minimized District is a box of a fixed size, whose contents are not laid out. */
+function createMinimizedDistrictNode(district: District) {
+  const { width, depth } = getMinimizedDistrictSize(district, VISUALIZATION_SETTINGS);
+  return {
+    id: DISTRICT_PREFIX + district.id,
+    children: [],
+    width,
+    height: depth,
+  };
+}
+
+function populateCityGraph(
+  cityGraph: any,
+  landscape: FlatLandscape,
+  city: City,
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string>
+) {
   city.districtIds.forEach((districtId) => {
     if (removedDistrictIds.has(districtId)) {
       return;
     }
     const district = landscape.districts[districtId];
     if (!district || !hasVisibleBuildingsRecursively(landscape, district, removedDistrictIds)) {
+      return;
+    }
+    if (minimizedDistrictIds.has(districtId)) {
+      cityGraph.children.push(createMinimizedDistrictNode(district));
       return;
     }
     const districtGraph = {
@@ -299,7 +340,7 @@ function populateCityGraph(cityGraph: any, landscape: FlatLandscape, city: City,
     };
     cityGraph.children.push(districtGraph);
 
-    populateDistrict(districtGraph.children, landscape, district, removedDistrictIds);
+    populateDistrict(districtGraph.children, landscape, district, removedDistrictIds, minimizedDistrictIds);
   });
 
   city.buildingIds.forEach((buildingId) => {
@@ -316,7 +357,8 @@ function populateDistrict(
   districtGraphChildren: any[],
   landscape: FlatLandscape,
   district: District,
-  removedDistrictIds: Set<string>
+  removedDistrictIds: Set<string>,
+  minimizedDistrictIds: Set<string>
 ) {
   district.buildingIds.forEach((buildingId) => {
     const building = landscape.buildings[buildingId];
@@ -335,6 +377,10 @@ function populateDistrict(
     if (!district || !hasVisibleBuildingsRecursively(landscape, district, removedDistrictIds)) {
       return;
     }
+    if (minimizedDistrictIds.has(districtId)) {
+      districtGraphChildren.push(createMinimizedDistrictNode(district));
+      return;
+    }
     const packageNode = {
       id: DISTRICT_PREFIX + districtId,
       children: [],
@@ -347,7 +393,7 @@ function populateDistrict(
     };
     districtGraphChildren.push(packageNode);
 
-    populateDistrict(packageNode.children, landscape, district, removedDistrictIds);
+    populateDistrict(packageNode.children, landscape, district, removedDistrictIds, minimizedDistrictIds);
   });
 }
 

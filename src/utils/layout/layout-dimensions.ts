@@ -1,7 +1,9 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { Building, City, District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getCityLabelFontSize,
+  getOpenDistrictLabelFontSize,
   getTextWidth,
   MIN_CITY_LABEL_MARGIN,
 } from 'explorviz-frontend/src/utils/layout/label-utils';
@@ -24,6 +26,8 @@ export const MINIMUM_CITY_WIDTH = 50;
 export const MINIMUM_CITY_HEIGHT = 50;
 
 export type Padding = { top: number; left: number; bottom: number; right: number };
+
+type Size = { width: number; depth: number };
 
 /**
  * The inner padding of a City or District: The side the label is placed on
@@ -210,6 +214,77 @@ export function hasVisibleBuildingsRecursively(
     }
     return hasVisibleBuildingsRecursively(landscape, childDistrict, removedDistrictIds);
   });
+}
+
+/**
+ * The footprint of a minimized District: only the room its label needs. The
+ * label runs along the side given by the label placement, in the font size of
+ * an open District's label.
+ */
+export function getMinimizedDistrictSize(district: District, vs: VisualizationSettings): Size {
+  const labelMargin = vs.districtLabelMargin.value;
+  const labelStrip = Math.max(labelMargin, vs.buildingFootprint.value);
+  const { width, height } = getMinimumSizeForLabel(
+    district.name,
+    getOpenDistrictLabelFontSize(labelMargin),
+    vs.districtPadding.value,
+    vs.districtLabelPlacement.value,
+    { width: labelStrip, height: labelStrip }
+  );
+  return { width, depth: height };
+}
+
+/**
+ * Gives the Districts and Buildings inside minimized Districts a layout,
+ * although they have no room of their own: they are not shown while their
+ * District is closed, but whatever has a model is expected to have a layout.
+ * They are put in the middle of the minimized District, at their usual level.
+ */
+export function addMinimizedDistrictContents(
+  layoutMap: Map<string, BoxLayout>,
+  landscape: FlatLandscape,
+  minimizedDistrictIds: Set<string>,
+  removedDistrictIds: Set<string>,
+  sizing: BuildingSizing
+): void {
+  const districtHeight = sizing.vs.openedDistrictHeight.value;
+
+  const place = (id: string, parent: BoxLayout, size: Size, height: number): BoxLayout => {
+    const box = new BoxLayout();
+    box.width = size.width;
+    box.depth = size.depth;
+    box.height = height;
+    box.level = parent.level + 1;
+    box.positionX = parent.positionX + (parent.width - size.width) / 2;
+    box.positionY = districtHeight * box.level;
+    box.positionZ = parent.positionZ + (parent.depth - size.depth) / 2;
+    layoutMap.set(id, box);
+    return box;
+  };
+
+  const fill = (district: District, box: BoxLayout) => {
+    for (const buildingId of district.buildingIds) {
+      const building = landscape.buildings[buildingId];
+      if (building) {
+        place(buildingId, box, getBuildingFootprint(building, sizing), sizing.vs.buildingFootprint.value);
+      }
+    }
+    for (const districtId of district.districtIds) {
+      const inner = landscape.districts[districtId];
+      if (inner && !removedDistrictIds.has(districtId)) {
+        fill(inner, place(districtId, box, box, districtHeight));
+      }
+    }
+  };
+
+  // Only the outermost minimized Districts have a layout so far
+  const outermost = [...minimizedDistrictIds].filter((districtId) => layoutMap.has(districtId));
+  for (const districtId of outermost) {
+    const district = landscape.districts[districtId];
+    if (district) {
+      fill(district, layoutMap.get(districtId)!);
+    }
+  }
 }
 
 export function getVisualizationSettings(): VisualizationSettings {

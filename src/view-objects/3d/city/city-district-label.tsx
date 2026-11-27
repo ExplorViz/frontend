@@ -1,5 +1,9 @@
 import { Text } from '@react-three/drei';
 import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/cluster-store';
+import {
+  minimizesClosedDistricts,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getEntityDisplayName } from 'explorviz-frontend/src/utils/annotation-utils';
@@ -63,9 +67,13 @@ function CityDistrictLabel({ district, layout }: { district: District; layout: B
 
   const isOpen = useDistricts((districts) => isDistrictOpen(district.id, districts.closedDistrictIds));
 
-  const fontSize = isOpen
-    ? getOpenDistrictLabelFontSize(districtLabelMargin)
-    : Math.max(layout.width * 0.1, getOpenDistrictLabelFontSize(districtLabelMargin));
+  // A minimized district is sized for a label in the font size of an open one
+  const isMinimized = useEntityFilteringStore(minimizesClosedDistricts) && !isOpen;
+
+  const fontSize =
+    isOpen || isMinimized
+      ? getOpenDistrictLabelFontSize(districtLabelMargin)
+      : Math.max(layout.width * 0.1, getOpenDistrictLabelFontSize(districtLabelMargin));
 
   // Larger labels of larger districts should be visible from a greater distance
   const sizeMultiplier = 1.0 + layout.area / 100000.0 + fontSize / 10.0;
