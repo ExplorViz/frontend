@@ -14,6 +14,7 @@ import {
 } from 'explorviz-frontend/src/utils/city-rendering/immersive-building-animation';
 import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import { getBuildingLabelFontSize } from 'explorviz-frontend/src/utils/layout/label-utils';
 import {
   computeMappedBuildingHeight,
   getCachedBuildingMetricBounds,
@@ -195,6 +196,8 @@ function CodeBuildingLabelContent({
     metricBuckets,
   ]);
 
+  const labelText = getTruncatedDisplayName(building.name, buildingId, buildingLabelLength);
+
   return (
     <Text
       layers={sceneLayers.Label}
@@ -203,10 +206,10 @@ function CodeBuildingLabelContent({
       position={labelPosition}
       color={buildingTextColor}
       rotation={[1.5 * Math.PI, 0, labelRotation]}
-      fontSize={buildingLabelFontSize * Math.min(layout.width, layout.depth) * 0.5}
+      fontSize={getBuildingLabelFontSize(labelText, layout.width, layout.depth, labelRotation, buildingLabelFontSize)}
       raycast={() => null}
     >
-      {getTruncatedDisplayName(building.name, buildingId, buildingLabelLength)}
+      {labelText}
     </Text>
   );
 }
