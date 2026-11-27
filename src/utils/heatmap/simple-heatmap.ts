@@ -13,6 +13,8 @@ export function getColorGradient(
       return getTemperatureGradient();
     case HeatmapGradient.MONOCHROME_GRADIENT:
       return getMonochromeGradient();
+    case HeatmapGradient.VIRIDIS_GRADIENT:
+      return getViridisGradient();
     default:
       return getDefaultColorGradient();
   }
@@ -44,6 +46,26 @@ export function getMonochromeGradient() {
   return {
     '0_00': 'rgb(255, 255, 255)',
     '1_00': 'rgb(0, 0, 0)',
+  };
+}
+
+/**
+ * Viridis: readable with any color vision deficiency, because its lightness rises steadily from
+ * low to high values and it runs from blue to yellow instead of from red to green.
+ */
+export function getViridisGradient() {
+  return {
+    '0_00': 'rgb(68, 1, 84)',
+    '0_10': 'rgb(72, 36, 117)',
+    '0_20': 'rgb(65, 68, 135)',
+    '0_30': 'rgb(53, 95, 141)',
+    '0_40': 'rgb(42, 120, 142)',
+    '0_50': 'rgb(33, 145, 140)',
+    '0_60': 'rgb(34, 168, 132)',
+    '0_70': 'rgb(68, 191, 112)',
+    '0_80': 'rgb(122, 209, 81)',
+    '0_90': 'rgb(189, 223, 38)',
+    '1_00': 'rgb(253, 231, 37)',
   };
 }
 

@@ -114,6 +114,7 @@ export default function HeatmapLegend() {
           <option value={HeatmapGradient.DEFAULT_GRADIENT}>Default</option>
           <option value={HeatmapGradient.TEMPERATURE_GRADIENT}>Temperature</option>
           <option value={HeatmapGradient.MONOCHROME_GRADIENT}>Monochrome</option>
+          <option value={HeatmapGradient.VIRIDIS_GRADIENT}>Viridis</option>
         </select>
       </div>
       <div className="d-flex justify-content-between align-items-center mb-2">

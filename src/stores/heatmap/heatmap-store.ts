@@ -105,6 +105,8 @@ export enum HeatmapGradient {
   DEFAULT_GRADIENT = 'Default',
   TEMPERATURE_GRADIENT = 'Temperature',
   MONOCHROME_GRADIENT = 'Monochrome',
+  /** Especially suitable for color blind people. */
+  VIRIDIS_GRADIENT = 'Viridis',
 }
 
 export enum HeatmapValueMapping {
