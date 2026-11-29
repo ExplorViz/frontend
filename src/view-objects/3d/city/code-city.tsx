@@ -17,53 +17,19 @@ import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/utils/c
 import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
 import CityDistricts from 'explorviz-frontend/src/view-objects/3d/city/city-districts';
 import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';
-import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
+import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
 import CodeBuildings from 'explorviz-frontend/src/view-objects/3d/city/code-buildings';
 import EmbeddedBrowser from 'explorviz-frontend/src/view-objects/3d/city/embedded-browser';
+import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
+import LabelChunkGroup from 'explorviz-frontend/src/view-objects/3d/city/label-chunk-group';
 import gsap from 'gsap';
-import { memo, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 
-// Memoized: a city renders one label per building, so it must not re-render
-// whenever the canvas wrapper does.
+// Memoized: a city has many labels, so it must not re-render whenever the
+// canvas wrapper does.
 export default memo(CodeCity);
-
-// Labels are rendered in groups of this many. To insert a new sibling, React
-// looks through all siblings after it for one that is already mounted, so
-// mounting n labels under one parent ("open all") takes n² steps; with a group
-// per chunk it takes at most LABEL_CHUNK_SIZE steps per label.
-const LABEL_CHUNK_SIZE = 256;
-
-type LabelChunk = { key: string; ids: string[] };
-
-/**
- * The visible ones of `allIds`, in chunks of LABEL_CHUNK_SIZE consecutive
- * `allIds`. An id stays in its chunk whatever else is visible, and every chunk
- * is listed, also an empty one, so its group stays mounted.
- */
-function chunkVisibleIds(allIds: readonly string[], visibleIds: readonly string[]): LabelChunk[] {
-  const visible = new Set(visibleIds);
-  const chunks: LabelChunk[] = [];
-  for (let start = 0; start < allIds.length; start += LABEL_CHUNK_SIZE) {
-    chunks.push({
-      key: allIds[start],
-      ids: allIds.slice(start, start + LABEL_CHUNK_SIZE).filter((id) => visible.has(id)),
-    });
-  }
-  return chunks;
-}
-
-/**
- * The group of one chunk of labels. A component of its own instead of a bare
- * <group> in the city, because React DevTools hides host elements like <group>
- * and, on every label update, searches through all labels of their parent
- * once per hidden sibling. With a group per chunk directly in the city, this
- * halved the frame rate while moving the camera with the extension installed.
- */
-function LabelChunkGroup({ children }: { children: ReactNode }) {
-  return <group>{children}</group>;
-}
 
 function CodeCity({ cityId }: { cityId: string }) {
   const city = useModelStore((state) => state.cities[cityId])!;
@@ -119,17 +85,12 @@ function CodeCity({ cityId }: { cityId: string }) {
     [filterMode, districtMeshIds, visibleDistrictIds]
   );
 
-  // A label is only mounted once its building has a layout. The buildings of a
-  // new landscape are known before they are laid out, and a label per building
-  // that mounts first and renders again when the layout arrives doubles the
-  // most expensive part of bringing a large landscape to the screen.
-  const buildingLabelChunks = useMemo(
-    () =>
-      chunkVisibleIds(
-        cityBuildingIds,
-        visibleBuildingIds.filter((buildingId) => buildingLayouts.has(buildingId))
-      ),
-    [cityBuildingIds, visibleBuildingIds, buildingLayouts]
+  // A building only gets a label once it has a layout. The buildings of a new
+  // landscape are known before they are laid out, and labels that mount first
+  // and render again when the layout arrives are worked out twice.
+  const labelledBuildingIds = useMemo(
+    () => visibleBuildingIds.filter((buildingId) => buildingLayouts.has(buildingId)),
+    [visibleBuildingIds, buildingLayouts]
   );
   const districtLabelChunks = useMemo(
     () => chunkVisibleIds(cityDistrictIds, visibleDistrictIds),
@@ -170,13 +131,7 @@ function CodeCity({ cityId }: { cityId: string }) {
       {isWebViewOpen && cityLayout && <EmbeddedBrowser city={city} layout={cityLayout} />}
       {cityLayout && <CityFoundation city={city} layout={cityLayout} />}
       <CodeBuildings buildingIds={visibleBuildingIds} city={city} />
-      {buildingLabelChunks.map((chunk) => (
-        <LabelChunkGroup key={'building-labels-' + chunk.key}>
-          {chunk.ids.map((buildingId) => (
-            <CodeBuildingLabel key={buildingId + '-label'} buildingId={buildingId} />
-          ))}
-        </LabelChunkGroup>
-      ))}
+      <CodeBuildingLabels cityBuildingIds={cityBuildingIds} labelledBuildingIds={labelledBuildingIds} />
       {showDistricts && districtRenderIds.length > 0 && (
         <CityDistricts
           districtIds={districtRenderIds}

@@ -7,6 +7,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
 import { getTruncatedDisplayName } from 'explorviz-frontend/src/utils/annotation-utils';
+import { getBuildingLabelDistanceThreshold } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
 import {
   animateNumericProps,
   createBuildingLabelPosition,
@@ -23,8 +24,9 @@ import { memo, Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 
-// Memoized: rendered once per building, so a re-rendering city (e.g. while its
-// position animates) must not re-render every label.
+// Memoized: a re-rendering city (e.g. while its position animates) must not
+// re-render every label. Only mounted for the buildings that can show a label
+// (see CodeBuildingLabels), so what decides that is mirrored there.
 export default memo(CodeBuildingLabel);
 
 function CodeBuildingLabel({ buildingId }: { buildingId: string }) {
@@ -63,8 +65,7 @@ function CodeBuildingLabel({ buildingId }: { buildingId: string }) {
     isParentHighlighted;
 
   const layout = useBuildingLayout(buildingId);
-  const sizeMultiplier = 1.0 + (layout?.area ?? 0) / 10000.0;
-  const threshold = labelDistanceThreshold * sizeMultiplier;
+  const threshold = getBuildingLabelDistanceThreshold(layout, labelDistanceThreshold);
 
   const isWithinLabelDistance = useIsWithinCentroidDistance(
     buildingId,
