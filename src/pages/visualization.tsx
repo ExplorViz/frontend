@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
+import 'explorviz-frontend/src/utils/prototype-extensions/instancedmesh2.js';
+
 import BrowserRendering from 'explorviz-frontend/src/components/visualization/rendering/browser-rendering';
 import PlayPauseButton from 'explorviz-frontend/src/components/visualization/rendering/play-pause-button';
 import XrRendering from 'explorviz-frontend/src/components/visualization/rendering/xr-rendering';

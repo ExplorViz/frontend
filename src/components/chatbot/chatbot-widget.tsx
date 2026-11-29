@@ -1,17 +1,13 @@
 import '@copilotkit/react-core/v2/styles.css';
 import { CommentDiscussionIcon, XIcon } from '@primer/octicons-react';
-import { ChatbotChat } from 'explorviz-frontend/src/components/chatbot/chatbot-chat';
-import { CopilotRuntime } from 'explorviz-frontend/src/components/chatbot/chatbot-context';
 import { CHATBOT_WIDGET_CLASS, ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import { ModelDropdown } from 'explorviz-frontend/src/components/chatbot/model-dropdown';
 import { ProviderDropdown } from 'explorviz-frontend/src/components/chatbot/provider-dropdown';
-import { ResetButton } from 'explorviz-frontend/src/components/chatbot/reset-button';
-import { StudyDownloadButton } from 'explorviz-frontend/src/components/chatbot/study-download-button';
 import { EditingBackButton } from 'explorviz-frontend/src/components/editing/editing-back-button';
 import { EditingForwardButton } from 'explorviz-frontend/src/components/editing/editing-forward-button';
 import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
 import ResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/resize-handle';
-import { type CSSProperties, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, type PropsWithChildren, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 
@@ -27,10 +23,15 @@ export function ChatbotWidget() {
     providersError,
     isLoadingProviders,
     reloadProviders,
-    isCopilotRuntimeReady,
+    isCopilotRuntimeReady: isRuntimeReady,
     copilotRuntimeError,
     isChatServiceReachable,
   } = use(ChatbotContext);
+
+  const { parts, partsError } = useChatbotWindowParts(copilotRuntimeRequested);
+  const CopilotRuntime = parts?.CopilotRuntime ?? WithoutRuntime;
+  // The chat is only there once its code is, too.
+  const isCopilotRuntimeReady = isRuntimeReady && parts !== null;
 
   const widgetRef = useRef<HTMLDivElement>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ export function ChatbotWidget() {
     return () => cancelAnimationFrame(frame);
   }, [isChatOpen, isCopilotRuntimeReady]);
 
-  const statusMessage = copilotRuntimeError ?? providersError;
+  const statusMessage = copilotRuntimeError ?? providersError ?? partsError;
 
   const style = {
     '--chatbot-bottom-offset': `${bottomOffset}px`,
@@ -66,10 +67,10 @@ export function ChatbotWidget() {
             <div className="chatbot-window-header">
               <EditingBackButton />
               <EditingForwardButton />
-              {isCopilotRuntimeReady && (
+              {isCopilotRuntimeReady && parts && (
                 <>
-                  <ResetButton />
-                  <StudyDownloadButton />
+                  <parts.ResetButton />
+                  <parts.StudyDownloadButton />
                   <ProviderDropdown />
                   <ModelDropdown />
                 </>
@@ -94,9 +95,9 @@ export function ChatbotWidget() {
                 Connecting to the AI chat service…
               </Alert>
             )}
-            {isCopilotRuntimeReady && (
+            {isCopilotRuntimeReady && parts && (
               <div className="chatbot-window-body" ref={chatBodyRef}>
-                <ChatbotChat />
+                <parts.ChatbotChat />
               </div>
             )}
           </CopilotRuntime>
@@ -117,6 +118,43 @@ export function ChatbotWidget() {
       )}
     </div>
   );
+}
+
+type ChatbotWindowParts = typeof import('explorviz-frontend/src/components/chatbot/chatbot-window-parts');
+
+/** Stands in for the CopilotKit runtime while its code is not loaded. */
+function WithoutRuntime({ children }: PropsWithChildren) {
+  return children;
+}
+
+/**
+ * The parts of the chat window that need CopilotKit, loaded once `requested`
+ * (see chatbot-window-parts); null until then.
+ */
+function useChatbotWindowParts(requested: boolean) {
+  const [parts, setParts] = useState<ChatbotWindowParts | null>(null);
+  const [partsError, setPartsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!requested) {
+      return;
+    }
+    let cancelled = false;
+    import('explorviz-frontend/src/components/chatbot/chatbot-window-parts').then(
+      (loaded) => {
+        if (!cancelled) setParts(loaded);
+      },
+      (error: unknown) => {
+        console.warn('Failed to load the AI chat', error);
+        if (!cancelled) setPartsError('The AI chat could not be loaded. Reload the page to try again.');
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [requested]);
+
+  return { parts, partsError };
 }
 
 const WIDTH_STORAGE_KEY = 'chatbotWidthInPx';

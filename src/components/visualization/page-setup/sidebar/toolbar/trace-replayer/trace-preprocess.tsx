@@ -1,4 +1,4 @@
-import TraceTimeline from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/trace-replayer/trace-timeline';
+import TraceTimeline from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/trace-replayer/lazy-trace-timeline';
 import {
   TraceNode,
   TraceTree,

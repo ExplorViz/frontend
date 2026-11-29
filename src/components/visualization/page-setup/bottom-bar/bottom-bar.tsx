@@ -4,17 +4,21 @@ import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tr
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
-import { use, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, use, useRef, useState, type CSSProperties } from 'react';
 import { Button } from 'react-bootstrap';
 import BottomBarChartDropdown from './bottom-bar-chart-dropdown';
 import BottomBarResizeHandle from './bottom-bar-resize-handle';
 import { BottomBarContext } from './bottom-bar-context';
 import CommitTreeRepositorySelection from './evolution/commit-tree-repository-selection';
 import EvolutionRenderingButtons from './evolution/evolution-rendering-buttons';
-import PlotlyCommitTree from './evolution/plotly-commit-tree';
-import RuntimeMetricsChart from './runtime-metrics/runtime-metrics-chart';
-import PlotlyTimeline from './runtime/plotly-timeline';
 import SocialMetricsPanel from './social-metrics/social-metrics-panel';
+
+// The charts bring their chart libraries, of which Plotly alone is larger than
+// the rest of the application's code together. Loaded on their own, they do
+// not hold up opening a landscape.
+const PlotlyCommitTree = lazy(() => import('./evolution/plotly-commit-tree'));
+const PlotlyTimeline = lazy(() => import('./runtime/plotly-timeline'));
+const RuntimeMetricsChart = lazy(() => import('./runtime-metrics/runtime-metrics-chart'));
 
 interface BottomBarProps {
   timelineDataObjectHandler: TimelineDataObjectHandler;
@@ -98,12 +102,12 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
         <BottomBarChartDropdown selectedView={selectedChart} onSelectView={setSelectedChart} />
 
         {selectedChart === 'runtime-chart' && (
-          <>
+          <Suspense>
             <PlotlyTimeline
               timelineDataObject={timelineDataObjectHandler.timelineDataObject!}
               clicked={timelineDataObjectHandler.timelineClicked}
             />
-          </>
+          </Suspense>
         )}
 
         {selectedChart === 'commit-chart' && (
@@ -124,11 +128,17 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
                 <CommitTreeRepositorySelection />
               </div>
             </div>
-            <PlotlyCommitTree />
+            <Suspense>
+              <PlotlyCommitTree />
+            </Suspense>
           </>
         )}
 
-        {selectedChart === 'runtime-metrics' && <RuntimeMetricsChart />}
+        {selectedChart === 'runtime-metrics' && (
+          <Suspense>
+            <RuntimeMetricsChart />
+          </Suspense>
+        )}
 
         {selectedChart === 'social-metrics' && (
           <>
