@@ -101,6 +101,7 @@ function CodeBuildingLabelContent({
   const {
     buildingFootprint,
     buildingHeightMultiplier,
+    buildingMargin,
     metricMapping,
     metricBuckets,
     buildingLabelFontSize,
@@ -115,6 +116,7 @@ function CodeBuildingLabelContent({
     useShallow((state) => ({
       buildingFootprint: state.visualizationSettings.buildingFootprint.value,
       buildingHeightMultiplier: state.visualizationSettings.buildingHeightMultiplier.value,
+      buildingMargin: state.visualizationSettings.buildingMargin.value,
       metricMapping: state.visualizationSettings.buildingMetricMapping.value,
       metricBuckets: state.visualizationSettings.buildingMetricBuckets.value,
       buildingLabelFontSize: state.visualizationSettings.buildingLabelFontSize.value,
@@ -206,7 +208,14 @@ function CodeBuildingLabelContent({
       position={labelPosition}
       color={buildingTextColor}
       rotation={[1.5 * Math.PI, 0, labelRotation]}
-      fontSize={getBuildingLabelFontSize(labelText, layout.width, layout.depth, labelRotation, buildingLabelFontSize)}
+      fontSize={getBuildingLabelFontSize(
+        labelText,
+        layout.width,
+        layout.depth,
+        buildingMargin,
+        labelRotation,
+        buildingLabelFontSize
+      )}
       raycast={() => null}
     >
       {labelText}

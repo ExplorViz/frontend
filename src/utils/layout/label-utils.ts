@@ -46,33 +46,37 @@ const MAX_BUILDING_LABEL_HEIGHT_RATIO = 0.5;
 
 /**
  * Font size (world units) of a building label. The label is sized such that
- * its text fits onto the roof of its building: The text height is bounded by
- * the shorter edge and the text width by the line that crosses the roof in
- * reading direction. Long names on large buildings therefore no longer grow
- * into neighboring buildings.
+ * its (rotated) text box fits into the cell of its building, i.e., the roof
+ * plus half of the building margin on each side. As neighboring labels stay
+ * within their own cells, labels use the free space between buildings without
+ * overlapping each other. The text height is additionally bounded by the
+ * shorter building edge.
  *
  * @param text Label text as it is displayed (i.e., after truncation)
  * @param width Extent of the building along the x-axis
  * @param depth Extent of the building along the z-axis
+ * @param margin Minimum distance between neighboring buildings
  * @param rotation Rotation of the label around the vertical axis in radians
- * @param scale User-defined multiplier, 1 fits the label onto the roof
+ * @param scale User-defined multiplier, 1 fits the label into the cell
  */
 export function getBuildingLabelFontSize(
   text: string,
   width: number,
   depth: number,
+  margin: number,
   rotation: number,
   scale: number
 ): number {
   const maxHeight = Math.min(width, depth) * MAX_BUILDING_LABEL_HEIGHT_RATIO;
 
-  // Length of the line through the roof's center in reading direction
-  const availableWidth = Math.min(
-    width / Math.max(Math.abs(Math.cos(rotation)), Number.EPSILON),
-    depth / Math.max(Math.abs(Math.sin(rotation)), Number.EPSILON)
-  );
+  // Extent of the rotated text box (text width x font size) per font size
   const widthPerFontSize = getTextWidth(text, 1);
-  const maxFontSizeForWidth = widthPerFontSize > 0 ? availableWidth / widthPerFontSize : maxHeight;
+  const cos = Math.abs(Math.cos(rotation));
+  const sin = Math.abs(Math.sin(rotation));
+  const extentXPerFontSize = widthPerFontSize * cos + sin;
+  const extentZPerFontSize = widthPerFontSize * sin + cos;
 
-  return scale * Math.min(maxHeight, maxFontSizeForWidth);
+  const maxFontSizeForCell = Math.min((width + margin) / extentXPerFontSize, (depth + margin) / extentZPerFontSize);
+
+  return scale * Math.min(maxHeight, maxFontSizeForCell);
 }

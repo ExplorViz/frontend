@@ -36,6 +36,7 @@ vi.mock('../src/stores/user-settings', async () => {
         enableClustering: setting(false),
         buildingFootprint: setting(1),
         buildingHeightMultiplier: setting(1),
+        buildingMargin: setting(1),
         buildingMetricMapping: setting('linear'),
         buildingMetricBuckets: setting(1),
         buildingLabelFontSize: setting(1),

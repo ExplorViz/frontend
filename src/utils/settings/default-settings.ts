@@ -542,7 +542,7 @@ export const defaultVizSettings: VisualizationSettings = {
   },
   buildingLabelFontSize: {
     level: SettingLevel.EXTENDED,
-    value: 1.0,
+    value: 1.5,
     range: { min: 0.0, max: 5.0, step: 0.01 },
     group: 'Label',
     displayName: 'Building Label Font Size',
