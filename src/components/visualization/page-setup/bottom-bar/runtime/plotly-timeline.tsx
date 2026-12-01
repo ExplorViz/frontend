@@ -1,13 +1,30 @@
+import { isSecondaryClick } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/is-secondary-click';
+import StarPointMenu, {
+  StarPointMenuTarget,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/star-point-menu';
+import StarredPointsDropdown, {
+  StarredPointListItem,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useDebugSnapshotRepositoryStore } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
+import {
+  findTimestampForStar,
+  findTimestampStar,
+  getCurrentLandscapeStars,
+  getCurrentLandscapeTokenValue,
+  StarredTimestamp,
+  useLandscapeStars,
+  useStarredPointsStore,
+} from 'explorviz-frontend/src/stores/starred-points';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { nanosecondsToMilliseconds } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import Plotly from 'plotly.js-dist';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 // const Plotly = require('plotly.js-dist');
 
@@ -16,11 +33,47 @@ export interface IMarkerStates {
     color: string;
     size: number;
     text: string;
+    symbol: string;
+    /** Hover line describing the star on this Timestamp, if it has one. */
+    starText: string;
     emberModel: Timestamp;
   };
 }
 
 const MAX_TIMESTAMP_SELECTION = 1;
+const STARRED_MARKER_COLOR = '#e0a800';
+const STARRED_MIN_SIZE = 15;
+const DEFAULT_MARKER_SYMBOL = 'circle';
+const STARRED_MARKER_SYMBOL = 'star';
+
+type TimestampStarMenuState = StarPointMenuTarget & { commitId: string; timestamp: Timestamp };
+
+function getStarredTimestampKey(star: Pick<StarredTimestamp, 'commitId' | 'fromUnixNano'>): string {
+  return `${star.commitId}\u0000${star.fromUnixNano}`;
+}
+
+/** Category label of a Timestamp on the x-axis, e.g. "2026-12-01<br>10:20:30". */
+function getTimestampTickLabel(timestampEpochNanos: bigint) {
+  // Convert nanoseconds to milliseconds for Date object
+  const timestampEpochMillis = nanosecondsToMilliseconds(timestampEpochNanos);
+
+  if (isNaN(timestampEpochMillis)) {
+    return '';
+  }
+
+  const timestampDate = new Date(timestampEpochMillis);
+
+  if (isNaN(timestampDate.getTime())) {
+    return '';
+  }
+
+  return timestampDate.toISOString().replace('T', '<br>').replace('.000Z', '');
+}
+
+/** Plotly renders hover text as HTML, so user-provided values must be escaped. */
+function escapeHoverHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 interface PlotlyTimelineArgs {
   timelineDataObject: TimelineDataObject;
@@ -70,6 +123,11 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const restartPolling = useTimestampPollingStore((state) => state.restartPolling);
 
   const [localBucketSize, setLocalBucketSize] = useState(bucketSize);
+
+  const landscapeStars = useLandscapeStars();
+  const [showStarredOnly, setShowStarredOnly] = useState(false);
+  const showStarredOnlyRef = useRef(false);
+  const [starMenu, setStarMenu] = useState<TimestampStarMenuState | null>(null);
 
   const showDummyTimeline = (() => {
     if (!timelineDataObject || timelineDataObject.size === 0) {
@@ -196,6 +254,14 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
       const timestampId = data.points[0].data.timestampId[pn];
 
+      if (isSecondaryClick(data.event)) {
+        const timestamp = markerStateMap.current.get(commitId)?.[timestampId?.toString()]?.emberModel;
+        if (timestamp) {
+          openStarMenu(commitId, timestamp, data.event);
+        }
+        return;
+      }
+
       const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
 
       let selectedTimestampsForCommit = [...(commitToSelectedTimestamps.get(commitId) || [])];
@@ -250,6 +316,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const updateMarkerStates = () => {
     if (timelineDataObject.size === 0) return;
 
+    // Read from the store, as this also runs in Plotly listeners set up during an earlier render
+    const landscapeStarsForMarkers = getCurrentLandscapeStars();
+
     for (const [commitId, timelineDataForCommit] of timelineDataObject.entries()) {
       let markerStates = markerStateMap.current.get(commitId) || {};
 
@@ -265,6 +334,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
             color: defaultColor,
             size: defaultMarkerSize.current,
             text: '',
+            symbol: DEFAULT_MARKER_SYMBOL,
+            starText: '',
             emberModel: timestamp,
           };
         } else {
@@ -274,6 +345,19 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
           markerStates[tsId].color = defaultColor;
           markerStates[tsId].size = defaultMarkerSize.current;
           markerStates[tsId].text = '';
+          markerStates[tsId].symbol = DEFAULT_MARKER_SYMBOL;
+          markerStates[tsId].starText = '';
+          markerStates[tsId].emberModel = timestamp;
+        }
+
+        // Starred Timestamps are drawn as stars
+        const star = findTimestampStar(landscapeStarsForMarkers, commitId, timestamp);
+        if (star) {
+          const state = markerStates[tsId];
+          state.color = STARRED_MARKER_COLOR;
+          state.size = Math.max(state.size, STARRED_MIN_SIZE);
+          state.symbol = STARRED_MARKER_SYMBOL;
+          state.starText = star.note ? `★ Starred: ${escapeHoverHtml(star.note)}` : '★ Starred';
         }
       }
 
@@ -294,7 +378,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
         if (newestTimestamp) {
           const state = markerStates[newestTimestamp.fromUnixNano.toString()];
           if (state) {
-            state.color = defaultMarkerColor.current;
+            state.color = state.symbol === STARRED_MARKER_SYMBOL ? STARRED_MARKER_COLOR : defaultMarkerColor.current;
             state.text = '';
             state.size = highlightedMarkerSize.current;
           }
@@ -457,8 +541,11 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     autoScale();
   };
 
-  const hoverText = (x: (string | null)[], y: (number | null)[], commit: string) => {
-    return x.map((xi, i) => `<b>Commit</b>: ${commit}<br><b>Time</b>: ${xi}<br><b>Requests</b>: ${y[i]}<br>`);
+  const hoverText = (x: (string | null)[], y: (number | null)[], commit: string, starTexts: string[]) => {
+    return x.map(
+      (xi, i) =>
+        `<b>Commit</b>: ${commit}<br><b>Time</b>: ${xi}<br><b>Requests</b>: ${y[i]}<br>${starTexts[i] ? `${starTexts[i]}<br>` : ''}`
+    );
   };
 
   const getPlotlyLayoutObject = (minRange: number, maxRange: number) => {
@@ -495,23 +582,6 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     markerStatesOfOneCommit: IMarkerStates,
     commitId: string
   ) => {
-    function getTimestampTickLabel(timestampEpochNanos: bigint) {
-      // Convert nanoseconds to milliseconds for Date object
-      const timestampEpochMillis = nanosecondsToMilliseconds(timestampEpochNanos);
-
-      if (isNaN(timestampEpochMillis)) {
-        return '';
-      }
-
-      const timestampDate = new Date(timestampEpochMillis);
-
-      if (isNaN(timestampDate.getTime())) {
-        return '';
-      }
-
-      return timestampDate.toISOString().replace('T', '<br>').replace('.000Z', '');
-    }
-
     function getDashedLine() {
       return {
         layer: 'below',
@@ -540,12 +610,18 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     }
 
     const timestampsOfOneCommit = unfilteredTimestampsOfOneCommit.filter(
-      (timestamp) => timestamp.spanCount > minRequestFilter.current && timestamp.spanCount < maxRequestFilter.current
+      (timestamp) =>
+        timestamp.spanCount > minRequestFilter.current &&
+        timestamp.spanCount < maxRequestFilter.current &&
+        (!showStarredOnlyRef.current ||
+          markerStatesOfOneCommit[timestamp.fromUnixNano.toString()]?.symbol === STARRED_MARKER_SYMBOL)
     );
 
     const colors: string[] = [];
     const sizes: number[] = [];
     const texts: string[] = [];
+    const symbols: string[] = [];
+    const starTexts: string[] = [];
 
     const x: (string | null)[] = [];
     const y: (number | null)[] = [];
@@ -625,11 +701,13 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
         colors.push(markerState.color);
         sizes.push(markerState.size);
         texts.push(markerState.text);
+        symbols.push(markerState.symbol);
+        starTexts.push(markerState.starText);
         timestampIds.push(timestampId);
       }
     }
     const updatedPlotlyDataObject = {
-      ...getPlotlyDataObject(x, y, colors, sizes, texts, timestampIds, commitId),
+      ...getPlotlyDataObject(x, y, colors, sizes, texts, symbols, starTexts, timestampIds, commitId),
       ...{ shapes: shapes },
     };
 
@@ -642,6 +720,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     colors: string[],
     sizes: number[],
     texts: string[],
+    symbols: string[],
+    starTexts: string[],
     timestampIds: bigint[],
     commit: string
   ) => {
@@ -650,13 +730,13 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       hoverlabel: {
         align: 'left',
       },
-      marker: { color: colors, size: sizes },
+      marker: { color: colors, size: sizes, symbol: symbols },
       mode: 'lines+markers+text',
       connectgaps: false,
       text: texts,
       texttemplate: '%{text}',
       cliponaxis: false,
-      hovertext: hoverText(dates, requests, commit),
+      hovertext: hoverText(dates, requests, commit, starTexts),
       textposition: 'middle center',
       textfont: {
         color: 'white',
@@ -705,6 +785,105 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       updatePlotlyTimelineChart();
     }
   }, [timelineDataObject, timelineUpdateVersion, showDummyTimeline]);
+
+  // Redraw the markers when stars change
+  useEffect(() => {
+    if (plotlyDivRef.current && timelineDiv.current && !showDummyTimeline && timelineDataObject.size > 0) {
+      updatePlotlyTimelineChart();
+    }
+  }, [landscapeStars]);
+
+  // #region Stars
+
+  const openStarMenu = (commitId: string, timestamp: Timestamp, event: MouseEvent) => {
+    const star = findTimestampStar(getCurrentLandscapeStars(), commitId, timestamp);
+    const time = getTimestampTickLabel(timestamp.fromUnixNano).replace('<br>', ' ');
+    setStarMenu({
+      x: event.clientX,
+      y: event.clientY,
+      title: `Timestamp ${time}`,
+      isStarred: star !== undefined,
+      note: star?.note ?? '',
+      commitId,
+      timestamp,
+    });
+  };
+
+  const applyShowStarredOnly = (value: boolean) => {
+    showStarredOnlyRef.current = value;
+    setShowStarredOnly(value);
+    userSlidingWindow.current = null;
+    updatePlotlyTimelineChart();
+    autoScale();
+  };
+
+  const starredTimestampItems = useMemo<StarredPointListItem[]>(() => {
+    const hasSeveralCommits = new Set(landscapeStars.timestamps.map((star) => star.commitId)).size > 1;
+    return [...landscapeStars.timestamps]
+      .sort((a, b) => (BigInt(a.fromUnixNano) < BigInt(b.fromUnixNano) ? -1 : 1))
+      .map((star) => {
+        const loadedTimestamp = findTimestampForStar(star, timelineDataObject.get(star.commitId)?.timestamps ?? []);
+        const detail =
+          hasSeveralCommits || star.commitId !== CROSS_COMMIT_IDENTIFIER ? `Commit ${star.commitId}` : undefined;
+        return {
+          key: getStarredTimestampKey(star),
+          label: getTimestampTickLabel(BigInt(star.fromUnixNano)).replace('<br>', ' '),
+          ...(detail ? { detail } : {}),
+          note: star.note,
+          ...(loadedTimestamp ? {} : { unavailableReason: 'Not in the loaded runtime data' }),
+        };
+      });
+  }, [landscapeStars.timestamps, timelineDataObject, timelineUpdateVersion]);
+
+  const panToTimestamp = (timestamp: Timestamp) => {
+    const plotlyDiv = timelineDiv.current;
+    const categories: string[] | undefined = plotlyDiv?._fullLayout?.xaxis?._categories;
+    const range = plotlyDiv?.layout?.xaxis?.range;
+    if (!categories || !range) {
+      return;
+    }
+    const index = categories.indexOf(getTimestampTickLabel(timestamp.fromUnixNano));
+    if (index === -1) {
+      return;
+    }
+    const span = Number(range[1]) - Number(range[0]) || 30;
+    const newRange = [index - span / 2, index + span / 2];
+    void Plotly.relayout(plotlyDiv, { 'xaxis.range': newRange, 'xaxis2.range': newRange }).then(() => {
+      userSlidingWindow.current = plotlyDiv.layout;
+    });
+  };
+
+  const handleSelectStarredTimestamp = (key: string) => {
+    const star = landscapeStars.timestamps.find((candidate) => getStarredTimestampKey(candidate) === key);
+    if (!star) {
+      return;
+    }
+    const timestamp = findTimestampForStar(star, timelineDataObject.get(star.commitId)?.timestamps ?? []);
+    if (!timestamp) {
+      return;
+    }
+
+    const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
+    const isAlreadySelected = (commitToSelectedTimestamps.get(star.commitId) ?? []).some(
+      (selected) => selected.fromUnixNano === timestamp.fromUnixNano
+    );
+    if (!isAlreadySelected) {
+      setSelectedTimestamps([timestamp], star.commitId);
+      clicked(new Map(commitToSelectedTimestamps).set(star.commitId, [timestamp]));
+    }
+    panToTimestamp(timestamp);
+  };
+
+  const handleUnstarTimestamp = (key: string) => {
+    const star = landscapeStars.timestamps.find((candidate) => getStarredTimestampKey(candidate) === key);
+    if (star) {
+      useStarredPointsStore
+        .getState()
+        .unstarTimestampStar(getCurrentLandscapeTokenValue(), star.commitId, star.fromUnixNano);
+    }
+  };
+
+  // #endregion
 
   // Chart fills the resizable bottom bar, but Plotly's responsive option only
   // reacts to window resizes, so redraw whenever the plot's own size changes
@@ -756,9 +935,18 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
             className="runtime-timeline-plot"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
+            onContextMenu={(event) => event.preventDefault()}
             ref={plotlyDivRef}
           ></div>
-          <div style={{ width: '100px', marginRight: '5px' }}>
+          <div style={{ width: '110px', marginRight: '5px' }}>
+            <StarredPointsDropdown
+              pointName="timestamps"
+              items={starredTimestampItems}
+              showStarredOnly={showStarredOnly}
+              onShowStarredOnlyChange={applyShowStarredOnly}
+              onSelect={handleSelectStarredTimestamp}
+              onUnstar={handleUnstarTimestamp}
+            />
             <div style={{ fontWeight: 'bold' }}>Bucket Size</div>
             <div>in ms</div>
             <input
@@ -778,6 +966,35 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
             </Button>
           </div>
         </div>
+      )}
+      {starMenu && (
+        <StarPointMenu
+          target={starMenu}
+          onClose={() => setStarMenu(null)}
+          onStar={(note) =>
+            useStarredPointsStore
+              .getState()
+              .starTimestamp(
+                getCurrentLandscapeTokenValue(),
+                { commitId: starMenu.commitId, ...starMenu.timestamp },
+                note
+              )
+          }
+          onUnstar={() =>
+            useStarredPointsStore
+              .getState()
+              .unstarTimestamp(getCurrentLandscapeTokenValue(), { commitId: starMenu.commitId, ...starMenu.timestamp })
+          }
+          onSaveNote={(note) =>
+            useStarredPointsStore
+              .getState()
+              .setTimestampNote(
+                getCurrentLandscapeTokenValue(),
+                { commitId: starMenu.commitId, ...starMenu.timestamp },
+                note
+              )
+          }
+        />
       )}
     </>
   );

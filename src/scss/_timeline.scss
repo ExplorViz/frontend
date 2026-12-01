@@ -1184,3 +1184,133 @@
 .evolution-playback-controls--minimized .evolution-playback-controls__transport {
   cursor: default;
 }
+
+// Stars on commits and Timestamps
+
+.starred-points-dropdown {
+  display: inline-flex;
+  align-items: center;
+
+  .dropdown-toggle {
+    white-space: nowrap;
+  }
+}
+
+.starred-points-dropdown-menu {
+  min-width: 18rem;
+  max-width: 26rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+}
+
+.starred-points-dropdown-filter {
+  margin: 0.25rem 0.75rem;
+}
+
+.starred-points-dropdown-empty {
+  padding: 0.25rem 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+  white-space: normal;
+}
+
+.starred-points-dropdown-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.starred-points-dropdown-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  white-space: normal;
+}
+
+.starred-points-dropdown-label {
+  font-weight: 600;
+}
+
+.starred-points-dropdown-detail {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.starred-points-dropdown-note {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.starred-points-dropdown-unstar {
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.starred-points-empty-chart {
+  padding: 0.25rem 1rem 0;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+// Rendered into the body, above the bottom bar
+.star-point-menu {
+  position: fixed;
+  z-index: 10000010;
+  min-width: 11rem;
+  max-width: 20rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--bs-body-bg, #fff);
+  color: var(--bs-body-color, #212529);
+  box-shadow: var(--ev-shadow-floating);
+  font-size: 0.875rem;
+}
+
+.star-point-menu-title {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.star-point-menu-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.star-point-menu-item {
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--bs-tertiary-bg, #f1f3f5);
+  }
+}
+
+.star-point-menu-note {
+  padding: 0.25rem 0.75rem;
+  border-top: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.08));
+  font-style: italic;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.star-point-menu-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+  width: 18rem;
+}
+
+.star-point-menu-note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

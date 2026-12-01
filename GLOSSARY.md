@@ -75,6 +75,10 @@ _Avoid_: Timestamp (for anything that has a duration)
 **Commit**:
 A version of an analyzed repository's code. A Landscape's runtime data belongs to at most one Commit per repository, and usually is not attributed to any.
 
+**Star**:
+A person's mark on a Commit or Timestamp as interesting, with an optional note. Stars are the person's own state, kept in their browser per Landscape and never shared with a Room. A starred Timestamp stays starred when the bucket size changes: it is shown on the Timestamp whose Time Window contains it.
+_Avoid_: Bookmark, Favorite, Pin
+
 ### City metaphor
 
 **City**:

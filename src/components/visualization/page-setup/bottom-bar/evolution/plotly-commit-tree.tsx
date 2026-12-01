@@ -5,6 +5,13 @@ import CommitChartAuthorFilters from 'explorviz-frontend/src/components/visualiz
 import CommitChartFilters from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-chart-filters';
 import CommitChartSearch from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-chart-search';
 import CommitStatisticsWindow from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-statistics-window';
+import { isSecondaryClick } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/is-secondary-click';
+import StarPointMenu, {
+  StarPointMenuTarget,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/star-point-menu';
+import StarredPointsDropdown, {
+  StarredPointListItem,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
 import {
   requestOpenToolbarTool,
   ToolbarTool,
@@ -14,6 +21,14 @@ import useFilteredCommitMetrics from 'explorviz-frontend/src/hooks/useFilteredCo
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
+import {
+  findCommitStar,
+  getCurrentLandscapeStars,
+  getCurrentLandscapeTokenValue,
+  StarredCommit,
+  useLandscapeStars,
+  useStarredPointsStore,
+} from 'explorviz-frontend/src/stores/starred-points';
 import {
   addCommitToSelection,
   BranchChartSeries,
@@ -60,6 +75,10 @@ const COMMIT_UNSELECTED_SIZE = 8;
 const COMMIT_TAGGED_SIZE = 16;
 const COMMIT_SELECTED_SIZE = 20;
 const HIGHLIGHTED_MARKER_COLOR = 'red';
+const STARRED_MARKER_COLOR = '#e0a800';
+const STARRED_MIN_SIZE = 18;
+const DEFAULT_MARKER_SYMBOL = 'circle';
+const STARRED_MARKER_SYMBOL = 'star';
 const ANIMATION_POSITION_BAR_COLOR = 'red';
 const ANIMATION_POSITION_BAR_WIDTH = 1;
 const BRANCH_LINE_COLOR = 'rgba(70, 130, 180, 1)';
@@ -105,7 +124,15 @@ type CommitChartListenerRefs = {
   dashedLineTraceIndexRef: RefObject<number | null>;
   interactionTimeoutRef: RefObject<number | undefined>;
   isInteractingRef: RefObject<boolean>;
+  openStarMenuRef: RefObject<(commit: CommitNode, branchName: string, event: MouseEvent) => void>;
 };
+
+type CommitMarkerStyles = { colors: string[]; sizes: number[]; texts: string[]; symbols: string[] };
+type CommitStarMenuState = StarPointMenuTarget & { repoName: string; branchName: string; commitHash: string };
+
+function getStarredCommitKey(star: Pick<StarredCommit, 'repoName' | 'commitHash'>): string {
+  return `${star.repoName}\u0000${star.commitHash}`;
+}
 
 function toNumericDatum(value: Plotly.Datum): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -262,7 +289,15 @@ function attachCommitChartListeners(plotlyDiv: PlotlyChartDiv, refs: CommitChart
       return;
     }
 
-    const commitId = refs.chartCommitsRef.current?.[pointNumber]?.hash ?? CROSS_COMMIT_IDENTIFIER;
+    const commitNode = refs.chartCommitsRef.current?.[pointNumber];
+    if (isSecondaryClick(data.event)) {
+      if (commitNode) {
+        refs.openStarMenuRef.current?.(commitNode, refs.branchNameRef.current ?? '', data.event);
+      }
+      return;
+    }
+
+    const commitId = commitNode?.hash ?? CROSS_COMMIT_IDENTIFIER;
 
     const animStore = useEvolutionAnimationStore.getState();
     if (animStore.totalCount > 0 && commitId !== CROSS_COMMIT_IDENTIFIER) {
@@ -323,6 +358,10 @@ export default function PlotlyCommitTree() {
   const [showFiltersRow, setShowFiltersRow] = useState(false);
   const [showAuthorsRow, setShowAuthorsRow] = useState(false);
   const [showStatisticsWindow, setShowStatisticsWindow] = useState(false);
+  const [showStarredOnly, setShowStarredOnly] = useState(false);
+  const [starMenu, setStarMenu] = useState<CommitStarMenuState | null>(null);
+  const [centerRequest, setCenterRequest] = useState<{ commitHash: string } | null>(null);
+  const landscapeStars = useLandscapeStars();
   const appliedCommitTreeFilters = useCommitTreeStateStore((state) => state._commitTreeFilters);
   const xAxisPlacement = useCommitTreeStateStore((state) => state._xAxisPlacement);
   const setXAxisPlacement = useCommitTreeStateStore((state) => state.setXAxisPlacement);
@@ -353,6 +392,17 @@ export default function PlotlyCommitTree() {
   const hasActiveFilters = hasActiveCommitTreeFilters(appliedCommitTreeFilters, appliedMetricChangeThreshold);
   const hasAuthorOptions = useMemo(() => getCommitAuthorOptionsFromCommitTree(commitTree).length > 0, [commitTree]);
   const isAuthorFilterActive = hasActiveAuthorFilter(appliedCommitTreeFilters);
+  const starredCommitsForRepo = useMemo(() => {
+    const starsByHash = new Map<string, StarredCommit>();
+    landscapeStars.commits
+      .filter((star) => star.repoName === selectedRepoName)
+      .forEach((star) => starsByHash.set(star.commitHash, star));
+    return starsByHash;
+  }, [landscapeStars.commits, selectedRepoName]);
+  const starredOnlyHashes = useMemo(
+    () => (showStarredOnly ? new Set(starredCommitsForRepo.keys()) : undefined),
+    [showStarredOnly, starredCommitsForRepo]
+  );
 
   useEffect(() => {
     const { setSelectedBranchNameForRepo: setBranchForRepo } = useCommitTreeStateStore.getState();
@@ -415,6 +465,7 @@ export default function PlotlyCommitTree() {
     aggregation,
     ...(isMetricChangeFilterActive ? { metricChangeThreshold } : {}),
     ...(authorKeys !== undefined ? { authorKeys } : {}),
+    ...(starredOnlyHashes !== undefined ? { commitHashes: starredOnlyHashes } : {}),
   };
 
   const chartSeries = useMemo(() => {
@@ -431,6 +482,7 @@ export default function PlotlyCommitTree() {
     isMetricChangeFilterActive,
     metricChangeThreshold,
     authorKeys,
+    starredOnlyHashes,
   ]);
   const updateAnimationPositionBar = () => {
     const plotlyDiv = plotlyCommitDivRef.current;
@@ -486,9 +538,10 @@ export default function PlotlyCommitTree() {
     const colors = chartSeries.commits.map(() => BRANCH_LINE_COLOR);
     const sizes = chartSeries.commits.map(() => COMMIT_UNSELECTED_SIZE);
     const texts = chartSeries.commits.map(() => '');
+    const symbols = chartSeries.commits.map(() => DEFAULT_MARKER_SYMBOL);
     markTaggedCommits(chartSeries.commits, sizes, texts);
 
-    return { colors, sizes, texts };
+    return { colors, sizes, texts, symbols };
   }, [chartSeries]);
 
   const chartLayout = useMemo(() => {
@@ -521,6 +574,7 @@ export default function PlotlyCommitTree() {
       xAxisPlacement,
       appliedMetricChangeThreshold,
       authorKeys?.join('|') ?? 'all-authors',
+      showStarredOnly ? 'starred-only' : 'all-commits',
       chartSeries.commits.length,
       firstCommitHash,
       lastCommitHash,
@@ -533,6 +587,7 @@ export default function PlotlyCommitTree() {
     xAxisPlacement,
     appliedMetricChangeThreshold,
     authorKeys,
+    showStarredOnly,
   ]);
 
   const chartCommitsRef = useRef<CommitNode[]>([]);
@@ -549,6 +604,23 @@ export default function PlotlyCommitTree() {
   const interactionTimeoutRef = useRef<number | undefined>(undefined);
   const isInteractingRef = useRef(false);
   const selectedCommitsRef = useRef(selectedCommits);
+  const openStarMenuRef = useRef<(commit: CommitNode, branchName: string, event: MouseEvent) => void>(() => {});
+
+  useEffect(() => {
+    openStarMenuRef.current = (commit, branchName, event) => {
+      const star = findCommitStar(getCurrentLandscapeStars(), selectedRepoName, commit.hash);
+      setStarMenu({
+        x: event.clientX,
+        y: event.clientY,
+        title: `Commit ${commit.hash.slice(0, 7)}`,
+        isStarred: star !== undefined,
+        note: star?.note ?? '',
+        repoName: selectedRepoName,
+        branchName,
+        commitHash: commit.hash,
+      });
+    };
+  }, [selectedRepoName]);
 
   useEffect(() => {
     selectedCommitsRef.current = selectedCommits;
@@ -567,7 +639,7 @@ export default function PlotlyCommitTree() {
   ]);
 
   const applySelectionToMarkerStyles = useCallback(
-    (styles: { colors: string[]; sizes: number[]; texts: string[] }) => {
+    (styles: CommitMarkerStyles): CommitMarkerStyles => {
       if (!chartSeries) {
         return styles;
       }
@@ -575,11 +647,13 @@ export default function PlotlyCommitTree() {
       const colors = [...styles.colors];
       const sizes = [...styles.sizes];
       const texts = [...styles.texts];
+      const symbols = [...styles.symbols];
+      markStarredCommits(starredCommitsForRepo, chartSeries.commits, colors, sizes, symbols);
       markSelectedCommits(selectedCommitsForRepo, chartSeries.commits, colors, sizes, texts);
 
-      return { colors, sizes, texts };
+      return { colors, sizes, texts, symbols };
     },
-    [chartSeries, selectedCommitsForRepo]
+    [chartSeries, selectedCommitsForRepo, starredCommitsForRepo]
   );
 
   useEffect(() => {
@@ -630,10 +704,11 @@ export default function PlotlyCommitTree() {
     dashedLineTraceIndexRef,
     interactionTimeoutRef,
     isInteractingRef,
+    openStarMenuRef,
   };
 
   const renderCommitChart = useCallback(
-    (markerStyles: { colors: string[]; sizes: number[]; texts: string[] }, uiRevision: string) => {
+    (markerStyles: CommitMarkerStyles, uiRevision: string) => {
       if (!plotlyCommitDivRef.current || !chartLayout || !chartSeries || !selectedBranch) {
         return false;
       }
@@ -648,6 +723,7 @@ export default function PlotlyCommitTree() {
         colors: markerStyles.colors,
         sizes: markerStyles.sizes,
         texts: markerStyles.texts,
+        symbols: markerStyles.symbols,
         xValues: chartSeries.xValues,
         yValues: chartSeries.yValues,
         originalIndices: chartSeries.originalIndices,
@@ -701,6 +777,8 @@ export default function PlotlyCommitTree() {
       {
         'marker.color': [markerStyles.colors],
         'marker.size': [markerStyles.sizes],
+        'marker.symbol': [markerStyles.symbols],
+        hovertext: [addStarsToHoverText(hoverText, chartSeries?.commits ?? [], starredCommitsForRepo)],
       },
       [MARKER_TRACE_INDEX]
     );
@@ -719,7 +797,48 @@ export default function PlotlyCommitTree() {
     } else {
       void Plotly.restyle(plotlyCommitDivRef.current, { visible: false }, [LABEL_TRACE_INDEX]);
     }
-  }, [selectedCommitsForRepo, baseMarkerStyles, applySelectionToMarkerStyles, chartSeries]);
+  }, [
+    selectedCommitsForRepo,
+    baseMarkerStyles,
+    applySelectionToMarkerStyles,
+    chartSeries,
+    hoverText,
+    starredCommitsForRepo,
+  ]);
+
+  // Pans the chart to a commit chosen from the starred list, keeping the zoom level.
+  useEffect(() => {
+    const plotlyDiv = plotlyCommitDivRef.current as (HTMLDivElement & { layout?: Partial<Plotly.Layout> }) | null;
+    if (!centerRequest || !chartReadyRef.current || !plotlyDiv || !chartSeries) {
+      return;
+    }
+
+    const chartIndex = chartSeries.commits.findIndex((commit) => commit.hash === centerRequest.commitHash);
+    if (chartIndex === -1) {
+      return;
+    }
+    setCenterRequest(null);
+
+    const currentRange = plotlyDiv.layout?.xaxis?.range;
+    const x = chartSeries.xValues[chartIndex];
+    if (!currentRange || currentRange.length < 2 || !Number.isFinite(x)) {
+      return;
+    }
+
+    const isTimeAxis = xAxisPlacement === 'time';
+    const toNumber = (value: unknown) => (isTimeAxis ? Date.parse(String(value)) : Number(value));
+    const span = toNumber(currentRange[1]) - toNumber(currentRange[0]);
+    if (!Number.isFinite(span)) {
+      return;
+    }
+    const range = [x - span / 2, x + span / 2];
+
+    void Plotly.relayout(plotlyDiv, {
+      'xaxis.autorange': false,
+      'xaxis.range[0]': isTimeAxis ? toPlotlyDateValue(range[0]) : range[0],
+      'xaxis.range[1]': isTimeAxis ? toPlotlyDateValue(range[1]) : range[1],
+    });
+  }, [centerRequest, chartSeries, xAxisPlacement]);
 
   useEffect(() => {
     const plotlyDiv = plotlyCommitDivRef.current;
@@ -810,6 +929,50 @@ export default function PlotlyCommitTree() {
 
     setSelectedCommits(newSelectedCommits);
     triggerVizRenderingForSelectedCommits();
+  };
+
+  const starredCommitItems = useMemo(
+    () => buildStarredCommitItems(landscapeStars.commits, storedRepoNameCommitTreeMap),
+    [landscapeStars.commits, storedRepoNameCommitTreeMap]
+  );
+
+  const handleSelectStarredCommit = (key: string) => {
+    const star = landscapeStars.commits.find((candidate) => getStarredCommitKey(candidate) === key);
+    if (!star) {
+      return;
+    }
+
+    const branchName = findBranchNameForStarredCommit(star, storedRepoNameCommitTreeMap);
+    if (!branchName) {
+      return;
+    }
+
+    const { setCurrentSelectedRepositoryName } = useCommitTreeStateStore.getState();
+    setCurrentSelectedRepositoryName(star.repoName);
+    if (repoNameToSelectedBranchNameMap.get(star.repoName) !== branchName) {
+      setSelectedBranchNameForRepo(star.repoName, branchName);
+    }
+
+    const newSelectedCommits = addCommitToSelection(
+      selectedCommits,
+      star.repoName,
+      { commitId: star.commitHash, branchName },
+      repoNameCommitTreeMap,
+      xAxisPlacement,
+      MAX_COMMIT_SELECTION_PER_APP
+    );
+    if (newSelectedCommits !== selectedCommits) {
+      setSelectedCommits(newSelectedCommits);
+      triggerVizRenderingForSelectedCommits();
+    }
+    setCenterRequest({ commitHash: star.commitHash });
+  };
+
+  const handleUnstarCommit = (key: string) => {
+    const star = landscapeStars.commits.find((candidate) => getStarredCommitKey(candidate) === key);
+    if (star) {
+      useStarredPointsStore.getState().unstarCommit(getCurrentLandscapeTokenValue(), star.repoName, star.commitHash);
+    }
   };
 
   const handleFiltersApplied = (metricChangeThreshold: number) => {
@@ -1032,6 +1195,14 @@ export default function PlotlyCommitTree() {
           label={chartLinkUrl ? chartLinkLabel : 'Open Repository'}
           tooltip={chartLinkUrl ? chartLinkTooltip : 'Repository URL unavailable'}
         />
+        <StarredPointsDropdown
+          pointName="commits"
+          items={starredCommitItems}
+          showStarredOnly={showStarredOnly}
+          onShowStarredOnlyChange={setShowStarredOnly}
+          onSelect={handleSelectStarredCommit}
+          onUnstar={handleUnstarCommit}
+        />
         <CommitChartSearch commitTree={commitTree} onSelectCommit={handleSearchSelectCommit} />
       </div>
       <CommitChartFilters
@@ -1045,7 +1216,37 @@ export default function PlotlyCommitTree() {
         commitTree={commitTree}
         onAuthorFilterApplied={handleAuthorFilterApplied}
       />
-      <div ref={plotlyCommitDivRef} className="plotlyCommitDiv" />
+      {showStarredOnly && chartSeries?.commits.length === 0 && (
+        <div className="starred-points-empty-chart" role="status">
+          No starred commits on this branch.
+        </div>
+      )}
+      <div ref={plotlyCommitDivRef} className="plotlyCommitDiv" onContextMenu={(event) => event.preventDefault()} />
+      {starMenu && (
+        <StarPointMenu
+          target={starMenu}
+          onClose={() => setStarMenu(null)}
+          onStar={(note) =>
+            useStarredPointsStore
+              .getState()
+              .starCommit(
+                getCurrentLandscapeTokenValue(),
+                { repoName: starMenu.repoName, branchName: starMenu.branchName, commitHash: starMenu.commitHash },
+                note
+              )
+          }
+          onUnstar={() =>
+            useStarredPointsStore
+              .getState()
+              .unstarCommit(getCurrentLandscapeTokenValue(), starMenu.repoName, starMenu.commitHash)
+          }
+          onSaveNote={(note) =>
+            useStarredPointsStore
+              .getState()
+              .setCommitNote(getCurrentLandscapeTokenValue(), starMenu.repoName, starMenu.commitHash, note)
+          }
+        />
+      )}
       {showStatisticsWindow && (
         <CommitStatisticsWindow
           repoNameCommitTreeMap={repoNameCommitTreeMap}
@@ -1112,6 +1313,7 @@ function buildPlotlyTraces({
   colors,
   sizes,
   texts,
+  symbols,
   xValues,
   yValues,
   originalIndices,
@@ -1123,6 +1325,7 @@ function buildPlotlyTraces({
   colors: string[];
   sizes: number[];
   texts: string[];
+  symbols: string[];
   xValues: number[];
   yValues: Array<number | null>;
   originalIndices: number[];
@@ -1135,7 +1338,7 @@ function buildPlotlyTraces({
   const markerTrace: Plotly.Data = {
     name: branchName,
     type: 'scattergl',
-    marker: { color: colors, size: sizes },
+    marker: { color: colors, size: sizes, symbol: symbols },
     mode: 'markers',
     showlegend: false,
     hoverinfo: 'text',
@@ -1311,6 +1514,79 @@ function markTaggedCommits(chartCommits: CommitNode[], sizes: number[], texts: s
       sizes[index] = COMMIT_TAGGED_SIZE;
       texts[index] = 'T';
     }
+  });
+}
+
+function markStarredCommits(
+  starredCommits: Map<string, StarredCommit>,
+  chartCommits: CommitNode[],
+  colors: string[],
+  sizes: number[],
+  symbols: string[]
+) {
+  if (starredCommits.size === 0) {
+    return;
+  }
+
+  chartCommits.forEach((commit, index) => {
+    if (starredCommits.has(commit.hash)) {
+      colors[index] = STARRED_MARKER_COLOR;
+      sizes[index] = Math.max(sizes[index], STARRED_MIN_SIZE);
+      symbols[index] = STARRED_MARKER_SYMBOL;
+    }
+  });
+}
+
+function addStarsToHoverText(
+  hoverText: string[],
+  chartCommits: CommitNode[],
+  starredCommits: Map<string, StarredCommit>
+): string[] {
+  if (starredCommits.size === 0) {
+    return hoverText;
+  }
+
+  return hoverText.map((text, index) => {
+    const star = starredCommits.get(chartCommits[index]?.hash ?? '');
+    if (!star) {
+      return text;
+    }
+    const starLine = star.note ? `★ Starred: ${escapeHoverHtml(star.note)}` : '★ Starred';
+    return `${text}<br>${starLine}`;
+  });
+}
+
+function findBranchNameForStarredCommit(
+  star: StarredCommit,
+  repoNameCommitTreeMap: RepoNameCommitTreeMap
+): string | undefined {
+  const branches = repoNameCommitTreeMap.get(star.repoName)?.branches ?? [];
+  const hasCommit = (branch: Branch) => branch.commits.some((commit) => commit.hash === star.commitHash);
+  return (
+    branches.find((branch) => branch.name === star.branchName && hasCommit(branch))?.name ??
+    branches.find(hasCommit)?.name
+  );
+}
+
+function buildStarredCommitItems(
+  starredCommits: StarredCommit[],
+  repoNameCommitTreeMap: RepoNameCommitTreeMap
+): StarredPointListItem[] {
+  return starredCommits.map((star) => {
+    const branchName = findBranchNameForStarredCommit(star, repoNameCommitTreeMap);
+    const commitNode = repoNameCommitTreeMap
+      .get(star.repoName)
+      ?.branches.find((branch) => branch.name === branchName)
+      ?.commits.find((commit) => commit.hash === star.commitHash);
+    const commitDate = commitNode ? formatCommitDate(commitNode) : undefined;
+
+    return {
+      key: getStarredCommitKey(star),
+      label: commitDate ? `${star.commitHash.slice(0, 7)} · ${commitDate}` : star.commitHash.slice(0, 7),
+      detail: `${star.repoName} · ${branchName ?? star.branchName}`,
+      note: star.note,
+      ...(branchName ? {} : { unavailableReason: 'Not in the loaded commit data' }),
+    };
   });
 }
 

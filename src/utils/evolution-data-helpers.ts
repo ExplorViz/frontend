@@ -213,6 +213,8 @@ export type BranchChartSeriesOptions = {
   metricChangeThreshold?: number;
   authorKeys?: string[];
   aggregation?: MetricAggregation;
+  /** When set, only commits with these hashes are shown on the chart. */
+  commitHashes?: ReadonlySet<string>;
 };
 
 export type CommitAuthorOption = {
@@ -496,7 +498,13 @@ export function buildBranchChartSeries(
       ? indices
       : indices.filter((index) => isCommitVisibleWithAuthorFilter(branch.commits[index], options.authorKeys));
 
-  return buildBranchChartSeriesForIndices(branch, placement, metricName, filteredIndices, aggregation);
+  const commitHashes = options.commitHashes;
+  const visibleIndices =
+    commitHashes === undefined
+      ? filteredIndices
+      : filteredIndices.filter((index) => commitHashes.has(branch.commits[index].hash));
+
+  return buildBranchChartSeriesForIndices(branch, placement, metricName, visibleIndices, aggregation);
 }
 
 export type BranchChartLineSegments = {
