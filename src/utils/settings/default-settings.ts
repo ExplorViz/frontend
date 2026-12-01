@@ -286,15 +286,6 @@ export const defaultVizSettings: VisualizationSettings = {
     },
     isRangeSetting: true,
   },
-  // Heatmap Settings
-  heatmapEnabled: {
-    level: SettingLevel.DEFAULT,
-    value: false,
-    group: 'Heatmap',
-    displayName: 'Show Heatmap',
-    description: 'Toggle visibility of the heatmap',
-    isFlagSetting: true,
-  },
   // Highlighting Settings
 
   // Effect Settings

@@ -6,6 +6,7 @@ import {
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { use, useEffect } from 'react';
@@ -98,8 +99,8 @@ export default function HotkeyHandler() {
           break;
         }
         case 'h': {
-          const newValue = !visualizationSettings.heatmapEnabled.value;
-          updateSetting('heatmapEnabled', newValue);
+          const newValue = !useHeatmapStore.getState().heatmapEnabled;
+          useHeatmapStore.getState().setHeatmapEnabled(newValue);
           showInfoToastMessage(`Heatmap ${newValue ? 'enabled' : 'disabled'}`);
           break;
         }

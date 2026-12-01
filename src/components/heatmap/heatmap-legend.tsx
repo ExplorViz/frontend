@@ -7,7 +7,6 @@ import {
   HeatmapValueMapping,
   useHeatmapStore,
 } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getColorGradient, getNoValueColor, revertKey } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
 import { CloseButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
@@ -42,7 +41,7 @@ export default function HeatmapLegend() {
     }))
   );
 
-  const updateSetting = useUserSettingsStore((state) => state.updateSetting);
+  const setHeatmapEnabled = useHeatmapStore((state) => state.setHeatmapEnabled);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
@@ -104,7 +103,7 @@ export default function HeatmapLegend() {
         <CloseButton
           title="Close heatmap legend"
           onClick={() => {
-            updateSetting('heatmapEnabled', false);
+            setHeatmapEnabled(false);
           }}
         />
       </div>

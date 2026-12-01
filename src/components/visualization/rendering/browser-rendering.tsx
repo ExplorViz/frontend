@@ -44,7 +44,7 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { ApiToken } from 'explorviz-frontend/src/stores/user-api-token';
-import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';
 import GamepadControls from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-controls';
 import { useEffect, useRef, useState } from 'react';
@@ -72,7 +72,7 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
   // MARK: Stores
   const landscapeData = useRenderingServiceStore((state) => state._landscapeData);
   const landscapeToken = useLandscapeTokenStore((state) => state.token);
-  const visualizationSettings = useUserSettingsStore((state) => state.visualizationSettings);
+  const heatmapEnabled = useHeatmapStore((state) => state.heatmapEnabled);
 
   const configurationActions = useConfigurationStore(
     useShallow((state) => ({
@@ -308,7 +308,7 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
                     </div>
                   )}
 
-                  {visualizationSettings.heatmapEnabled.value && <HeatmapInfo />}
+                  {heatmapEnabled && <HeatmapInfo />}
 
                   <LandscapeRenderingIndicator />
 

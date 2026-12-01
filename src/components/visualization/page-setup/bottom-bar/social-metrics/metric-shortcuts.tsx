@@ -1,18 +1,17 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
-import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { use } from 'react';
 import Button from 'react-bootstrap/Button';
 import { SettingsSidebarContext, SettingsSidebarTab } from '../../sidebar/customizationbar/settings-sidebar-context';
 
 export default function MetricShortcuts() {
-  const updateSetting = useUserSettingsStore((s) => s.updateSetting);
-  const heatmapEnabled = useUserSettingsStore((s) => s.visualizationSettings.heatmapEnabled.value);
+  const heatmapEnabled = useHeatmapStore((s) => s.heatmapEnabled);
+  const setHeatmapEnabled = useHeatmapStore((s) => s.setHeatmapEnabled);
 
   const settingsSidebarContext = use(SettingsSidebarContext);
 
   const handleHeatmapClick = () => {
-    const newState = !heatmapEnabled;
-    updateSetting('heatmapEnabled', newState);
+    setHeatmapEnabled(!heatmapEnabled);
   };
 
   const openEntityConfig = () => {

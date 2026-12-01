@@ -1,5 +1,4 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getMetricBoundsForHeatmap } from 'explorviz-frontend/src/utils/settings/building-metrics';
 import { create } from 'zustand';
 
@@ -122,6 +121,9 @@ export type BuildingMetric = {
 };
 
 interface HeatmapConfigurationState {
+  // Whether the heatmap is shown. Not a user setting: every visit of the visualization starts without it.
+  heatmapEnabled: boolean;
+  setHeatmapEnabled: (enabled: boolean) => void;
   heatmapShared: boolean; // tracked
   legendActive: boolean;
   selectedBuildingMetric: BuildingMetric; //tracked
@@ -143,7 +145,7 @@ interface HeatmapConfigurationState {
   setShowLegendValues: (show: boolean) => void;
 }
 export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => ({
-  heatmapActive: true,
+  heatmapEnabled: false,
   heatmapShared: false,
   legendActive: true,
   selectedBuildingMetric: {
@@ -157,6 +159,10 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
   opacityValue: 0.03,
   showLegendValues: true,
 
+  setHeatmapEnabled: (enabled: boolean) => {
+    set({ heatmapEnabled: enabled });
+  },
+
   setShowLegendValues: (show: boolean) => {
     set({ showLegendValues: show });
   },
@@ -166,10 +172,7 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
   },
 
   isActive: () => {
-    return (
-      useUserSettingsStore.getState().visualizationSettings.heatmapEnabled.value &&
-      get().selectedBuildingMetric.name !== BuildingMetricIds.None
-    );
+    return get().heatmapEnabled && get().selectedBuildingMetric.name !== BuildingMetricIds.None;
   },
 
   getSelectedBuildingMetric: () => {
@@ -248,6 +251,7 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
    */
   cleanup: () => {
     set({
+      heatmapEnabled: false,
       selectedBuildingMetric: NO_SELECTED_METRIC,
       legendActive: true,
       heatmapShared: false,

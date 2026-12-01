@@ -9,6 +9,7 @@ import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/annotation-handler';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
@@ -85,6 +86,7 @@ function resetVisualizationSessionState(options?: { clearModels?: boolean }) {
   useEntityFilteringStore.getState().actions.resetFilters();
   useCommitTreeStateStore.getState().resetCommitTreeFilters();
   usePopupHandlerStore.getState().clearPopups();
+  useHeatmapStore.getState().setHeatmapEnabled(false);
 
   if (options?.clearModels) {
     useModelStore.getState().clearAll();

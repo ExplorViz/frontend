@@ -7,7 +7,6 @@ export type SettingGroup =
   | 'Debugging'
   | 'Effects'
   | 'Geometries'
-  | 'Heatmap'
   | 'Immersive Building View'
   | 'Layout'
   | 'Label'
@@ -143,11 +142,6 @@ export type DebugSettings = {
 };
 export type DebugSettingId = keyof DebugSettings;
 
-export type HeatmapSettings = {
-  heatmapEnabled: FlagSetting;
-};
-export type HeatmapSettingId = keyof HeatmapSettings;
-
 export type EffectSettings = {
   animationDuration: RangeSetting;
   castShadows: FlagSetting;
@@ -265,7 +259,6 @@ export type VisualizationSettingId =
   | CommunicationSettingId
   | ControlSettingId
   | DebugSettingId
-  | HeatmapSettingId
   | EffectSettingId
   | LayoutSettingId
   | LabelSettingId
@@ -282,7 +275,6 @@ export type VisualizationSettings = CameraSettings &
   CommunicationSettings &
   ControlSettings &
   DebugSettings &
-  HeatmapSettings &
   EffectSettings &
   ColorOverrideSettings &
   GeometryOverrideSettings &

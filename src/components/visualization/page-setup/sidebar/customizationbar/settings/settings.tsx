@@ -61,7 +61,6 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
       Controls: [],
       Effects: [],
       Geometries: [],
-      Heatmap: [],
       'Immersive Building View': [],
       Label: [],
       Layout: [],
