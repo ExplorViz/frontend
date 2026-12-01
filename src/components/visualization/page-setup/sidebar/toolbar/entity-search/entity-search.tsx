@@ -4,15 +4,18 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react
 import { FOCUS_ENTITY_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import getPossibleEntityNames from 'explorviz-frontend/src/utils/search-logic';
+import { EntitySearchEntry, EntitySearchResult, searchEntities } from 'explorviz-frontend/src/utils/search-logic';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import Button from 'react-bootstrap/Button';
-import Select, { MultiValue, MultiValueGenericProps, SelectInstance } from 'react-select';
+import Select, { GroupBase, MultiValue, MultiValueGenericProps, SelectInstance } from 'react-select';
 
-interface EntitySearchEntry {
-  modelId: string;
-  fqn: string;
-}
+const NO_RESULT: EntitySearchResult = { entries: [], totalMatches: 0 };
+
+const KIND_LABELS: Record<EntitySearchEntry['kind'], string> = {
+  city: 'City',
+  district: 'District',
+  building: 'Building',
+};
 
 function focusEntity(modelId: string) {
   pingByModelId(modelId);
@@ -21,10 +24,11 @@ function focusEntity(modelId: string) {
 
 const EntitySearch = function EntitySearch({ ref, ..._ }) {
   const [searchString, setSearchString] = useState<string>('');
-  const [selected, setSelected] = useState<any[]>([]);
-  const [entityNames, setEntityNames] = useState<any[]>([]);
+  const [selected, setSelected] = useState<EntitySearchEntry[]>([]);
+  const [result, setResult] = useState<EntitySearchResult>(NO_RESULT);
+  const entityNames = result.entries;
   const [menuOpen, setMenuOpen] = useState(false);
-  const selectRef = useRef<SelectInstance<EntitySearchEntry, true>>(null);
+  const selectRef = useRef<SelectInstance<EntitySearchEntry, true, GroupBase<EntitySearchEntry>>>(null);
 
   useEffect(() => {
     const focusSearch = () => {
@@ -38,21 +42,44 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     };
   }, []);
 
-  const formatEntry = (selectOption: EntitySearchEntry) => {
-    const fqnStr = selectOption?.fqn ?? '';
-
-    if (!searchString) {
-      return fqnStr;
+  const highlightMatches = (text: string) => {
+    const query = searchString.trim();
+    if (!query) {
+      return text;
     }
 
     // Highlight all occurrences of the search string in the suggested options.
     // The search string is matched literally, so regex characters are escaped.
-    const parts = fqnStr.split(new RegExp(`(${escapeRegExp(searchString)})`, 'gi'));
+    const parts = text.split(new RegExp(`(${escapeRegExp(query)})`, 'gi'));
 
     return keyedItems(parts, (part) => part).map(({ item: part, key }) =>
-      part.toLowerCase() === searchString.toLowerCase() ? <strong key={key}>{part}</strong> : part
+      part.toLowerCase() === query.toLowerCase() ? <strong key={key}>{part}</strong> : part
     );
   };
+
+  const formatEntry = (entry: EntitySearchEntry) => (
+    <div>
+      <div style={{ overflowWrap: 'anywhere' }}>{highlightMatches(entry.fqn ?? '')}</div>
+      <small style={{ opacity: 0.7 }}>
+        {KIND_LABELS[entry.kind]}
+        {entry.cityName ? ` in ${entry.cityName}` : ''}
+      </small>
+    </div>
+  );
+
+  // Tell the user when the list is cut off, so missing entities are not mistaken for "not found"
+  const options = useMemo(
+    () =>
+      result.totalMatches > result.entries.length
+        ? [
+            {
+              label: `Showing ${result.entries.length} of ${result.totalMatches} matches – refine your search to narrow them down`,
+              options: result.entries,
+            },
+          ]
+        : result.entries,
+    [result]
+  );
 
   const onChange = (newSelectedOptions: MultiValue<EntitySearchEntry>) => {
     const newlySelectedItems = newSelectedOptions.filter(
@@ -81,7 +108,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   const onInputChange = (newValue: string) => {
     setSearchString(newValue);
-    setEntityNames(isBlank(newValue) ? [] : getPossibleEntityNames(newValue));
+    setResult(searchEntities(newValue));
   };
 
   const optionLookup = useMemo(
@@ -92,8 +119,9 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
   useImperativeHandle(ref, () => ({
     search: ({ query, selectAll }: { query: string; selectAll: boolean }) => {
       setSearchString(query);
-      const names = isBlank(query) ? [] : getPossibleEntityNames(query);
-      setEntityNames(names);
+      const newResult = searchEntities(query);
+      const names = newResult.entries;
+      setResult(newResult);
       setMenuOpen(!selectAll);
       if (selectAll) {
         const newlySelectedItems = names.filter(
@@ -116,7 +144,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     },
     reset: () => {
       setSearchString('');
-      setEntityNames([]);
+      setResult(NO_RESULT);
       setSelected([]);
       setMenuOpen(false);
     },
@@ -131,8 +159,9 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
         isSearchable
         inputValue={searchString}
         value={selected}
-        options={entityNames}
-        // Options are already filtered by getPossibleEntityNames, which also
+        options={options}
+        styles={{ groupHeading: (base) => ({ ...base, textTransform: 'none' }) }}
+        // Options are already filtered by searchEntities, which also
         // matches on the plain name. The default filter would drop those again.
         filterOption={null}
         getOptionLabel={(entity: EntitySearchEntry) => entity.fqn ?? ''}
@@ -168,7 +197,7 @@ function CustomMultiValueLabel(props: MultiValueGenericProps<EntitySearchEntry>)
   return (
     <div {...innerProps} onClick={onClick} onMouseDown={(e) => e.stopPropagation()}>
       <a href="#" style={{ padding: '0px 4px 0px 8px' }}>
-        {data.className ?? data.fqn ?? ''}
+        {data.fqn ?? ''}
       </a>
     </div>
   );
@@ -176,10 +205,6 @@ function CustomMultiValueLabel(props: MultiValueGenericProps<EntitySearchEntry>)
 
 function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function isBlank(testString: string) {
-  return /^\s*$/.test(testString);
 }
 
 export default EntitySearch;
