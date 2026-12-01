@@ -482,7 +482,8 @@ function CanvasWrapper({
           powerPreference: 'high-performance',
           preserveDrawingBuffer: true,
         }}
-        // The canvas itself carries the background too: shown fullscreen, it leaves its wrapper behind.
+        // The canvas takes the background from the variable while it is shown fullscreen, where it leaves its
+        // wrapper behind.
         style={{ background: sceneBackgroundColor, '--scene-background': sceneBackgroundColor } as CSSProperties}
         onContextMenu={onCanvasContextMenu}
         onMouseMove={(e) => {

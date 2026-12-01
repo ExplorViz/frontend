@@ -39,7 +39,14 @@ body {
   user-select: none;
 }
 
-.webgl canvas {
+// Shown fullscreen, the canvas leaves its wrapper and the background of that behind. Otherwise it has to stay
+// transparent: a web view lies behind the canvas and is seen through a hole in the rendered image.
+.webgl canvas:fullscreen {
+  background: var(--scene-background);
+}
+
+// Separate rule: a browser that does not know one of the selectors would drop both.
+.webgl canvas:-webkit-full-screen {
   background: var(--scene-background);
 }
 
