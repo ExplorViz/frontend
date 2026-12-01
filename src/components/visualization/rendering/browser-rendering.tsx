@@ -51,11 +51,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';
 import { ChatbotProvider } from '../../chatbot/chatbot-context';
-import {
-  EntityFilteringController,
-  EntitySearchController,
-  SidebarSelectionOptions,
-} from '../../chatbot/chatbot-context-store';
+import { EntityFilteringController, SidebarSelectionOptions } from '../../chatbot/chatbot-context-store';
 import CollaborationControls from '../../collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
 import ContextMenu from '../../context-menu';
 import { EditingProvider } from '../../editing/editing-context';
@@ -240,7 +236,6 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
   // MARK: Refs
 
   const entityFilteringRef = useRef<EntityFilteringController | null>(null);
-  const entitySearchRef = useRef<EntitySearchController | null>(null);
   const outerDiv = useRef<HTMLDivElement | null>(null);
   const gamepadControls = useRef<GamepadControls | null>(null);
 
@@ -275,7 +270,6 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
         selectedSettingsSidebarTab={selectedSettingsSidebarTab}
         setSelectedSettingsSidebarTab={setSelectedSettingsSidebarTab}
         entityFilteringControllerRef={entityFilteringRef}
-        entitySearchControllerRef={entitySearchRef}
       >
         <ToolbarContext value={{ ...toolbarState, ...toolbarActions }}>
           <SettingsSidebarContext value={{ ...settingsSidebarState, ...settingsSidebarActions }}>
@@ -357,7 +351,7 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
                       content: (
                         <>
                           <h5 className="text-center">Search</h5>
-                          <EntitySearch ref={entitySearchRef} />
+                          <EntitySearch />
                         </>
                       ),
                     },

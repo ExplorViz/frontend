@@ -1,6 +1,7 @@
 import { useFrontendTool } from '@copilotkit/react-core/v2';
 import { ToolCallCard } from 'explorviz-frontend/src/components/chatbot/tool-call-card';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useEntitySearchStore } from 'explorviz-frontend/src/stores/entity-search-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
@@ -162,7 +163,6 @@ export function CopilotTools() {
     selectedSettingsSidebarTab,
     setSelectedSettingsSidebarTab,
     entityFilteringControllerRef,
-    entitySearchControllerRef,
   } = use(ChatbotContext);
 
   const { setIsExpanded, setSelectedChart } = use(BottomBarContext);
@@ -663,7 +663,7 @@ export function CopilotTools() {
   useChatbotTool({
     name: 'entity-search',
     description:
-      'Shows the user the cities, districts, and buildings whose name or fully qualified name matches the query in the search panel, optionally selecting all results. The query is plain text (case-insensitive), a glob with * and ? wildcards that has to match the whole name (e.g. *Service), or a regular expression prefixed with regex: (e.g. regex:^Abstract). The user can scroll through all matches; selecting all selects only the 10 best ones. Returns no data: to look something up yourself, use query-landscape-data.',
+      'Shows the user the cities, districts, and buildings whose name or fully qualified name matches the query in the search panel, optionally selecting all results. The query is plain text (case-insensitive), a glob with * and ? wildcards that has to match the whole name or fully qualified name (e.g. *Service; ** spans several levels of a fully qualified name, e.g. org.**.User), or a regular expression prefixed with regex: (e.g. regex:^Abstract). The query can start with filters: kind:city, kind:district, kind:building, lang:java. The user can scroll through all matches; selecting all selects only the 10 best ones. Returns no data: to look something up yourself, use query-landscape-data.',
     parameters: z.object({
       query: z.string(),
       selectAll: z.boolean().optional(),
@@ -672,12 +672,8 @@ export function CopilotTools() {
     _isRenderAndWait: true,
     handler: async ({ query, selectAll }) => {
       setSelectedToolbarTool(ToolbarTool.EntitySearch, { showSidebar: true });
-      setTimeout(() => {
-        entitySearchControllerRef?.current?.search({
-          query,
-          selectAll,
-        });
-      }, 200);
+      const newlySelected = useEntitySearchStore.getState().search({ query, selectAll });
+      newlySelected.forEach((entry) => pingByModelId(entry.modelId));
     },
     render: ({ status, args }) => (
       <ToolCallCard component={{ name: args.query }} status={status} action={'searchComponents'} />

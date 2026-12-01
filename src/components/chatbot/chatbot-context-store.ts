@@ -31,12 +31,6 @@ export type EntityFilteringController = {
   reset: () => void;
 };
 
-export type EntitySearchController = {
-  search: (params: { query: string; selectAll?: boolean }) => void;
-  selectEntities: (ids: string[]) => void;
-  reset: () => void;
-};
-
 export type SidebarSelectionOptions = {
   showSidebar?: boolean;
 };
@@ -58,7 +52,6 @@ export interface ChatbotContextData {
   selectedSettingsSidebarTab: string | null;
   setSelectedSettingsSidebarTab: (tab: SettingsSidebarTab | null, options?: SidebarSelectionOptions) => void;
   entityFilteringControllerRef: RefObject<EntityFilteringController | null> | null;
-  entitySearchControllerRef: RefObject<EntitySearchController | null> | null;
   providersError: string | null;
   isLoadingProviders: boolean;
   reloadProviders: () => void;
@@ -92,7 +85,6 @@ const defaultContext: ChatbotContextData = {
   selectedSettingsSidebarTab: null,
   setSelectedSettingsSidebarTab: () => {},
   entityFilteringControllerRef: null,
-  entitySearchControllerRef: null,
   providersError: null,
   isLoadingProviders: false,
   reloadProviders: () => {},

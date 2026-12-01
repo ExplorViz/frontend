@@ -7,7 +7,6 @@ import {
   EMPTY_PROVIDER,
   type ChatbotContextData,
   type EntityFilteringController,
-  type EntitySearchController,
   type Model,
   type Provider,
   type SidebarSelectionOptions,
@@ -98,7 +97,6 @@ interface ChatbotProviderProps extends PropsWithChildren {
   selectedSettingsSidebarTab: string | null;
   setSelectedSettingsSidebarTab: (tab: SettingsSidebarTab | null, options?: SidebarSelectionOptions) => void;
   entityFilteringControllerRef: RefObject<EntityFilteringController | null> | null;
-  entitySearchControllerRef: RefObject<EntitySearchController | null> | null;
 }
 
 export function ChatbotProvider({
@@ -113,7 +111,6 @@ export function ChatbotProvider({
   selectedSettingsSidebarTab,
   setSelectedSettingsSidebarTab,
   entityFilteringControllerRef,
-  entitySearchControllerRef,
 }: ChatbotProviderProps) {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<Provider>(EMPTY_PROVIDER);
@@ -293,7 +290,6 @@ export function ChatbotProvider({
     selectedSettingsSidebarTab,
     setSelectedSettingsSidebarTab,
     entityFilteringControllerRef,
-    entitySearchControllerRef,
     providersError,
     isLoadingProviders,
     reloadProviders,

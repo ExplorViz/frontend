@@ -1,23 +1,19 @@
-import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
 import { SearchIcon } from '@primer/octicons-react';
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { FOCUS_ENTITY_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useEntitySearchStore } from 'explorviz-frontend/src/stores/entity-search-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import {
-  createEntitySearch,
-  EMPTY_ENTITY_SEARCH,
-  ENTITY_SEARCH_LIMIT,
-  EntitySearch as EntitySearchSession,
-  EntitySearchEntry,
-  isPatternQuery,
-} from 'explorviz-frontend/src/utils/search-logic';
+import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
+import { createEntitySearch, EntitySearchEntry, highlightEntry } from 'explorviz-frontend/src/utils/search-logic';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import Select, {
   components as selectComponents,
   ControlProps,
   GroupBase,
+  InputActionMeta,
   MultiValue,
   MultiValueGenericProps,
   SelectInstance,
@@ -49,24 +45,40 @@ function focusEntity(modelId: string) {
   useCameraControlsStore.getState().lookAtEntity(modelId);
 }
 
-const EntitySearch = function EntitySearch({ ref, ..._ }) {
-  const [searchString, setSearchString] = useState<string>('');
-  const [selected, setSelected] = useState<EntitySearchEntry[]>([]);
-  const [search, setSearch] = useState<EntitySearchSession>(EMPTY_ENTITY_SEARCH);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const entityNames = useMemo(() => search.getEntries(visibleCount), [search, visibleCount]);
+export default function EntitySearch() {
+  const query = useEntitySearchStore((state) => state.query);
+  const storedSelection = useEntitySearchStore((state) => state.selected);
+  const menuOpen = useEntitySearchStore((state) => state.menuOpen);
+  const { setQuery, setSelected, setMenuOpen } = useEntitySearchStore.getState();
 
-  const startSearch = (query: string) => {
-    const newSearch = createEntitySearch(query);
-    setSearch(newSearch);
-    setVisibleCount(PAGE_SIZE);
-    return newSearch;
-  };
+  const cities = useModelStore((state) => state.cities);
+  const districts = useModelStore((state) => state.districts);
+  const buildings = useModelStore((state) => state.buildings);
+
+  // Searching follows the typing with low priority, so that scanning a large
+  // landscape does not hold up the search field. Depending on the models
+  // reruns the search when the landscape changes.
+  const searchedQuery = useDeferredValue(query);
+  const search = useMemo(
+    () => createEntitySearch(searchedQuery, { cities, districts, buildings }),
+    [searchedQuery, cities, districts, buildings]
+  );
+
+  // Entities that are gone from the landscape can be neither shown nor focused
+  const selected = useMemo(
+    () => storedSelection.filter(({ modelId }) => cities[modelId] ?? districts[modelId] ?? buildings[modelId]),
+    [storedSelection, cities, districts, buildings]
+  );
+
+  // Infinite scrolling: the number of shown results starts over with each query
+  const [shown, setShown] = useState({ query: searchedQuery, count: PAGE_SIZE });
+  const visibleCount = shown.query === searchedQuery ? shown.count : PAGE_SIZE;
+  const results = useMemo(() => search.getEntries(visibleCount), [search, visibleCount]);
 
   const showMoreResults = () => {
-    setVisibleCount((count) => Math.min(count + PAGE_SIZE, search.totalMatches));
+    setShown({ query: searchedQuery, count: Math.min(visibleCount + PAGE_SIZE, search.totalMatches) });
   };
-  const [menuOpen, setMenuOpen] = useState(false);
+
   const selectRef = useRef<SelectInstance<EntitySearchEntry, true, GroupBase<EntitySearchEntry>>>(null);
   const selectContainerRef = useRef<HTMLDivElement>(null);
   const [maxMenuHeight, setMaxMenuHeight] = useState(MIN_MENU_HEIGHT);
@@ -101,25 +113,13 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     };
   }, []);
 
-  const highlightMatches = (text: string) => {
-    const query = searchString.trim();
-    // Glob and regex queries have no literal text to highlight
-    if (!query || isPatternQuery(query)) {
-      return text;
-    }
-
-    // Highlight all occurrences of the search string in the suggested options.
-    // The search string is matched literally, so regex characters are escaped.
-    const parts = text.split(new RegExp(`(${escapeRegExp(query)})`, 'gi'));
-
-    return keyedItems(parts, (part) => part).map(({ item: part, key }) =>
-      part.toLowerCase() === query.toLowerCase() ? <strong key={key}>{part}</strong> : part
-    );
-  };
-
   const formatEntry = (entry: EntitySearchEntry) => (
     <div>
-      <div className="entity-search-option-name">{highlightMatches(entry.fqn ?? '')}</div>
+      <div className="entity-search-option-name">
+        {keyedItems(highlightEntry(entry, search.highlight), (part) => part.text).map(({ item: part, key }) =>
+          part.isMatch ? <strong key={key}>{part.text}</strong> : part.text
+        )}
+      </div>
       <div className="entity-search-option-meta">
         <span className="entity-search-kind">{KIND_LABELS[entry.kind]}</span>
         {entry.cityName && <span className="entity-search-option-city">in {entry.cityName}</span>}
@@ -127,88 +127,56 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     </div>
   );
 
-  // Tell the user that there is more to scroll to, so missing entities are not mistaken for "not found"
-  const options = useMemo(
-    () =>
-      search.totalMatches > entityNames.length
-        ? [
-            {
-              label: `Showing the first ${entityNames.length} of ${search.totalMatches} matches – scroll down for more`,
-              options: entityNames,
-            },
-          ]
-        : entityNames,
-    [search, entityNames]
-  );
+  // A heading tells the user when the list is not everything there is, so
+  // missing entities are not mistaken for "not found"
+  const options = useMemo(() => {
+    let heading: string | null = null;
+    if (search.incomplete) {
+      heading = `The search was stopped, because this expression takes too long. ${search.totalMatches} matches were found until then.`;
+    } else if (search.totalMatches > results.length) {
+      heading = `Showing the first ${results.length} of ${search.totalMatches} matches – scroll down for more`;
+    }
+    return heading === null ? results : [{ label: heading, options: results }];
+  }, [search, results]);
 
-  const onChange = (newSelectedOptions: MultiValue<EntitySearchEntry>) => {
-    const newlySelectedItems = newSelectedOptions.filter(
-      (newItem: EntitySearchEntry) => !selected.some((existingItem) => existingItem.modelId === newItem.modelId)
-    );
+  const noOptionsMessage = () => {
+    if (search.error) {
+      return search.error;
+    }
+    if (search.incomplete) {
+      return 'The search was stopped, because this expression takes too long.';
+    }
+    return query.trim() ? 'No matching entities' : 'Type to search the landscape';
+  };
 
-    newlySelectedItems.forEach((item: EntitySearchEntry) => {
-      focusEntity(item.modelId);
-    });
+  const onChange = (newSelection: MultiValue<EntitySearchEntry>) => {
+    newSelection
+      .filter((newEntry) => !selected.some((entry) => entry.modelId === newEntry.modelId))
+      .forEach((newEntry) => focusEntity(newEntry.modelId));
 
-    setSelected(Array.from(newSelectedOptions));
+    setSelected(Array.from(newSelection));
+  };
+
+  // react-select also reports an empty input when an entity is selected, the
+  // field loses focus or the menu closes. The query is kept in these cases, so
+  // that several results of one search can be selected and looking at the
+  // landscape does not discard the search.
+  const onInputChange = (newValue: string, { action }: InputActionMeta) => {
+    if (action === 'input-change') {
+      setQuery(newValue);
+    }
   };
 
   const highlightAllSelectedEntities = () => {
     setHighlightingByIds(
-      selected.map((selectedEntity) => selectedEntity.modelId),
+      selected.map((entry) => entry.modelId),
       true
     );
   };
 
   const pingAllSelectedEntities = () => {
-    selected.forEach((selectedEntity) => {
-      pingByModelId(selectedEntity.modelId);
-    });
+    selected.forEach((entry) => pingByModelId(entry.modelId));
   };
-
-  const onInputChange = (newValue: string) => {
-    setSearchString(newValue);
-    startSearch(newValue);
-  };
-
-  const optionLookup = useMemo(
-    () => new Map(entityNames.map((entry: EntitySearchEntry) => [entry.modelId, entry])),
-    [entityNames]
-  );
-
-  useImperativeHandle(ref, () => ({
-    search: ({ query, selectAll }: { query: string; selectAll: boolean }) => {
-      setSearchString(query);
-      const newSearch = startSearch(query);
-      // Selecting every match could put thousands of entries into the field
-      const names = newSearch.getEntries(ENTITY_SEARCH_LIMIT);
-      setMenuOpen(!selectAll);
-      if (selectAll) {
-        const newlySelectedItems = names.filter(
-          (newItem) => !selected.some((existingItem: EntitySearchEntry) => existingItem.modelId === newItem.modelId)
-        );
-        newlySelectedItems.forEach((item) => pingByModelId(item.modelId));
-        setSelected(names);
-      }
-    },
-    selectEntities: (ids: string[]) => {
-      const matches =
-        optionLookup.size > 0 ? (ids.map((id) => optionLookup.get(id)).filter(Boolean) as EntitySearchEntry[]) : [];
-      const newlySelectedItems = matches.filter(
-        (item) => !selected.some((existingItem: EntitySearchEntry) => existingItem.modelId === item.modelId)
-      );
-      newlySelectedItems.forEach((item) => pingByModelId(item.modelId));
-      if (matches.length > 0) {
-        setSelected(matches);
-      }
-    },
-    reset: () => {
-      setSearchString('');
-      setSearch(EMPTY_ENTITY_SEARCH);
-      setSelected([]);
-      setMenuOpen(false);
-    },
-  }));
 
   return (
     <div className="entity-search-panel">
@@ -224,10 +192,8 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
           isSearchable
           placeholder="Search cities, districts and buildings…"
           aria-label="Search cities, districts and buildings"
-          noOptionsMessage={({ inputValue }) =>
-            inputValue.trim() ? 'No matching entities' : 'Type to search the landscape'
-          }
-          inputValue={searchString}
+          noOptionsMessage={noOptionsMessage}
+          inputValue={query}
           value={selected}
           options={options}
           // Render the menu at the document root: inside the sidebar it would be
@@ -238,7 +204,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
           minMenuHeight={MIN_MENU_HEIGHT}
           onMenuScrollToBottom={showMoreResults}
           styles={{ menuPortal: (base) => ({ ...base, zIndex: MENU_Z_INDEX }) }}
-          // Options are already filtered by searchEntities, which also
+          // Options are already filtered by the search, which also
           // matches on the plain name. The default filter would drop those again.
           filterOption={null}
           getOptionLabel={(entity: EntitySearchEntry) => entity.fqn ?? ''}
@@ -251,11 +217,12 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
           menuIsOpen={menuOpen}
           components={SELECT_COMPONENTS}
           hideSelectedOptions={false}
+          closeMenuOnSelect={false}
         />
       </div>
       <p className="entity-search-hint">
-        Also supports wildcards (<code>*Service.java</code>), globs (<code>src/**/*.java</code>) and{' '}
-        <code>regex:^Abstract</code>.
+        Also supports wildcards (<code>*Service.java</code>), globs (<code>src/**/*.java</code>),{' '}
+        <code>regex:^Abstract</code> and filters (<code>kind:building</code>, <code>lang:java</code>).
       </p>
       <div className="entity-search-actions">
         <span className="entity-search-selection-count">
@@ -280,7 +247,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
       </div>
     </div>
   );
-};
+}
 
 type EntitySearchGroup = GroupBase<EntitySearchEntry>;
 
@@ -317,9 +284,3 @@ const SELECT_COMPONENTS = {
   DropdownIndicator: null,
   IndicatorSeparator: null,
 };
-
-function escapeRegExp(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export default EntitySearch;
