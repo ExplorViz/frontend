@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
 
   const userTarget = env.USER_SERV_URL || env.VITE_USER_SERV_URL || 'http://localhost:8084';
   const collaborationTarget = env.COLLAB_SERV_URL || env.VITE_COLLAB_SERV_URL || 'http://localhost:2567';
+  const otelHttpTarget = env.OTEL_HTTP_ENDPOINT || 'http://localhost:4318';
 
   return {
     plugins: [
@@ -36,6 +37,10 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           ws: true,
           rewrite: (path) => path.replace(/^\/collaboration/, ''),
+        },
+        '/v1/traces': {
+          target: otelHttpTarget,
+          changeOrigin: true,
         },
         '/api/analysis': {
           target: codeAnalyzerTarget,

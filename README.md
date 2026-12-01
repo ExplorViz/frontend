@@ -38,6 +38,17 @@ continues to use `VITE_ENABLE_SKIP_LOGIN` from `.env`. Authentication uses the
 current browser origin unless a Keycloak URL was explicitly supplied at build
 time. Configure Keycloak's public hostname and redirect URIs for your server.
 
+Set `OTEL_SDK_DISABLED=false` to enable OpenTelemetry tracing, as in the backend
+services. nginx then exports a span per proxied request to `OTEL_ENDPOINT`
+(OTLP/gRPC, default `http://otel-collector:4317`) and continues the incoming
+`traceparent`. The browser traces page loads and `fetch` requests and posts them
+to `/v1/traces`, which nginx forwards to `OTEL_HTTP_ENDPOINT` (OTLP/HTTP, default
+`http://otel-collector:4318`); the collector needs an OTLP/HTTP receiver.
+`OTEL_SERVICE_NAME` (default `frontend-nginx`) names the nginx spans. nginx spans
+always contain the client IP address (`net.sock.peer.addr`), so delete that
+attribute in the collector. In Vite development, set `VITE_OTEL_ENABLED=true`
+and `OTEL_HTTP_ENDPOINT` in `.env`.
+
 For HTTPS, put a TLS reverse proxy in front of nginx, preserve `Host` and
 `X-Forwarded-Proto`, and enable WebSocket upgrades and SSE streaming. The site
 must be served at `/`. Share links use the current browser origin automatically.

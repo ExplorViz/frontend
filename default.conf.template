@@ -56,6 +56,9 @@ server {
     text/javascript
     text/plain;
 
+  # Browser trace export; the entrypoint adds it only when OpenTelemetry is enabled.
+  include /etc/nginx/otel.d/*.conf;
+
   # BEGIN code-analyzer
   location /api/analysis {
     set $upstream_code_analyzer ${CODE_ANALYZER_URL};

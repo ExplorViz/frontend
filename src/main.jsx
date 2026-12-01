@@ -1,10 +1,17 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Application from 'explorviz-frontend/src/pages/application.tsx';
 import 'explorviz-frontend/src/scss/app.scss';
-import 'explorviz-frontend/src/utils/instrumentation/otel-setup.ts';
 import { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { isTelemetryEnabled } from 'explorviz-frontend/src/utils/telemetry/telemetry-config';
+
+// The OpenTelemetry SDK is only downloaded when the deployment enables it.
+if (isTelemetryEnabled()) {
+  import('explorviz-frontend/src/utils/telemetry/start-telemetry')
+    .then(({ startTelemetry }) => startTelemetry())
+    .catch((error) => console.warn('OpenTelemetry could not be started', error));
+}
 
 // Every page is loaded when it is first shown, so that none waits for the code
 // of the others: the list of landscapes not for the 3D visualization, and the

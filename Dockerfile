@@ -1,4 +1,5 @@
-FROM nginx:1.19-alpine
+# The -otel variant ships ngx_otel_module; the entrypoint loads it on demand.
+FROM nginx:1.30.8-alpine-otel
 
 RUN rm /etc/nginx/conf.d/default.conf
 
@@ -20,3 +21,11 @@ ENV CODE_ANALYZER_URL=http://code-analyzer:8078 \
   COPILOT_SERV_URL=http://chatbot-service:4300 \
   COLLAB_SERV_URL=http://collaboration-service:2567 \
   KEYCLOAK_URL=http://keycloak:8080
+
+# OpenTelemetry is off by default, as in the backend services. OTEL_ENDPOINT
+# receives nginx spans (OTLP/gRPC); OTEL_HTTP_ENDPOINT receives browser spans
+# (OTLP/HTTP), which nginx forwards from /v1/traces.
+ENV OTEL_SDK_DISABLED=true \
+  OTEL_ENDPOINT=http://otel-collector:4317 \
+  OTEL_HTTP_ENDPOINT=http://otel-collector:4318 \
+  OTEL_SERVICE_NAME=frontend-nginx
