@@ -123,6 +123,9 @@ interface EntityFilteringStoreState {
   // (layout unchanged); in Remove mode they are removed and their inner
   // districts move up to the parent, compacting the layout.
   hideEmptyDistricts: boolean;
+  // Cities without buildings: in Hide mode they become invisible (layout
+  // unchanged); in Remove mode they are removed, compacting the layout.
+  hideEmptyCities: boolean;
   // Closed districts shrink to the room their label needs. Only takes effect
   // in Remove mode (see `minimizesClosedDistricts`).
   minimizeClosedDistricts: boolean;
@@ -137,6 +140,7 @@ interface EntityFilteringStoreState {
     setMetricRanges: (ranges: Record<string, MetricRange>) => void;
     setMinMethodCount: (value: number) => void;
     setHideEmptyDistricts: (hide: boolean) => void;
+    setHideEmptyCities: (hide: boolean) => void;
     setMinimizeClosedDistricts: (minimize: boolean) => void;
     setBaselineFlatLandscape: (flatLandscape: FlatLandscape) => void;
     setBaselineLanguageStats: (stats: readonly LanguageCount[]) => void;
@@ -159,6 +163,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
   exclusionExpressions: [],
   metricRanges: getDefaultMetricRanges(),
   hideEmptyDistricts: false,
+  hideEmptyCities: false,
   minimizeClosedDistricts: false,
   baselineFlatLandscape: null,
   baselineLanguageStats: [],
@@ -180,6 +185,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         },
       })),
     setHideEmptyDistricts: (hide) => set({ hideEmptyDistricts: hide }),
+    setHideEmptyCities: (hide) => set({ hideEmptyCities: hide }),
     setMinimizeClosedDistricts: (minimize) => set({ minimizeClosedDistricts: minimize }),
     setBaselineFlatLandscape: (flatLandscape) => set({ baselineFlatLandscape: flatLandscape }),
     setBaselineLanguageStats: (stats) => set({ baselineLanguageStats: stats }),
@@ -194,6 +200,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         exclusionExpressions: [],
         metricRanges: getDefaultMetricRanges(),
         hideEmptyDistricts: false,
+        hideEmptyCities: false,
         minimizeClosedDistricts: false,
       });
     },

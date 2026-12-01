@@ -12,6 +12,7 @@ import {
 import {
   filterVisibleBuildingIds,
   filterVisibleDistrictIds,
+  isCityVisible,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
 import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider-store';
 import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
@@ -125,6 +126,7 @@ function CodeCity({ cityId }: { cityId: string }) {
   }, [cityLayout]);
 
   if (!city) return null;
+  if (visibilityContext.hideEmptyCities && !isCityVisible(cityId, visibilityContext, evolutionAnimation)) return null;
 
   return (
     <group position={cityPosition} userData={{ cityName: city.name }}>

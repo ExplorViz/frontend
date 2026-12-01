@@ -41,10 +41,12 @@ const StructureFiltering = function StructureFiltering({
     exclusionExpressions,
     metricRanges,
     hideEmptyDistricts,
+    hideEmptyCities,
     minimizeClosedDistricts,
     baselineFlatLandscape,
     setMetricRange,
     setHideEmptyDistricts,
+    setHideEmptyCities,
     setMinimizeClosedDistricts,
     setMinMethodCount,
     resetFilters,
@@ -55,10 +57,12 @@ const StructureFiltering = function StructureFiltering({
       exclusionExpressions: state.exclusionExpressions,
       metricRanges: state.metricRanges,
       hideEmptyDistricts: state.hideEmptyDistricts,
+      hideEmptyCities: state.hideEmptyCities,
       minimizeClosedDistricts: state.minimizeClosedDistricts,
       baselineFlatLandscape: state.baselineFlatLandscape,
       setMetricRange: state.actions.setMetricRange,
       setHideEmptyDistricts: state.actions.setHideEmptyDistricts,
+      setHideEmptyCities: state.actions.setHideEmptyCities,
       setMinimizeClosedDistricts: state.actions.setMinimizeClosedDistricts,
       setMinMethodCount: state.actions.setMinMethodCount,
       resetFilters: state.actions.resetFilters,
@@ -155,6 +159,22 @@ const StructureFiltering = function StructureFiltering({
 
   return (
     <>
+      <h6 className="mb-3 mt-3">
+        <strong>Cities</strong>
+      </h6>
+      <Form.Check
+        type="checkbox"
+        id="hide-empty-cities"
+        label={`${filterMode === 'Remove' ? 'Remove' : 'Hide'} cities without buildings`}
+        title={
+          filterMode === 'Remove'
+            ? 'Removes cities that contain no buildings, so the layout becomes more compact.'
+            : 'Hides cities that contain no visible buildings. The layout is unchanged.'
+        }
+        checked={hideEmptyCities}
+        onChange={(event) => setHideEmptyCities(event.target.checked)}
+      />
+
       <h6 className="mb-3 mt-3">
         <strong>Districts</strong>
       </h6>

@@ -25,6 +25,7 @@ const context = (overrides: Partial<EntityVisibilityContext> = {}): EntityVisibi
   hiddenModelTypes: new Set(),
   hiddenLanguages: new Set(),
   hideEmptyDistricts: false,
+  hideEmptyCities: false,
   evoConfig: { renderStatic: true, renderDynamic: true, renderOnlyDifferences: false },
   isDiffMode: false,
   ...overrides,

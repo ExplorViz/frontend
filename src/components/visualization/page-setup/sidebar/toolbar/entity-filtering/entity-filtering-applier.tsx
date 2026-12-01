@@ -21,6 +21,7 @@ import { markFilteredFrom } from 'explorviz-frontend/src/utils/city-rendering/fi
 import {
   collapseDistrictsWithoutBuildings,
   pruneFlatLandscapeByRemainingBuildings,
+  removeCitiesWithoutBuildings,
 } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
 import {
   FlatLandscape,
@@ -97,7 +98,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
   const setFilterHiddenBuildingIds = useVisualizationStore((state) => state.actions.setFilterHiddenBuildingIds);
   const commitToSelectedTimestamp = useTimestampStore((state) => state.commitToSelectedTimestamps);
 
-  const { filterMode, inclusionExpressions, exclusionExpressions, metricRanges, hideEmptyDistricts } =
+  const { filterMode, inclusionExpressions, exclusionExpressions, metricRanges, hideEmptyDistricts, hideEmptyCities } =
     useEntityFilteringStore(
       useShallow((state) => ({
         filterMode: state.filterMode,
@@ -105,6 +106,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
         exclusionExpressions: state.exclusionExpressions,
         metricRanges: state.metricRanges,
         hideEmptyDistricts: state.hideEmptyDistricts,
+        hideEmptyCities: state.hideEmptyCities,
       }))
     );
   const setMetricRanges = useEntityFilteringStore((state) => state.actions.setMetricRanges);
@@ -152,11 +154,12 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
       removeModePrunedRenderedRef.current = false;
     };
 
-    // In Hide mode, districts without buildings are hidden by the visibility
-    // checks; in Remove mode they are removed from the landscape here.
+    // In Hide mode, districts and cities without buildings are hidden by the
+    // visibility checks; in Remove mode they are removed from the landscape here.
     const removesDistrictsWithoutBuildings = filterMode === 'Remove' && hideEmptyDistricts;
+    const removesCitiesWithoutBuildings = filterMode === 'Remove' && hideEmptyCities;
 
-    if (!compiledFilter.isActive && !removesDistrictsWithoutBuildings) {
+    if (!compiledFilter.isActive && !removesDistrictsWithoutBuildings && !removesCitiesWithoutBuildings) {
       if (hiddenBuildingIdsByFilterRef.current.size > 0) {
         setFilterHiddenBuildingIds([]);
         hiddenBuildingIdsByFilterRef.current = new Set();
@@ -220,6 +223,9 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
     pruneFlatLandscapeByRemainingBuildings(deepCopyFlatLandscape);
     if (removesDistrictsWithoutBuildings) {
       collapseDistrictsWithoutBuildings(deepCopyFlatLandscape);
+    }
+    if (removesCitiesWithoutBuildings) {
+      removeCitiesWithoutBuildings(deepCopyFlatLandscape);
     }
     markFilteredFrom(deepCopyFlatLandscape, baselineFlatLandscape);
 
@@ -305,6 +311,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
     exclusionExpressions,
     metricRanges,
     hideEmptyDistricts,
+    hideEmptyCities,
   ]);
 
   useEffect(

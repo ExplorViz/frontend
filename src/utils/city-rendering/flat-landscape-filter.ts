@@ -113,3 +113,12 @@ export function collapseDistrictsWithoutBuildings(flatLandscape: FlatLandscape):
     city.allContainedDistrictIds = city.allContainedDistrictIds.filter((id) => districts[id] !== undefined);
   }
 }
+
+/** Removes every city that contains no buildings. Mutates the given landscape. */
+export function removeCitiesWithoutBuildings(flatLandscape: FlatLandscape): void {
+  for (const [cityId, city] of Object.entries(flatLandscape.cities)) {
+    if (city.allContainedBuildingIds.length === 0) {
+      delete flatLandscape.cities[cityId];
+    }
+  }
+}

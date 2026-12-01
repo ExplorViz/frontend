@@ -23,6 +23,7 @@ export type EntityVisibilityContext = {
   hiddenModelTypes: Set<ModelType>;
   hiddenLanguages: Set<Language>;
   hideEmptyDistricts: boolean;
+  hideEmptyCities: boolean;
   evoConfig: EvolutionModeRenderingConfiguration;
   isDiffMode: boolean;
 };
@@ -36,6 +37,11 @@ export type EvolutionAnimationSnapshot = {
 // landscape instead, so they only need to be hidden in Hide mode.
 function shouldHideEmptyDistricts(state: { filterMode: EntityFilterMode; hideEmptyDistricts: boolean }): boolean {
   return state.filterMode === 'Hide' && state.hideEmptyDistricts;
+}
+
+// Like districts, empty cities are removed by the entity filter applier in Remove mode.
+function shouldHideEmptyCities(state: { filterMode: EntityFilterMode; hideEmptyCities: boolean }): boolean {
+  return state.filterMode === 'Hide' && state.hideEmptyCities;
 }
 
 function computeIsDiffMode(): boolean {
@@ -74,6 +80,7 @@ function buildEntityVisibilityContext(
     | 'hiddenModelTypes'
     | 'hiddenLanguages'
     | 'hideEmptyDistricts'
+    | 'hideEmptyCities'
   >,
   evoConfig: EvolutionModeRenderingConfiguration,
   isDiffMode: boolean
@@ -86,6 +93,7 @@ function buildEntityVisibilityContext(
     hiddenModelTypes: visualizationState.hiddenModelTypes,
     hiddenLanguages: visualizationState.hiddenLanguages,
     hideEmptyDistricts: visualizationState.hideEmptyDistricts,
+    hideEmptyCities: visualizationState.hideEmptyCities,
     evoConfig,
     isDiffMode,
   };
@@ -97,6 +105,7 @@ export function getEntityVisibilityContext(): EntityVisibilityContext {
       ...useVisualizationStore.getState(),
       ...getDistricts(),
       hideEmptyDistricts: shouldHideEmptyDistricts(useEntityFilteringStore.getState()),
+      hideEmptyCities: shouldHideEmptyCities(useEntityFilteringStore.getState()),
     },
     useVisibilityServiceStore.getState()._evolutionModeRenderingConfiguration,
     computeIsDiffMode()
@@ -247,8 +256,9 @@ export function isCityVisible(
     return false;
   }
 
+  // A closed district stands in for the buildings it collapses, so they still count.
   return city.allContainedBuildingIds.some((buildingId) =>
-    isBuildingVisible(buildingId, context, undefined, animation)
+    isBuildingVisibleExceptClosedDistrictCollapse(buildingId, context, undefined, animation)
   );
 }
 
@@ -372,6 +382,7 @@ export function useEntityVisibilityContext(): EntityVisibilityContext {
   );
 
   const hideEmptyDistricts = useEntityFilteringStore(shouldHideEmptyDistricts);
+  const hideEmptyCities = useEntityFilteringStore(shouldHideEmptyCities);
   const evoConfig = useVisibilityServiceStore((state) => state._evolutionModeRenderingConfiguration);
 
   const selectedCommits = useCommitTreeStateStore((state) => state._selectedCommits);
@@ -390,6 +401,7 @@ export function useEntityVisibilityContext(): EntityVisibilityContext {
           hiddenModelTypes,
           hiddenLanguages,
           hideEmptyDistricts,
+          hideEmptyCities,
         },
         evoConfig,
         isDiffMode
@@ -402,6 +414,7 @@ export function useEntityVisibilityContext(): EntityVisibilityContext {
       hiddenModelTypes,
       hiddenLanguages,
       hideEmptyDistricts,
+      hideEmptyCities,
       evoConfig,
       isDiffMode,
     ]
