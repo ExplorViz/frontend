@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import { ShareAndroidIcon } from '@primer/octicons-react';
 import { formatMetricValue } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
+import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import {
+  HeatmapAnchor,
   HeatmapGradient,
   HeatmapValueMapping,
   useHeatmapStore,
@@ -16,14 +18,22 @@ import { useShallow } from 'zustand/react/shallow';
 
 const LEGEND_RATIOS = [1, 0.75, 0.5, 0.25, 0];
 
+const ANCHOR_OPTIONS = [
+  { value: HeatmapAnchor.MAX, label: 'max' },
+  { value: HeatmapAnchor.P99, label: 'p99' },
+  { value: HeatmapAnchor.P95, label: 'p95' },
+];
+
 export default function HeatmapLegend() {
   const {
     heatmapShared,
     selectedClassMetric,
     selectedGradient,
     selectedValueMapping,
+    selectedAnchor,
     setGradient,
     setValueMapping,
+    setAnchor,
     setShowLegendValues,
     showLegendValues,
     toggleShared,
@@ -33,8 +43,10 @@ export default function HeatmapLegend() {
       selectedClassMetric: state.getSelectedBuildingMetric(),
       selectedGradient: state.getSelectedGradient(),
       selectedValueMapping: state.getSelectedValueMapping(),
+      selectedAnchor: state.selectedAnchor,
       setGradient: state.setSelectedGradient,
       setValueMapping: state.setSelectedValueMapping,
+      setAnchor: state.setSelectedAnchor,
       setShowLegendValues: state.setShowLegendValues,
       showLegendValues: state.showLegendValues,
       toggleShared: state.toggleShared,
@@ -51,22 +63,23 @@ export default function HeatmapLegend() {
       return LEGEND_RATIOS.map((ratio) => ratio.toFixed(2));
     }
 
-    const min = selectedClassMetric.min;
-    const max = selectedClassMetric.max;
-    const safeMax = Number.isFinite(max) && max > 0 ? max : 0;
+    const { min, max, anchor } = selectedClassMetric;
+    const safeAnchor = Number.isFinite(anchor) && anchor > 0 ? anchor : 0;
 
     return LEGEND_RATIOS.map((ratio) => {
       let value: number;
 
       if (selectedValueMapping === HeatmapValueMapping.LOGARITHMIC) {
-        value = Math.expm1(ratio * Math.log1p(safeMax));
+        value = Math.expm1(ratio * Math.log1p(safeAnchor));
       } else {
-        value = ratio * safeMax;
+        value = ratio * safeAnchor;
       }
 
       // Keep labels consistent with selected metric boundaries in the UI.
       const boundedValue = Math.min(max, Math.max(min, value));
-      return formatMetricValue(selectedClassMetric.name, boundedValue);
+      const label = formatMetricValue(selectedClassMetric.name, boundedValue);
+      // Values above the anchor share the top color.
+      return ratio === 1 && anchor < max ? `≥ ${label}` : label;
     });
   }, [selectedClassMetric, selectedValueMapping]);
 
@@ -121,6 +134,26 @@ export default function HeatmapLegend() {
         <select onChange={(e) => setValueMapping(e.target.value as HeatmapValueMapping)} value={selectedValueMapping}>
           <option value={HeatmapValueMapping.LINEAR}>Linear</option>
           <option value={HeatmapValueMapping.LOGARITHMIC}>Logarithmic</option>
+        </select>
+      </div>
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <div className="d-flex align-items-center">
+          Anchor:
+          <HelpTooltip
+            title="The value that maps to the top of the color range. A quantile like p99 keeps a few outliers from squeezing all other values into the bottom of the range; values above it share the top color."
+            placement="top"
+          />
+        </div>
+        <select
+          aria-label="Heatmap anchor"
+          onChange={(e) => setAnchor(Number(e.target.value) as HeatmapAnchor)}
+          value={selectedAnchor}
+        >
+          {ANCHOR_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
       </div>
 

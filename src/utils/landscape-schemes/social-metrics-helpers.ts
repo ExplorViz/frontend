@@ -80,7 +80,8 @@ export function mergeSocialMetricsIntoFlatLandscape(
         if (!SOCIAL_METRICS.has(name)) {
           continue;
         }
-        metrics[name] = { current: score?.normalized ?? null };
+        // The raw score: scaling it for display is up to the heatmap, as for every other metric.
+        metrics[name] = { current: score?.raw ?? null };
       }
     }
 

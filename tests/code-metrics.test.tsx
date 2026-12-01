@@ -77,8 +77,8 @@ describe.each(CODE_METRICS)('code metric %s', (metric) => {
     useHeatmapStore.getState().setSelectedBuildingMetric(metric as BuildingMetricIds);
 
     const selected = useHeatmapStore.getState().selectedBuildingMetric;
-    expect(selected).toMatchObject({ name: metric, min: 2, max: 8 });
-    expect(getMetricValues(buildings.high, selected)).toEqual({ min: 2, max: 8, current: 8 });
+    expect(selected).toMatchObject({ name: metric, min: 2, max: 8, anchor: 8 });
+    expect(getMetricValues(buildings.high, selected)).toEqual({ min: 2, max: 8, anchor: 8, current: 8 });
     expect(getMetricValues(building, selected).current).toBeNull();
   });
 

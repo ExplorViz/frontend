@@ -1,18 +1,10 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { getMetricBoundsForHeatmap } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { getMetricBoundsForHeatmap, HeatmapMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
 import { create } from 'zustand';
 
-function getMinMaxMetricValues(metricName: BuildingMetricIds): {
-  min: number;
-  max: number;
-} {
+function getMetricBounds(metricName: BuildingMetricIds, anchor: HeatmapAnchor): HeatmapMetricBounds {
   const buildings = Object.values(useModelStore.getState().buildings);
-
-  if (buildings.length === 0) {
-    return { min: 0, max: 0 };
-  }
-
-  return getMetricBoundsForHeatmap(buildings, metricName);
+  return getMetricBoundsForHeatmap(buildings, metricName, anchor);
 }
 
 export enum SelectedBuildingHeatmapMetric {
@@ -98,6 +90,7 @@ const NO_SELECTED_METRIC: BuildingMetric = {
   description: 'No metric selected',
   min: 0,
   max: 0,
+  anchor: 0,
 };
 
 export enum HeatmapGradient {
@@ -113,11 +106,23 @@ export enum HeatmapValueMapping {
   LOGARITHMIC = 'Logarithmic Mapping',
 }
 
+/**
+ * The quantile of the metric values that maps to the top of the color range. Values above it share the top
+ * color, so that a few outliers do not squeeze all other values into the bottom of the range.
+ */
+export enum HeatmapAnchor {
+  P95 = 0.95,
+  P99 = 0.99,
+  MAX = 1,
+}
+
 export type BuildingMetric = {
   name: string;
   description: string;
   min: number;
   max: number;
+  /** The value that maps to the top of the color range, see {@link HeatmapAnchor}. */
+  anchor: number;
 };
 
 interface HeatmapConfigurationState {
@@ -129,6 +134,7 @@ interface HeatmapConfigurationState {
   selectedBuildingMetric: BuildingMetric; //tracked
   selectedGradient: HeatmapGradient;
   selectedValueMapping: HeatmapValueMapping;
+  selectedAnchor: HeatmapAnchor;
   opacityValue: number;
   showLegendValues: boolean;
   toggleShared: () => void;
@@ -139,6 +145,7 @@ interface HeatmapConfigurationState {
   setSelectedGradient: (gradient: HeatmapGradient) => void;
   getSelectedValueMapping: () => HeatmapValueMapping;
   setSelectedValueMapping: (mapping: HeatmapValueMapping) => void;
+  setSelectedAnchor: (anchor: HeatmapAnchor) => void;
   refreshSelectedMetricBounds: () => void;
   toggleLegend: () => void;
   cleanup: () => void;
@@ -153,9 +160,11 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
     description: 'No metric selected',
     min: 0,
     max: 0,
+    anchor: 0,
   },
   selectedGradient: HeatmapGradient.DEFAULT_GRADIENT,
   selectedValueMapping: HeatmapValueMapping.LINEAR,
+  selectedAnchor: HeatmapAnchor.MAX,
   opacityValue: 0.03,
   showLegendValues: true,
 
@@ -203,13 +212,14 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
       case BuildingMetricIds.reviewFriction:
       case BuildingMetricIds.knowledgeStaleness:
       case BuildingMetricIds.abandonedKnowledgeSilo: {
-        const { min, max } = getMinMaxMetricValues(metricName);
+        const { min, max, anchor } = getMetricBounds(metricName, get().selectedAnchor);
         set({
           selectedBuildingMetric: {
             name: metricName,
             description: `${metricName} of building's data model`,
-            min: min,
-            max: max,
+            min,
+            max,
+            anchor,
           },
         });
         break;
@@ -234,6 +244,10 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
   setSelectedValueMapping: (mapping: HeatmapValueMapping) => {
     set({ selectedValueMapping: mapping });
   },
+  setSelectedAnchor: (anchor: HeatmapAnchor) => {
+    set({ selectedAnchor: anchor });
+    get().refreshSelectedMetricBounds();
+  },
   refreshSelectedMetricBounds: () => {
     const metricName = get().selectedBuildingMetric.name;
     if (metricName === BuildingMetricIds.None) {
@@ -256,6 +270,7 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
       legendActive: true,
       heatmapShared: false,
       selectedValueMapping: HeatmapValueMapping.LINEAR,
+      selectedAnchor: HeatmapAnchor.MAX,
     });
   },
 }));

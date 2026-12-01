@@ -34,7 +34,7 @@ export function interpolateColor(c1: RGB, c2: RGB, t: number): RGB {
 export function getMetricValues(
   dataModel: Class | Building,
   classHeatmapMetric: BuildingMetric
-): { min: number; max: number; current: number | null } {
+): { min: number; max: number; anchor: number; current: number | null } {
   const isBuildingModel = (x: Class | Building): x is Building =>
     Object.prototype.hasOwnProperty.call(x, 'parentCityId');
 
@@ -94,6 +94,7 @@ export function getMetricValues(
       return {
         min: classHeatmapMetric.min,
         max: classHeatmapMetric.max,
+        anchor: classHeatmapMetric.anchor,
         current: getMetricValueFromModel(dataModel, classHeatmapMetric.name),
       };
 
@@ -101,6 +102,7 @@ export function getMetricValues(
       return {
         min: 0,
         max: 0,
+        anchor: 0,
         current: null,
       };
   }
@@ -113,7 +115,7 @@ export function getHeatmapColor(
   avgColor: string,
   maxColor: string
 ): string {
-  const { min, max, current } = getMetricValues(dataModel, classHeatmapMetric);
+  const { min, anchor: max, current } = getMetricValues(dataModel, classHeatmapMetric);
   if (current === null) {
     return '#ffffff';
   }

@@ -124,7 +124,8 @@ function stopsFromGradient(gradient: Gradient): { pos: number; color: RGB }[] {
  * between the supplied gradient stops.
  *
  * @param value The current value.
- * @param max The maximum value (values are normalized to value/max).
+ * @param max The value that maps to the top of the gradient (values are normalized to value/max, and
+ *   larger values are clamped to it).
  * @param gradient Optional gradient mapping; defaults to getDefaultGradient().
  * @returns An RGB string like "rgb(255, 0, 0)".
  */

@@ -288,7 +288,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
       return new THREE.Color(
         getSimpleHeatmapColor(
           metricValues.current,
-          metricValues.max,
+          metricValues.anchor,
           getColorGradient(selectedGradient),
           selectedValueMapping ?? HeatmapValueMapping.LINEAR
         )

@@ -172,31 +172,54 @@ export function formatBuildingMetricDisplayName(metric: string, useDiffSuffix: b
   return `${metric} diff`;
 }
 
-export function getMetricBoundsForHeatmap(buildings: Building[], metricKey: string): MetricBounds {
-  if (buildings.length === 0) {
-    return { min: 0, max: 0 };
+export type HeatmapMetricBounds = {
+  min: number;
+  max: number;
+  /** The value the top of the color range stands for: `max`, or a lower quantile that cuts off outliers. */
+  anchor: number;
+};
+
+/**
+ * Bounds of the metric over the buildings that have it. The anchor is the given quantile of the positive
+ * values, since files without any of the measured activity would otherwise pull it down to zero.
+ */
+export function getMetricBoundsForHeatmap(
+  buildings: Building[],
+  metricKey: string,
+  anchorQuantile = 1
+): HeatmapMetricBounds {
+  let min = Infinity;
+  let max = -Infinity;
+  const positiveValues: number[] = [];
+
+  for (const building of buildings) {
+    const value = getBuildingMetricValueForHeatmap(building, metricKey);
+    if (value === null) {
+      continue;
+    }
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+    if (value > 0) {
+      positiveValues.push(value);
+    }
   }
 
-  const bounds = buildings.reduce(
-    (acc, building) => {
-      const value = getBuildingMetricValueForHeatmap(building, metricKey);
-      if (value === null) {
-        return acc;
-      }
-
-      return {
-        min: Math.min(acc.min, value),
-        max: Math.max(acc.max, value),
-      };
-    },
-    { min: Infinity, max: -Infinity }
-  );
-
-  if (!Number.isFinite(bounds.min) || !Number.isFinite(bounds.max)) {
-    return { min: 0, max: 0 };
+  if (!Number.isFinite(min) || !Number.isFinite(max)) {
+    return { min: 0, max: 0, anchor: 0 };
   }
 
-  return bounds;
+  const anchor = anchorQuantile >= 1 ? max : (getQuantile(positiveValues, anchorQuantile) ?? max);
+  return { min, max, anchor };
+}
+
+/** Nearest-rank quantile, or null without values. */
+function getQuantile(values: number[], quantile: number): number | null {
+  if (values.length === 0) {
+    return null;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const rank = Math.ceil(Math.max(0, quantile) * sorted.length);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, rank - 1))];
 }
 
 const cachedEdgesBySource = new WeakMap<number[], { buckets: number; edges: number[] }>();
