@@ -1,6 +1,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Application from 'explorviz-frontend/src/pages/application.tsx';
 import 'explorviz-frontend/src/scss/app.scss';
+import 'explorviz-frontend/src/utils/instrumentation/otel-setup.ts';
 import { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
