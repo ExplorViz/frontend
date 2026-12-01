@@ -67,17 +67,6 @@ function syncLayoutStoreWithFlatLandscape(flatLandscape: FlatLandscape): void {
   layoutState.updateLayouts(prunedLayoutMap, flatLandscape);
 }
 
-function getBuildingCount(flatLandscape: FlatLandscape): number {
-  return Object.keys(flatLandscape.buildings).length;
-}
-
-function shouldRefreshFilterBaseline(currentBaseline: FlatLandscape, candidateFlatLandscape: FlatLandscape): boolean {
-  return (
-    getBuildingCount(currentBaseline) === 0 ||
-    getBuildingCount(candidateFlatLandscape) >= getBuildingCount(currentBaseline)
-  );
-}
-
 /**
  * Shows the filtered landscape at once, before the landscape watcher has laid it out again. That only
  * works for a landscape whose buildings all have a place in the current layout, i.e. one filtered from
@@ -127,7 +116,10 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
 
   const latestLandscapeDataRef = useRef<LandscapeData>(landscapeData);
   const latestFlatLandscapeDataRef = useRef<FlatLandscape>(flatLandscapeData);
-  const ignoreNextLandscapeUpdateRef = useRef<boolean>(false);
+  // The landscape this applier rendered last. Every other landscape that arrives (another commit
+  // selection, a commit comparison, the commit-chart comparison categories, new runtime data) is
+  // what the entity filters apply to from then on.
+  const renderedByApplierRef = useRef<FlatLandscape | null>(null);
   const hiddenBuildingIdsByFilterRef = useRef<Set<string>>(new Set());
   const removeModePrunedRenderedRef = useRef<boolean>(false);
   const initialLandscapeData = useRef<LandscapeData>(landscapeData);
@@ -151,7 +143,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
 
     const restoreBaselineLandscape = () => {
       syncLayoutStoreWithFlatLandscape(baselineFlatLandscape);
-      ignoreNextLandscapeUpdateRef.current = true;
+      renderedByApplierRef.current = baselineFlatLandscape;
       triggerRenderingForGivenLandscapeData(
         baselineFlatLandscape,
         initialLandscapeData.current.dynamicLandscapeData,
@@ -182,7 +174,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
       if (removeModePrunedRenderedRef.current && renderedFlatLandscape !== baselineFlatLandscape) {
         syncModelStoreToFlatLandscape(baselineFlatLandscape);
 
-        ignoreNextLandscapeUpdateRef.current = true;
+        renderedByApplierRef.current = baselineFlatLandscape;
         triggerRenderingForGivenLandscapeData(
           baselineFlatLandscape,
           initialLandscapeData.current.dynamicLandscapeData,
@@ -233,7 +225,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
 
     syncModelStoreToFlatLandscape(deepCopyFlatLandscape);
 
-    ignoreNextLandscapeUpdateRef.current = true;
+    renderedByApplierRef.current = deepCopyFlatLandscape;
     triggerRenderingForGivenLandscapeData(
       deepCopyFlatLandscape,
       initialLandscapeData.current.dynamicLandscapeData,
@@ -250,11 +242,9 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
   };
 
   const refreshFilterBaseline = (nextLandscapeData: LandscapeData, nextFlatLandscapeData: FlatLandscape) => {
-    if (shouldRefreshFilterBaseline(initialFlatLandscapeData.current, nextFlatLandscapeData)) {
-      initialLandscapeData.current = nextLandscapeData;
-      initialFlatLandscapeData.current = nextFlatLandscapeData;
-      updateBaseline(nextFlatLandscapeData);
-    }
+    initialLandscapeData.current = nextLandscapeData;
+    initialFlatLandscapeData.current = nextFlatLandscapeData;
+    updateBaseline(nextFlatLandscapeData);
   };
 
   const resetStateForData = (nextLandscapeData: LandscapeData, nextFlatLandscapeData: FlatLandscape) => {
@@ -265,17 +255,13 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
     latestLandscapeDataRef.current = nextLandscapeData;
     latestFlatLandscapeDataRef.current = nextFlatLandscapeData;
 
-    const baselineRefreshed = shouldRefreshFilterBaseline(initialFlatLandscapeData.current, nextFlatLandscapeData);
+    // The new landscape replaces the baseline even when it has fewer buildings
+    // (e.g. a commit comparison of older commits, or comparison categories
+    // hidden in the commit chart), so the entity filters always apply to what
+    // was rendered last and never restore a landscape that is out of date.
     refreshFilterBaseline(nextLandscapeData, nextFlatLandscapeData);
-
-    // Only re-apply entity filters when the baseline grew (e.g. new commits
-    // selected). External subset updates — such as the commit-chart "Filter
-    // Buildings" comparison categories — must not be overwritten by restoring
-    // the full baseline landscape.
-    if (baselineRefreshed) {
-      removeModePrunedRenderedRef.current = false;
-      applyFilters();
-    }
+    removeModePrunedRenderedRef.current = false;
+    applyFilters();
   };
 
   useEffect(() => {
@@ -284,8 +270,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
   }, []);
 
   useEffect(() => {
-    if (ignoreNextLandscapeUpdateRef.current) {
-      ignoreNextLandscapeUpdateRef.current = false;
+    if (flatLandscapeData === renderedByApplierRef.current) {
       return;
     }
     latestLandscapeDataRef.current = landscapeData;
