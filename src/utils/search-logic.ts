@@ -28,7 +28,8 @@ export default function getPossibleEntityNames(name: string) {
     ) {
       returnValueIncludedModelIds.push(value.id);
       returnValue.push({
-        fqn: value.fqn,
+        // Not every entity has a fully-qualified name, fall back to its plain name
+        fqn: value.fqn ?? value.name,
         modelId: value.id,
         applicationName: isCity(value) ? value.name : useModelStore.getState().getCity(value.parentCityId)?.name,
       });

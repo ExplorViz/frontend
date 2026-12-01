@@ -39,14 +39,15 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
   }, []);
 
   const formatEntry = (selectOption: EntitySearchEntry) => {
-    const fqnStr = selectOption?.fqn;
+    const fqnStr = selectOption?.fqn ?? '';
 
     if (!searchString) {
       return fqnStr;
     }
 
-    // Highlight all occurrences of the search string in the suggested options
-    const parts = fqnStr.split(new RegExp(`(${searchString})`, 'gi'));
+    // Highlight all occurrences of the search string in the suggested options.
+    // The search string is matched literally, so regex characters are escaped.
+    const parts = fqnStr.split(new RegExp(`(${escapeRegExp(searchString)})`, 'gi'));
 
     return keyedItems(parts, (part) => part).map(({ item: part, key }) =>
       part.toLowerCase() === searchString.toLowerCase() ? <strong key={key}>{part}</strong> : part
@@ -55,7 +56,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   const onChange = (newSelectedOptions: MultiValue<EntitySearchEntry>) => {
     const newlySelectedItems = newSelectedOptions.filter(
-      (newItem: EntitySearchEntry) => !selected.some((existingItem) => existingItem.fqn === newItem.fqn)
+      (newItem: EntitySearchEntry) => !selected.some((existingItem) => existingItem.modelId === newItem.modelId)
     );
 
     newlySelectedItems.forEach((item: EntitySearchEntry) => {
@@ -96,7 +97,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
       setMenuOpen(!selectAll);
       if (selectAll) {
         const newlySelectedItems = names.filter(
-          (newItem) => !selected.some((existingItem: EntitySearchEntry) => existingItem.fqn === newItem.fqn)
+          (newItem) => !selected.some((existingItem: EntitySearchEntry) => existingItem.modelId === newItem.modelId)
         );
         newlySelectedItems.forEach((item) => pingByModelId(item.modelId));
         setSelected(names);
@@ -106,7 +107,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
       const matches =
         optionLookup.size > 0 ? (ids.map((id) => optionLookup.get(id)).filter(Boolean) as EntitySearchEntry[]) : [];
       const newlySelectedItems = matches.filter(
-        (item) => !selected.some((existingItem: EntitySearchEntry) => existingItem.fqn === item.fqn)
+        (item) => !selected.some((existingItem: EntitySearchEntry) => existingItem.modelId === item.modelId)
       );
       newlySelectedItems.forEach((item) => pingByModelId(item.modelId));
       if (matches.length > 0) {
@@ -131,7 +132,10 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
         inputValue={searchString}
         value={selected}
         options={entityNames}
-        getOptionLabel={(entity: EntitySearchEntry) => entity.fqn}
+        // Options are already filtered by getPossibleEntityNames, which also
+        // matches on the plain name. The default filter would drop those again.
+        filterOption={null}
+        getOptionLabel={(entity: EntitySearchEntry) => entity.fqn ?? ''}
         getOptionValue={(entity: EntitySearchEntry) => entity.modelId}
         formatOptionLabel={formatEntry}
         onChange={onChange}
@@ -168,6 +172,10 @@ function CustomMultiValueLabel(props: MultiValueGenericProps<EntitySearchEntry>)
       </a>
     </div>
   );
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function isBlank(testString: string) {
