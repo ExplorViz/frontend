@@ -5,6 +5,7 @@ import {
   CommitNode,
   CommitTree,
   CommitXAxisPlacement,
+  FilteredCommitMetrics,
   MetricAggregation,
   NONE_METRIC,
   RepoNameCommitTreeMap,
@@ -816,4 +817,29 @@ export function addCommitToSelection(
   );
 
   return updateRepoCommitSelection(selectedCommits, repoName, selectedCommitsForRepo);
+}
+
+/**
+ * The commit tree with the metrics of its commits replaced by their sums over only the files a filter
+ * keeps. Commits the filtered metrics do not cover lose their metrics, as their totals for the filter
+ * are not known: their files are still being analyzed, or they were accumulated after the request.
+ */
+export function withFilteredCommitMetrics(
+  tree: CommitTree,
+  filteredMetricsByHash: Readonly<Record<string, FilteredCommitMetrics>>
+): CommitTree {
+  return {
+    ...tree,
+    branches: tree.branches.map((branch) => ({
+      ...branch,
+      commits: branch.commits.map((commit) => {
+        const filtered = filteredMetricsByHash[commit.hash];
+        if (!filtered) {
+          const { metrics: _metrics, metricFileCounts: _fileCounts, ...rest } = commit;
+          return rest;
+        }
+        return { ...commit, metrics: filtered.metrics, metricFileCounts: filtered.metricFileCounts ?? {} };
+      }),
+    })),
+  };
 }

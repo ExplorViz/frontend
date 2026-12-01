@@ -3,6 +3,7 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-
 import {
   CommitTree,
   CommitTreeFilterOptions,
+  FilteredCommitMetrics,
   normalizeCommitTree,
 } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
@@ -29,6 +30,12 @@ export type ContributorsResponse = {
   timeRange: { from: number; to: number };
 };
 
+/** Request body selecting the files whose metrics are summed for each commit. */
+export type CommitMetricsFilterRequestBody = {
+  inclusionExpressions: readonly string[];
+  exclusionExpressions: readonly string[];
+};
+
 export type MetricScore = { raw: number; normalized: number };
 
 export type SocialMetricDto = {
@@ -41,6 +48,11 @@ interface EvolutionDataFetchState {
   fetchRepositories: () => Promise<string[]>;
   fetchCommitTreeForRepoName(repoName: string, filters?: CommitTreeFilterOptions): Promise<CommitTree>;
   fetchFlatLandscapeForRepositoriesAndCommits(body: EvolutionStructureBatchRequestBody): Promise<FlatLandscape>;
+  /** Accumulated metrics by commit hash, over only the files the filter keeps. Pending commits are left out. */
+  fetchFilteredCommitMetrics(
+    repoName: string,
+    body: CommitMetricsFilterRequestBody
+  ): Promise<Record<string, FilteredCommitMetrics>>;
   fetchSocialMetrics(
     repoName: string,
     commit: string,
@@ -91,6 +103,14 @@ export const useEvolutionDataFetchServiceStore = create<EvolutionDataFetchState>
     const landscapeToken = get()._getLandscapeToken();
     const url = `${import.meta.env.VITE_LANDSCAPE_SERV_URL}/v3/landscapes/${landscapeToken}/structure/evolution/batch`;
     return await get()._postJsonToService<FlatLandscape>(url, body);
+  },
+
+  fetchFilteredCommitMetrics: async (
+    repoName: string,
+    body: CommitMetricsFilterRequestBody
+  ): Promise<Record<string, FilteredCommitMetrics>> => {
+    const url = `${get()._constructUrl('commit-tree', repoName)}/metrics`;
+    return await get()._postJsonToService<Record<string, FilteredCommitMetrics>>(url, body);
   },
 
   fetchSocialMetrics: async (

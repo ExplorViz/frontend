@@ -148,6 +148,28 @@
   margin-bottom: 0;
 }
 
+.commit-metrics-chart-apply-filters {
+  gap: 0.25rem;
+
+  .commit-metrics-chart-control-label {
+    cursor: pointer;
+  }
+}
+
+// Reads as "Apply FQN Filters" together with the label of the checkbox.
+.commit-metrics-chart-filters-link {
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  vertical-align: baseline;
+}
+
+.commit-metrics-chart-apply-filters-status {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+  white-space: nowrap;
+}
+
 .commit-metrics-chart-control-label {
   font-size: 0.8125rem;
   font-weight: 600;

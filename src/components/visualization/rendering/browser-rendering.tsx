@@ -25,6 +25,7 @@ import TelemetrySearch from 'explorviz-frontend/src/components/visualization/pag
 import ToolSelection from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/tool-selection';
 import {
   defaultToolbarState,
+  OPEN_TOOLBAR_TOOL_EVENT,
   ToolbarActions,
   ToolbarContext,
   ToolbarState,
@@ -129,6 +130,16 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
       showSidebar: options?.showSidebar ?? state.showSidebar,
       selectedTool: tool,
     }));
+
+  // Components outside of the toolbar context, e.g. the commit chart, ask for tools by event.
+  useEffect(() => {
+    const openRequestedTool = (event: Event) => {
+      const tool = (event as CustomEvent<ToolbarTool>).detail;
+      setToolbarState((state) => ({ ...state, showSidebar: true, selectedTool: tool }));
+    };
+    window.addEventListener(OPEN_TOOLBAR_TOOL_EVENT, openRequestedTool);
+    return () => window.removeEventListener(OPEN_TOOLBAR_TOOL_EVENT, openRequestedTool);
+  }, []);
 
   const onToolbarTabChange = (tool: ToolbarTool | null) => {
     if (tool === null) {

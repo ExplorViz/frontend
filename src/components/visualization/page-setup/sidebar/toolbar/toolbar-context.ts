@@ -15,6 +15,16 @@ export enum ToolbarTool {
 /** Dispatched after Cmd/Ctrl+F so Entity Search can focus its input. */
 export const FOCUS_ENTITY_SEARCH_EVENT = 'explorviz:focus-entity-search';
 
+/**
+ * Dispatched to open a tool of the tools sidebar from components outside of the
+ * {@link ToolbarContext}, such as the bottom bar. The tool is the event's detail.
+ */
+export const OPEN_TOOLBAR_TOOL_EVENT = 'explorviz:open-toolbar-tool';
+
+export function requestOpenToolbarTool(tool: ToolbarTool): void {
+  window.dispatchEvent(new CustomEvent<ToolbarTool>(OPEN_TOOLBAR_TOOL_EVENT, { detail: tool }));
+}
+
 export type ToolbarState = {
   showSidebar: boolean;
   selectedTool: ToolbarTool | null;

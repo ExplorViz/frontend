@@ -23,6 +23,9 @@ interface CommitTreeStateState {
   _currentSelectedRepositoryName: string;
   _xAxisPlacement: CommitXAxisPlacement;
   _commitTreeFilters: CommitTreeFilters;
+  /** Whether the commit chart sums metrics only over the files the entity filter keeps. */
+  _applyEntityFiltersToMetrics: boolean;
+  setApplyEntityFiltersToMetrics: (apply: boolean) => void;
   getSelectedCommits: () => Map<string, Commit[]>;
   getSelectedBranchNameForRepo: (repoName: string) => string | undefined;
   getRepoNameToSelectedBranchNameMap: () => Map<string, string>;
@@ -106,6 +109,11 @@ export const useCommitTreeStateStore = create<CommitTreeStateState>((set, get) =
   _currentSelectedRepositoryName: '',
   _xAxisPlacement: 'equidistant',
   _commitTreeFilters: { ...DEFAULT_COMMIT_TREE_FILTERS },
+  _applyEntityFiltersToMetrics: false,
+
+  setApplyEntityFiltersToMetrics: (apply: boolean) => {
+    set({ _applyEntityFiltersToMetrics: apply });
+  },
 
   getSelectedCommits: () => {
     return get()._selectedCommits;

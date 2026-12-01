@@ -69,6 +69,12 @@ export type CommitNode = {
   tags?: string[];
 };
 
+/** Metrics of a commit summed over only the files a filter keeps, shaped like those of a commit node. */
+export type FilteredCommitMetrics = {
+  metrics: Record<string, number>;
+  metricFileCounts?: Record<string, number>;
+};
+
 export type Branch = {
   name: string;
   commits: CommitNode[];

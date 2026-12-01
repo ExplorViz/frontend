@@ -5,7 +5,12 @@ import CommitChartAuthorFilters from 'explorviz-frontend/src/components/visualiz
 import CommitChartFilters from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-chart-filters';
 import CommitChartSearch from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-chart-search';
 import CommitStatisticsWindow from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-statistics-window';
+import {
+  requestOpenToolbarTool,
+  ToolbarTool,
+} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
+import useFilteredCommitMetrics from 'explorviz-frontend/src/hooks/useFilteredCommitMetrics';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
@@ -294,8 +299,18 @@ export default function PlotlyCommitTree() {
   const triggerVizRenderingForSelectedCommits = useRenderingServiceStore(
     (state) => state.triggerRenderingForSelectedCommits
   );
-  const repoNameCommitTreeMap = useEvolutionDataRepositoryStore((state) => state._repoNameCommitTreeMap);
+  const storedRepoNameCommitTreeMap = useEvolutionDataRepositoryStore((state) => state._repoNameCommitTreeMap);
   const selectedRepoName = useCommitTreeStateStore((state) => state._currentSelectedRepositoryName);
+  const applyEntityFilters = useCommitTreeStateStore((state) => state._applyEntityFiltersToMetrics);
+  const setApplyEntityFilters = useCommitTreeStateStore((state) => state.setApplyEntityFiltersToMetrics);
+  // With "Apply FQN Filters", the selected repository's commits carry metrics over only the files the
+  // entity filter keeps. All metric values of the chart are read from this map.
+  const filteredCommitMetrics = useFilteredCommitMetrics(
+    storedRepoNameCommitTreeMap,
+    selectedRepoName,
+    applyEntityFilters
+  );
+  const repoNameCommitTreeMap = filteredCommitMetrics.repoNameCommitTreeMap;
   const selectedCommits = useCommitTreeStateStore((state) => state._selectedCommits);
   const setSelectedCommits = useCommitTreeStateStore((state) => state.setSelectedCommits);
   const repoNameToSelectedBranchNameMap = useCommitTreeStateStore((state) => state._repoNameToSelectedBranchNameMap);
@@ -323,11 +338,17 @@ export default function PlotlyCommitTree() {
   const chartLinkLabel = getCommitChartLinkLabel(selectedCommitsForRepo.length);
   const chartLinkTooltip = getCommitChartLinkTooltip(selectedCommitsForRepo.length);
   const selectedBranch = commitTree?.branches.find((branch) => branch.name === selectedBranchName);
+  // The choice of metrics does not depend on the filter, so a metric that no kept file has stays
+  // selected rather than being swapped for another one.
+  const unfilteredSelectedBranch = storedRepoNameCommitTreeMap
+    .get(selectedRepoName)
+    ?.branches.find((branch) => branch.name === selectedBranchName);
   const disabledMetrics = useDisabledMetrics();
-  const availableMetrics = selectedBranch
-    ? getAvailableMetricNames(selectedBranch).filter((metric) => !disabledMetrics.has(metric))
+  const availableMetrics = unfilteredSelectedBranch
+    ? getAvailableMetricNames(unfilteredSelectedBranch).filter((metric) => !disabledMetrics.has(metric))
     : [];
-  const isAverageAvailable = selectedBranch !== undefined && hasAverageMetric(selectedBranch, selectedMetric);
+  const isAverageAvailable =
+    unfilteredSelectedBranch !== undefined && hasAverageMetric(unfilteredSelectedBranch, selectedMetric);
   const aggregation = isAverageAvailable ? selectedAggregation : 'sum';
   const hasActiveFilters = hasActiveCommitTreeFilters(appliedCommitTreeFilters, appliedMetricChangeThreshold);
   const hasAuthorOptions = useMemo(() => getCommitAuthorOptionsFromCommitTree(commitTree).length > 0, [commitTree]);
@@ -935,6 +956,36 @@ export default function PlotlyCommitTree() {
             <option value="average">Average</option>
           </select>
         </label>
+        <span className="commit-metrics-chart-control commit-metrics-chart-apply-filters">
+          <input
+            id="commit-chart-apply-entity-filters"
+            type="checkbox"
+            className="form-check-input m-0"
+            checked={applyEntityFilters}
+            onChange={(event) => setApplyEntityFilters(event.target.checked)}
+            title="Sum the metrics only over the files that the inclusion and exclusion patterns of the entity filter keep"
+          />
+          <label htmlFor="commit-chart-apply-entity-filters" className="commit-metrics-chart-control-label">
+            Apply
+          </label>
+          <Button
+            variant="link"
+            size="sm"
+            className="commit-metrics-chart-filters-link"
+            onClick={() => requestOpenToolbarTool(ToolbarTool.Filter)}
+            title="Open the entity filter to edit the FQN inclusions and exclusions"
+          >
+            FQN Filters
+          </Button>
+          {applyEntityFilters && (
+            <span
+              className={`commit-metrics-chart-apply-filters-status${filteredCommitMetrics.error ? ' text-danger' : ''}`}
+              role="status"
+            >
+              {getApplyFiltersStatus(filteredCommitMetrics)}
+            </span>
+          )}
+        </span>
         <label className="commit-metrics-chart-control">
           <span className="commit-metrics-chart-control-label">X-axis</span>
           <select
@@ -1288,6 +1339,16 @@ function markSelectedCommits(
 /** Plotly renders hover text as HTML, so user-provided values must be escaped. */
 function escapeHoverHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function getApplyFiltersStatus(state: { isFiltering: boolean; isLoading: boolean; error: string | null }): string {
+  if (state.error) {
+    return 'Filtered metrics unavailable';
+  }
+  if (!state.isFiltering) {
+    return 'No inclusions or exclusions set';
+  }
+  return state.isLoading ? 'Loading…' : '';
 }
 
 function buildHoverText(chartCommits: CommitNode[], metricName: string, aggregation: MetricAggregation): string[] {
