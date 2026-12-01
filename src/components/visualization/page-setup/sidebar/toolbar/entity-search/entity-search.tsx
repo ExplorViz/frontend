@@ -1,15 +1,35 @@
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { FOCUS_ENTITY_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { EntitySearchEntry, EntitySearchResult, searchEntities } from 'explorviz-frontend/src/utils/search-logic';
+import {
+  createEntitySearch,
+  EMPTY_ENTITY_SEARCH,
+  ENTITY_SEARCH_LIMIT,
+  EntitySearch as EntitySearchSession,
+  EntitySearchEntry,
+  isPatternQuery,
+} from 'explorviz-frontend/src/utils/search-logic';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import Button from 'react-bootstrap/Button';
 import Select, { GroupBase, MultiValue, MultiValueGenericProps, SelectInstance } from 'react-select';
 
-const NO_RESULT: EntitySearchResult = { entries: [], totalMatches: 0 };
+/**
+ * Number of results added per step of the infinite scrolling. It has to exceed
+ * what fits into the menu, since more results are loaded on scrolling to its end.
+ */
+const PAGE_SIZE = 50;
+
+const MIN_MENU_HEIGHT = 140;
+// Space kept free between the end of the menu and the bottom of the window,
+// including the menu's own margins
+const MENU_BOTTOM_GAP = 24;
+
+// Above the sidebar (10000002) and the timeline (up to 10000005) that the menu
+// may extend over, below the popovers (10000010).
+const MENU_Z_INDEX = 10000006;
 
 const KIND_LABELS: Record<EntitySearchEntry['kind'], string> = {
   city: 'City',
@@ -25,10 +45,42 @@ function focusEntity(modelId: string) {
 const EntitySearch = function EntitySearch({ ref, ..._ }) {
   const [searchString, setSearchString] = useState<string>('');
   const [selected, setSelected] = useState<EntitySearchEntry[]>([]);
-  const [result, setResult] = useState<EntitySearchResult>(NO_RESULT);
-  const entityNames = result.entries;
+  const [search, setSearch] = useState<EntitySearchSession>(EMPTY_ENTITY_SEARCH);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const entityNames = useMemo(() => search.getEntries(visibleCount), [search, visibleCount]);
+
+  const startSearch = (query: string) => {
+    const newSearch = createEntitySearch(query);
+    setSearch(newSearch);
+    setVisibleCount(PAGE_SIZE);
+    return newSearch;
+  };
+
+  const showMoreResults = () => {
+    setVisibleCount((count) => Math.min(count + PAGE_SIZE, search.totalMatches));
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const selectRef = useRef<SelectInstance<EntitySearchEntry, true, GroupBase<EntitySearchEntry>>>(null);
+  const selectContainerRef = useRef<HTMLDivElement>(null);
+  const [maxMenuHeight, setMaxMenuHeight] = useState(MIN_MENU_HEIGHT);
+
+  // Let the menu use the space between the search field and the bottom of the
+  // window. react-select only fits the menu to the window when it opens, not
+  // when results are added afterwards, so the height is determined here.
+  // Measured after every render, since the field grows with each selected entity.
+  const updateMaxMenuHeight = () => {
+    const container = selectContainerRef.current;
+    if (!container) {
+      return;
+    }
+    const spaceBelow = window.innerHeight - container.getBoundingClientRect().bottom - MENU_BOTTOM_GAP;
+    setMaxMenuHeight(Math.max(MIN_MENU_HEIGHT, Math.floor(spaceBelow)));
+  };
+  useLayoutEffect(updateMaxMenuHeight);
+  useEffect(() => {
+    window.addEventListener('resize', updateMaxMenuHeight);
+    return () => window.removeEventListener('resize', updateMaxMenuHeight);
+  }, []);
 
   useEffect(() => {
     const focusSearch = () => {
@@ -44,7 +96,8 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   const highlightMatches = (text: string) => {
     const query = searchString.trim();
-    if (!query) {
+    // Glob and regex queries have no literal text to highlight
+    if (!query || isPatternQuery(query)) {
       return text;
     }
 
@@ -67,18 +120,18 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     </div>
   );
 
-  // Tell the user when the list is cut off, so missing entities are not mistaken for "not found"
+  // Tell the user that there is more to scroll to, so missing entities are not mistaken for "not found"
   const options = useMemo(
     () =>
-      result.totalMatches > result.entries.length
+      search.totalMatches > entityNames.length
         ? [
             {
-              label: `Showing ${result.entries.length} of ${result.totalMatches} matches – refine your search to narrow them down`,
-              options: result.entries,
+              label: `Showing the first ${entityNames.length} of ${search.totalMatches} matches – scroll down for more`,
+              options: entityNames,
             },
           ]
-        : result.entries,
-    [result]
+        : entityNames,
+    [search, entityNames]
   );
 
   const onChange = (newSelectedOptions: MultiValue<EntitySearchEntry>) => {
@@ -108,7 +161,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   const onInputChange = (newValue: string) => {
     setSearchString(newValue);
-    setResult(searchEntities(newValue));
+    startSearch(newValue);
   };
 
   const optionLookup = useMemo(
@@ -119,9 +172,9 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
   useImperativeHandle(ref, () => ({
     search: ({ query, selectAll }: { query: string; selectAll: boolean }) => {
       setSearchString(query);
-      const newResult = searchEntities(query);
-      const names = newResult.entries;
-      setResult(newResult);
+      const newSearch = startSearch(query);
+      // Selecting every match could put thousands of entries into the field
+      const names = newSearch.getEntries(ENTITY_SEARCH_LIMIT);
       setMenuOpen(!selectAll);
       if (selectAll) {
         const newlySelectedItems = names.filter(
@@ -144,7 +197,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
     },
     reset: () => {
       setSearchString('');
-      setResult(NO_RESULT);
+      setSearch(EMPTY_ENTITY_SEARCH);
       setSelected([]);
       setMenuOpen(false);
     },
@@ -152,29 +205,45 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   return (
     <>
-      <Select
-        ref={selectRef}
-        autoFocus
-        isMulti
-        isSearchable
-        inputValue={searchString}
-        value={selected}
-        options={options}
-        styles={{ groupHeading: (base) => ({ ...base, textTransform: 'none' }) }}
-        // Options are already filtered by searchEntities, which also
-        // matches on the plain name. The default filter would drop those again.
-        filterOption={null}
-        getOptionLabel={(entity: EntitySearchEntry) => entity.fqn ?? ''}
-        getOptionValue={(entity: EntitySearchEntry) => entity.modelId}
-        formatOptionLabel={formatEntry}
-        onChange={onChange}
-        onInputChange={onInputChange}
-        onMenuOpen={() => setMenuOpen(true)}
-        onMenuClose={() => setMenuOpen(false)}
-        menuIsOpen={menuOpen}
-        components={{ MultiValueLabel: CustomMultiValueLabel }}
-        hideSelectedOptions={false}
-      />
+      <div ref={selectContainerRef}>
+        <Select
+          ref={selectRef}
+          autoFocus
+          isMulti
+          isSearchable
+          inputValue={searchString}
+          value={selected}
+          options={options}
+          // Render the menu at the document root: inside the sidebar it would be
+          // clipped at the edge of the scrolling sidebar panel.
+          menuPortalTarget={document.body}
+          menuPosition="fixed"
+          maxMenuHeight={maxMenuHeight}
+          minMenuHeight={MIN_MENU_HEIGHT}
+          onMenuScrollToBottom={showMoreResults}
+          styles={{
+            groupHeading: (base) => ({ ...base, textTransform: 'none' }),
+            menuPortal: (base) => ({ ...base, zIndex: MENU_Z_INDEX }),
+          }}
+          // Options are already filtered by searchEntities, which also
+          // matches on the plain name. The default filter would drop those again.
+          filterOption={null}
+          getOptionLabel={(entity: EntitySearchEntry) => entity.fqn ?? ''}
+          getOptionValue={(entity: EntitySearchEntry) => entity.modelId}
+          formatOptionLabel={formatEntry}
+          onChange={onChange}
+          onInputChange={onInputChange}
+          onMenuOpen={() => setMenuOpen(true)}
+          onMenuClose={() => setMenuOpen(false)}
+          menuIsOpen={menuOpen}
+          components={{ MultiValueLabel: CustomMultiValueLabel }}
+          hideSelectedOptions={false}
+        />
+      </div>
+      <small className="d-block mt-1 text-muted">
+        Also supports wildcards (<code>*Service.java</code>), globs (<code>src/**/*.java</code>) and{' '}
+        <code>regex:^Abstract</code>.
+      </small>
       <div className="mt-3 col text-center">
         <Button variant="outline-secondary" onClick={highlightAllSelectedEntities}>
           Hightlight All

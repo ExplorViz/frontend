@@ -663,7 +663,7 @@ export function CopilotTools() {
   useChatbotTool({
     name: 'entity-search',
     description:
-      'Shows the user the cities, districts, and buildings whose fully qualified name matches the query in the search panel, optionally selecting all results. Returns no data: to look something up yourself, use query-landscape-data.',
+      'Shows the user the cities, districts, and buildings whose name or fully qualified name matches the query in the search panel, optionally selecting all results. The query is plain text (case-insensitive), a glob with * and ? wildcards that has to match the whole name (e.g. *Service), or a regular expression prefixed with regex: (e.g. regex:^Abstract). The user can scroll through all matches; selecting all selects only the 10 best ones. Returns no data: to look something up yourself, use query-landscape-data.',
     parameters: z.object({
       query: z.string(),
       selectAll: z.boolean().optional(),
