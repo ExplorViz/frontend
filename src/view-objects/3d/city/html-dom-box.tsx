@@ -8,6 +8,8 @@ import * as THREE from 'three';
 const HTML_PIXELS_PER_UNIT = 40;
 /** Gap between the top edge of a box and its label in CSS pixels. */
 const LABEL_GAP = 12;
+/** Gap between the front-most box of a layer and a label in CSS pixels. */
+const LABEL_FRONT_GAP = 2;
 const MAX_LABEL_LENGTH = 300;
 
 const noRaycast = () => null;
@@ -17,6 +19,7 @@ export default function HtmlDomBox({
   color,
   levelDistance,
   stackDistance,
+  stackDepth,
   pixelScale,
   visible,
   setClickedNode,
@@ -27,6 +30,8 @@ export default function HtmlDomBox({
   levelDistance: number;
   /** Distance between overlapping boxes of the same level in world units. */
   stackDistance: number;
+  /** Distance between the rearmost and the front-most box of a level in world units. */
+  stackDepth: number;
   pixelScale: number;
   visible: boolean;
   setClickedNode: (node: Element | null) => void;
@@ -36,6 +41,9 @@ export default function HtmlDomBox({
   // Overlapping boxes of the same level are slightly moved to the front to avoid flickering (z-fighting)
   const z = levelZ + box.stackIndex * stackDistance;
   const depth = isSelected ? pixelScale + levelDistance / 2 : pixelScale;
+  // The label lies above its box, where other boxes of the level may be. It is put in front of all of them,
+  // as it would otherwise be cut by those further in front and flicker on those at the same distance.
+  const labelZ = Math.max(z + depth / 2, levelZ + stackDepth + pixelScale / 2) + LABEL_FRONT_GAP * pixelScale;
 
   // The text (HTML) of a node is shown while it is selected or hovered
   const [isHovered, setIsHovered] = useState(false);
@@ -125,7 +133,7 @@ export default function HtmlDomBox({
             position={[
               box.position[0],
               box.position[1] + box.size[1] / 2 + (LABEL_GAP + labelHeight / 2) * pixelScale,
-              z + depth / 2,
+              labelZ,
             ]}
           >
             <div

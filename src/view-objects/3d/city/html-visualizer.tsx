@@ -401,6 +401,7 @@ export default function HtmlVisualizer({
             visible={isBoxVisible(box)}
             levelDistance={levelDistance}
             stackDistance={stackDistance}
+            stackDepth={maxStackIndex * stackDistance}
             pixelScale={pixelScale}
             box={box}
             color={useHashedColors ? hashElementToColor(box.htmlNode) : COLORS_GRAD[box.level % COLORS_GRAD.length]}
