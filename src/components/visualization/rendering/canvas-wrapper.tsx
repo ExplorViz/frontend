@@ -288,7 +288,10 @@ function CanvasWrapper({
   }, [layoutMap, allApplications, getHAPPosition, getLevel, hapSystemManager]);
 
   const cameraControlsRef = useRef<CameraControls>(null!);
-  const immersiveCameraLocked = useImmersiveViewStore((state) => state.cameraLocked);
+  // Rotate-in-place controls for exactly as long as a building is inspected.
+  // Derived from the store rather than set once the camera has arrived, so
+  // leaving mid-flight cannot leave the controls locked.
+  const immersiveCameraLocked = useImmersiveViewStore((state) => state.activeMeshId !== null);
 
   // Initialize camera controls store
   useCameraControls(cameraControlsRef);

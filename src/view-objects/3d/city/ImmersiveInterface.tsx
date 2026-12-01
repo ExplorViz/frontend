@@ -1,9 +1,10 @@
 import { Text } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getImmersiveContentRadius } from 'explorviz-frontend/src/utils/city-rendering/immersive-target-position';
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 // This component defines the interface for the immersive view mode.
@@ -17,7 +18,7 @@ const ITEM_GAP_ARC_LENGTH = 0.04;
 const RING_ELEVATION_DEG = 12;
 
 export default function ImmersiveInterface() {
-  const { activeMeshId, targetPosition, activeMetadata, fileDetailedData } = useImmersiveViewStore();
+  const { activeMeshId, targetPosition, activeMetadata, fileDetailedData, detailsLoading } = useImmersiveViewStore();
 
   const sphereRadius = useUserSettingsStore((state) => state.visualizationSettings.sphereRadius.value) || 0.7;
   const contentRadius = getImmersiveContentRadius(sphereRadius);
@@ -155,6 +156,13 @@ export default function ImmersiveInterface() {
         <meshStandardMaterial color="#888" roughness={0.2} metalness={0.8} />
       </mesh>
 
+      {/* --- LOADING (until the file details arrive) --- */}
+      {detailsLoading && (
+        <SphereItem azimuth={0} elevation={-8} radius={contentRadius}>
+          <LoadingSpinner />
+        </SphereItem>
+      )}
+
       {/* --- VARIABLES --- */}
       {currentVars.map((v: any) => (
         <SphereItem key={v.key} azimuth={v.calculatedAzimuth} elevation={0} radius={contentRadius}>
@@ -193,6 +201,24 @@ export default function ImmersiveInterface() {
 }
 
 // Helper components (the boxes etc.)
+
+function LoadingSpinner() {
+  const arcRef = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    if (arcRef.current) arcRef.current.rotation.z -= delta * 4;
+  });
+  return (
+    <group>
+      <mesh ref={arcRef} renderOrder={2}>
+        <torusGeometry args={[0.07, 0.008, 12, 48, Math.PI * 1.5]} />
+        <meshBasicMaterial color="#555" />
+      </mesh>
+      <Text position={[0, -0.14, 0]} fontSize={0.05} color="#333" anchorX="center" anchorY="middle" renderOrder={2}>
+        Loading details…
+      </Text>
+    </group>
+  );
+}
 
 function VariableBox({ data }: { data: { name: string; type: string } }) {
   const [widthScale, setWidthScale] = useState(0.25);

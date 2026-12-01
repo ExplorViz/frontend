@@ -610,22 +610,25 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
       building.originOfData === TypeOfAnalysis.Static ||
       building.originOfData === TypeOfAnalysis.StaticAndRuntime
     ) {
+      // Enter right away and fill in the file details once they arrive, so
+      // the camera does not wait for the request.
+      enterImmersive(buildingId, targetPos, buildFallbackImmersiveInfo(building), undefined, true);
       requestFileDetailedData(buildingId, getSourceReferenceCommitHash(_selectedCommits, currentSelectedRepo))
         .then((data) => {
-          enterImmersive(buildingId, targetPos, undefined, data);
+          useImmersiveViewStore.getState().resolveFileDetailedData(buildingId, data);
           // Also update popup if it exists
           if (existingPopup) {
             updatePopup({ ...existingPopup, fileDetailedData: data });
           }
         })
         .catch((err) => {
+          useImmersiveViewStore.getState().resolveFileDetailedData(buildingId, null);
           console.error('Failed to fetch detailed file data for immersive view:', err);
           useToastHandlerStore
             .getState()
             .showErrorToastMessage(
               err instanceof Error ? err.message : 'Could not load file details for immersive view.'
             );
-          enterImmersive(buildingId, targetPos, buildFallbackImmersiveInfo(building));
         });
     } else {
       enterImmersive(buildingId, targetPos);

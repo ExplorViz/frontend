@@ -44,8 +44,8 @@ interface ImmersiveViewState {
   targetPosition: THREE.Vector3 | null;
   activeMetadata: ImmersiveInfo | null;
   fileDetailedData: FileDetailedDto | null;
-  /** True after the enter animation; keeps CameraControls props in immersive mode across re-renders. */
-  cameraLocked: boolean;
+  /** True while the file details of the inspected building are still being requested. */
+  detailsLoading: boolean;
   /**
    * Building whose label should follow immersive height (stays set during
    * restore after exit so the label can animate down with the building).
@@ -54,9 +54,20 @@ interface ImmersiveViewState {
   /** Target height for that label (grown while inside, normal height while restoring). */
   immersiveBuildingHeight: number | null;
 
-  enterImmersive: (id: string, target: THREE.Vector3, info?: ImmersiveInfo, detailedData?: FileDetailedDto) => void;
+  enterImmersive: (
+    id: string,
+    target: THREE.Vector3,
+    info?: ImmersiveInfo,
+    detailedData?: FileDetailedDto,
+    detailsLoading?: boolean
+  ) => void;
   exitImmersive: () => void;
-  setCameraLocked: (locked: boolean) => void;
+  /**
+   * Ends loading for file details requested after entering: fills them in, or
+   * keeps what is shown when the request failed (`null`). Ignored if that
+   * building is no longer inspected.
+   */
+  resolveFileDetailedData: (id: string, detailedData: FileDetailedDto | null) => void;
   setImmersiveBuildingHeight: (buildingId: string | null, height: number | null) => void;
 }
 
@@ -65,17 +76,17 @@ export const useImmersiveViewStore = create<ImmersiveViewState>((set) => ({
   targetPosition: null,
   activeMetadata: null,
   fileDetailedData: null,
-  cameraLocked: false,
+  detailsLoading: false,
   immersiveLabelBuildingId: null,
   immersiveBuildingHeight: null,
 
-  enterImmersive: (id, target, info, detailedData) =>
+  enterImmersive: (id, target, info, detailedData, detailsLoading = false) =>
     set({
       activeMeshId: id,
       targetPosition: target,
       activeMetadata: info || null,
       fileDetailedData: detailedData || null,
-      cameraLocked: false,
+      detailsLoading,
       // Keep prior label follow until grow sets the new height; avoid clearing
       // mid-restore if re-entering quickly.
       immersiveLabelBuildingId: id,
@@ -87,12 +98,17 @@ export const useImmersiveViewStore = create<ImmersiveViewState>((set) => ({
       targetPosition: null,
       activeMetadata: null,
       fileDetailedData: null,
-      cameraLocked: false,
+      detailsLoading: false,
       // Do not clear immersiveLabelBuildingId / immersiveBuildingHeight —
       // the building restore animation drives the label back down.
     }),
 
-  setCameraLocked: (locked) => set({ cameraLocked: locked }),
+  resolveFileDetailedData: (id, detailedData) =>
+    set((state) =>
+      state.activeMeshId === id
+        ? { fileDetailedData: detailedData ?? state.fileDetailedData, detailsLoading: false }
+        : state
+    ),
   setImmersiveBuildingHeight: (buildingId, height) =>
     set({
       immersiveLabelBuildingId: buildingId,
