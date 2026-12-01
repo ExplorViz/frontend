@@ -3,6 +3,7 @@
 
 import { ThreeEvent } from '@react-three/fiber';
 import useCancelablePromises from 'explorviz-frontend/src/hooks/useCancelablePromises';
+import { contextMenuPressDrift } from 'explorviz-frontend/src/utils/context-menu-gesture';
 import { cancelablePromise } from 'explorviz-frontend/src/utils/helpers/promise-helpers';
 
 export const delay = (n: number) => new Promise((resolve) => setTimeout(resolve, n));
@@ -14,8 +15,8 @@ export type ClickPreventionOptions = {
    */
   clickDelayMs?: number;
   /**
-   * Wait this long before running the right click handler, while tracking
-   * pointer drift from the right click event position.
+   * For context menu events that do not come from a mouse press (touch, keyboard): wait this long before running
+   * the right click handler, while tracking pointer drift from the event position.
    */
   rightClickDelayMs?: number;
   /** Maximum allowed pointer movement (pixels), same scale as R3F `delta`. */
@@ -64,6 +65,25 @@ export function maxPointerDriftDuringDelay(nativeEvent: MouseEvent | PointerEven
     },
     getMaxDistance: () => Math.sqrt(maxMoveSq),
   };
+}
+
+/**
+ * Resolves to whether a `contextmenu` event was a click rather than a camera drag. For mouse presses this waits for
+ * the button release, since macOS and Linux fire `contextmenu` on press, before any drag has happened.
+ */
+export function isContextMenuClick(
+  nativeEvent: MouseEvent,
+  { rightClickDelayMs, allowedDelta }: { rightClickDelayMs: number; allowedDelta: number }
+): Promise<boolean> {
+  const pressDrift = contextMenuPressDrift();
+  if (pressDrift) {
+    return pressDrift.then((drift) => drift < allowedDelta);
+  }
+  const { cleanup, getMaxDistance } = maxPointerDriftDuringDelay(nativeEvent);
+  return delay(rightClickDelayMs).then(() => {
+    cleanup();
+    return getMaxDistance() < allowedDelta;
+  });
 }
 
 const useClickPreventionOnDoubleClick = (
@@ -128,17 +148,14 @@ const useClickPreventionOnDoubleClick = (
     e.stopPropagation();
     api.clearPendingPromises();
 
-    const { cleanup: cleanupMoveListeners, getMaxDistance } = maxPointerDriftDuringDelay(e.nativeEvent);
-
-    const waitForRightClick = cancelablePromise(delay(rightClickDelayMs));
+    const waitForRightClick = cancelablePromise(isContextMenuClick(e.nativeEvent, { rightClickDelayMs, allowedDelta }));
     api.appendPendingPromise(waitForRightClick);
 
     return waitForRightClick.promise
-      .then(() => {
-        cleanupMoveListeners();
+      .then((isClick) => {
         api.removePendingPromise(waitForRightClick);
 
-        if (getMaxDistance() >= allowedDelta) {
+        if (!isClick) {
           return;
         }
 
@@ -151,7 +168,6 @@ const useClickPreventionOnDoubleClick = (
         }
       })
       .catch((errorInfo) => {
-        cleanupMoveListeners();
         api.removePendingPromise(waitForRightClick);
         if (!errorInfo.isCanceled) {
           throw errorInfo.error;

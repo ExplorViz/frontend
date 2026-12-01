@@ -8,7 +8,7 @@ import useLandscapeDataWatcher from 'explorviz-frontend/src/hooks/landscape-data
 import { useMinimizedDistrictIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
 import {
   CLICK_PREVENTION_DEFAULTS,
-  maxPointerDriftDuringDelay,
+  isContextMenuClick,
 } from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
 import { INITIAL_CAMERA_POSITION, useCameraControls } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
@@ -435,19 +435,15 @@ function CanvasWrapper({
   const minimapEnabled = useUserSettingsStore((state) => state.visualizationSettings.isMinimapEnabled.value);
 
   const { rightClickDelayMs, allowedDelta } = CLICK_PREVENTION_DEFAULTS;
-  const emptyContextMenuTimeoutRef = useRef<number | null>(null);
-  const emptyContextMenuDriftCleanupRef = useRef<(() => void) | null>(null);
+  // Only the latest pending empty-space context menu may open.
+  const emptyContextMenuRequestRef = useRef(0);
 
-  const clearPendingEmptyContextMenu = useCallback(() => {
-    if (emptyContextMenuTimeoutRef.current !== null) {
-      clearTimeout(emptyContextMenuTimeoutRef.current);
-      emptyContextMenuTimeoutRef.current = null;
-    }
-    emptyContextMenuDriftCleanupRef.current?.();
-    emptyContextMenuDriftCleanupRef.current = null;
-  }, []);
-
-  useEffect(() => () => clearPendingEmptyContextMenu(), [clearPendingEmptyContextMenu]);
+  useEffect(
+    () => () => {
+      emptyContextMenuRequestRef.current += 1;
+    },
+    []
+  );
 
   const onCanvasContextMenu = useCallback(
     (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -456,23 +452,17 @@ function CanvasWrapper({
         return;
       }
 
-      clearPendingEmptyContextMenu();
       e.preventDefault();
+      const request = ++emptyContextMenuRequestRef.current;
+      const nativeEvent = e.nativeEvent;
 
-      const { cleanup, getMaxDistance } = maxPointerDriftDuringDelay(e.nativeEvent);
-      emptyContextMenuDriftCleanupRef.current = cleanup;
-
-      emptyContextMenuTimeoutRef.current = window.setTimeout(() => {
-        emptyContextMenuTimeoutRef.current = null;
-        cleanup();
-        emptyContextMenuDriftCleanupRef.current = null;
-        if (getMaxDistance() >= allowedDelta) {
-          return;
+      void isContextMenuClick(nativeEvent, { rightClickDelayMs, allowedDelta }).then((isClick) => {
+        if (isClick && request === emptyContextMenuRequestRef.current) {
+          emitContextMenuFromWorld(hit, nativeEvent);
         }
-        emitContextMenuFromWorld(hit, e.nativeEvent);
-      }, rightClickDelayMs);
+      });
     },
-    [allowedDelta, clearPendingEmptyContextMenu, rightClickDelayMs]
+    [allowedDelta, rightClickDelayMs]
   );
 
   return (

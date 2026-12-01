@@ -14,6 +14,10 @@ function pointer(delta = 0) {
     nativeEvent: new MouseEvent('click', { clientX: 10, clientY: 20 }),
   } as unknown as ThreeEvent<MouseEvent>;
 }
+const mouse = (type: string, x: number, y: number, buttons = 0) =>
+  window.dispatchEvent(
+    Object.assign(new MouseEvent(type, { clientX: x, clientY: y, button: 2, buttons }), { pointerType: 'mouse' })
+  );
 const move = (x: number, y: number) => window.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y }));
 beforeEach(() => vi.useFakeTimers());
 
@@ -129,5 +133,46 @@ describe('3D pointer gesture arbitration', () => {
     tracker.cleanup();
     move(100, 100);
     expect(tracker.getMaxDistance()).toBe(5);
+  });
+
+  it('opens a context menu fired on press (macOS) only after a release without drag', async () => {
+    const { result, rightClick } = setup();
+    mouse('pointerdown', 10, 20, 2);
+    act(() => {
+      void result.current[2](pointer());
+    });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(rightClick).not.toHaveBeenCalled();
+    mouse('pointerup', 12, 21);
+    await act(() => vi.runAllTimersAsync());
+    expect(rightClick).toHaveBeenCalledOnce();
+  });
+
+  it('does not open a context menu fired on press (macOS) when a drag starts after a pause', async () => {
+    const { result, rightClick } = setup();
+    mouse('pointerdown', 10, 20, 2);
+    act(() => {
+      void result.current[2](pointer());
+    });
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    mouse('pointermove', 80, 20, 2);
+    mouse('pointerup', 80, 20);
+    await act(() => vi.runAllTimersAsync());
+    expect(rightClick).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [10, true],
+    [80, false],
+  ])('judges a context menu fired on release (Windows) by the press drift (release at x=%s)', async (x, opens) => {
+    const { result, rightClick } = setup();
+    mouse('pointerdown', 10, 20, 2);
+    mouse('pointermove', x, 20, 2);
+    mouse('pointerup', x, 20);
+    act(() => {
+      void result.current[2](pointer());
+    });
+    await act(() => vi.runAllTimersAsync());
+    expect(rightClick).toHaveBeenCalledTimes(opens ? 1 : 0);
   });
 });
