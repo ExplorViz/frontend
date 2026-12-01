@@ -104,7 +104,9 @@ export const useVisualizationStore = create<VisualizationStoreState>((set, get) 
           prevState.hoveredEntityId && validEntityIds.has(prevState.hoveredEntityId) ? prevState.hoveredEntityId : null,
         closedDistrictIds: new Set([...prevState.closedDistrictIds].filter((id) => validEntityIds.has(id))),
         hiddenDistrictIds: new Set([...prevState.hiddenDistrictIds].filter((id) => validEntityIds.has(id))),
-        hiddenBuildingIds: new Set([...prevState.hiddenBuildingIds].filter((id) => validEntityIds.has(id))),
+        // hiddenBuildingIds is left alone: the entity filter applier owns it and derives it from its
+        // baseline landscape. When switching from Remove to Hide mode, this runs while the model store
+        // still holds the pruned landscape and would drop exactly the buildings the filter hides.
       }));
     },
     // Buildings
