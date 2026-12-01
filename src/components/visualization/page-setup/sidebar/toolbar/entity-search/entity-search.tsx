@@ -1,4 +1,5 @@
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
+import { SearchIcon } from '@primer/octicons-react';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { FOCUS_ENTITY_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
@@ -13,8 +14,14 @@ import {
   isPatternQuery,
 } from 'explorviz-frontend/src/utils/search-logic';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
-import Button from 'react-bootstrap/Button';
-import Select, { GroupBase, MultiValue, MultiValueGenericProps, SelectInstance } from 'react-select';
+import Select, {
+  components as selectComponents,
+  ControlProps,
+  GroupBase,
+  MultiValue,
+  MultiValueGenericProps,
+  SelectInstance,
+} from 'react-select';
 
 /**
  * Number of results added per step of the infinite scrolling. It has to exceed
@@ -112,11 +119,11 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
 
   const formatEntry = (entry: EntitySearchEntry) => (
     <div>
-      <div style={{ overflowWrap: 'anywhere' }}>{highlightMatches(entry.fqn ?? '')}</div>
-      <small style={{ opacity: 0.7 }}>
-        {KIND_LABELS[entry.kind]}
-        {entry.cityName ? ` in ${entry.cityName}` : ''}
-      </small>
+      <div className="entity-search-option-name">{highlightMatches(entry.fqn ?? '')}</div>
+      <div className="entity-search-option-meta">
+        <span className="entity-search-kind">{KIND_LABELS[entry.kind]}</span>
+        {entry.cityName && <span className="entity-search-option-city">in {entry.cityName}</span>}
+      </div>
     </div>
   );
 
@@ -204,13 +211,22 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
   }));
 
   return (
-    <>
+    <div className="entity-search-panel">
       <div ref={selectContainerRef}>
         <Select
           ref={selectRef}
+          // All looks come from _entity_search.scss
+          unstyled
+          className="entity-search"
+          classNamePrefix="entity-search"
           autoFocus
           isMulti
           isSearchable
+          placeholder="Search cities, districts and buildings…"
+          aria-label="Search cities, districts and buildings"
+          noOptionsMessage={({ inputValue }) =>
+            inputValue.trim() ? 'No matching entities' : 'Type to search the landscape'
+          }
           inputValue={searchString}
           value={selected}
           options={options}
@@ -221,10 +237,7 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
           maxMenuHeight={maxMenuHeight}
           minMenuHeight={MIN_MENU_HEIGHT}
           onMenuScrollToBottom={showMoreResults}
-          styles={{
-            groupHeading: (base) => ({ ...base, textTransform: 'none' }),
-            menuPortal: (base) => ({ ...base, zIndex: MENU_Z_INDEX }),
-          }}
+          styles={{ menuPortal: (base) => ({ ...base, zIndex: MENU_Z_INDEX }) }}
           // Options are already filtered by searchEntities, which also
           // matches on the plain name. The default filter would drop those again.
           filterOption={null}
@@ -236,41 +249,74 @@ const EntitySearch = function EntitySearch({ ref, ..._ }) {
           onMenuOpen={() => setMenuOpen(true)}
           onMenuClose={() => setMenuOpen(false)}
           menuIsOpen={menuOpen}
-          components={{ MultiValueLabel: CustomMultiValueLabel }}
+          components={SELECT_COMPONENTS}
           hideSelectedOptions={false}
         />
       </div>
-      <small className="d-block mt-1 text-muted">
+      <p className="entity-search-hint">
         Also supports wildcards (<code>*Service.java</code>), globs (<code>src/**/*.java</code>) and{' '}
         <code>regex:^Abstract</code>.
-      </small>
-      <div className="mt-3 col text-center">
-        <Button variant="outline-secondary" onClick={highlightAllSelectedEntities}>
-          Hightlight All
-        </Button>
-        <Button className="mx-2" variant="outline-secondary" onClick={pingAllSelectedEntities}>
-          Ping All
-        </Button>
+      </p>
+      <div className="entity-search-actions">
+        <span className="entity-search-selection-count">
+          {selected.length === 0 ? 'Nothing selected' : `${selected.length} selected`}
+        </span>
+        <button
+          type="button"
+          className="setting-action"
+          disabled={selected.length === 0}
+          onClick={highlightAllSelectedEntities}
+        >
+          Highlight all
+        </button>
+        <button
+          type="button"
+          className="setting-action"
+          disabled={selected.length === 0}
+          onClick={pingAllSelectedEntities}
+        >
+          Ping all
+        </button>
       </div>
-    </>
+    </div>
   );
 };
 
-// Show selected options as clickable links
-function CustomMultiValueLabel(props: MultiValueGenericProps<EntitySearchEntry>) {
-  const { data, innerProps } = props;
-  const onClick = () => {
-    focusEntity(data.modelId);
-  };
+type EntitySearchGroup = GroupBase<EntitySearchEntry>;
 
+// The search field is led by a magnifying glass instead of ending in a dropdown arrow
+function SearchControl({ children, ...props }: ControlProps<EntitySearchEntry, true, EntitySearchGroup>) {
   return (
-    <div {...innerProps} onClick={onClick} onMouseDown={(e) => e.stopPropagation()}>
-      <a href="#" style={{ padding: '0px 4px 0px 8px' }}>
-        {data.fqn ?? ''}
-      </a>
-    </div>
+    <selectComponents.Control {...props}>
+      <SearchIcon className="entity-search-icon" size={14} />
+      {children}
+    </selectComponents.Control>
   );
 }
+
+// Selected entities are shown by their short name and focus their entity on click
+function SelectedEntityLabel(props: MultiValueGenericProps<EntitySearchEntry, true, EntitySearchGroup>) {
+  const { data } = props;
+
+  return (
+    <button
+      type="button"
+      className="entity-search-chip"
+      title={data.fqn}
+      onClick={() => focusEntity(data.modelId)}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      {data.name ?? data.fqn ?? ''}
+    </button>
+  );
+}
+
+const SELECT_COMPONENTS = {
+  Control: SearchControl,
+  MultiValueLabel: SelectedEntityLabel,
+  DropdownIndicator: null,
+  IndicatorSeparator: null,
+};
 
 function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
