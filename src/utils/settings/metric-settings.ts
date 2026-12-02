@@ -52,10 +52,6 @@ const METRICS_ENABLED_BY_DEFAULT: ReadonlySet<ToggleableMetric> = new Set([
   'sloc',
   'unmaintainabilityIndex',
   'commitCount',
-  'spanCount',
-  'traceCount',
-  'logCount',
-  'metricCount',
   'fileCount',
 ]);
 
