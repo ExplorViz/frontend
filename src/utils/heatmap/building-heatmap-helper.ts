@@ -91,6 +91,22 @@ export function getMetricValues(
     case SelectedBuildingHeatmapMetric.knowledgeStaleness:
     case BuildingMetricIds.abandonedKnowledgeSilo:
     case SelectedBuildingHeatmapMetric.abandonedKnowledgeSilo:
+    case BuildingMetricIds.spanCount:
+    case SelectedBuildingHeatmapMetric.spanCount:
+    case BuildingMetricIds.traceCount:
+    case SelectedBuildingHeatmapMetric.traceCount:
+    case BuildingMetricIds.logCount:
+    case SelectedBuildingHeatmapMetric.logCount:
+    case BuildingMetricIds.metricCount:
+    case SelectedBuildingHeatmapMetric.metricCount:
+    case BuildingMetricIds.errorSpanCount:
+    case SelectedBuildingHeatmapMetric.errorSpanCount:
+    case BuildingMetricIds.errorLogCount:
+    case SelectedBuildingHeatmapMetric.errorLogCount:
+    case BuildingMetricIds.averageSpanDuration:
+    case SelectedBuildingHeatmapMetric.averageSpanDuration:
+    case BuildingMetricIds.metricDataPointCount:
+    case SelectedBuildingHeatmapMetric.metricDataPointCount:
       return {
         min: classHeatmapMetric.min,
         max: classHeatmapMetric.max,

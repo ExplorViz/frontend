@@ -406,6 +406,14 @@ export enum BuildingMetrics {
   reviewFriction = 'reviewFriction',
   knowledgeStaleness = 'knowledgeStaleness',
   abandonedKnowledgeSilo = 'abandonedKnowledgeSilo',
+  spanCount = 'spanCount',
+  traceCount = 'traceCount',
+  logCount = 'logCount',
+  metricCount = 'metricCount',
+  errorSpanCount = 'errorSpanCount',
+  errorLogCount = 'errorLogCount',
+  averageSpanDuration = 'averageSpanDuration',
+  metricDataPointCount = 'metricDataPointCount',
 }
 
 export const BUILDING_METRIC_NAMES = Object.values(BuildingMetrics);
@@ -440,6 +448,14 @@ export enum SelectedBuildingMetric {
   reviewFriction = 'reviewFriction',
   knowledgeStaleness = 'knowledgeStaleness',
   abandonedKnowledgeSilo = 'abandonedKnowledgeSilo',
+  spanCount = 'spanCount',
+  traceCount = 'traceCount',
+  logCount = 'logCount',
+  metricCount = 'metricCount',
+  errorSpanCount = 'errorSpanCount',
+  errorLogCount = 'errorLogCount',
+  averageSpanDuration = 'averageSpanDuration',
+  metricDataPointCount = 'metricDataPointCount',
 }
 
 export const SELECTED_BUILDING_METRIC_OPTIONS: SelectedBuildingMetric[] = [
@@ -466,6 +482,14 @@ export const SELECTED_BUILDING_METRIC_OPTIONS: SelectedBuildingMetric[] = [
   SelectedBuildingMetric.reviewFriction,
   SelectedBuildingMetric.knowledgeStaleness,
   SelectedBuildingMetric.abandonedKnowledgeSilo,
+  SelectedBuildingMetric.spanCount,
+  SelectedBuildingMetric.traceCount,
+  SelectedBuildingMetric.logCount,
+  SelectedBuildingMetric.metricCount,
+  SelectedBuildingMetric.errorSpanCount,
+  SelectedBuildingMetric.errorLogCount,
+  SelectedBuildingMetric.averageSpanDuration,
+  SelectedBuildingMetric.metricDataPointCount,
 ];
 
 export function sortBuildingMetricNames(names: Iterable<string>): string[] {

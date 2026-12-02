@@ -8,6 +8,7 @@ import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-e
 import { useModelStore } from '../stores/repos/model-repository';
 import { findFirstEntityWithOpenedParent } from './city-rendering/communication-layouter';
 import AggregatedCommunication from './landscape-schemes/dynamic/aggregated-communication';
+import { EntityMetricsSummary, isEntityMetricsSummary } from './landscape-schemes/telemetry/entity-metrics';
 import { CommSpans, isCommSpans, isSpan, Span } from './landscape-schemes/telemetry/traces';
 
 /** Base URL for landscape API. Uses the browser origin when unset (Vite dev proxy in development). */
@@ -70,8 +71,9 @@ export function millisecondsToNanoseconds(millis: bigint): bigint {
 export async function requestData(startTime: bigint, endTime: bigint) {
   const structureDataPromise = requestStructureData();
   const dynamicDataPromise = requestDynamicData(startTime, endTime);
+  const entityMetricsPromise = requestEntityMetrics(startTime, endTime);
 
-  const landscapeData = Promise.allSettled([structureDataPromise, dynamicDataPromise]);
+  const landscapeData = Promise.allSettled([structureDataPromise, dynamicDataPromise, entityMetricsPromise]);
 
   return landscapeData;
 }
@@ -137,6 +139,37 @@ export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint) {
       })
       .catch((e) => reject(e));
   });
+}
+
+/**
+ * Fetches the telemetry metrics (e.g. the number of spans and logs) of the entities for the given time interval.
+ * @param fromTimestamp Start of the interval (inclusive), in nanoseconds since Unix epoch.
+ * @param toTimestamp End of the interval (exclusive), in nanoseconds since Unix epoch.
+ */
+export async function requestEntityMetrics(fromTimestamp: bigint, toTimestamp: bigint): Promise<EntityMetricsSummary> {
+  const landscapeToken = useLandscapeTokenStore.getState().token?.value;
+
+  if (!landscapeToken) {
+    throw new Error('No landscape token selected');
+  }
+
+  const response = await fetch(
+    `${telemetryService}/v3/landscapes/${landscapeToken}/entity-metrics?from=${fromTimestamp}&to=${toTimestamp}`,
+    {
+      headers: {
+        Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+      },
+    }
+  );
+  if (!response.ok) {
+    throw new Error(await getResponseErrorMessage(response));
+  }
+
+  const entityMetrics: unknown = await response.json();
+  if (!isEntityMetricsSummary(entityMetrics)) {
+    throw new Error(`JSON fails type guard ${isEntityMetricsSummary.name}`);
+  }
+  return entityMetrics;
 }
 
 export function deleteTraceData(): Promise<void> {

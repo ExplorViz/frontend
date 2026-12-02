@@ -31,6 +31,14 @@ const METRIC_DESCRIPTIONS: Record<ToggleableMetric, string> = {
   reviewFriction: 'Social metric: review friction.',
   knowledgeStaleness: 'Social metric: time since the last commit.',
   abandonedKnowledgeSilo: 'Social metric: knowledge silos that have been abandoned.',
+  spanCount: 'Telemetry metric: number of spans that start in the loaded time range.',
+  traceCount: 'Telemetry metric: number of traces with a span that starts in the loaded time range.',
+  logCount: 'Telemetry metric: number of log records in the loaded time range.',
+  metricCount: 'Telemetry metric: number of runtime metrics with data points in the loaded time range.',
+  errorSpanCount: 'Telemetry metric: number of spans with an error status.',
+  errorLogCount: 'Telemetry metric: number of log records with severity ERROR or higher.',
+  averageSpanDuration: 'Telemetry metric: average duration of the spans in milliseconds.',
+  metricDataPointCount: 'Telemetry metric: number of data points of runtime metrics.',
   fileCount: 'Number of files of a commit, only available in the commit chart.',
 };
 
@@ -44,6 +52,10 @@ const METRICS_ENABLED_BY_DEFAULT: ReadonlySet<ToggleableMetric> = new Set([
   'sloc',
   'unmaintainabilityIndex',
   'commitCount',
+  'spanCount',
+  'traceCount',
+  'logCount',
+  'metricCount',
   'fileCount',
 ]);
 

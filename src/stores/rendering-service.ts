@@ -14,6 +14,7 @@ import { combineDynamicLandscapeData } from 'explorviz-frontend/src/utils/landsc
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { haveSameTelemetryMetrics } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { StructureLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
@@ -351,10 +352,14 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
   ) => {
     let requiresRerendering = false;
     const latestFlatLandscapeIds = getAllIdsOfFlatLandscape(newFlatLandscapeData);
+    const previousFlatLandscapeData = get()._landscapeData?.flatLandscapeData;
 
     if (
       get()._landscapeData === null ||
       !areArraysEqual(latestFlatLandscapeIds, get().previousFlatLandscapeIds) ||
+      // Telemetry metrics can change without the communication, e.g. with new logs.
+      (previousFlatLandscapeData !== undefined &&
+        !haveSameTelemetryMetrics(newFlatLandscapeData, previousFlatLandscapeData)) ||
       !areArraysEqual(
         newDynamicLandscapeData,
         get()._getCombineDynamicLandscapeData(get().currentRuntimeLandscapeData)

@@ -31,6 +31,14 @@ export enum SelectedBuildingHeatmapMetric {
   reviewFriction = 'reviewFriction',
   knowledgeStaleness = 'knowledgeStaleness',
   abandonedKnowledgeSilo = 'abandonedKnowledgeSilo',
+  spanCount = 'spanCount',
+  traceCount = 'traceCount',
+  logCount = 'logCount',
+  metricCount = 'metricCount',
+  errorSpanCount = 'errorSpanCount',
+  errorLogCount = 'errorLogCount',
+  averageSpanDuration = 'averageSpanDuration',
+  metricDataPointCount = 'metricDataPointCount',
 }
 
 export enum BuildingMetricIds {
@@ -57,6 +65,14 @@ export enum BuildingMetricIds {
   reviewFriction = 'reviewFriction',
   knowledgeStaleness = 'knowledgeStaleness',
   abandonedKnowledgeSilo = 'abandonedKnowledgeSilo',
+  spanCount = 'spanCount',
+  traceCount = 'traceCount',
+  logCount = 'logCount',
+  metricCount = 'metricCount',
+  errorSpanCount = 'errorSpanCount',
+  errorLogCount = 'errorLogCount',
+  averageSpanDuration = 'averageSpanDuration',
+  metricDataPointCount = 'metricDataPointCount',
 }
 
 export const ORDERED_BUILDING_METRIC_IDS: BuildingMetricIds[] = [
@@ -83,6 +99,14 @@ export const ORDERED_BUILDING_METRIC_IDS: BuildingMetricIds[] = [
   BuildingMetricIds.reviewFriction,
   BuildingMetricIds.knowledgeStaleness,
   BuildingMetricIds.abandonedKnowledgeSilo,
+  BuildingMetricIds.spanCount,
+  BuildingMetricIds.traceCount,
+  BuildingMetricIds.logCount,
+  BuildingMetricIds.metricCount,
+  BuildingMetricIds.errorSpanCount,
+  BuildingMetricIds.errorLogCount,
+  BuildingMetricIds.averageSpanDuration,
+  BuildingMetricIds.metricDataPointCount,
 ];
 
 const NO_SELECTED_METRIC: BuildingMetric = {
@@ -211,7 +235,15 @@ export const useHeatmapStore = create<HeatmapConfigurationState>((set, get) => (
       case BuildingMetricIds.issueActivity:
       case BuildingMetricIds.reviewFriction:
       case BuildingMetricIds.knowledgeStaleness:
-      case BuildingMetricIds.abandonedKnowledgeSilo: {
+      case BuildingMetricIds.abandonedKnowledgeSilo:
+      case BuildingMetricIds.spanCount:
+      case BuildingMetricIds.traceCount:
+      case BuildingMetricIds.logCount:
+      case BuildingMetricIds.metricCount:
+      case BuildingMetricIds.errorSpanCount:
+      case BuildingMetricIds.errorLogCount:
+      case BuildingMetricIds.averageSpanDuration:
+      case BuildingMetricIds.metricDataPointCount: {
         const { min, max, anchor } = getMetricBounds(metricName, get().selectedAnchor);
         set({
           selectedBuildingMetric: {

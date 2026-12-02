@@ -1,6 +1,7 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { MetricValue } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { SOCIAL_METRICS } from 'explorviz-frontend/src/utils/landscape-schemes/social-metrics-helpers';
+import { FRACTIONAL_TELEMETRY_METRICS } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { FRACTIONAL_CODE_METRICS } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 
 export const NULL_METRIC_DISPLAY = '—';
@@ -71,7 +72,7 @@ export function getMetricPreviousNumericValue(value: MetricValue | number | stri
 }
 
 function hasFractionalValues(name: string): boolean {
-  return SOCIAL_METRICS.has(name) || FRACTIONAL_CODE_METRICS.has(name);
+  return SOCIAL_METRICS.has(name) || FRACTIONAL_CODE_METRICS.has(name) || FRACTIONAL_TELEMETRY_METRICS.has(name);
 }
 
 export function formatMetricValue(name: string, value: number | null | undefined): string {

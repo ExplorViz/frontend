@@ -23,11 +23,27 @@ const ENABLED_BY_DEFAULT = [
   'cyclomaticComplexity',
   'fileCount',
   'lineCount',
+  'logCount',
+  'metricCount',
   'size',
   'sloc',
+  'spanCount',
+  'traceCount',
   'unmaintainabilityIndex',
 ];
-const IN_ORDER = ['size', 'lineCount', 'sloc', 'cloc', 'cyclomaticComplexity', 'unmaintainabilityIndex', 'commitCount'];
+const IN_ORDER = [
+  'size',
+  'lineCount',
+  'sloc',
+  'cloc',
+  'cyclomaticComplexity',
+  'unmaintainabilityIndex',
+  'commitCount',
+  'spanCount',
+  'traceCount',
+  'logCount',
+  'metricCount',
+];
 
 const settings = () => useUserSettingsStore.getState();
 const optionsOf = (element: HTMLElement) =>

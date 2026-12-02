@@ -79,6 +79,10 @@ A version of an analyzed repository's code. A Landscape's runtime data belongs t
 A person's mark on a Commit or Timestamp as interesting, with an optional note. Stars are the person's own state, kept in their browser per Landscape and never shared with a Room. A starred Timestamp stays starred when the bucket size changes: it is shown on the Timestamp whose Time Window contains it.
 _Avoid_: Bookmark, Favorite, Pin
 
+**Telemetry Metric**:
+A number derived from the telemetry of a Building within the loaded Time Window, such as its number of spans, traces, logs or runtime metrics. A Building without telemetry in that Time Window counts zero.
+_Avoid_: Runtime metric (that is a metric the analyzed software itself reports, e.g. its memory usage)
+
 ### City metaphor
 
 **City**:

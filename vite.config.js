@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
         },
         // Traces, metrics and logs; all other landscape paths belong to the landscape service.
-        '^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|\\?[^/]+|$)':
+        '^/v3/landscapes/[^/]+/(?:communication|entity-metrics|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|\\?[^/]+|$)':
           {
             target: telemetryTarget,
             changeOrigin: true,

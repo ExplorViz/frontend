@@ -93,7 +93,7 @@ server {
   # BEGIN telemetry-service
 
   # Traces, metrics and logs. All other landscape paths belong to the landscape-service.
-  location ~ ^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|$) {
+  location ~ ^/v3/landscapes/[^/]+/(?:communication|entity-metrics|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|$) {
     set $upstream_telemetry ${TELEMETRY_SERV_URL};
     proxy_pass $upstream_telemetry;
   }

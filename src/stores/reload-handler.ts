@@ -8,6 +8,7 @@ import {
   StructureLandscapeData,
   TypeOfAnalysis,
 } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { mergeTelemetryMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { create } from 'zustand';
 import { useTimestampPollingStore } from './timestamp-polling';
@@ -67,7 +68,10 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
     }
 
     try {
-      const [structureDataPromise, dynamicDataPromise] = await requestData(start, timestampTo ?? end);
+      const [structureDataPromise, dynamicDataPromise, entityMetricsPromise] = await requestData(
+        start,
+        timestampTo ?? end
+      );
 
       if (structureDataPromise.status !== 'fulfilled') {
         throw Error('No structure data available.', {
@@ -75,7 +79,14 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
         });
       }
 
-      const flat: FlatLandscape = structureDataPromise.value;
+      // The landscape is shown without telemetry metrics if they cannot be loaded.
+      if (entityMetricsPromise.status === 'rejected') {
+        console.error('Failed to request telemetry metrics: ', entityMetricsPromise.reason);
+      }
+      const flat: FlatLandscape =
+        entityMetricsPromise.status === 'fulfilled'
+          ? mergeTelemetryMetricsIntoFlatLandscape(structureDataPromise.value, entityMetricsPromise.value)
+          : structureDataPromise.value;
       const aggregatedCommunication: CommSummary =
         dynamicDataPromise.status === 'fulfilled'
           ? dynamicDataPromise.value
