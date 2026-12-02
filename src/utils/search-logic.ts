@@ -276,7 +276,8 @@ function parseFilters(query: string): { filters: Filters; text: string } | { err
 // MARK: Search
 
 function fqnOf(model: FlatBaseModel): string {
-  return model.fqn ?? model.name;
+  // Cities are the root of their hierarchy, for which the backend sends an empty fully-qualified name
+  return model.fqn || model.name;
 }
 
 /**

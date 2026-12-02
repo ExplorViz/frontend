@@ -111,6 +111,14 @@ describe('createEntitySearch', () => {
     ]);
   });
 
+  it('shows the name of an entity whose fully-qualified name is empty', () => {
+    setModels([{ ...city('c1', 'petclinic'), fqn: '' }], [], []);
+
+    expect(searchEntities('pet').entries).toEqual([
+      { modelId: 'c1', name: 'petclinic', fqn: 'petclinic', kind: 'city', cityName: undefined },
+    ]);
+  });
+
   it('matches globs against the whole name, ignoring case', () => {
     expect(ids('*user')).toEqual(['d1', 'b5', 'b2', 'b3']);
     expect(ids('Use?')).toEqual(['d1', 'b5', 'b2']);
