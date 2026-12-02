@@ -24,9 +24,8 @@ embed localhost backend addresses in the bundle.
 
 Use the Compose stack in the deployment repository for the complete application.
 For a custom container network, override the nginx upstream variables
-`CODE_ANALYZER_URL`, `LANDSCAPE_SERV_URL`, `TRACE_SERV_URL`, `METRICS_SERV_URL`,
-`LOG_SERV_URL`, `USER_SERV_URL`, `VSCODE_SERV_URL`, `COPILOT_SERV_URL`, and
-`KEYCLOAK_URL` only if their internal addresses differ from the Dockerfile
+`CODE_ANALYZER_URL`, `LANDSCAPE_SERV_URL`, `TELEMETRY_SERV_URL`, `USER_SERV_URL`,
+`VSCODE_SERV_URL`, `COPILOT_SERV_URL`, and `KEYCLOAK_URL` only if their internal addresses differ from the Dockerfile
 defaults. Use an origin such as `http://user-service:8080`, without a trailing
 slash or path. Optional services do not have to be running for nginx to start.
 `RESOLVER` defaults to the first nameserver in the container's `/etc/resolv.conf`.

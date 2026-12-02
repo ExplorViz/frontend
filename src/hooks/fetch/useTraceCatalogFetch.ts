@@ -1,5 +1,5 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { getTraceServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isTraceOverview, TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { useCallback } from 'react';
 
@@ -49,12 +49,12 @@ export default function useTraceCatalogFetch() {
 
   const fetchTraceCatalog = useCallback(
     async (params: TraceSearchParams) => {
-      const traceServiceUrl = getTraceServiceUrl();
-      if (traceServiceUrl === '') {
+      const telemetryServiceUrl = getTelemetryServiceUrl();
+      if (telemetryServiceUrl === '') {
         throw new Error('Trace service URL not configured');
       }
 
-      const requestUrl = new URL(`${traceServiceUrl}/v3/landscapes/${params.landscapeTokenId}/traces`);
+      const requestUrl = new URL(`${telemetryServiceUrl}/v3/landscapes/${params.landscapeTokenId}/traces`);
 
       for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && key !== 'cursor') {

@@ -90,42 +90,15 @@ server {
 
   # END User-Service
 
-  # BEGIN trace-service
+  # BEGIN telemetry-service
 
-  location ~ ^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces)(?:/.*|$) {
-    set $upstream_trace ${TRACE_SERV_URL};
-    proxy_pass $upstream_trace;
+  # Traces, metrics and logs. All other landscape paths belong to the landscape-service.
+  location ~ ^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|$) {
+    set $upstream_telemetry ${TELEMETRY_SERV_URL};
+    proxy_pass $upstream_telemetry;
   }
 
-  location ~ ^/v3/landscapes/[^/]+/spans(?:/.*|$) {
-    set $upstream_trace ${TRACE_SERV_URL};
-    proxy_pass $upstream_trace;
-  }
-
-  # END trace-service
-
-  # BEGIN metrics-service
-
-  location ~ ^/v3/landscapes/[^/]+/metrics(?:/.*|$) {
-    set $upstream_metrics ${METRICS_SERV_URL};
-    proxy_pass $upstream_metrics;
-  }
-
-  # END metrics-service
-
-  # BEGIN log-service
-
-  location ~ ^/v3/landscapes/[^/]+/(?:entities/[^/]+/)?logs(?:/.*|$) {
-    set $upstream_log ${LOG_SERV_URL};
-    proxy_pass $upstream_log;
-  }
-
-  location ~ ^/v3/landscapes/[^/]+/log-levels(?:/.*|$) {
-    set $upstream_log ${LOG_SERV_URL};
-    proxy_pass $upstream_log;
-  }
-
-  # END log-service
+  # END telemetry-service
 
   # BEGIN landscape-service
 

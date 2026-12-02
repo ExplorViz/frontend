@@ -69,7 +69,7 @@ export default function TokenSelection({
   const user = useAuthStore((state) => state.user);
 
   const landscapeService = import.meta.env.VITE_LANDSCAPE_SERV_URL;
-  const traceService = import.meta.env.VITE_TRACE_SERV_URL;
+  const telemetryService = import.meta.env.VITE_TELEMETRY_SERV_URL;
 
   const sortBy = (property: keyof LandscapeToken) => {
     if (property === sortProperty) {
@@ -138,8 +138,8 @@ export default function TokenSelection({
     });
 
     const structurePromise = getJsonBlob(`${landscapeService}/v3/landscapes/${token.value}/structure/runtime`);
-    const dynamicPromise = getJsonBlob(`${traceService}/v3/landscapes/${token.value}/communication`);
-    const timestampPromise = getJsonBlob(`${traceService}/v3/landscapes/${token.value}/timestamps`);
+    const dynamicPromise = getJsonBlob(`${telemetryService}/v3/landscapes/${token.value}/communication`);
+    const timestampPromise = getJsonBlob(`${telemetryService}/v3/landscapes/${token.value}/timestamps`);
 
     // Wait on all downloads
     const [structureBlob, dynamicBlob, timestampBlob, commitDataResults] = await Promise.all([

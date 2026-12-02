@@ -19,26 +19,12 @@ export function getLandscapeServiceUrl(): string {
   return configured.replace(/\/$/, '');
 }
 
-/** Base URL for trace API. Uses the browser origin when unset (Vite dev proxy in development). */
-export function getTraceServiceUrl(): string {
-  const configured = import.meta.env.VITE_TRACE_SERV_URL as string | undefined;
-  if (configured === undefined || configured === '') {
-    return window.location.origin;
-  }
-  return configured.replace(/\/$/, '');
-}
-
-export function getMetricsServiceUrl(): string {
-  const configured = import.meta.env.VITE_METRICS_SERV_URL as string | undefined;
-  if (configured === undefined || configured === '') {
-    return window.location.origin;
-  }
-  return configured.replace(/\/$/, '');
-}
-
-/** Base URL for log API. Uses the browser origin when unset (Vite dev proxy in development). */
-export function getLogServiceUrl(): string {
-  const configured = import.meta.env.VITE_LOG_SERV_URL as string | undefined;
+/**
+ * Base URL for the telemetry API (traces, metrics and logs).
+ * Uses the browser origin when unset (Vite dev proxy in development).
+ */
+export function getTelemetryServiceUrl(): string {
+  const configured = import.meta.env.VITE_TELEMETRY_SERV_URL as string | undefined;
   if (configured === undefined || configured === '') {
     return window.location.origin;
   }
@@ -46,7 +32,7 @@ export function getLogServiceUrl(): string {
 }
 
 const landscapeService = getLandscapeServiceUrl();
-const traceService = getTraceServiceUrl();
+const telemetryService = getTelemetryServiceUrl();
 
 export async function requestLandscapeHasData(landscapeToken: string, signal: AbortSignal): Promise<boolean> {
   const response = await fetch(
@@ -131,7 +117,7 @@ export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint) {
     }
 
     fetch(
-      `${traceService}/v3/landscapes/${useLandscapeTokenStore.getState().token!.value}/communication?from=${fromTimestamp}&to=${toTimestamp}`,
+      `${telemetryService}/v3/landscapes/${useLandscapeTokenStore.getState().token!.value}/communication?from=${fromTimestamp}&to=${toTimestamp}`,
       {
         headers: {
           Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
@@ -158,7 +144,7 @@ export function deleteTraceData(): Promise<void> {
     if (useLandscapeTokenStore.getState().token === null) {
       return reject(new Error('No landscape token selected'));
     }
-    fetch(`${traceService}/v3/landscapes/${useLandscapeTokenStore.getState().token!.value}/trace-data`, {
+    fetch(`${telemetryService}/v3/landscapes/${useLandscapeTokenStore.getState().token!.value}/trace-data`, {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
@@ -181,7 +167,7 @@ export async function requestEntitySpans(telemetryKey: string, limit?: number, o
     throw new Error('No landscape token selected');
   }
 
-  let url = new URL(`${traceService}/v3/landscapes/${landscapeToken}/entities/${telemetryKey}/spans`);
+  let url = new URL(`${telemetryService}/v3/landscapes/${landscapeToken}/entities/${telemetryKey}/spans`);
   if (limit) url.searchParams.set('limit', limit.toString());
   if (offset) url.searchParams.set('offset', offset.toString());
 
@@ -228,7 +214,7 @@ export async function requestCommunicationSpans(communication: AggregatedCommuni
   const to = communication.toUnixNano;
 
   const response = await fetch(
-    `${traceService}/v3/landscapes/${landscapeToken}/communication/spans?from=${from}&to=${to}`,
+    `${telemetryService}/v3/landscapes/${landscapeToken}/communication/spans?from=${from}&to=${to}`,
     {
       method: 'POST',
       body: JSON.stringify(sourceTargetPairs),
@@ -303,7 +289,7 @@ export async function requestCommunicationFunctions(communication: AggregatedCom
   const to = communication.toUnixNano;
 
   const response = await fetch(
-    `${traceService}/v3/landscapes/${landscapeToken}/communication/functions?from=${from}&to=${to}`,
+    `${telemetryService}/v3/landscapes/${landscapeToken}/communication/functions?from=${from}&to=${to}`,
     {
       method: 'POST',
       body: JSON.stringify(sourceTargetPairs),

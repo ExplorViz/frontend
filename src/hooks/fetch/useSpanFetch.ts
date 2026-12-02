@@ -1,5 +1,5 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { getTraceServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isSpan, Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { useCallback } from 'react';
 
@@ -86,12 +86,12 @@ export default function useSpanFetch() {
 
   const fetchSpans = useCallback(
     async (params: SpanSearchParams) => {
-      const traceServiceUrl = getTraceServiceUrl();
-      if (traceServiceUrl === '') {
+      const telemetryServiceUrl = getTelemetryServiceUrl();
+      if (telemetryServiceUrl === '') {
         throw new Error('Trace service URL not configured');
       }
 
-      const requestUrl = new URL(`${traceServiceUrl}/v3/landscapes/${params.landscapeTokenId}/spans`);
+      const requestUrl = new URL(`${telemetryServiceUrl}/v3/landscapes/${params.landscapeTokenId}/spans`);
 
       const queryParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {

@@ -1,5 +1,5 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { getLogServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isLog } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/logs';
 import { useCallback } from 'react';
 
@@ -103,12 +103,12 @@ export default function useLogFetch() {
 
   const fetchLogs = useCallback(
     async (params: LogSearchParams) => {
-      const logServiceUrl = getLogServiceUrl();
-      if (logServiceUrl === '') {
+      const telemetryServiceUrl = getTelemetryServiceUrl();
+      if (telemetryServiceUrl === '') {
         throw new Error('Log service URL not configured');
       }
 
-      const requestUrl = new URL(`${logServiceUrl}/v3/landscapes/${params.landscapeTokenId}/logs`);
+      const requestUrl = new URL(`${telemetryServiceUrl}/v3/landscapes/${params.landscapeTokenId}/logs`);
 
       const queryParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {

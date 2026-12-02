@@ -1,5 +1,5 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { getMetricsServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isMetricOverview, MetricsPointKind } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
 import { useCallback } from 'react';
 
@@ -77,12 +77,12 @@ export default function useRuntimeMetricsFetch() {
 
   const fetchMetrics = useCallback(
     async (params: MetricsSearchParams) => {
-      const metricsServiceUrl = getMetricsServiceUrl();
-      if (metricsServiceUrl === '') {
+      const telemetryServiceUrl = getTelemetryServiceUrl();
+      if (telemetryServiceUrl === '') {
         throw new Error('Metrics service URL not configured');
       }
 
-      const requestUrl = new URL(`${metricsServiceUrl}/v3/landscapes/${params.landscapeTokenId}/metrics`);
+      const requestUrl = new URL(`${telemetryServiceUrl}/v3/landscapes/${params.landscapeTokenId}/metrics`);
 
       const queryParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {

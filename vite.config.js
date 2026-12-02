@@ -6,9 +6,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const landscapeTarget = env.LANDSCAPE_SERV_URL || env.VITE_LANDSCAPE_SERV_URL || 'http://localhost:8085';
   const codeAnalyzerTarget = env.CODE_ANALYZER_URL || env.VITE_CODE_ANALYZER_URL || 'http://localhost:8078';
-  const traceTarget = env.TRACE_SERV_URL || env.VITE_TRACE_SERV_URL || 'http://localhost:8081';
-  const metricsTarget = env.METRICS_SERV_URL || env.VITE_METRICS_SERV_URL || 'http://localhost:8082';
-  const logTarget = env.LOG_SERV_URL || env.VITE_LOG_SERV_URL || 'http://localhost:8083';
+  const telemetryTarget = env.TELEMETRY_SERV_URL || env.VITE_TELEMETRY_SERV_URL || 'http://localhost:8081';
 
   const userTarget = env.USER_SERV_URL || env.VITE_USER_SERV_URL || 'http://localhost:8084';
   const collaborationTarget = env.COLLAB_SERV_URL || env.VITE_COLLAB_SERV_URL || 'http://localhost:2567';
@@ -50,30 +48,12 @@ export default defineConfig(({ mode }) => {
           target: 'http://localhost:9123',
           changeOrigin: true,
         },
-        '^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces)(?:/.*|\\?[^/]+|$)': {
-          target: traceTarget,
-          changeOrigin: true,
-        },
-        '^/v3/landscapes/[^/]+/spans(?:/.*|\\?[^/]+|$)': {
-          target: traceTarget,
-          changeOrigin: true,
-        },
-        '^/v3/landscapes/[^/]+/metrics(?:/.*|\\?[^/]+|$)': {
-          target: metricsTarget,
-          changeOrigin: true,
-        },
-        '^/v3/landscapes/[^/]+/logs(?:/.*|\\?[^/]+|$)': {
-          target: logTarget,
-          changeOrigin: true,
-        },
-        '^/v3/landscapes/[^/]+/log-levels(?:/.*|\\?[^/]+|$)': {
-          target: logTarget,
-          changeOrigin: true,
-        },
-        '^/v3/landscapes/[^/]+/entities/[^/]+/logs(?:/.*|\\?[^/]+|$)': {
-          target: logTarget,
-          changeOrigin: true,
-        },
+        // Traces, metrics and logs; all other landscape paths belong to the landscape service.
+        '^/v3/landscapes/[^/]+/(?:communication|timestamps|trace-data|traces|spans|metrics?|logs|log-levels)(?:/.*|\\?[^/]+|$)':
+          {
+            target: telemetryTarget,
+            changeOrigin: true,
+          },
         '^/(?:user|token|snapshot|userapi)(?:/|\\?|$)': {
           target: userTarget,
           changeOrigin: true,

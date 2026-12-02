@@ -5,7 +5,7 @@ import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-con
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { getMetricsServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isCity } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { isMetricValues, MetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
@@ -83,8 +83,8 @@ export default function RuntimeMetricsChart() {
         return;
       }
 
-      const metricsServiceUrl = getMetricsServiceUrl();
-      if (metricsServiceUrl === '') {
+      const telemetryServiceUrl = getTelemetryServiceUrl();
+      if (telemetryServiceUrl === '') {
         showErrorToastMessage('Metrics service URL not configured');
         setMetricValues(null);
         return;
@@ -96,7 +96,7 @@ export default function RuntimeMetricsChart() {
         return;
       }
 
-      const requestUrl = new URL(`${metricsServiceUrl}/v3/landscapes/${landscapeToken.value}/metric`);
+      const requestUrl = new URL(`${telemetryServiceUrl}/v3/landscapes/${landscapeToken.value}/metric`);
 
       const queryParams = new URLSearchParams();
       queryParams.set('name', metric.name);
