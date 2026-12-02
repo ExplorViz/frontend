@@ -8,7 +8,7 @@ export enum ToolbarTool {
   Search = 'Search',
   TracePlayer = 'Trace Player',
   RepositoryAnalysis = 'Repo Analysis',
-  KubernetesDiagrams = 'Kubernetes Diagrams',
+  KubernetesDiagrams = 'K8s Diagrams',
 }
 
 /** Dispatched after Cmd/Ctrl+F so the Landscape tab of the Search can focus its input. */

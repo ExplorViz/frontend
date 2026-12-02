@@ -333,7 +333,7 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
                       value: ToolbarTool.KubernetesDiagrams,
                       content: (
                         <>
-                          <h5 className="text-center">Kubernetes Diagrams</h5>
+                          <h5 className="text-center">K8s Diagrams</h5>
                           <KubernetesDiagrams />
                         </>
                       ),
