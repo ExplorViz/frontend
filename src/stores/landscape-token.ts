@@ -10,7 +10,8 @@ interface LandscapeTokenState {
   token: LandscapeToken | null;
   _constructor: () => void;
   restoreSingleLandscapeToken: () => void;
-  retrieveTokens: () => Promise<LandscapeToken[]>;
+  /** `silent` suppresses the error toast, for callers that retry and report the outage themselves. */
+  retrieveTokens: (options?: { silent?: boolean }) => Promise<LandscapeToken[]>;
   setToken: (token: LandscapeToken | null) => void;
   setTokenByValue: (tokenValue: string) => Promise<void>;
   removeToken: () => void;
@@ -60,7 +61,7 @@ export const useLandscapeTokenStore = create<LandscapeTokenState>((set, get) => 
     }
   },
 
-  retrieveTokens: async () => {
+  retrieveTokens: async ({ silent = false } = {}) => {
     return new Promise<LandscapeToken[]>((resolve, reject) => {
       const userId = encodeURI(useAuthStore.getState().user?.sub || '');
       if (!userId) {
@@ -82,7 +83,9 @@ export const useLandscapeTokenStore = create<LandscapeTokenState>((set, get) => 
         })
         .catch(async (e) => {
           reject(e);
-          useToastHandlerStore.getState().showErrorToastMessage('Server for landscapes not available.');
+          if (!silent) {
+            useToastHandlerStore.getState().showErrorToastMessage('Server for landscapes not available.');
+          }
         });
     });
   },

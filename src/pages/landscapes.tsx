@@ -15,12 +15,15 @@ import { Button, Modal, Tab, Tabs } from 'react-bootstrap';
 import { createSearchParams, Link, useNavigate } from 'react-router-dom';
 import { RepoAnalysisModal } from '../components/repo-analysis-modal';
 
+const USER_SERVICE_RETRY_INTERVAL_MS = 3000;
+
 export default function Landscapes() {
   const [data, setData] = useState<{
     landscapeTokens: LandscapeToken[];
     snapshotInfo: SnapshotInfo;
   } | null>(null);
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [userServiceUnavailable, setUserServiceUnavailable] = useState<boolean>(false);
   const [tokenCreationModalIsOpen, setTokenCreationModalIsOpen] = useState<boolean>(false);
   const [repoAnalysisModalIsOpen, setRepoAnalysisModalIsOpen] = useState<boolean>(false);
   const [selectedAnalysisToken, setSelectedAnalysisToken] = useState<LandscapeToken | undefined>(undefined);
@@ -43,23 +46,41 @@ export default function Landscapes() {
   useEffect(() => () => availabilityCheck.current?.abort(), []);
 
   useEffect(() => {
+    let cancelled = false;
+    let retryTimeout: ReturnType<typeof setTimeout> | undefined;
+
     const fetchData = async () => {
       if (import.meta.env.VITE_ONLY_SHOW_TOKEN && import.meta.env.VITE_ONLY_SHOW_TOKEN !== 'change-token') {
         navigate('/visualization');
       }
 
-      const [landscapeTokens, snapshotInfo] = await Promise.all([
-        retrieveTokenServiceTokens(),
-        retrieveSnapshotServiceTokens(),
-      ]);
+      try {
+        const [landscapeTokens, snapshotInfo] = await Promise.all([
+          retrieveTokenServiceTokens({ silent: true }),
+          retrieveSnapshotServiceTokens(),
+        ]);
+        if (cancelled) return;
 
-      setData({
-        landscapeTokens,
-        snapshotInfo,
-      });
+        setUserServiceUnavailable(false);
+        setData({
+          landscapeTokens,
+          snapshotInfo,
+        });
+      } catch {
+        if (cancelled) return;
+
+        // The user service is not reachable (yet): keep trying until it is.
+        setUserServiceUnavailable(true);
+        retryTimeout = setTimeout(fetchData, USER_SERVICE_RETRY_INTERVAL_MS);
+      }
     };
 
     fetchData();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(retryTimeout);
+    };
   }, [refreshKey]);
 
   const refreshRoute = () => {
@@ -254,7 +275,16 @@ export default function Landscapes() {
   };
 
   if (!data || !data.landscapeTokens || !data.snapshotInfo) {
-    return <LandscapeLoader />;
+    return (
+      <>
+        <LandscapeLoader />
+        {userServiceUnavailable && (
+          <p className="text-center text-muted" role="status">
+            Server for landscapes not available. Retrying automatically …
+          </p>
+        )}
+      </>
+    );
   }
 
   return (
