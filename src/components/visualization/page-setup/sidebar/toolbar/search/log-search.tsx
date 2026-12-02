@@ -54,7 +54,7 @@ export default function LogSearch() {
   const showErrorToastMessage = useToastHandlerStore((state) => state.showErrorToastMessage);
 
   const toolbarContext = use(ToolbarContext);
-  const searchRequest = toolbarContext.telemetrySearchState.logSearchRequest;
+  const searchRequest = toolbarContext.searchState.logSearchRequest;
 
   const [logs, setLogs] = useState<Log[] | null>(null);
   const [searchParams, setSearchParams] = useState<LogSearchParams>(defaultSearchParams);

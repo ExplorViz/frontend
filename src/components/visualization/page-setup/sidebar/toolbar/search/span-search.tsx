@@ -31,7 +31,7 @@ export default function SpanSearch() {
   const showErrorToastMessage = useToastHandlerStore((state) => state.showErrorToastMessage);
 
   const toolbarContext = use(ToolbarContext);
-  const searchRequest = toolbarContext.telemetrySearchState.spanSearchRequest;
+  const searchRequest = toolbarContext.searchState.spanSearchRequest;
 
   const [spans, setSpans] = useState<Span[] | null>(null);
   const [searchParams, setSearchParams] = useState<SpanSearchParams>(defaultSearchParams);

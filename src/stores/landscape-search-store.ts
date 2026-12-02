@@ -7,7 +7,7 @@ import { create } from 'zustand';
  */
 export const SELECT_ALL_LIMIT = 10;
 
-interface EntitySearchState {
+interface LandscapeSearchState {
   /** The text in the search field */
   query: string;
   /**
@@ -31,11 +31,11 @@ interface EntitySearchState {
 }
 
 /**
- * State of the Entity Search. It lives outside of the search panel, so that it
+ * State of the Landscape tab of the Search. It lives outside of the search panel, so that it
  * survives switching to another sidebar tool and can be driven while the panel
  * is closed, e.g. by the chatbot.
  */
-export const useEntitySearchStore = create<EntitySearchState>((set, get) => ({
+export const useLandscapeSearchStore = create<LandscapeSearchState>((set, get) => ({
   query: '',
   selected: [],
   menuOpen: false,

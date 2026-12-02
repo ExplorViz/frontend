@@ -4,9 +4,8 @@ import { ToolbarTool } from 'explorviz-frontend/src/components/visualization/pag
 /** Copilot tool ids -> tools sidebar tab (see open-close-tools-component). */
 export const copilotToolComponentToToolbarTool: Record<string, ToolbarTool> = {
   'entity-filtering': ToolbarTool.Filter,
-  'entity-search': ToolbarTool.EntitySearch,
+  search: ToolbarTool.Search,
   'Trace-Replayer': ToolbarTool.TracePlayer,
-  'telemetry-search': ToolbarTool.TelemetrySearch,
   'repo-analysis': ToolbarTool.RepositoryAnalysis,
   'kubernetes-diagrams': ToolbarTool.KubernetesDiagrams,
 };

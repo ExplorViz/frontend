@@ -46,7 +46,7 @@ export default function MetricsSearch() {
 
   const toolbarContext = use(ToolbarContext);
   const bottomBarContext = use(BottomBarContext);
-  const searchRequest = toolbarContext.telemetrySearchState.metricsSearchRequest;
+  const searchRequest = toolbarContext.searchState.metricsSearchRequest;
 
   const [metrics, setMetrics] = useState<MetricOverview[] | null>(null);
   const [searchParams, setSearchParams] = useState<MetricsSearchParams>(defaultSearchParams);

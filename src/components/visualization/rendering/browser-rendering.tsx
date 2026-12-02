@@ -19,13 +19,14 @@ import Snapshot from 'explorviz-frontend/src/components/visualization/page-setup
 import { CodeAnalysisSection } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/code-analysis-trigger/code-analysis-section';
 import EntityFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/entity-filtering';
 import EntityFilteringApplier from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/entity-filtering-applier';
-import EntitySearch from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-search/entity-search';
 import KubernetesDiagrams from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/kubernetes-diagrams/kubernetes-diagrams';
-import TelemetrySearch from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/telemetry-search/telemetry-search';
+import Search from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/search/search';
 import ToolSelection from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/tool-selection';
 import {
   defaultToolbarState,
   OPEN_TOOLBAR_TOOL_EVENT,
+  SearchState,
+  SearchTab,
   ToolbarActions,
   ToolbarContext,
   ToolbarState,
@@ -147,6 +148,14 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
     });
   };
 
+  const openSearch = (tab: SearchTab, requests?: Partial<Omit<SearchState, 'selectedTab'>>) =>
+    setToolbarState((state) => ({
+      ...state,
+      showSidebar: true,
+      selectedTool: ToolbarTool.Search,
+      searchState: { ...state.searchState, ...requests, selectedTab: tab },
+    }));
+
   const toolbarActions: ToolbarActions = {
     setShowSidebar: (showSidebar) => {
       setShowToolsSidebar(showSidebar);
@@ -155,53 +164,10 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
 
     openTool: (tool) => setSelectedToolbarTool(tool, { showSidebar: true }),
 
-    setTelemetrySearchTab: (tab) =>
-      setToolbarState((state) => ({
-        ...state,
-        telemetrySearchState: {
-          ...state.telemetrySearchState,
-          selectedTab: tab,
-        },
-      })),
-
-    searchSpans: (searchParams) => {
-      setToolbarState((state) => ({
-        ...state,
-        showSidebar: true,
-        selectedTool: ToolbarTool.TelemetrySearch,
-        telemetrySearchState: {
-          ...state.telemetrySearchState,
-          selectedTab: 'spans',
-          spanSearchRequest: searchParams,
-        },
-      }));
-    },
-
-    searchMetrics: (searchParams) => {
-      setToolbarState((state) => ({
-        ...state,
-        showSidebar: true,
-        selectedTool: ToolbarTool.TelemetrySearch,
-        telemetrySearchState: {
-          ...state.telemetrySearchState,
-          selectedTab: 'metrics',
-          metricsSearchRequest: searchParams,
-        },
-      }));
-    },
-
-    searchLogs: (searchParams) => {
-      setToolbarState((state) => ({
-        ...state,
-        showSidebar: true,
-        selectedTool: ToolbarTool.TelemetrySearch,
-        telemetrySearchState: {
-          ...state.telemetrySearchState,
-          selectedTab: 'logs',
-          logSearchRequest: searchParams,
-        },
-      }));
-    },
+    openSearch: (tab) => openSearch(tab),
+    searchSpans: (spanSearchRequest) => openSearch('spans', { spanSearchRequest }),
+    searchMetrics: (metricsSearchRequest) => openSearch('metrics', { metricsSearchRequest }),
+    searchLogs: (logSearchRequest) => openSearch('logs', { logSearchRequest }),
   };
 
   const [settingsSidebarState, setSettingsSidebarState] = useState<SettingsSidebarState>(defaultSettingsSidebarState);
@@ -347,21 +313,12 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
                       ),
                     },
                     {
-                      value: ToolbarTool.EntitySearch,
-                      content: (
-                        <>
-                          <h5 className="text-center">Search</h5>
-                          <EntitySearch />
-                        </>
-                      ),
+                      value: ToolbarTool.Search,
+                      content: <Search />,
                     },
                     {
                       value: ToolbarTool.TracePlayer,
                       content: <TracePlayer />,
-                    },
-                    {
-                      value: ToolbarTool.TelemetrySearch,
-                      content: <TelemetrySearch />,
                     },
                     {
                       value: ToolbarTool.RepositoryAnalysis,

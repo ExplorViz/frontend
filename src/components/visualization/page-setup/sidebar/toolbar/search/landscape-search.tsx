@@ -1,9 +1,9 @@
 import { SearchIcon } from '@primer/octicons-react';
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { FOCUS_ENTITY_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+import { FOCUS_LANDSCAPE_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useEntitySearchStore } from 'explorviz-frontend/src/stores/entity-search-store';
+import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/landscape-search-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
@@ -45,11 +45,11 @@ function focusEntity(modelId: string) {
   useCameraControlsStore.getState().lookAtEntity(modelId);
 }
 
-export default function EntitySearch() {
-  const query = useEntitySearchStore((state) => state.query);
-  const storedSelection = useEntitySearchStore((state) => state.selected);
-  const menuOpen = useEntitySearchStore((state) => state.menuOpen);
-  const { setQuery, setSelected, setMenuOpen } = useEntitySearchStore.getState();
+export default function LandscapeSearch() {
+  const query = useLandscapeSearchStore((state) => state.query);
+  const storedSelection = useLandscapeSearchStore((state) => state.selected);
+  const menuOpen = useLandscapeSearchStore((state) => state.menuOpen);
+  const { setQuery, setSelected, setMenuOpen } = useLandscapeSearchStore.getState();
 
   const cities = useModelStore((state) => state.cities);
   const districts = useModelStore((state) => state.districts);
@@ -107,22 +107,22 @@ export default function EntitySearch() {
     };
     // Focus immediately when opened via hotkey (or tab switch + delayed event).
     focusSearch();
-    window.addEventListener(FOCUS_ENTITY_SEARCH_EVENT, focusSearch);
+    window.addEventListener(FOCUS_LANDSCAPE_SEARCH_EVENT, focusSearch);
     return () => {
-      window.removeEventListener(FOCUS_ENTITY_SEARCH_EVENT, focusSearch);
+      window.removeEventListener(FOCUS_LANDSCAPE_SEARCH_EVENT, focusSearch);
     };
   }, []);
 
   const formatEntry = (entry: EntitySearchEntry) => (
     <div>
-      <div className="entity-search-option-name">
+      <div className="landscape-search-option-name">
         {keyedItems(highlightEntry(entry, search.highlight), (part) => part.text).map(({ item: part, key }) =>
           part.isMatch ? <strong key={key}>{part.text}</strong> : part.text
         )}
       </div>
-      <div className="entity-search-option-meta">
-        <span className="entity-search-kind">{KIND_LABELS[entry.kind]}</span>
-        {entry.cityName && <span className="entity-search-option-city">in {entry.cityName}</span>}
+      <div className="landscape-search-option-meta">
+        <span className="landscape-search-kind">{KIND_LABELS[entry.kind]}</span>
+        {entry.cityName && <span className="landscape-search-option-city">in {entry.cityName}</span>}
       </div>
     </div>
   );
@@ -179,14 +179,14 @@ export default function EntitySearch() {
   };
 
   return (
-    <div className="entity-search-panel">
+    <div className="landscape-search-panel">
       <div ref={selectContainerRef}>
         <Select
           ref={selectRef}
-          // All looks come from _entity_search.scss
+          // All looks come from _landscape_search.scss
           unstyled
-          className="entity-search"
-          classNamePrefix="entity-search"
+          className="landscape-search"
+          classNamePrefix="landscape-search"
           autoFocus
           isMulti
           isSearchable
@@ -220,12 +220,12 @@ export default function EntitySearch() {
           closeMenuOnSelect={false}
         />
       </div>
-      <p className="entity-search-hint">
+      <p className="landscape-search-hint">
         Also supports wildcards (<code>*Service.java</code>), globs (<code>src/**/*.java</code>),{' '}
         <code>regex:^Abstract</code> and filters (<code>kind:building</code>, <code>lang:java</code>).
       </p>
-      <div className="entity-search-actions">
-        <span className="entity-search-selection-count">
+      <div className="landscape-search-actions">
+        <span className="landscape-search-selection-count">
           {selected.length === 0 ? 'Nothing selected' : `${selected.length} selected`}
         </span>
         <button
@@ -255,7 +255,7 @@ type EntitySearchGroup = GroupBase<EntitySearchEntry>;
 function SearchControl({ children, ...props }: ControlProps<EntitySearchEntry, true, EntitySearchGroup>) {
   return (
     <selectComponents.Control {...props}>
-      <SearchIcon className="entity-search-icon" size={14} />
+      <SearchIcon className="landscape-search-icon" size={14} />
       {children}
     </selectComponents.Control>
   );
@@ -268,7 +268,7 @@ function SelectedEntityLabel(props: MultiValueGenericProps<EntitySearchEntry, tr
   return (
     <button
       type="button"
-      className="entity-search-chip"
+      className="landscape-search-chip"
       title={data.fqn}
       onClick={() => focusEntity(data.modelId)}
       onMouseDown={(e) => e.stopPropagation()}

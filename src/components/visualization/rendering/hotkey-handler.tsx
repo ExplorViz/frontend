@@ -1,7 +1,6 @@
 import {
-  FOCUS_ENTITY_SEARCH_EVENT,
+  FOCUS_LANDSCAPE_SEARCH_EVENT,
   ToolbarContext,
-  ToolbarTool,
 } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
@@ -16,7 +15,7 @@ import { useShallow } from 'zustand/react/shallow';
  * Component responsible for handling global keyboard hotkeys to quickly change settings.
  */
 export default function HotkeyHandler() {
-  const { openTool } = use(ToolbarContext);
+  const { openSearch } = use(ToolbarContext);
 
   const { updateSetting, visualizationSettings } = useUserSettingsStore(
     useShallow((state) => ({
@@ -55,14 +54,14 @@ export default function HotkeyHandler() {
       const key = event.key.toLowerCase();
       const hasModKey = event.metaKey || event.ctrlKey;
 
-      // Cmd+F (macOS) / Ctrl+F (other) opens entity search instead of browser find
+      // Cmd+F (macOS) / Ctrl+F (other) opens the landscape search instead of browser find
       // or the plain "f" FPS-counter toggle.
       if (hasModKey && key === 'f' && !event.altKey && !event.shiftKey) {
         event.preventDefault();
-        openTool(ToolbarTool.EntitySearch);
-        // Delay so Entity Search can mount before focusing its input.
+        openSearch('landscape');
+        // Delay so the landscape search can mount before focusing its input.
         setTimeout(() => {
-          window.dispatchEvent(new Event(FOCUS_ENTITY_SEARCH_EVENT));
+          window.dispatchEvent(new Event(FOCUS_LANDSCAPE_SEARCH_EVENT));
         }, 0);
         return;
       }
@@ -148,7 +147,7 @@ export default function HotkeyHandler() {
     resetVisualizationState,
     resetCamera,
     showInfoToastMessage,
-    openTool,
+    openSearch,
   ]);
 
   return null;
