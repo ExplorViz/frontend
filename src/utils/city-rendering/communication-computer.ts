@@ -18,30 +18,20 @@ export function computeBuildingCommunication(flatLandscape: FlatLandscape, aggre
     return [];
   }
 
-  const telemetryKeyMap = useModelStore.getState().telemetryKeyToEntityId;
-
-  const models = {
-    ...flatLandscape.buildings,
-    ...flatLandscape.districts,
-    ...flatLandscape.cities,
-  };
-
-  return aggregatedFileCommunication.communications.filter((comm) => {
-    const sourceEntityId = telemetryKeyMap.get(comm.sourceEntityKey);
-    const targetEntityId = telemetryKeyMap.get(comm.targetEntityKey);
-
-    if (!sourceEntityId || !targetEntityId) {
-      console.warn(
-        `Could not find entity for telemetry key ${!sourceEntityId ? comm.sourceEntityKey : comm.targetEntityKey}`
-      );
-      return false;
+  // The keys are those of the given landscape, not of the model store: the store still holds the
+  // models of the landscape shown before, which lack the entities that are new in this one.
+  const telemetryKeys = new Set<string>();
+  for (const entities of [flatLandscape.cities, flatLandscape.districts, flatLandscape.buildings]) {
+    for (const entity of Object.values(entities ?? {})) {
+      if (entity.telemetryKey !== undefined) {
+        telemetryKeys.add(entity.telemetryKey);
+      }
     }
+  }
 
-    const sourceModel = models[sourceEntityId];
-    const targetModel = models[targetEntityId];
-
-    return !!sourceModel && !!targetModel;
-  });
+  return aggregatedFileCommunication.communications.filter(
+    (comm) => telemetryKeys.has(comm.sourceEntityKey) && telemetryKeys.has(comm.targetEntityKey)
+  );
 }
 
 export function computeAggregatedCommunication(allCommunications: Comm[]) {

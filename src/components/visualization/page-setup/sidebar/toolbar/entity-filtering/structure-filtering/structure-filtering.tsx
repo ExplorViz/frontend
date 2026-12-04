@@ -43,7 +43,9 @@ const StructureFiltering = function StructureFiltering({
     hideEmptyDistricts,
     hideEmptyCities,
     minimizeClosedDistricts,
+    hideEntitiesWithoutCommunication,
     baselineFlatLandscape,
+    baselineCommunicatingBuildingIds,
     setMetricRange,
     setHideEmptyDistricts,
     setHideEmptyCities,
@@ -59,7 +61,9 @@ const StructureFiltering = function StructureFiltering({
       hideEmptyDistricts: state.hideEmptyDistricts,
       hideEmptyCities: state.hideEmptyCities,
       minimizeClosedDistricts: state.minimizeClosedDistricts,
+      hideEntitiesWithoutCommunication: state.hideEntitiesWithoutCommunication,
       baselineFlatLandscape: state.baselineFlatLandscape,
+      baselineCommunicatingBuildingIds: state.baselineCommunicatingBuildingIds,
       setMetricRange: state.actions.setMetricRange,
       setHideEmptyDistricts: state.actions.setHideEmptyDistricts,
       setHideEmptyCities: state.actions.setHideEmptyCities,
@@ -122,6 +126,7 @@ const StructureFiltering = function StructureFiltering({
           inclusionExpressions: inclusionExpressionValues,
           exclusionExpressions: exclusionExpressionValues,
           metricRanges: displayedMetricRanges,
+          communicatingBuildingIds: hideEntitiesWithoutCommunication ? baselineCommunicatingBuildingIds : undefined,
         })
       ),
     [
@@ -132,6 +137,8 @@ const StructureFiltering = function StructureFiltering({
       inclusionExpressionValues,
       exclusionExpressionValues,
       displayedMetricRanges,
+      hideEntitiesWithoutCommunication,
+      baselineCommunicatingBuildingIds,
     ]
   );
 

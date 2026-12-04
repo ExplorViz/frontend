@@ -2,6 +2,7 @@ import { Ref, useImperativeHandle, useRef } from 'react';
 
 import { EntityFilteringController } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import FqnFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/fqn-filtering/fqn-filtering';
+import RuntimeFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/runtime-filtering/runtime-filtering';
 import LanguageFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/language-filtering/language-filtering';
 import StructureFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/structure-filtering/structure-filtering';
 import { EntityFilterMode, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
@@ -106,6 +107,12 @@ const EntityFiltering = function EntityFiltering({
         <u>Structure Filtering</u>
       </h6>
       <StructureFiltering ref={structureFilteringRef} flatLandscapeData={landscapeData.flatLandscapeData} />
+
+      <hr className="dropdown-divider mb-3 mt-3" />
+      <h6 className="text-center mt-2">
+        <u>Runtime Filtering</u>
+      </h6>
+      <RuntimeFiltering />
       <div className="mt-4 mb-2 col text-center">
         <Button variant="outline-secondary" onClick={() => resetFilters()}>
           Reset All Filters

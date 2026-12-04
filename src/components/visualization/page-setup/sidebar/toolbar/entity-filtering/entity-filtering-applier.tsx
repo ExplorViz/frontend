@@ -15,6 +15,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import {
   collectFilteredBuildings,
   compileBuildingFilter,
+  getBuildingIdsWithCommunication,
   getMetricFilterBounds,
 } from 'explorviz-frontend/src/utils/city-rendering/building-filter';
 import { markFilteredFrom } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
@@ -98,23 +99,34 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
   const setFilterHiddenBuildingIds = useVisualizationStore((state) => state.actions.setFilterHiddenBuildingIds);
   const commitToSelectedTimestamp = useTimestampStore((state) => state.commitToSelectedTimestamps);
 
-  const { filterMode, inclusionExpressions, exclusionExpressions, metricRanges, hideEmptyDistricts, hideEmptyCities } =
-    useEntityFilteringStore(
-      useShallow((state) => ({
-        filterMode: state.filterMode,
-        inclusionExpressions: state.inclusionExpressions,
-        exclusionExpressions: state.exclusionExpressions,
-        metricRanges: state.metricRanges,
-        hideEmptyDistricts: state.hideEmptyDistricts,
-        hideEmptyCities: state.hideEmptyCities,
-      }))
-    );
+  const {
+    filterMode,
+    inclusionExpressions,
+    exclusionExpressions,
+    metricRanges,
+    hideEmptyDistricts,
+    hideEmptyCities,
+    hideEntitiesWithoutCommunication,
+  } = useEntityFilteringStore(
+    useShallow((state) => ({
+      filterMode: state.filterMode,
+      inclusionExpressions: state.inclusionExpressions,
+      exclusionExpressions: state.exclusionExpressions,
+      metricRanges: state.metricRanges,
+      hideEmptyDistricts: state.hideEmptyDistricts,
+      hideEmptyCities: state.hideEmptyCities,
+      hideEntitiesWithoutCommunication: state.hideEntitiesWithoutCommunication,
+    }))
+  );
   const setMetricRanges = useEntityFilteringStore((state) => state.actions.setMetricRanges);
   const setBaselineLanguageStats = useEntityFilteringStore((state) => state.actions.setBaselineLanguageStats);
   const setBaselineLanguageFileExtensionStats = useEntityFilteringStore(
     (state) => state.actions.setBaselineLanguageFileExtensionStats
   );
   const setBaselineFlatLandscape = useEntityFilteringStore((state) => state.actions.setBaselineFlatLandscape);
+  const setBaselineCommunicatingBuildingIds = useEntityFilteringStore(
+    (state) => state.actions.setBaselineCommunicatingBuildingIds
+  );
 
   const latestLandscapeDataRef = useRef<LandscapeData>(landscapeData);
   const latestFlatLandscapeDataRef = useRef<FlatLandscape>(flatLandscapeData);
@@ -139,6 +151,9 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
       inclusionExpressions: inclusionExpressionValues,
       exclusionExpressions: exclusionExpressionValues,
       metricRanges: ranges,
+      communicatingBuildingIds: hideEntitiesWithoutCommunication
+        ? useEntityFilteringStore.getState().baselineCommunicatingBuildingIds
+        : undefined,
     });
     const buildingIdsToFilter = collectFilteredBuildings(baselineFlatLandscape.buildings, compiledFilter);
     const renderedFlatLandscape = useRenderingServiceStore.getState()._landscapeData?.flatLandscapeData;
@@ -240,9 +255,12 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
     removeModePrunedRenderedRef.current = true;
   };
 
-  const updateBaseline = (baselineFlatLandscape: FlatLandscape) => {
+  const updateBaseline = ({ flatLandscapeData: baselineFlatLandscape, aggregatedFileCommunication }: LandscapeData) => {
     const buildings = Object.values(baselineFlatLandscape.buildings);
     setBaselineFlatLandscape(baselineFlatLandscape);
+    setBaselineCommunicatingBuildingIds(
+      getBuildingIdsWithCommunication(baselineFlatLandscape, aggregatedFileCommunication)
+    );
     setBaselineLanguageStats(getLanguageCountsFromBuildings(buildings));
     setBaselineLanguageFileExtensionStats(getLanguageFileExtensionStatsFromBuildings(buildings));
   };
@@ -250,7 +268,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
   const refreshFilterBaseline = (nextLandscapeData: LandscapeData, nextFlatLandscapeData: FlatLandscape) => {
     initialLandscapeData.current = nextLandscapeData;
     initialFlatLandscapeData.current = nextFlatLandscapeData;
-    updateBaseline(nextFlatLandscapeData);
+    updateBaseline({ ...nextLandscapeData, flatLandscapeData: nextFlatLandscapeData });
   };
 
   const resetStateForData = (nextLandscapeData: LandscapeData, nextFlatLandscapeData: FlatLandscape) => {
@@ -277,6 +295,17 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
 
   useEffect(() => {
     if (flatLandscapeData === renderedByApplierRef.current) {
+      // The communication can change below the landscape this applier rendered (e.g. when a trace
+      // is selected), which changes the buildings that have one.
+      const { aggregatedFileCommunication } = landscapeData;
+      if (aggregatedFileCommunication !== initialLandscapeData.current.aggregatedFileCommunication) {
+        initialLandscapeData.current = { ...initialLandscapeData.current, aggregatedFileCommunication };
+        latestLandscapeDataRef.current = { ...latestLandscapeDataRef.current, aggregatedFileCommunication };
+        updateBaseline(initialLandscapeData.current);
+        if (hideEntitiesWithoutCommunication) {
+          applyFilters();
+        }
+      }
       return;
     }
     latestLandscapeDataRef.current = landscapeData;
@@ -312,6 +341,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
     metricRanges,
     hideEmptyDistricts,
     hideEmptyCities,
+    hideEntitiesWithoutCommunication,
   ]);
 
   useEffect(
@@ -323,7 +353,7 @@ export default function EntityFilteringApplier({ landscapeData }: EntityFilterin
       initialLandscapeData.current = latestLandscapeDataRef.current;
       initialFlatLandscapeData.current = latestFlatLandscapeDataRef.current;
       removeModePrunedRenderedRef.current = false;
-      updateBaseline(latestFlatLandscapeDataRef.current);
+      updateBaseline(latestLandscapeDataRef.current);
       const defaultRanges = getDefaultMetricRanges(getMetricFilterBounds(latestFlatLandscapeDataRef.current.buildings));
       setMetricRanges(defaultRanges);
       applyFilters(defaultRanges);

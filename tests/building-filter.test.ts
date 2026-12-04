@@ -4,6 +4,7 @@ import {
   collectFilteredBuildings,
   compileBuildingFilter,
   countRemainingBuildings,
+  getBuildingIdsWithCommunication,
   getMetricFilterBounds,
   type BuildingFilterCriteria,
 } from '../src/utils/city-rendering/building-filter';
@@ -171,5 +172,49 @@ describe('comparison filtering and hierarchy pruning', () => {
     expect(input.districts).toEqual({});
     expect(input.cities.city.districtIds).toEqual([]);
     expect(input.cities.city.allContainedBuildingIds).toEqual([]);
+  });
+});
+
+describe('filtering by communication', () => {
+  const idle: Building = { ...building, id: 'idle', name: 'Idle', telemetryKey: 'shop.checkout.Idle' };
+  const cart: Building = { ...building, id: 'cart', name: 'Cart', telemetryKey: 'shop.checkout.Cart' };
+  const landscape = {
+    cities: { [city.id]: { ...city, allContainedBuildingIds: [building.id, idle.id, cart.id] } },
+    districts: { [district.id]: { ...district, buildingIds: [building.id, idle.id, cart.id] } },
+    buildings: { [building.id]: building, [idle.id]: idle, [cart.id]: cart },
+  } as FlatLandscape;
+  const summary = (...ends: [source: string, target: string][]) => ({
+    communications: ends.map(([sourceEntityKey, targetEntityKey], index) => ({
+      id: `call-${index}`,
+      sourceEntityKey,
+      targetEntityKey,
+      isBidirectional: false,
+      fromUnixNano: 0n,
+      toUnixNano: 1n,
+      metrics: {},
+    })),
+    fromUnixNano: 0n,
+    toUnixNano: 1n,
+    metrics: {},
+  });
+
+  it('finds the buildings at both ends of a communication', () => {
+    const ids = getBuildingIdsWithCommunication(landscape, summary([building.telemetryKey!, cart.telemetryKey!]));
+    expect([...ids].sort()).toEqual([building.id, cart.id].sort());
+  });
+
+  it('ignores a communication with an end outside the landscape, as it is not drawn', () => {
+    expect(getBuildingIdsWithCommunication(landscape, summary([building.telemetryKey!, 'db'])).size).toBe(0);
+  });
+
+  it('counts a communication that ends at a district for all buildings in it', () => {
+    const ids = getBuildingIdsWithCommunication(landscape, summary([district.telemetryKey!, district.telemetryKey!]));
+    expect(ids.size).toBe(3);
+  });
+
+  it.each(['Hide', 'Remove'] as const)('filters buildings without communication in %s mode', (filterMode) => {
+    const filter = compileBuildingFilter(criteria({ filterMode, communicatingBuildingIds: new Set([cart.id]) }));
+    expect(filter.isActive).toBe(true);
+    expect(collectFilteredBuildings(landscape.buildings, filter).map(({ id }) => id)).toEqual([building.id, idle.id]);
   });
 });

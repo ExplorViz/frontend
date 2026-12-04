@@ -83,3 +83,51 @@ it('applies the entity filters to the comparison categories shown, not to the la
   await settle();
   expect(renderedBuildingNames()).toEqual(['Invoice']);
 });
+
+it('removes the buildings without communication, following the communication as it changes', async () => {
+  const call = (source: string, target: string) => ({
+    metrics: {},
+    fromUnixNano: 0n,
+    toUnixNano: 1n,
+    communications: [
+      {
+        id: `${source}-${target}`,
+        sourceEntityKey: source,
+        targetEntityKey: target,
+        isBidirectional: false,
+        fromUnixNano: 0n,
+        toUnixNano: 1n,
+        metrics: {},
+      },
+    ],
+  });
+  const landscape = landscapeWith('Cart', 'Invoice', 'Payment', 'Refund');
+  for (const entry of Object.values(landscape.buildings)) {
+    entry.telemetryKey = entry.name;
+  }
+  useRenderingServiceStore.getState().triggerRenderingForGivenLandscapeData(landscape, [], call('Cart', 'Payment'));
+  render(<Harness />);
+  await settle();
+  expect(renderedBuildingNames()).toEqual(['Cart', 'Invoice', 'Payment', 'Refund']);
+
+  act(() => {
+    useEntityFilteringStore.getState().actions.setHideEntitiesWithoutCommunication(true);
+  });
+  await settle();
+  expect(renderedBuildingNames()).toEqual(['Cart', 'Payment']);
+
+  // E.g. a trace is selected, which replaces the communication of the rendered landscape.
+  act(() => {
+    useRenderingServiceStore.setState((state) => ({
+      _landscapeData: { ...state._landscapeData!, aggregatedFileCommunication: call('Invoice', 'Refund') },
+    }));
+  });
+  await settle();
+  expect(renderedBuildingNames()).toEqual(['Invoice', 'Refund']);
+
+  act(() => {
+    useEntityFilteringStore.getState().actions.setHideEntitiesWithoutCommunication(false);
+  });
+  await settle();
+  expect(renderedBuildingNames()).toEqual(['Cart', 'Invoice', 'Payment', 'Refund']);
+});

@@ -1,6 +1,12 @@
 import { coerceMetricNumber } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
 import { type EntityFilterMode, type MetricRange } from 'explorviz-frontend/src/stores/entity-filtering-store';
-import { ModelType, type Building, type Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { type CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
+import {
+  ModelType,
+  type Building,
+  type FlatLandscape,
+  type Language,
+} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
 import {
   compileSearchExpressions,
@@ -16,6 +22,11 @@ export type BuildingFilterCriteria = {
   inclusionExpressions: readonly string[];
   exclusionExpressions: readonly string[];
   metricRanges: Record<string, MetricRange>;
+  /**
+   * When given, every building that is not listed is filtered, in both filter
+   * modes (see `getBuildingIdsWithCommunication`).
+   */
+  communicatingBuildingIds?: ReadonlySet<string>;
 };
 
 export type CompiledBuildingFilter = {
@@ -48,6 +59,59 @@ export function getMetricFilterBounds(buildings: Record<string, Building>): Reco
   );
 }
 
+/**
+ * The buildings that take part in a communication, i.e. one that is drawn: both
+ * of its ends are in the given landscape. A communication that ends at a
+ * district or city counts for all buildings in it, so filtering by the result
+ * never takes away an end of a communication.
+ */
+export function getBuildingIdsWithCommunication(
+  flatLandscape: FlatLandscape,
+  communication: CommSummary | undefined
+): Set<string> {
+  const buildingIds = new Set<string>();
+  if (!communication?.communications?.length) {
+    return buildingIds;
+  }
+
+  const buildingIdsByTelemetryKey = new Map<string, readonly string[]>();
+  const districtBuildingIds = (districtId: string): string[] => {
+    const district = flatLandscape.districts[districtId];
+    return district ? [...district.buildingIds, ...district.districtIds.flatMap(districtBuildingIds)] : [];
+  };
+  for (const building of Object.values(flatLandscape.buildings ?? {})) {
+    if (building.telemetryKey !== undefined) {
+      buildingIdsByTelemetryKey.set(building.telemetryKey, [building.id]);
+    }
+  }
+  for (const district of Object.values(flatLandscape.districts ?? {})) {
+    if (district.telemetryKey !== undefined) {
+      buildingIdsByTelemetryKey.set(district.telemetryKey, districtBuildingIds(district.id));
+    }
+  }
+  for (const city of Object.values(flatLandscape.cities ?? {})) {
+    if (city.telemetryKey !== undefined) {
+      buildingIdsByTelemetryKey.set(city.telemetryKey, city.allContainedBuildingIds);
+    }
+  }
+
+  for (const { sourceEntityKey, targetEntityKey } of communication.communications) {
+    const sourceBuildingIds = buildingIdsByTelemetryKey.get(sourceEntityKey);
+    const targetBuildingIds = buildingIdsByTelemetryKey.get(targetEntityKey);
+    if (!sourceBuildingIds || !targetBuildingIds) {
+      continue;
+    }
+    for (const buildingId of sourceBuildingIds) {
+      buildingIds.add(buildingId);
+    }
+    for (const buildingId of targetBuildingIds) {
+      buildingIds.add(buildingId);
+    }
+  }
+
+  return buildingIds;
+}
+
 const NOTHING_FILTERED: CompiledBuildingFilter = {
   isActive: false,
   isFiltered: () => false,
@@ -76,7 +140,15 @@ export function compileBuildingFilter(criteria: BuildingFilterCriteria): Compile
 
   const matchesFqn = inclusionExpressions.length > 0 || exclusionExpressions.length > 0;
 
-  if (!filtersByModelType && !filtersByLanguage && activeMetricRanges.length === 0 && !matchesFqn) {
+  const { communicatingBuildingIds } = criteria;
+
+  if (
+    !filtersByModelType &&
+    !filtersByLanguage &&
+    activeMetricRanges.length === 0 &&
+    !matchesFqn &&
+    !communicatingBuildingIds
+  ) {
     return NOTHING_FILTERED;
   }
 
@@ -85,6 +157,10 @@ export function compileBuildingFilter(criteria: BuildingFilterCriteria): Compile
       (filtersByModelType && criteria.hiddenModelTypes.has(building.type)) ||
       (filtersByLanguage && criteria.hiddenLanguages.has(normalizeLanguage(building.language)))
     ) {
+      return true;
+    }
+
+    if (communicatingBuildingIds && !communicatingBuildingIds.has(building.id)) {
       return true;
     }
 

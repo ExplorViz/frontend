@@ -129,7 +129,12 @@ interface EntityFilteringStoreState {
   // Closed districts shrink to the room their label needs. Only takes effect
   // in Remove mode (see `minimizesClosedDistricts`).
   minimizeClosedDistricts: boolean;
+  // Buildings that take part in no communication: hidden in Hide mode, removed
+  // in Remove mode. Districts and cities follow from their buildings.
+  hideEntitiesWithoutCommunication: boolean;
   baselineFlatLandscape: FlatLandscape | null;
+  /** Buildings of the baseline landscape that take part in a communication. */
+  baselineCommunicatingBuildingIds: ReadonlySet<string>;
   baselineLanguageStats: readonly LanguageCount[];
   baselineLanguageFileExtensionStats: LanguageFileExtensionStats;
   actions: {
@@ -142,6 +147,8 @@ interface EntityFilteringStoreState {
     setHideEmptyDistricts: (hide: boolean) => void;
     setHideEmptyCities: (hide: boolean) => void;
     setMinimizeClosedDistricts: (minimize: boolean) => void;
+    setHideEntitiesWithoutCommunication: (hide: boolean) => void;
+    setBaselineCommunicatingBuildingIds: (buildingIds: ReadonlySet<string>) => void;
     setBaselineFlatLandscape: (flatLandscape: FlatLandscape) => void;
     setBaselineLanguageStats: (stats: readonly LanguageCount[]) => void;
     setBaselineLanguageFileExtensionStats: (stats: LanguageFileExtensionStats) => void;
@@ -165,7 +172,9 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
   hideEmptyDistricts: false,
   hideEmptyCities: false,
   minimizeClosedDistricts: false,
+  hideEntitiesWithoutCommunication: false,
   baselineFlatLandscape: null,
+  baselineCommunicatingBuildingIds: new Set(),
   baselineLanguageStats: [],
   baselineLanguageFileExtensionStats: {},
   actions: {
@@ -187,6 +196,8 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
     setHideEmptyDistricts: (hide) => set({ hideEmptyDistricts: hide }),
     setHideEmptyCities: (hide) => set({ hideEmptyCities: hide }),
     setMinimizeClosedDistricts: (minimize) => set({ minimizeClosedDistricts: minimize }),
+    setHideEntitiesWithoutCommunication: (hide) => set({ hideEntitiesWithoutCommunication: hide }),
+    setBaselineCommunicatingBuildingIds: (buildingIds) => set({ baselineCommunicatingBuildingIds: buildingIds }),
     setBaselineFlatLandscape: (flatLandscape) => set({ baselineFlatLandscape: flatLandscape }),
     setBaselineLanguageStats: (stats) => set({ baselineLanguageStats: stats }),
     setBaselineLanguageFileExtensionStats: (stats) => set({ baselineLanguageFileExtensionStats: stats }),
@@ -202,6 +213,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         hideEmptyDistricts: false,
         hideEmptyCities: false,
         minimizeClosedDistricts: false,
+        hideEntitiesWithoutCommunication: false,
       });
     },
   },
