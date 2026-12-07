@@ -27,6 +27,18 @@ export interface Timestamp {
    * The number of spans which start within the time range represented by this timestamp.
    */
   spanCount: number;
+
+  /**
+   * Further numbers on the telemetry of the time range, see `TIMELINE_METRICS`.
+   * Missing for Timestamps of older Snapshots and telemetry services.
+   */
+  errorSpanCount?: number;
+  /** In milliseconds. */
+  averageSpanDuration?: number;
+  logCount?: number;
+  errorLogCount?: number;
+  metricCount?: number;
+  metricDataPointCount?: number;
 }
 
 export function isTimestamp(x: any): x is Timestamp {

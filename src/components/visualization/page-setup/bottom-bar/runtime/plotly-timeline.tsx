@@ -9,6 +9,7 @@ import {
   requestOpenToolbarTool,
   ToolbarTool,
 } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useDebugSnapshotRepositoryStore } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
@@ -28,6 +29,13 @@ import { nanosecondsToMilliseconds } from 'explorviz-frontend/src/utils/landscap
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import {
+  DEFAULT_TIMELINE_METRIC,
+  formatTimelineMetricValue,
+  getSelectableTimelineMetrics,
+  getTimelineMetric,
+  TimelineMetricId,
+} from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
+import {
   getCategoryIndices,
   getMarkerPointIndices,
   getPointIndicesInRange,
@@ -35,6 +43,7 @@ import {
 import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
+import { create } from 'zustand';
 // const Plotly = require('plotly.js-dist');
 
 export interface IMarkerStates {
@@ -86,6 +95,10 @@ function escapeHoverHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+const useTimelineMetricStore = create<{ selectedMetricId: TimelineMetricId }>(() => ({
+  selectedMetricId: DEFAULT_TIMELINE_METRIC,
+}));
+
 interface PlotlyTimelineArgs {
   timelineDataObject: TimelineDataObject;
   clicked(selectedTimestamps: Map<string, Timestamp[]>): void;
@@ -126,8 +139,15 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const lineTraces = useRef<any[]>([]);
   const drawnMarkerWindow = useRef<string>('');
 
-  const minRequestFilter = useRef<number>(0);
-  const maxRequestFilter = useRef<number>(Number.MAX_SAFE_INTEGER);
+  // Bounds (inclusive) for the values of the selected metric
+  const minValueFilter = useRef<number>(0);
+  const maxValueFilter = useRef<number>(Number.MAX_SAFE_INTEGER);
+
+  // Kept across switching between the charts of the bottom bar
+  const selectedMetricId = useTimelineMetricStore((state) => state.selectedMetricId);
+  // Read by the Plotly listeners, which are set up during an earlier render
+  const selectedMetricRef = useRef(getTimelineMetric(selectedMetricId));
+  const disabledMetrics = useDisabledMetrics();
 
   const defaultMarkerColor = useRef<string>('#1f77b4');
   const debugSnapshotMarkerColor = useRef<string>('#000000');
@@ -621,8 +641,13 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     const { markerTraces, markerWindow } = buildMarkerTraces(getVisibleRange(layout.xaxis));
     drawnMarkerWindow.current = markerWindow;
 
-    // As before the markers had traces of their own, a legend is shown only for several commits
-    const layoutWithLegend = { ...layout, showlegend: newLineTraces.length > 1 };
+    // As before the markers had traces of their own, a legend is shown only for several commits.
+    // The layout may be the one that was drawn for another metric.
+    const layoutWithLegend = {
+      ...layout,
+      showlegend: newLineTraces.length > 1,
+      yaxis: { ...layout.yaxis, title: { ...layout.yaxis?.title, text: selectedMetricRef.current.label } },
+    };
 
     // Plotly may have chosen the visible range itself (autorange), which is known only after drawing
     void plot(
@@ -708,11 +733,18 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     });
   };
 
-  const setMinRequestFilter = (event: any) => {
-    const minRequestInput = event.target.value;
-    minRequestFilter.current = Number.parseInt(minRequestInput) || 0;
+  const setMinValueFilter = (event: any) => {
+    minValueFilter.current = Number.parseFloat(event.target.value) || 0;
     updatePlotlyTimelineChart();
     autoScale();
+  };
+
+  const selectMetric = (metricId: TimelineMetricId) => {
+    useTimelineMetricStore.setState({ selectedMetricId: metricId });
+    selectedMetricRef.current = getTimelineMetric(metricId);
+    updatePlotlyTimelineChart();
+    // The visible time range is kept, while the values of the new metric have a range of their own
+    void Plotly.relayout(timelineDiv.current, { 'yaxis.autorange': true });
   };
 
   const applyBucketSize = () => {
@@ -722,9 +754,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     restartPolling();
   };
 
-  const setMaxRequestFilter = (event: any) => {
-    const maxRequestInput = event.target.value;
-    maxRequestFilter.current = Number.parseInt(maxRequestInput) || Number.MAX_SAFE_INTEGER;
+  const setMaxValueFilter = (event: any) => {
+    maxValueFilter.current = Number.parseFloat(event.target.value) || Number.MAX_SAFE_INTEGER;
     updatePlotlyTimelineChart();
     autoScale();
   };
@@ -732,7 +763,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const hoverText = (x: (string | null)[], y: (number | null)[], commit: string, starTexts: string[]) => {
     return x.map(
       (xi, i) =>
-        `<b>Commit</b>: ${commit}<br><b>Time</b>: ${xi}<br><b>Requests</b>: ${y[i]}<br>${starTexts[i] ? `${starTexts[i]}<br>` : ''}`
+        `<b>Commit</b>: ${commit}<br><b>Time</b>: ${xi}<br><b>${selectedMetricRef.current.label}</b>: ${formatTimelineMetricValue(y[i])}<br>${starTexts[i] ? `${starTexts[i]}<br>` : ''}`
     );
   };
 
@@ -758,7 +789,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
               color: '#7f7f7f',
               size: 16,
             },
-            text: 'Requests',
+            text: selectedMetricRef.current.label,
           },
         },
       },
@@ -798,10 +829,12 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       gapIndicator.fillcolor = '#ff0000';
     }
 
+    const getValue = selectedMetricRef.current.getValue;
+
     const timestampsOfOneCommit = unfilteredTimestampsOfOneCommit.filter(
       (timestamp) =>
-        timestamp.spanCount > minRequestFilter.current &&
-        timestamp.spanCount < maxRequestFilter.current &&
+        getValue(timestamp) >= minValueFilter.current &&
+        getValue(timestamp) <= maxValueFilter.current &&
         (!showStarredOnlyRef.current ||
           markerStatesOfOneCommit[timestamp.fromUnixNano.toString()]?.symbol === STARRED_MARKER_SYMBOL)
     );
@@ -838,19 +871,19 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       if (nextExpectedTimestamp === 0n) {
         // First timestamp, must exist do to while loop condition
         x.push(getTimestampTickLabel(timestampId));
-        y.push(timestamp.spanCount);
+        y.push(getValue(timestamp));
         nextExpectedTimestamp = timestampId + TIMESTAMP_INTERVAL;
         i++;
         addCurrentTimestampToDataObject = true;
       } else if (nextExpectedTimestamp >= timestampId) {
         // Next timestamp is within expected time frame
         x.push(getTimestampTickLabel(timestampId));
-        y.push(timestamp.spanCount);
+        y.push(getValue(timestamp));
         i++;
         // Add missing coordinates to gap indicator
         if (tempGapIndicator) {
           tempGapIndicator.x1 = getTimestampTickLabel(timestampId);
-          tempGapIndicator.y1 = timestamp.spanCount;
+          tempGapIndicator.y1 = getValue(timestamp);
           const END_OF_ISO_DATE = 10;
           if (tempGapIndicator.x0.substring(0, END_OF_ISO_DATE) != tempGapIndicator.x1.substring(0, END_OF_ISO_DATE)) {
             styleNewDayIndicator(tempGapIndicator);
@@ -913,7 +946,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
   const getPlotlyDataObject = (
     dates: (string | null)[],
-    requests: (number | null)[],
+    values: (number | null)[],
     starTexts: string[],
     timestampIds: bigint[],
     commit: string
@@ -926,10 +959,10 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       // The markers of the Timestamps are drawn by a trace of their own, see buildMarkerTraces
       mode: 'lines',
       connectgaps: false,
-      hovertext: hoverText(dates, requests, commit, starTexts),
+      hovertext: hoverText(dates, values, commit, starTexts),
       timestampId: timestampIds,
       x: dates,
-      y: requests,
+      y: values,
       commit: commit,
     };
   };
@@ -1190,6 +1223,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     return () => resizeObserver.disconnect();
   }, [showDummyTimeline]);
 
+  const loadedTimestamps = Array.from(timelineDataObject.values()).flatMap((data) => data.timestamps);
+  const selectableMetrics = getSelectableTimelineMetrics(loadedTimestamps, disabledMetrics, selectedMetricId);
+
   return (
     <>
       {showDummyTimeline ? (
@@ -1201,21 +1237,35 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
         </>
       ) : (
         <div className="runtime-timeline">
-          <div style={{ width: '75px', marginLeft: '5px' }}>
-            <div style={{ fontWeight: 'bold' }}>Filter</div>
+          <div style={{ width: '130px', marginLeft: '5px' }}>
+            <div style={{ fontWeight: 'bold' }}>Metric</div>
+            <select
+              className="form-select"
+              aria-label="Select metric of the runtime chart"
+              title="Telemetry metrics are enabled in the settings (Metrics)"
+              value={selectedMetricId}
+              onChange={(event) => selectMetric(event.target.value as TimelineMetricId)}
+            >
+              {selectableMetrics.map((metric) => (
+                <option key={metric.id} value={metric.id}>
+                  {metric.label}
+                </option>
+              ))}
+            </select>
+            <div style={{ fontWeight: 'bold', marginTop: '5px' }}>Filter</div>
             <div>Max:</div>
             <input
               id="maxRequestFilter"
               className="form-control input-lg"
               placeholder="∞"
-              onInput={setMaxRequestFilter}
+              onInput={setMaxValueFilter}
             />
             <div>Min:</div>
             <input
               id="minRequestFilter"
               className="form-control input-lg"
               placeholder="0"
-              onInput={setMinRequestFilter}
+              onInput={setMinValueFilter}
             />
           </div>
           <div
