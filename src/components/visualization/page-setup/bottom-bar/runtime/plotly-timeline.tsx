@@ -772,8 +772,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     // https://plotly.com/javascript/reference/layout/xaxis/#layout-xaxis-range
     return {
       ...{
-        // Dragging selects a time range, see the drag selection effect
-        dragmode: false,
+        // Dragging moves the visible part, dragging with Shift selects a time range (see the drag selection effect)
+        dragmode: 'pan',
         hoverdistance: 3,
         hovermode: 'closest',
         margin: {
@@ -1017,7 +1017,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     selectTimestampsInRangeRef.current = selectTimestampsInRange;
   });
 
-  // Dragging in the chart selects the time range that is dragged over, dragging with Shift pans the chart
+  // Dragging in the chart pans it, dragging with Shift selects the time range that is dragged over
   useEffect(() => {
     const plotDiv: any = plotlyDivRef.current;
     if (showDummyTimeline || !plotDiv) {
@@ -1033,9 +1033,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       }
 
       // Plotly reads the drag mode when a drag starts, which is right after this listener.
-      // Shift turns its 'zoom' into panning, while without a drag mode it leaves the drag to this listener.
-      plotDiv._fullLayout.dragmode = event.shiftKey ? 'zoom' : false;
-      if (event.shiftKey) {
+      // Without a drag mode it leaves the drag to this listener, as Shift would turn its panning into zooming.
+      plotDiv._fullLayout.dragmode = event.shiftKey ? false : 'pan';
+      if (!event.shiftKey) {
         return;
       }
 
