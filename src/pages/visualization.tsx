@@ -489,7 +489,12 @@ export default function Visualization() {
         await renderingServiceTriggerRenderingForSelectedCommits();
       } else {
         applyRuntimeVisualizationDefaults();
-        restartTimestampPollingAndVizUpdate([]);
+        // Polling was already started above, so that the runtime data is requested without waiting for the
+        // commit trees. Starting it again would request all Timestamps and the landscape a second time, so
+        // that is done only if polling has been stopped since.
+        if (useTimestampPollingStore.getState().timer === null) {
+          restartTimestampPollingAndVizUpdate([]);
+        }
       }
     };
 

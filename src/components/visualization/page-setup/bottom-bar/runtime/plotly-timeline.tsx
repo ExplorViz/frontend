@@ -23,6 +23,10 @@ import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-
 import { nanosecondsToMilliseconds } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
+import {
+  getCategoryIndices,
+  getMarkerPointIndices,
+} from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
@@ -108,6 +112,10 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const plotlyDivDummyRef = useRef<HTMLDivElement>(null);
 
   const plotlyTimestampsWithoutNullValues = useRef<any>(null);
+
+  // One line trace per commit with all its Timestamps, as last given to Plotly
+  const lineTraces = useRef<any[]>([]);
+  const drawnMarkerWindow = useRef<string>('');
 
   const minRequestFilter = useRef<number>(0);
   const maxRequestFilter = useRef<number>(Number.MAX_SAFE_INTEGER);
@@ -233,7 +241,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
     layout = { ...layout, shapes };
 
-    Plotly.newPlot(timelineDiv.current, data, layout, getPlotlyOptionsObject());
+    plotTimeline(Plotly.newPlot, data, layout);
 
     setupPlotlyListener();
   };
@@ -282,6 +290,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
       clicked(new Map(commitToSelectedTimestamps).set(commitId, selectedTimestampsForCommit));
     });
+
+    // The visible part of the timeline has changed, e.g. by dragging or zooming
+    plotlyDiv.on('plotly_relayout', updateMarkersToVisibleRange);
 
     // double click
     plotlyDiv.on('plotly_doubleclick', () => {
@@ -462,7 +473,88 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
     layout = { ...layout, ...{ shapes: shapez } };
 
-    Plotly.react(timelineDiv.current, data, layout, getPlotlyOptionsObject());
+    plotTimeline(Plotly.react, data, layout);
+  };
+
+  /**
+   * Markers are drawn only for the Timestamps near the visible part of the timeline (and the emphasized ones),
+   * in a trace of their own on top of each line trace. Hovering and clicking act on the line traces.
+   */
+  const buildMarkerTraces = (visibleRange: [number, number]) => {
+    const categoryIndices = getCategoryIndices(lineTraces.current.map((lineTrace) => lineTrace.x));
+    const markerWindow: string[] = [];
+
+    const markerTraces = lineTraces.current.map((lineTrace, traceIndex) => {
+      const { colors, sizes, texts, symbols, isEmphasized } = lineTrace.markerStates;
+      const pointIndices = getMarkerPointIndices(categoryIndices[traceIndex], isEmphasized, visibleRange);
+      markerWindow.push(`${pointIndices.length}:${pointIndices[0]}:${pointIndices.at(-1)}`);
+
+      return {
+        hoverinfo: 'skip',
+        showlegend: false,
+        marker: {
+          color: pointIndices.map((i) => colors[i]),
+          size: pointIndices.map((i) => sizes[i]),
+          symbol: pointIndices.map((i) => symbols[i]),
+        },
+        mode: 'markers+text',
+        text: pointIndices.map((i) => texts[i]),
+        texttemplate: '%{text}',
+        cliponaxis: false,
+        textposition: 'middle center',
+        textfont: {
+          color: 'white',
+          size: 10,
+          family: 'Arial, sans-serif',
+        },
+        x: pointIndices.map((i) => lineTrace.x[i]),
+        y: pointIndices.map((i) => lineTrace.y[i]),
+      };
+    });
+
+    return { markerTraces, markerWindow: markerWindow.join('|') };
+  };
+
+  const getVisibleRange = (xaxis: any): [number, number] => {
+    if (!xaxis?.range || xaxis.autorange === true) {
+      return [-Infinity, Infinity];
+    }
+    return [Number(xaxis.range[0]), Number(xaxis.range[1])];
+  };
+
+  const plotTimeline = (plot: typeof Plotly.react, newLineTraces: any[], layout: any) => {
+    lineTraces.current = newLineTraces;
+    const { markerTraces, markerWindow } = buildMarkerTraces(getVisibleRange(layout.xaxis));
+    drawnMarkerWindow.current = markerWindow;
+
+    // As before the markers had traces of their own, a legend is shown only for several commits
+    const layoutWithLegend = { ...layout, showlegend: newLineTraces.length > 1 };
+
+    // Plotly may have chosen the visible range itself (autorange), which is known only after drawing
+    void plot(
+      timelineDiv.current,
+      [...newLineTraces, ...markerTraces],
+      layoutWithLegend,
+      getPlotlyOptionsObject()
+    ).then(updateMarkersToVisibleRange);
+  };
+
+  /** Redraws the markers if the visible part of the timeline has moved away from the ones that are drawn. */
+  const updateMarkersToVisibleRange = () => {
+    const plotlyDiv = timelineDiv.current;
+    if (!plotlyDiv?._fullLayout?.xaxis || lineTraces.current.length === 0) {
+      return;
+    }
+
+    const { markerTraces, markerWindow } = buildMarkerTraces(
+      getVisibleRange({ range: plotlyDiv._fullLayout.xaxis.range })
+    );
+    if (markerWindow === drawnMarkerWindow.current) {
+      return;
+    }
+    drawnMarkerWindow.current = markerWindow;
+
+    void Plotly.react(plotlyDiv, [...lineTraces.current, ...markerTraces], plotlyDiv.layout, getPlotlyOptionsObject());
   };
 
   const createDummyTimeline = () => {
@@ -622,6 +714,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     const texts: string[] = [];
     const symbols: string[] = [];
     const starTexts: string[] = [];
+    const isEmphasized: boolean[] = [];
 
     const x: (string | null)[] = [];
     const y: (number | null)[] = [];
@@ -703,12 +796,19 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
         texts.push(markerState.text);
         symbols.push(markerState.symbol);
         starTexts.push(markerState.starText);
+        isEmphasized.push(
+          markerState.color !== defaultMarkerColor.current ||
+            markerState.size !== defaultMarkerSize.current ||
+            markerState.symbol !== DEFAULT_MARKER_SYMBOL ||
+            markerState.text !== ''
+        );
         timestampIds.push(timestampId);
       }
     }
     const updatedPlotlyDataObject = {
-      ...getPlotlyDataObject(x, y, colors, sizes, texts, symbols, starTexts, timestampIds, commitId),
+      ...getPlotlyDataObject(x, y, starTexts, timestampIds, commitId),
       ...{ shapes: shapes },
+      markerStates: { colors, sizes, texts, symbols, isEmphasized },
     };
 
     return updatedPlotlyDataObject;
@@ -717,10 +817,6 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const getPlotlyDataObject = (
     dates: (string | null)[],
     requests: (number | null)[],
-    colors: string[],
-    sizes: number[],
-    texts: string[],
-    symbols: string[],
     starTexts: string[],
     timestampIds: bigint[],
     commit: string
@@ -730,19 +826,10 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       hoverlabel: {
         align: 'left',
       },
-      marker: { color: colors, size: sizes, symbol: symbols },
-      mode: 'lines+markers+text',
+      // The markers of the Timestamps are drawn by a trace of their own, see buildMarkerTraces
+      mode: 'lines',
       connectgaps: false,
-      text: texts,
-      texttemplate: '%{text}',
-      cliponaxis: false,
       hovertext: hoverText(dates, requests, commit, starTexts),
-      textposition: 'middle center',
-      textfont: {
-        color: 'white',
-        size: 10,
-        family: 'Arial, sans-serif',
-      },
       timestampId: timestampIds,
       x: dates,
       y: requests,
