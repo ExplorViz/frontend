@@ -45,6 +45,7 @@ import {
   hasSkippedCommitsBetweenVisiblePoints,
   removeCommitsNotInCommitTrees,
   removeFilteredCommitsFromSelection,
+  selectOnlyCommit,
   toggleCommitInSelection,
 } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import {
@@ -89,6 +90,9 @@ const MARKER_TRACE_INDEX = 0;
 const LABEL_TRACE_INDEX = 1;
 const INTERACTION_SETTLE_MS = 120;
 const COMMIT_HOVER_DISTANCE_PX = 20;
+const DOUBLE_CLICK_MS = 300;
+// Lives outside the listeners, as these are attached anew whenever the chart is redrawn
+let lastCommitClick: { repoName: string; commitId: string; time: number } | null = null;
 const PLOTLY_CHART_CONFIG: Partial<Plotly.Config> = {
   displayModeBar: false,
   doubleClick: false,
@@ -313,14 +317,28 @@ function attachCommitChartListeners(plotlyDiv: PlotlyChartDiv, refs: CommitChart
       branchName: refs.branchNameRef.current ?? '',
     };
 
-    const newSelectedCommits = toggleCommitInSelection(
-      refs.selectedCommitsRef.current ?? new Map(),
-      refs.selectedRepoNameRef.current ?? '',
-      selectedCommit,
-      refs.repoNameCommitTreeMapRef.current ?? new Map(),
-      refs.xAxisPlacementRef.current ?? 'equidistant',
-      MAX_COMMIT_SELECTION_PER_APP
-    );
+    const repoName = refs.selectedRepoNameRef.current ?? '';
+    const now = performance.now();
+    const isDoubleClick =
+      lastCommitClick !== null &&
+      lastCommitClick.repoName === repoName &&
+      lastCommitClick.commitId === commitId &&
+      now - lastCommitClick.time <= DOUBLE_CLICK_MS;
+    // A third quick click starts over instead of counting as another double click
+    lastCommitClick = isDoubleClick ? null : { repoName, commitId, time: now };
+
+    // The first click of a double click has already toggled the commit, so the second click sets
+    // the selection rather than toggling again.
+    const newSelectedCommits = isDoubleClick
+      ? selectOnlyCommit(refs.selectedCommitsRef.current ?? new Map(), repoName, selectedCommit)
+      : toggleCommitInSelection(
+          refs.selectedCommitsRef.current ?? new Map(),
+          repoName,
+          selectedCommit,
+          refs.repoNameCommitTreeMapRef.current ?? new Map(),
+          refs.xAxisPlacementRef.current ?? 'equidistant',
+          MAX_COMMIT_SELECTION_PER_APP
+        );
 
     refs.setSelectedCommitsRef.current?.(newSelectedCommits);
     refs.triggerVizRenderingRef.current?.();

@@ -794,6 +794,15 @@ export function toggleCommitInSelection(
   return updateRepoCommitSelection(selectedCommits, repoName, selectedCommitsForRepo);
 }
 
+/** Makes the commit the only selected commit of the repository. */
+export function selectOnlyCommit(
+  selectedCommits: Map<string, Commit[]>,
+  repoName: string,
+  commit: Commit
+): Map<string, Commit[]> {
+  return updateRepoCommitSelection(selectedCommits, repoName, [commit]);
+}
+
 export function addCommitToSelection(
   selectedCommits: Map<string, Commit[]>,
   repoName: string,
