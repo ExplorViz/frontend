@@ -44,15 +44,26 @@ export default function TracePlayer() {
       [selectedTimestamps[0]?.fromUnixNano, selectedTimestamps[0]?.toUnixNano]
     );
 
+    const request = new AbortController();
+
     const fetchTraces = async () => {
       try {
-        const traceOverview = await fetchTraceCatalog({
-          landscapeTokenId: landscapeToken.value,
-          from: from,
-          to: to,
-        });
+        const traceOverview = await fetchTraceCatalog(
+          {
+            landscapeTokenId: landscapeToken.value,
+            from: from,
+            to: to,
+          },
+          request.signal
+        );
+        if (request.signal.aborted) {
+          return;
+        }
         setTraceData({ traces: traceOverview, timestamps: selectedTimestamps });
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         showErrorToastMessage('Failed to fetch traces for timestamp');
         setTraceData({ traces: [], timestamps: selectedTimestamps });
@@ -61,6 +72,8 @@ export default function TracePlayer() {
     };
 
     fetchTraces();
+
+    return () => request.abort();
   }, [selectedTimestamps, landscapeToken, fetchTraceCatalog, showErrorToastMessage]);
 
   const handleTraceClick = (trace: TraceOverview) => {

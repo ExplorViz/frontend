@@ -11,7 +11,7 @@ export default function useLogSeverityFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchLogSeverities = useCallback(
-    async (landscapeTokenId: string) => {
+    async (landscapeTokenId: string, signal?: AbortSignal) => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Log service URL not configured');
@@ -25,6 +25,7 @@ export default function useLogSeverityFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

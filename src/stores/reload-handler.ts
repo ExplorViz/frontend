@@ -16,7 +16,8 @@ import { useTimestampPollingStore } from './timestamp-polling';
 interface ReloadHandlerState {
   loadLandscapeByTimestamp: (
     timestampFrom: bigint,
-    timestampTo?: bigint
+    timestampTo?: bigint,
+    signal?: AbortSignal
   ) => Promise<[FlatLandscape, DynamicLandscapeData, CommSummary]>;
   loadLandscapeByTimestampSnapshot: (
     structureData: StructureLandscapeData,
@@ -31,7 +32,7 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
    * @method loadLandscapeById
    * @param {*} timestamp
    */
-  loadLandscapeByTimestamp: async (timestampFrom: bigint, timestampTo?: bigint) => {
+  loadLandscapeByTimestamp: async (timestampFrom: bigint, timestampTo?: bigint, signal?: AbortSignal) => {
     const bucketSizeMs = BigInt(useTimestampPollingStore.getState().bucketSize);
     const NANOSECONDS_PER_MILLISECOND = 1_000_000n;
 
@@ -70,8 +71,12 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
     try {
       const [structureDataPromise, dynamicDataPromise, entityMetricsPromise] = await requestData(
         start,
-        timestampTo ?? end
+        timestampTo ?? end,
+        signal
       );
+
+      // A superseded request must not overwrite the communication of the request that replaced it
+      signal?.throwIfAborted();
 
       if (structureDataPromise.status !== 'fulfilled') {
         throw Error('No structure data available.', {

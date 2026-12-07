@@ -48,7 +48,7 @@ export default function useTraceCatalogFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchTraceCatalog = useCallback(
-    async (params: TraceSearchParams) => {
+    async (params: TraceSearchParams, signal?: AbortSignal) => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Trace service URL not configured');
@@ -77,6 +77,7 @@ export default function useTraceCatalogFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

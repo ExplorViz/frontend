@@ -41,7 +41,7 @@ export default function useCommunicationFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchCommunication = useCallback(
-    async (params: CommunicationSearchParams): Promise<CommSummary> => {
+    async (params: CommunicationSearchParams, signal?: AbortSignal): Promise<CommSummary> => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Trace service URL not configured');
@@ -61,6 +61,7 @@ export default function useCommunicationFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

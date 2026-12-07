@@ -212,7 +212,7 @@ describe('selecting a Timestamp for the chatbot', () => {
     const result = await selectTimestamp('2026-01-01T10:00:03Z');
 
     expect(result.selectedTimestamps).toEqual({ 'cross-commit': ['2026-01-01T10:00:00.000Z'] });
-    expect(loadTimestamp).toHaveBeenCalledWith(timestampOf(0).fromUnixNano, undefined);
+    expect(loadTimestamp).toHaveBeenCalledWith(timestampOf(0).fromUnixNano, undefined, expect.any(AbortSignal));
     expect(handler.getAllSelectedTimestampsOfAllCommits()).toEqual([timestampOf(0)]);
     expect(useTimestampStore.getState().commitToSelectedTimestamps.get('cross-commit')).toEqual([timestampOf(0)]);
     expect(useRenderingServiceStore.getState()._visualizationPaused).toBe(true);

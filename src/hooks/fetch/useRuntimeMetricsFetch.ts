@@ -76,7 +76,7 @@ export default function useRuntimeMetricsFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchMetrics = useCallback(
-    async (params: MetricsSearchParams) => {
+    async (params: MetricsSearchParams, signal?: AbortSignal) => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Metrics service URL not configured');
@@ -107,6 +107,7 @@ export default function useRuntimeMetricsFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

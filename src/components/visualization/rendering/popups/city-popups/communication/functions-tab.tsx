@@ -12,15 +12,25 @@ export default function FunctionsTab({ communication }: FunctionsTabProps) {
   const [functions, setFunctions] = useState<CommFunction[] | null>(null);
 
   useEffect(() => {
+    const request = new AbortController();
+
     const fetchFuncData = async () => {
       try {
-        setFunctions(await requestCommunicationFunctions(communication));
+        const receivedFunctions = await requestCommunicationFunctions(communication, request.signal);
+        if (!request.signal.aborted) {
+          setFunctions(receivedFunctions);
+        }
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         setFunctions([]);
       }
     };
     fetchFuncData();
+
+    return () => request.abort();
   }, [communication]);
 
   return (

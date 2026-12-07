@@ -68,10 +68,10 @@ export function millisecondsToNanoseconds(millis: bigint): bigint {
   return millis * NANOSECONDS_PER_MILLISECOND;
 }
 
-export async function requestData(startTime: bigint, endTime: bigint) {
-  const structureDataPromise = requestStructureData();
-  const dynamicDataPromise = requestDynamicData(startTime, endTime);
-  const entityMetricsPromise = requestEntityMetrics(startTime, endTime);
+export async function requestData(startTime: bigint, endTime: bigint, signal?: AbortSignal) {
+  const structureDataPromise = requestStructureData(signal);
+  const dynamicDataPromise = requestDynamicData(startTime, endTime, signal);
+  const entityMetricsPromise = requestEntityMetrics(startTime, endTime, signal);
 
   const landscapeData = Promise.allSettled([structureDataPromise, dynamicDataPromise, entityMetricsPromise]);
 
@@ -82,7 +82,7 @@ export async function requestData(startTime: bigint, endTime: bigint) {
  * Fetches the landscape structure derived from runtime analysis which is not tied to a particular commit.
  * @returns A promise that resolves to the landscape model derived from cross-commit runtime data.
  */
-export function requestStructureData() {
+export function requestStructureData(signal?: AbortSignal) {
   return new Promise<FlatLandscape>((resolve, reject) => {
     if (useLandscapeTokenStore.getState().token === null) {
       return reject(new Error('No landscape token selected'));
@@ -92,6 +92,7 @@ export function requestStructureData() {
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
       },
+      signal,
     })
       .then(async (response: Response) => {
         if (!response.ok) {
@@ -112,7 +113,7 @@ export function requestStructureData() {
  * @param toTimestamp Ending timestamp up to which to search communication, in nanoseconds since Unix epoch.
  * @returns A promise that resolves to the communication within the given time interval.
  */
-export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint) {
+export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint, signal?: AbortSignal) {
   return new Promise<CommSummary>((resolve, reject) => {
     if (useLandscapeTokenStore.getState().token === null) {
       return reject(new Error('No landscape token selected'));
@@ -124,6 +125,7 @@ export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint) {
         headers: {
           Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
         },
+        signal,
       }
     )
       .then(async (response: Response) => {
@@ -146,7 +148,11 @@ export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint) {
  * @param fromTimestamp Start of the interval (inclusive), in nanoseconds since Unix epoch.
  * @param toTimestamp End of the interval (exclusive), in nanoseconds since Unix epoch.
  */
-export async function requestEntityMetrics(fromTimestamp: bigint, toTimestamp: bigint): Promise<EntityMetricsSummary> {
+export async function requestEntityMetrics(
+  fromTimestamp: bigint,
+  toTimestamp: bigint,
+  signal?: AbortSignal
+): Promise<EntityMetricsSummary> {
   const landscapeToken = useLandscapeTokenStore.getState().token?.value;
 
   if (!landscapeToken) {
@@ -159,6 +165,7 @@ export async function requestEntityMetrics(fromTimestamp: bigint, toTimestamp: b
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
       },
+      signal,
     }
   );
   if (!response.ok) {
@@ -227,7 +234,10 @@ export async function requestEntitySpans(telemetryKey: string, limit?: number, o
  * @param communication The communication for which span information should be retrieved.
  * @returns A promise that resolves to a {@link CommSpans} with detailed span information for the communication.
  */
-export async function requestCommunicationSpans(communication: AggregatedCommunication): Promise<CommSpans> {
+export async function requestCommunicationSpans(
+  communication: AggregatedCommunication,
+  signal?: AbortSignal
+): Promise<CommSpans> {
   const landscapeToken = useLandscapeTokenStore.getState().token?.value;
 
   if (!landscapeToken) {
@@ -254,6 +264,7 @@ export async function requestCommunicationSpans(communication: AggregatedCommuni
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
       },
+      signal,
     }
   );
   if (!response.ok) {
@@ -275,7 +286,10 @@ export async function requestCommunicationSpans(communication: AggregatedCommuni
  * @param communications Communication for which to look up underlying function calls
  * @returns A promise that resolves to an array of function call detail objects
  */
-export async function requestCommunicationFunctions(communication: AggregatedCommunication): Promise<CommFunction[]> {
+export async function requestCommunicationFunctions(
+  communication: AggregatedCommunication,
+  signal?: AbortSignal
+): Promise<CommFunction[]> {
   const landscapeToken = useLandscapeTokenStore.getState().token?.value;
 
   if (!landscapeToken) {
@@ -329,6 +343,7 @@ export async function requestCommunicationFunctions(communication: AggregatedCom
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
       },
+      signal,
     }
   );
   if (!response.ok) {

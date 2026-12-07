@@ -2,6 +2,7 @@ import { SearchIcon } from '@primer/octicons-react';
 import EntitySelect from 'explorviz-frontend/src/components/entity-select';
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import useRuntimeMetricsFetch, { MetricsSearchParams } from 'explorviz-frontend/src/hooks/fetch/useRuntimeMetricsFetch';
+import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
@@ -56,22 +57,29 @@ export default function MetricsSearch() {
   const [prevSearchRequest, setPrevSearchRequest] = useState<MetricsSearchParams | null>(null);
 
   const fetchMetrics = useRuntimeMetricsFetch();
+  const searchSignal = useLatestRequestSignal();
 
   const updateSearchParams = (newParams: Partial<MetricsSearchParams>) =>
     setSearchParams((state) => ({ ...state, ...newParams }));
 
   const loadMetrics = useCallback(
-    async (params: MetricsSearchParams) => {
+    async (params: MetricsSearchParams, signal?: AbortSignal) => {
       if (!landscapeToken) {
         return;
       }
 
       try {
-        const receivedMetrics = await fetchMetrics({
-          ...params,
-          landscapeTokenId: landscapeToken.value,
-          limit: PAGINATION_SIZE,
-        });
+        const receivedMetrics = await fetchMetrics(
+          {
+            ...params,
+            landscapeTokenId: landscapeToken.value,
+            limit: PAGINATION_SIZE,
+          },
+          signal
+        );
+        if (signal?.aborted) {
+          return;
+        }
 
         setMetrics((state) => (state === null ? receivedMetrics : [...state, ...receivedMetrics]));
         setIsLoading(false);
@@ -79,6 +87,9 @@ export default function MetricsSearch() {
           setAllItemsLoaded(true);
         }
       } catch (error) {
+        if (signal?.aborted) {
+          return;
+        }
         setIsLoading(false);
         setAllItemsLoaded(true);
         showErrorToastMessage(`Failed to retrieve metrics: ${error instanceof Error ? error.message : error}`);
@@ -103,7 +114,7 @@ export default function MetricsSearch() {
         cursorName: lastSeenMetric.name,
         cursorPointKind: lastSeenMetric.pointKind,
       };
-      return loadMetrics(params);
+      return loadMetrics(params, searchSignal.current());
     },
   });
 
@@ -116,7 +127,7 @@ export default function MetricsSearch() {
     setMetrics(null);
     setIsLoading(true);
     setAllItemsLoaded(false);
-    loadMetrics(searchParams);
+    loadMetrics(searchParams, searchSignal.supersede());
     setLastSubmittedParams(searchParams);
   };
 
@@ -164,14 +175,16 @@ export default function MetricsSearch() {
         return;
       }
 
+      const signal = searchSignal.supersede();
+
       const load = async () => {
-        await loadMetrics({ ...defaultSearchParams, ...searchRequest });
+        await loadMetrics({ ...defaultSearchParams, ...searchRequest }, signal);
         toolbarContext.searchMetrics(null); // Reset request to prevent repeated triggering
       };
 
       load();
     },
-    [searchRequest, toolbarContext, loadMetrics]
+    [searchRequest, toolbarContext, loadMetrics, searchSignal]
   );
 
   return (

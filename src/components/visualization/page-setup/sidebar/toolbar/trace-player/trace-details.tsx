@@ -268,13 +268,21 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
       return;
     }
 
+    const request = new AbortController();
+
     const fetchAndUpdate = async () => {
       try {
-        const receivedSpans = await fetchSpans({
-          landscapeTokenId: landscapeToken.value,
-          traceId: traceOverview.traceId,
-          sortBy: 'oldest',
-        });
+        const receivedSpans = await fetchSpans(
+          {
+            landscapeTokenId: landscapeToken.value,
+            traceId: traceOverview.traceId,
+            sortBy: 'oldest',
+          },
+          request.signal
+        );
+        if (request.signal.aborted) {
+          return;
+        }
         const tree = toSpanTree(receivedSpans);
         const flat = tree.flatMap(flattenSpanTree);
         setSpanData({ tree: tree, flat: flat });
@@ -284,6 +292,9 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
           handleSpanChange(flat[selectedSpanIndex]);
         }
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         showErrorToastMessage('Failed to fetch spans for trace');
         setSpanData({ tree: [], flat: [] });
@@ -292,6 +303,8 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
     };
 
     fetchAndUpdate();
+
+    return () => request.abort();
   }, [traceOverview, landscapeToken, fetchSpans, handleSpanChange, showErrorToastMessage]);
 
   useEffect(() => {
@@ -300,13 +313,20 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
     }
 
     let fetchedData: CommSummary | undefined;
+    const request = new AbortController();
 
     const fetchCommunicationForSelectedTrace = async () => {
       try {
-        const receivedComm = await fetchCommunication({
-          landscapeTokenId: landscapeToken.value,
-          traceId: traceOverview.traceId,
-        });
+        const receivedComm = await fetchCommunication(
+          {
+            landscapeTokenId: landscapeToken.value,
+            traceId: traceOverview.traceId,
+          },
+          request.signal
+        );
+        if (request.signal.aborted) {
+          return;
+        }
         fetchedData = receivedComm;
 
         setCommunications(receivedComm);
@@ -325,6 +345,9 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
 
         setVisualizationPaused(true);
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         showErrorToastMessage('Failed to fetch communication for trace');
       }
@@ -337,6 +360,8 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
       useRenderingServiceStore.getState()._landscapeData!.aggregatedFileCommunication;
 
     return function restorePreviousCommunication() {
+      request.abort();
+
       if (!fetchedData) {
         return;
       }

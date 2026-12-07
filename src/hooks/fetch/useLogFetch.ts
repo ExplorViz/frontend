@@ -102,7 +102,7 @@ export default function useLogFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchLogs = useCallback(
-    async (params: LogSearchParams) => {
+    async (params: LogSearchParams, signal?: AbortSignal) => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Log service URL not configured');
@@ -133,6 +133,7 @@ export default function useLogFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

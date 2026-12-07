@@ -85,7 +85,7 @@ export default function useSpanFetch() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   const fetchSpans = useCallback(
-    async (params: SpanSearchParams) => {
+    async (params: SpanSearchParams, signal?: AbortSignal) => {
       const telemetryServiceUrl = getTelemetryServiceUrl();
       if (telemetryServiceUrl === '') {
         throw new Error('Trace service URL not configured');
@@ -116,6 +116,7 @@ export default function useSpanFetch() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal,
         });
       } catch (error) {
         throw new Error('A network error has occurred', { cause: error });

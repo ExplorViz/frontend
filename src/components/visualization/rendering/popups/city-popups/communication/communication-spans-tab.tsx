@@ -16,15 +16,25 @@ export default function CommunicationSpansTab({ communication }: CommunicationSp
   const spanRefs = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
+    const request = new AbortController();
+
     const fetchSpanData = async () => {
       try {
-        setCommSpans(await requestCommunicationSpans(communication));
+        const receivedSpans = await requestCommunicationSpans(communication, request.signal);
+        if (!request.signal.aborted) {
+          setCommSpans(receivedSpans);
+        }
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         setCommSpans({ spans: {}, pairs: [] });
       }
     };
     fetchSpanData();
+
+    return () => request.abort();
   }, [communication]);
 
   const scrollToSpanPair = (pair: SpanPair) => {

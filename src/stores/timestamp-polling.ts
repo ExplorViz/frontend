@@ -23,6 +23,15 @@ const vsCodeService = import.meta.env.VITE_VSCODE_SERV_URL;
 
 export const TIMESTAMP_POLLING_START_EVENT = 'timestamp_polling_start';
 
+/** Polls run every 10 seconds, so a request that hangs must not be waited for indefinitely. */
+const POLL_REQUEST_TIMEOUT_MS = 30 * 1000;
+
+/**
+ * Aborted and replaced whenever the polling is reset, so that polls which are still
+ * in flight no longer report Timestamps of the previous landscape, commits or bucket size.
+ */
+let pollingLifetime = new AbortController();
+
 interface TimestampPollingState {
   timer: NodeJS.Timeout | null;
   currentCommits: SelectedCommit[] | null;
@@ -47,15 +56,18 @@ interface TimestampPollingState {
   ) => void;
   _pollTimestamps: (
     commits: SelectedCommit[],
-    callback: (commitToTimestampMap: Map<string, Timestamp[]>, timestampsForDebugSnapshots?: Timestamp[]) => void
-  ) => void;
+    callback: (commitToTimestampMap: Map<string, Timestamp[]>, timestampsForDebugSnapshots?: Timestamp[]) => void,
+    signal: AbortSignal
+  ) => Promise<void>;
   _httpFetchTimestamps: (
-    commit?: SelectedCommit,
-    newestLocalTimestamp?: Timestamp,
-    oldestLocalTimestamp?: Timestamp,
-    size?: Number
+    commit: SelectedCommit | undefined,
+    newestLocalTimestamp: Timestamp | undefined,
+    signal: AbortSignal
   ) => Promise<Timestamp[]>;
-  _httpFetchDebugSnapshots: (newestLocalTimestamp?: Timestamp) => Promise<DebugSnapshot[]>;
+  _httpFetchDebugSnapshots: (
+    newestLocalTimestamp: Timestamp | undefined,
+    signal: AbortSignal
+  ) => Promise<DebugSnapshot[]>;
 }
 
 export const useTimestampPollingStore = create<TimestampPollingState>((set, get) => ({
@@ -77,6 +89,8 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
     if (get().timer) {
       clearTimeout(get().timer!);
     }
+    pollingLifetime.abort();
+    pollingLifetime = new AbortController();
     set({ timer: null });
   },
 
@@ -103,7 +117,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
       // TIMESTAMP_POLLING_START_EVENT not send for manual polling
       // to avoid resetting the countdown timer in the loading screen
       try {
-        await get()._pollTimestamps(currentCommits, currentCallback);
+        await get()._pollTimestamps(currentCommits, currentCallback, pollingLifetime.signal);
       } catch (error) {
         console.error(error);
       }
@@ -120,11 +134,13 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
       return setInterval(func, interval);
     }
 
+    const signal = pollingLifetime.signal;
+
     const pollFunction = async () => {
       // Emit event to notify that polling is starting
       eventEmitter.emit(TIMESTAMP_POLLING_START_EVENT);
       try {
-        await get()._pollTimestamps(commits, callback);
+        await get()._pollTimestamps(commits, callback, signal);
       } catch (error) {
         console.error(error);
       }
@@ -138,11 +154,21 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
   // private
   _pollTimestamps: async (
     commits: SelectedCommit[],
-    callback: (commitToTimestampMap: Map<string, Timestamp[]>, timestampsForDebugSnapshots?: Timestamp[]) => void
+    reportTimestamps: (
+      commitToTimestampMap: Map<string, Timestamp[]>,
+      timestampsForDebugSnapshots?: Timestamp[]
+    ) => void,
+    signal: AbortSignal
   ) => {
     if (useSnapshotTokenStore.getState().snapshotSelected) {
       return;
     }
+
+    const callback: typeof reportTimestamps = (...polled) => {
+      if (!signal.aborted) {
+        reportTimestamps(...polled);
+      }
+    };
 
     const polledCommitToTimestampMap: Map<string, Timestamp[]> = new Map();
 
@@ -151,7 +177,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
       const commitId = CROSS_COMMIT_IDENTIFIER;
       const newestLocalTimestamp = useTimestampRepositoryStore.getState().getLatestTimestamp(commitId);
       const newestDebugSnapshotTimestamp = useTimestampRepositoryStore.getState().getLatestDebugSnapshotTimestamp();
-      const allCommitsTimestampPromise = get()._httpFetchTimestamps(undefined, newestLocalTimestamp, undefined);
+      const allCommitsTimestampPromise = get()._httpFetchTimestamps(undefined, newestLocalTimestamp, signal);
 
       let switchedToNewestCommit = false;
       await allCommitsTimestampPromise
@@ -160,6 +186,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
 
           // If initial runtime fetch is empty, prefer newest commit view if available.
           if (
+            !signal.aborted &&
             !newestLocalTimestamp &&
             timestamps.length === 0 &&
             useCommitTreeStateStore.getState().getSelectedCommits().size === 0 &&
@@ -169,6 +196,9 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
           }
         })
         .catch((error: Error) => {
+          if (signal.aborted) {
+            return;
+          }
           console.error(`Error on fetch of timestamps: ${error}`);
           // useToastHandlerStore
           //   .getState()
@@ -177,15 +207,18 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
           return;
         })
         .then(() => {
-          if (switchedToNewestCommit) {
+          if (switchedToNewestCommit || signal.aborted) {
             return;
           }
           // Snapshots are for debug landscapes only. Notice that we do not support the selection of commits at the moment (TODO: future work)
           // (therefore this code lays within the commits.length === 0 case)
           if (useLandscapeTokenStore.getState().token?.isRequestedFromVSCodeExtension) {
-            const debugSnapshotTimestampsPromise = get()._httpFetchDebugSnapshots(newestDebugSnapshotTimestamp);
+            const debugSnapshotTimestampsPromise = get()._httpFetchDebugSnapshots(newestDebugSnapshotTimestamp, signal);
             debugSnapshotTimestampsPromise
               .then((debugSnapshots: DebugSnapshot[]) => {
+                if (signal.aborted) {
+                  return;
+                }
                 useDebugSnapshotRepositoryStore
                   .getState()
                   .saveDebugSnapshots(useLandscapeTokenStore.getState().token!.value, debugSnapshots);
@@ -194,6 +227,9 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
                 callback(polledCommitToTimestampMap, debugSnapshotTimestamps);
               })
               .catch((error: Error) => {
+                if (signal.aborted) {
+                  return;
+                }
                 console.error(`Error on fetch of debug snapshot timestamps: ${error}`);
                 callback(polledCommitToTimestampMap);
               });
@@ -212,26 +248,33 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
           .getState()
           .getLatestTimestamp(selectedCommit.commitId);
 
-        const promise = get()._httpFetchTimestamps(selectedCommit, newestLocalTimestampForCommit, undefined);
+        const promise = get()._httpFetchTimestamps(selectedCommit, newestLocalTimestampForCommit, signal);
 
         await promise
           .then((timestamps: Timestamp[]) => {
             polledCommitToTimestampMap.set(selectedCommit.commitId, timestamps);
           })
           .catch((error: Error) => {
+            if (signal.aborted) {
+              return;
+            }
             console.error(`Error on fetch of timestamps: ${error}`);
             // useToastHandlerStore
             //   .getState()
             //   .showErrorToastMessage('No timestamp data could be fetched.');
             polledCommitToTimestampMap.set(selectedCommit.commitId, []);
           });
+
+        if (signal.aborted) {
+          return;
+        }
       }
       callback(polledCommitToTimestampMap);
     }
   },
 
   // private
-  _httpFetchTimestamps: async (commit?: SelectedCommit, newestLocalTimestamp?: Timestamp) => {
+  _httpFetchTimestamps: async (commit, newestLocalTimestamp, signal) => {
     const landscapeToken = useLandscapeTokenStore.getState().token;
     if (!landscapeToken) {
       throw new Error('No landscape token selected');
@@ -253,6 +296,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
       headers: {
         Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
       },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(POLL_REQUEST_TIMEOUT_MS)]),
     });
     if (!response.ok) {
       throw new Error(`Non-ok response status ${response.status}`);
@@ -268,7 +312,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
     return receivedTimestamps;
   },
 
-  _httpFetchDebugSnapshots: (newestLocalTimestamp?: Timestamp) => {
+  _httpFetchDebugSnapshots: (newestLocalTimestamp, signal) => {
     return new Promise<DebugSnapshot[]>((resolve, reject) => {
       if (!useLandscapeTokenStore.getState().token) {
         return reject(new Error('No landscape token selected'));
@@ -284,6 +328,7 @@ export const useTimestampPollingStore = create<TimestampPollingState>((set, get)
         headers: {
           Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
         },
+        signal: AbortSignal.any([signal, AbortSignal.timeout(POLL_REQUEST_TIMEOUT_MS)]),
       })
         .then(async (response: Response) => {
           if (!response.ok) {

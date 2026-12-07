@@ -76,6 +76,8 @@ export default function RuntimeMetricsChart() {
   const entitiesByServiceName = Map.groupBy(entities, (entity) => cities[entity.parentCityId].name);
 
   useEffect(() => {
+    const request = new AbortController();
+
     const fetchMetricValues = async () => {
       if (!metric) {
         showErrorToastMessage('No metric is currently selected');
@@ -121,8 +123,12 @@ export default function RuntimeMetricsChart() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
+          signal: request.signal,
         });
       } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
         console.error(error);
         showErrorToastMessage('A network error has occurred');
         setMetricValues(null);
@@ -135,7 +141,15 @@ export default function RuntimeMetricsChart() {
         return;
       }
 
-      const receivedMetricValues = await response.json();
+      let receivedMetricValues: unknown;
+      try {
+        receivedMetricValues = await response.json();
+      } catch (error) {
+        if (request.signal.aborted) {
+          return;
+        }
+        throw error;
+      }
 
       if (!isMetricValues(receivedMetricValues)) {
         console.error(`JSON fails type guard ${isMetricValues.name}`);
@@ -148,6 +162,8 @@ export default function RuntimeMetricsChart() {
     };
 
     fetchMetricValues();
+
+    return () => request.abort();
   }, [metric, selectedEntity, window, aggregation, landscapeToken, accessToken, showErrorToastMessage]);
 
   const handleEntitySelect = (selectedEntityId: string | null) => {

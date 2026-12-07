@@ -4,6 +4,7 @@ import EntitySelect from 'explorviz-frontend/src/components/entity-select';
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import SpanDetailsCard from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/span-details-card';
 import useSpanFetch, { SpanSearchParams } from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
+import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
@@ -41,21 +42,28 @@ export default function SpanSearch() {
   const [prevSearchRequest, setPrevSearchRequest] = useState<SpanSearchParams | null>(null);
 
   const fetchSpans = useSpanFetch();
+  const searchSignal = useLatestRequestSignal();
 
   const updateSearchParams = (newParams: Partial<SpanSearchParams>) =>
     setSearchParams((state) => ({ ...state, ...newParams }));
 
   const loadSpans = useCallback(
-    async (params: SpanSearchParams) => {
+    async (params: SpanSearchParams, signal?: AbortSignal) => {
       if (!landscapeToken) {
         return;
       }
       try {
-        const receivedSpans = await fetchSpans({
-          ...params,
-          landscapeTokenId: landscapeToken.value,
-          limit: PAGINATION_SIZE,
-        });
+        const receivedSpans = await fetchSpans(
+          {
+            ...params,
+            landscapeTokenId: landscapeToken.value,
+            limit: PAGINATION_SIZE,
+          },
+          signal
+        );
+        if (signal?.aborted) {
+          return;
+        }
 
         setSpans((state) => (state === null ? receivedSpans : [...state, ...receivedSpans]));
         setIsLoading(false);
@@ -63,6 +71,9 @@ export default function SpanSearch() {
           setAllItemsLoaded(true);
         }
       } catch (error) {
+        if (signal?.aborted) {
+          return;
+        }
         setIsLoading(false);
         setAllItemsLoaded(true);
         showErrorToastMessage(`Failed to retrieve spans: ${error instanceof Error ? error.message : error}`);
@@ -88,7 +99,7 @@ export default function SpanSearch() {
         cursorTimestamp: lastSeenSpan.startUnixNano,
         cursorDuration: lastSeenSpan.endUnixNano - lastSeenSpan.startUnixNano,
       };
-      return loadSpans(params);
+      return loadSpans(params, searchSignal.current());
     },
   });
 
@@ -101,7 +112,7 @@ export default function SpanSearch() {
     setSpans(null);
     setIsLoading(true);
     setAllItemsLoaded(false);
-    loadSpans(searchParams);
+    loadSpans(searchParams, searchSignal.supersede());
     setLastSubmittedParams(searchParams);
   };
 
@@ -123,14 +134,16 @@ export default function SpanSearch() {
         return;
       }
 
+      const signal = searchSignal.supersede();
+
       const load = async () => {
-        await loadSpans({ ...defaultSearchParams, ...searchRequest });
+        await loadSpans({ ...defaultSearchParams, ...searchRequest }, signal);
         toolbarContext.searchSpans(null); // Reset request to prevent repeated triggering
       };
 
       load();
     },
-    [searchRequest, toolbarContext, loadSpans]
+    [searchRequest, toolbarContext, loadSpans, searchSignal]
   );
 
   return (

@@ -5,6 +5,7 @@ import EntitySelect from 'explorviz-frontend/src/components/entity-select';
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import useLogFetch, { LogSearchParams } from 'explorviz-frontend/src/hooks/fetch/useLogFetch';
 import useLogSeverityFetch from 'explorviz-frontend/src/hooks/fetch/useLogSeverityFetch';
+import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
@@ -66,23 +67,30 @@ export default function LogSearch() {
   const [severityTextValues, setSeverityTextValues] = useState<string[] | null>(null);
 
   const fetchLogs = useLogFetch();
+  const searchSignal = useLatestRequestSignal();
   const fetchLogSeverities = useLogSeverityFetch();
 
   const updateSearchParams = (newParams: Partial<LogSearchParams>) =>
     setSearchParams((state) => ({ ...state, ...newParams }));
 
   const loadLogs = useCallback(
-    async (params: LogSearchParams) => {
+    async (params: LogSearchParams, signal?: AbortSignal) => {
       if (!landscapeToken) {
         return;
       }
 
       try {
-        const receivedLogs = await fetchLogs({
-          ...params,
-          landscapeTokenId: landscapeToken.value,
-          limit: PAGINATION_SIZE,
-        });
+        const receivedLogs = await fetchLogs(
+          {
+            ...params,
+            landscapeTokenId: landscapeToken.value,
+            limit: PAGINATION_SIZE,
+          },
+          signal
+        );
+        if (signal?.aborted) {
+          return;
+        }
 
         setLogs((state) => (state === null ? receivedLogs : [...state, ...receivedLogs]));
 
@@ -91,6 +99,9 @@ export default function LogSearch() {
           setAllItemsLoaded(true);
         }
       } catch (error) {
+        if (signal?.aborted) {
+          return;
+        }
         setIsLoading(false);
         setAllItemsLoaded(true);
         showErrorToastMessage(`Failed to retrieve logs: ${error instanceof Error ? error.message : error}`);
@@ -116,7 +127,7 @@ export default function LogSearch() {
         cursorTimestamp: lastSeenLog.timeUnixNano,
         cursorSeverity: lastSeenLog.severity,
       };
-      return loadLogs(params);
+      return loadLogs(params, searchSignal.current());
     },
   });
 
@@ -129,7 +140,7 @@ export default function LogSearch() {
     setLogs(null);
     setIsLoading(true);
     setAllItemsLoaded(false);
-    loadLogs(searchParams);
+    loadLogs(searchParams, searchSignal.supersede());
     setLastSubmittedParams(searchParams);
   };
 
@@ -167,14 +178,16 @@ export default function LogSearch() {
         return;
       }
 
+      const signal = searchSignal.supersede();
+
       const load = async () => {
-        await loadLogs({ ...defaultSearchParams, ...searchRequest });
+        await loadLogs({ ...defaultSearchParams, ...searchRequest }, signal);
         toolbarContext.searchLogs(null); // Reset request to prevent repeated triggering
       };
 
       load();
     },
-    [searchRequest, toolbarContext, loadLogs]
+    [searchRequest, toolbarContext, loadLogs, searchSignal]
   );
 
   return (

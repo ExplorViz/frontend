@@ -53,7 +53,8 @@ interface RenderingServiceState {
   _applyEvolutionLayoutFilter: (flatLandscape: FlatLandscape) => FlatLandscape;
   _mapTimestampsToEpochs: (commitToSelectedTimestampMap: Map<string, Timestamp[]>) => Map<string, bigint[]>;
   _fetchRuntimeLandscapeData: (
-    commitToSelectedTimestampMap: Map<string, Timestamp[]>
+    commitToSelectedTimestampMap: Map<string, Timestamp[]>,
+    signal?: AbortSignal
   ) => Promise<Map<string, LandscapeData>>;
   _combineLandscapeData: (
     prevLandscapeData: LandscapeData | undefined,
@@ -82,6 +83,12 @@ interface RenderingServiceState {
   updateCityName: (cityId: string, name: string) => void;
   setVisualizationPaused: (data: boolean) => void;
 }
+
+/**
+ * Aborts the runtime landscape request in flight once a newer one starts,
+ * so that a slow response cannot overwrite the landscape of a later selection.
+ */
+let runtimeLandscapeRequest: AbortController | null = null;
 
 export const useRenderingServiceStore = create<RenderingServiceState>((set, get) => ({
   previousFlatLandscapeIds: [],
@@ -133,8 +140,18 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
       return;
     }
 
+    runtimeLandscapeRequest?.abort();
+    const request = new AbortController();
+    runtimeLandscapeRequest = request;
+
     try {
-      const fetchedRuntimeLandscapeData = await get()._fetchRuntimeLandscapeData(commitToSelectedTimestampMap);
+      const fetchedRuntimeLandscapeData = await get()._fetchRuntimeLandscapeData(
+        commitToSelectedTimestampMap,
+        request.signal
+      );
+      if (request.signal.aborted) {
+        return;
+      }
 
       let combinedRuntimeLandscapeData: LandscapeData = {
         structureLandscapeData: createEmptyStructureLandscapeData(),
@@ -172,6 +189,9 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
         currentRuntimeLandscapeData: fetchedRuntimeLandscapeData ?? new Map(),
       });
     } catch (e) {
+      if (request.signal.aborted) {
+        return;
+      }
       get()._handleError(e);
     }
   },
@@ -276,7 +296,8 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
 
   // private
   _fetchRuntimeLandscapeData: async (
-    commitToSelectedTimestampMap: Map<string, Timestamp[]>
+    commitToSelectedTimestampMap: Map<string, Timestamp[]>,
+    signal?: AbortSignal
   ): Promise<Map<string, LandscapeData>> => {
     const commitToRuntimeLandscapeDataMap = new Map<string, LandscapeData>();
 
@@ -306,7 +327,7 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
       }
 
       const [latestFetchedFlatLandscapeData, latestFetchedDynamicLandscapeData, latestFetchedAggregatedCommunication] =
-        await useReloadHandlerStore.getState().loadLandscapeByTimestamp(timestampFrom, timestampTo);
+        await useReloadHandlerStore.getState().loadLandscapeByTimestamp(timestampFrom, timestampTo, signal);
 
       commitToRuntimeLandscapeDataMap.set(commitId, {
         dynamicLandscapeData: latestFetchedDynamicLandscapeData,
@@ -547,6 +568,8 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
   },
 
   resetAllRenderingStates: () => {
+    runtimeLandscapeRequest?.abort();
+    runtimeLandscapeRequest = null;
     useSocialMetricsStore.getState().reset();
     set({
       _userInitiatedStaticDynamicCombination: false,
