@@ -1407,10 +1407,10 @@ export const defaultVizSettings: VisualizationSettings = {
   },
   minimapMarginX: {
     level: SettingLevel.DEFAULT,
-    value: 35,
+    value: 70,
     range: { min: 0, max: 100, step: 1 },
     group: 'Minimap',
-    displayName: 'Margin Padding X',
+    displayName: 'Margin Margin X',
     description: 'Margin in x-direction to the edge of the viewport',
     dependsOn: {
       settingId: 'isMinimapEnabled',
@@ -1420,7 +1420,7 @@ export const defaultVizSettings: VisualizationSettings = {
   },
   minimapMarginY: {
     level: SettingLevel.DEFAULT,
-    value: 35,
+    value: 70,
     range: { min: 0, max: 100, step: 1 },
     group: 'Minimap',
     displayName: 'Minimap Margin Y',
