@@ -59,6 +59,7 @@ const Districts = schema(
     hidden: t.map('boolean'),
     closedInverted: t.boolean().default(false),
     hiddenInverted: t.boolean().default(false),
+    closedCities: t.map('boolean'),
   },
   'Districts'
 );
@@ -121,6 +122,11 @@ function asIdSet(districts: ServerState['districts'], which: 'closed' | 'hidden'
 const asIdSets = (districts: ServerState['districts']) => ({
   closed: asIdSet(districts, 'closed'),
   hidden: asIdSet(districts, 'hidden'),
+  closedCities: {
+    add: (id: string) => districts.closedCities.set(id, true),
+    delete: (id: string) => districts.closedCities.delete(id),
+    clear: () => districts.closedCities.clear(),
+  },
 });
 
 /** How the service handles each client message (from the sender's session id); extend together with `ClientMessages`. */

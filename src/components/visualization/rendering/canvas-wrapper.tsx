@@ -214,6 +214,7 @@ function CanvasWrapper({
 
   const removedDistrictIds = useVisualizationStore((state) => state.removedDistrictIds);
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
 
   const allApplications = useMemo(() => {
     return useModelStore
@@ -349,7 +350,7 @@ function CanvasWrapper({
 
   useEffect(() => {
     calculateAggregatedCommunications();
-  }, [buildingCommunications, closedDistrictIds]);
+  }, [buildingCommunications, closedDistrictIds, closedCityIds]);
 
   useEffect(() => {
     if (!landscapeData?.flatLandscapeData) {

@@ -20,6 +20,7 @@ const emptyCity: City = {
 const context = (overrides: Partial<EntityVisibilityContext> = {}): EntityVisibilityContext => ({
   closedDistrictIds: new Set(),
   hiddenDistrictIds: new Set(),
+  closedCityIds: new Set(),
   removedDistrictIds: new Set(),
   hiddenBuildingIds: new Set(),
   hiddenModelTypes: new Set(),

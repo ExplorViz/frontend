@@ -18,7 +18,7 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handle
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import { closeCity, closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { canApplySnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
 import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/serialized-room';
@@ -99,6 +99,7 @@ export function applySerializedRoomState(serializedRoom: SerializedRoom): void {
   if (serializedRoom.closedComponentIds?.length > 0) {
     closeDistrictsByList(serializedRoom.closedComponentIds, false, false);
   }
+  serializedRoom.closedCityIds?.forEach(closeCity);
 
   highlightOnly((serializedRoom.highlightedEntities ?? []).map((highlight) => highlight.entityId));
 

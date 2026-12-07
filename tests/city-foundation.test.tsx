@@ -30,7 +30,8 @@ vi.mock('../src/stores/visualization-store', async () => {
 });
 vi.mock('../src/utils/collaboration/popups', () => ({ addPopup: vi.fn() }));
 vi.mock('../src/utils/city-rendering/entity-manipulation', () => ({
-  closeAllDistrictsInCity: vi.fn(),
+  closeCity: vi.fn(),
+  openCity: vi.fn(),
 }));
 vi.mock('../src/utils/city-rendering/highlighting', () => ({
   getHighlightingColorForEntity: () => new Color('#ff0000'),
@@ -52,7 +53,7 @@ vi.mock('../src/utils/context-menu-bridge', () => ({
 
 import { useUserSettingsStore } from '../src/stores/user-settings';
 import { useVisualizationStore } from '../src/stores/visualization-store';
-import { closeAllDistrictsInCity } from '../src/utils/city-rendering/entity-manipulation';
+import { closeCity, openCity } from '../src/utils/city-rendering/entity-manipulation';
 import { addPopup } from '../src/utils/collaboration/popups';
 import { emitContextMenuFromWorld } from '../src/utils/context-menu-bridge';
 
@@ -76,6 +77,7 @@ const settings = () => ({
   foundationTextColor: { value: '#ffffff' },
   districtLabelPlacement: { value: 'bottom' },
   entityOpacity: { value: 1 },
+  closedDistrictHeight: { value: 1.5 },
 });
 function setSettings(overrides: Partial<ReturnType<typeof settings>> = {}) {
   // Only the service boundary is stubbed; the component still selects its settings normally.
@@ -160,7 +162,24 @@ describe('city foundation scene', () => {
     await renderer.fireEvent(node, 'pointerOut');
     expect(useVisualizationStore.getState().hoveredEntityId).toBeNull();
     await renderer.fireEvent(node, 'doubleClick');
-    expect(closeAllDistrictsInCity).toHaveBeenCalledExactlyOnceWith(city);
+    expect(closeCity).toHaveBeenCalledExactlyOnceWith(city.id);
+  });
+
+  it('shows a closed city as a raised block that a double-click opens', async () => {
+    setSettings({ closedDistrictHeight: { value: 4 }, cityLabelMargin: { value: 1 } });
+    renderer = await create(<CityFoundation city={city} layout={layout()} />);
+    const open = { height: mesh().scale.y, base: mesh().position.y - mesh().scale.y / 2 };
+
+    await renderer.update(<CityFoundation city={city} layout={layout()} isClosed />);
+
+    expect(mesh().scale.y).toBe(open.height + 4);
+    expect(mesh().position.y - mesh().scale.y / 2).toBe(open.base);
+    // The name is shown even when the margin leaves no room for it on an open city
+    expect(mesh().children).toHaveLength(1);
+
+    await renderer.fireEvent(renderer.scene.findByType('Mesh'), 'doubleClick');
+    expect(openCity).toHaveBeenCalledExactlyOnceWith(city.id);
+    expect(closeCity).not.toHaveBeenCalled();
   });
 
   it('opens a popup and context menu through real delayed R3F event handlers', async () => {

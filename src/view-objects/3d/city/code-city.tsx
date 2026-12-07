@@ -55,6 +55,8 @@ function CodeCity({ cityId }: { cityId: string }) {
   const isWebViewOpen = useWebViewStore((state) => state.openCityIds.has(cityId));
 
   const filterMode = useEntityFilteringStore((state) => state.filterMode);
+  // A closed city is shown as its foundation alone, raised to a block
+  const isClosed = visibilityContext.closedCityIds.has(cityId);
 
   const showDistricts = buildingLayoutAlgorithm === 'None';
   const cityBuildingIds = useMemo(
@@ -77,9 +79,11 @@ function CodeCity({ cityId }: { cityId: string }) {
     () =>
       cityDistrictIds.filter(
         (districtId) =>
-          !visibilityContext.hiddenDistrictIds.has(districtId) && !visibilityContext.removedDistrictIds.has(districtId)
+          !isClosed &&
+          !visibilityContext.hiddenDistrictIds.has(districtId) &&
+          !visibilityContext.removedDistrictIds.has(districtId)
       ),
-    [cityDistrictIds, visibilityContext.hiddenDistrictIds, visibilityContext.removedDistrictIds]
+    [cityDistrictIds, isClosed, visibilityContext.hiddenDistrictIds, visibilityContext.removedDistrictIds]
   );
   const districtRenderIds = useMemo(
     () => (filterMode === 'Hide' ? districtMeshIds : visibleDistrictIds),
@@ -131,7 +135,7 @@ function CodeCity({ cityId }: { cityId: string }) {
   return (
     <group position={cityPosition} userData={{ cityName: city.name }}>
       {isWebViewOpen && cityLayout && <EmbeddedBrowser city={city} layout={cityLayout} />}
-      {cityLayout && <CityFoundation city={city} layout={cityLayout} />}
+      {cityLayout && <CityFoundation city={city} layout={cityLayout} isClosed={isClosed} />}
       <CodeBuildings buildingIds={visibleBuildingIds} city={city} />
       <CodeBuildingLabels cityBuildingIds={cityBuildingIds} labelledBuildingIds={labelledBuildingIds} />
       {showDistricts && districtRenderIds.length > 0 && (

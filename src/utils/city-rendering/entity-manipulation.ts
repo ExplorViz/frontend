@@ -160,8 +160,37 @@ export function openAllDistrictsInCity(city: City, _sendMessage = true) {
   ]);
 }
 
+/** Opens every District and every City. */
 export function openAllDistrictsInLandscape(_sendMessage = true) {
   changeDistricts([{ type: 'openAll' }]);
+}
+
+/**
+ * Closes a City: it is shown as one block that stands in for its contents,
+ * and communication of its Buildings is shown as communication of the City.
+ * Its Districts stay as they are, and are back once the City is opened.
+ */
+export function closeCity(cityId: string) {
+  if (!useModelStore.getState().getCity(cityId)) return;
+  changeDistricts([{ type: 'closeCities', ids: [cityId] }]);
+}
+
+export function openCity(cityId: string) {
+  changeDistricts([{ type: 'openCities', ids: [cityId] }]);
+}
+
+/** Closes every City of the Landscape. */
+export function closeAllCitiesInLandscape() {
+  const cityIds = useModelStore
+    .getState()
+    .getAllCities()
+    .map((city) => city.id);
+  changeDistricts([{ type: 'closeCities', ids: cityIds }]);
+}
+
+/** Opens every closed City; the Districts stay as they are. */
+export function openAllCitiesInLandscape() {
+  changeDistricts([{ type: 'openCities', ids: [...getDistricts().closedCityIds] }]);
 }
 
 /**

@@ -18,7 +18,9 @@ import {
 } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 
 /*
- * The collaboration module for closed and hidden Districts.
+ * The collaboration module for closed and hidden Districts and closed Cities.
+ * A closed City is part of the District state: it has the same home and
+ * follows District sharing.
  *
  * It answers "which Districts are closed and hidden?" and accepts "the user
  * did this" for the rest of the frontend, and decides on its own where that
@@ -40,10 +42,11 @@ import {
 
 export type { DistrictAction };
 
-/** The closed and hidden Districts that are shown. Treat the sets as read-only. */
+/** The closed and hidden Districts and the closed Cities that are shown. Treat the sets as read-only. */
 export type DistrictState = {
   closedDistrictIds: Set<string>;
   hiddenDistrictIds: Set<string>;
+  closedCityIds: Set<string>;
 };
 
 /** The Room whose Districts are shown: the joined Room while it shares its Districts. */
@@ -83,6 +86,7 @@ function fromRoomSnapshot(districts: RoomDistricts | undefined, all: DistrictRec
   return {
     closedDistrictIds: asSet(districts?.closed ?? EMPTY, !!districts?.closedInverted, all),
     hiddenDistrictIds: asSet(districts?.hidden ?? EMPTY, !!districts?.hiddenInverted, all),
+    closedCityIds: asSet(districts?.closedCities ?? EMPTY, false, all),
   };
 }
 
@@ -92,6 +96,7 @@ function fromDecodedState(districts: CollaborationRoom['state']['districts'] | u
   return {
     closedDistrictIds: expand(districts?.closed?.keys() ?? [], districts?.closedInverted, all),
     hiddenDistrictIds: expand(districts?.hidden?.keys() ?? [], districts?.hiddenInverted, all),
+    closedCityIds: new Set(districts?.closedCities?.keys() ?? []),
   };
 }
 
@@ -100,8 +105,8 @@ const decodedRoomDistricts = decodedStateCache((room) => fromDecodedState(room.s
 const fromDecodedRoom = (room: CollaborationRoom) => decodedRoomDistricts.get(room);
 
 const ownDistricts = (): DistrictState => {
-  const { closedDistrictIds, hiddenDistrictIds } = useVisualizationStore.getState();
-  return { closedDistrictIds, hiddenDistrictIds };
+  const { closedDistrictIds, hiddenDistrictIds, closedCityIds } = useVisualizationStore.getState();
+  return { closedDistrictIds, hiddenDistrictIds, closedCityIds };
 };
 
 /** From how many ids on a set may go as its exceptions instead (well below the 64 KB message limit). */
@@ -113,7 +118,7 @@ const INVERT_FROM = 500;
  * stays small after "close all".
  */
 const ownDistrictLists = (): DistrictLists => {
-  const { closedDistrictIds, hiddenDistrictIds } = ownDistricts();
+  const { closedDistrictIds, hiddenDistrictIds, closedCityIds } = ownDistricts();
   const landscape = landscapeDistricts();
   const all = Object.keys(landscape);
   const compact = (set: Set<string>) => {
@@ -125,6 +130,7 @@ const ownDistrictLists = (): DistrictLists => {
   return {
     closed: closed.ids,
     hidden: hidden.ids,
+    ...(closedCityIds.size > 0 ? { closedCities: [...closedCityIds] } : {}),
     ...(closed.inverted ? { closedInverted: true } : {}),
     ...(hidden.inverted ? { hiddenInverted: true } : {}),
   };
@@ -143,7 +149,11 @@ export function getDistricts(): DistrictState {
 export function useDistricts<T>(select: (districts: DistrictState) => T): T {
   const inRoom = useInRoom();
   const own = useVisualizationStore((state) =>
-    select({ closedDistrictIds: state.closedDistrictIds, hiddenDistrictIds: state.hiddenDistrictIds })
+    select({
+      closedDistrictIds: state.closedDistrictIds,
+      hiddenDistrictIds: state.hiddenDistrictIds,
+      closedCityIds: state.closedCityIds,
+    })
   );
   const roomDistricts = useRoomStatePart('districts');
   const showsRoomDistricts = inRoom && roomDistricts?.shared !== false;
@@ -155,11 +165,12 @@ export function useDistricts<T>(select: (districts: DistrictState) => T): T {
   return showsRoomDistricts && all ? select(fromRoomSnapshot(roomDistricts, all)) : own;
 }
 
-/** Both sets of the shown Districts, for rendering. */
+/** All sets of the shown Districts, for rendering. */
 export function useDistrictState(): DistrictState {
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
   const hiddenDistrictIds = useDistricts((districts) => districts.hiddenDistrictIds);
-  return { closedDistrictIds, hiddenDistrictIds };
+  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
+  return { closedDistrictIds, hiddenDistrictIds, closedCityIds };
 }
 
 /** A Set of District ids for the contract's rule, which may invert it ("close all"). */
@@ -175,26 +186,21 @@ const asIdSet = (ids: Set<string>): DistrictIdSet & { ids: Set<string> } => ({
 function changed(districts: DistrictState, actions: readonly DistrictAction[]): DistrictState | undefined {
   const closed = asIdSet(new Set(districts.closedDistrictIds));
   const hidden = asIdSet(new Set(districts.hiddenDistrictIds));
-  applyDistrictActions({ closed, hidden }, actions);
+  const closedCities = new Set(districts.closedCityIds);
+  applyDistrictActions({ closed, hidden, closedCities }, actions);
   const all = landscapeDistricts();
+  // A set the actions left as it was stays the same object, so its readers do not re-render.
+  const kept = (before: Set<string>, after: Set<string>) => (sameIds(after, before) ? before : after);
   const next = {
-    closedDistrictIds: expand(closed.ids, closed.inverted, all),
-    hiddenDistrictIds: expand(hidden.ids, hidden.inverted, all),
+    closedDistrictIds: kept(districts.closedDistrictIds, expand(closed.ids, closed.inverted, all)),
+    hiddenDistrictIds: kept(districts.hiddenDistrictIds, expand(hidden.ids, hidden.inverted, all)),
+    closedCityIds: kept(districts.closedCityIds, closedCities),
   };
-  if (
-    sameIds(next.closedDistrictIds, districts.closedDistrictIds) &&
-    sameIds(next.hiddenDistrictIds, districts.hiddenDistrictIds)
-  ) {
-    return undefined;
-  }
-  return {
-    closedDistrictIds: sameIds(next.closedDistrictIds, districts.closedDistrictIds)
-      ? districts.closedDistrictIds
-      : next.closedDistrictIds,
-    hiddenDistrictIds: sameIds(next.hiddenDistrictIds, districts.hiddenDistrictIds)
-      ? districts.hiddenDistrictIds
-      : next.hiddenDistrictIds,
-  };
+  const unchanged =
+    next.closedDistrictIds === districts.closedDistrictIds &&
+    next.hiddenDistrictIds === districts.hiddenDistrictIds &&
+    next.closedCityIds === districts.closedCityIds;
+  return unchanged ? undefined : next;
 }
 
 /**
@@ -235,7 +241,11 @@ export function setDistrictSharing(shared: boolean) {
 }
 
 const setOwnDistricts = (districts: DistrictState) => useVisualizationStore.setState(districts);
-const noDistricts = (): DistrictState => ({ closedDistrictIds: new Set(), hiddenDistrictIds: new Set() });
+const noDistricts = (): DistrictState => ({
+  closedDistrictIds: new Set(),
+  hiddenDistrictIds: new Set(),
+  closedCityIds: new Set(),
+});
 
 registerHandOver({
   startingState: () => ({ districts: ownDistrictLists() }),

@@ -21,7 +21,7 @@ Anything that sends analysis data to a Landscape, identified by the Landscape To
 _Avoid_: Collector, Exporter (as synonyms; they only pass data on)
 
 **Snapshot**:
-A saved state of a Landscape exploration (the selected data, camera position and exploration state, such as closed Districts, highlights and annotations) that can be reopened and shared.
+A saved state of a Landscape exploration (the selected data, camera position and exploration state, such as closed Districts and Cities, highlights and annotations) that can be reopened and shared.
 _Avoid_: Snapshot Token
 
 **Git Host Token**:
@@ -46,7 +46,7 @@ The six-character code that identifies a Room while it exists; people join a Roo
 _Avoid_: Room ID, Lobby code
 
 **District sharing**:
-The Host's switch that decides whether opening and closing Districts acts on the Room (on, the default) or on each Participant's own view (off).
+The Host's switch that decides whether opening and closing Districts and Cities acts on the Room (on, the default) or on each Participant's own view (off).
 
 **Spectating**:
 Following another Participant's camera.
@@ -99,6 +99,9 @@ _Avoid_: Package, Component (as synonyms; a package is one kind of District)
 
 **Minimized District**:
 A closed District that is shown only as large as its label, instead of keeping the room of its contents. Closed Districts are minimized while the filter option "Minimize closed districts" is ticked in Remove mode.
+
+**Closed City**:
+A City shown as one block that stands in for its Districts and Buildings; communication of its Buildings is shown as communication of the City. Its Districts keep their own open or closed state, which is back once the City is opened.
 
 **Web View**:
 A web page embedded next to a City (e.g., the running application's UI), opened from the context menu of the City's foundation.

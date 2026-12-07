@@ -10,6 +10,10 @@ export function isDistrictOpen(districtId: string, closedDistrictIds: Set<string
   return !closedDistrictIds.has(districtId);
 }
 
+export function isCityClosed(cityId: string, closedCityIds: Set<string>): boolean {
+  return closedCityIds.has(cityId);
+}
+
 export function serializeClosedDistricts(closedDistrictIds: Set<string>): string[] {
   return [...closedDistrictIds].sort();
 }

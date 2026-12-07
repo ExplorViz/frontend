@@ -138,6 +138,7 @@ export default function CommunicationR3F({
     }))
   );
   const closedComponentIds = useDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
 
   const sceneLayers = useVisualizationStore((state) => state.sceneLayers);
 
@@ -148,9 +149,9 @@ export default function CommunicationR3F({
       return computeCommunicationLayout(communicationModel, layoutMap);
     }
     return undefined;
-    // closedComponentIds is intentionally included as a dependency even though it's not directly used
-    // It triggers recomputation when districts are opened/closed, which affects findFirstOpen inside computeCommunicationLayout
-  }, [communicationModel, layoutMap, closedComponentIds]);
+    // closedComponentIds and closedCityIds are intentionally included as dependencies even though they are not directly used
+    // They trigger recomputation when districts or cities are opened/closed, which affects findFirstOpen inside computeCommunicationLayout
+  }, [communicationModel, layoutMap, closedComponentIds, closedCityIds]);
 
   const { scene } = useThree();
 

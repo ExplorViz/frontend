@@ -1,12 +1,17 @@
 import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { isDistrictClosed } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
+import { isCityClosed, isDistrictClosed } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import CommunicationLayout from 'explorviz-frontend/src/utils/layout/communication-layout';
 import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+
+/** How much higher than its foundation a closed city is: as high as a closed district on it would be. */
+export function getClosedCityExtraHeight() {
+  return useUserSettingsStore.getState().visualizationSettings.closedDistrictHeight.value;
+}
 
 export function calculateLineThickness(communication: AggregatedCommunication, commLineThickness: number) {
   const normalizedRequestCount = clamp(communication.metrics.normalizedRequestCount, 0.25, 2.0);
@@ -22,6 +27,10 @@ export function clamp(value: number, min: number, max: number) {
   return value > max ? max : value < min ? min : value;
 }
 
+/**
+ * The entity that is shown for the given one: the entity itself, or the
+ * outermost closed District or the closed City that stands in for it.
+ */
 export function findFirstEntityWithOpenedParent(entityId: string) {
   const entity = useModelStore.getState().getModel(entityId);
   if (isCity(entity)) {
@@ -31,6 +40,10 @@ export function findFirstEntityWithOpenedParent(entityId: string) {
   if (!isDistrict(entity) && !isBuilding(entity)) {
     console.error(`Provided entity with ID ${entityId} has unexpected type:`, entity);
     return entityId;
+  }
+  // A closed city stands in for everything in it
+  if (isCityClosed(entity.parentCityId, getDistricts().closedCityIds)) {
+    return entity.parentCityId;
   }
   const parentId = entity.parentDistrictId ?? entity.parentCityId;
   if (!parentId) {
@@ -55,6 +68,15 @@ export function findFirstEntityWithOpenedParent(entityId: string) {
     // Found entity with opened parent
     return entityId;
   }
+}
+
+/** Where communication of a city itself starts and ends: its center, on top of the block if the city is closed. */
+function getCityCommunicationPoint(cityId: string, cityLayout: BoxLayout) {
+  const point = cityLayout.center.clone();
+  if (isCityClosed(cityId, getDistricts().closedCityIds)) {
+    point.y += cityLayout.height / 2 + getClosedCityExtraHeight();
+  }
+  return point;
 }
 
 export function computeCommunicationLayout(communication: AggregatedCommunication, layoutMap: Map<string, BoxLayout>) {
@@ -90,12 +112,12 @@ export function computeCommunicationLayout(communication: AggregatedCommunicatio
   const startPosition =
     sourceEntityId !== sourceCity.id
       ? sourceCityLayout.position.clone().add(sourceEntityLayout.center)
-      : sourceCityLayout.center.clone();
+      : getCityCommunicationPoint(sourceCity.id, sourceCityLayout);
 
   const endPosition =
     targetEntityId !== targetCity.id
       ? targetCityLayout.position.clone().add(targetEntityLayout.center)
-      : targetCityLayout.center.clone();
+      : getCityCommunicationPoint(targetCity.id, targetCityLayout);
 
   const commLayout = new CommunicationLayout(communication);
   commLayout.startPoint = startPosition;

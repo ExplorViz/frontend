@@ -35,6 +35,7 @@ export const useRoomSerializerStore = create<RoomSerializerState>((set, get) => 
     const serializedRoom: SerializedRoom = {
       landscape: get()._serializeLandscape(),
       closedComponentIds: Array.from(getDistricts().closedDistrictIds),
+      closedCityIds: Array.from(getDistricts().closedCityIds),
       highlightedEntities: Array.from(getHighlightedEntityIds()).map((entityId) => {
         return {
           userId: useLocalUserStore.getState().userId,

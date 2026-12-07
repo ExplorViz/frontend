@@ -58,6 +58,7 @@ export function CopilotResources({ cities }: CopilotResourcesProps) {
   const { hoveredEntityId, removedDistrictIds } = useVisualizationStore();
   const highlightedEntityIds = useHighlights((ids) => ids);
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
 
   const analysisMode = useRenderingServiceStore((state) => state._analysisMode);
   const visualizationPaused = useRenderingServiceStore((state) => state._visualizationPaused);
@@ -118,9 +119,10 @@ export function CopilotResources({ cities }: CopilotResourcesProps) {
 
   useAgentContext({
     description:
-      'Current state of the 3D visualization as entity ids: closed districts (content hidden), highlighted entities, removed entities (not visible), and the entity under the mouse pointer of the user (null if none). Resolve ids to names with the ids parameter of query-landscape-data.',
+      'Current state of the 3D visualization as entity ids: closed districts and closed cities (content hidden), highlighted entities, removed entities (not visible), and the entity under the mouse pointer of the user (null if none). Resolve ids to names with the ids parameter of query-landscape-data.',
     value: JSON.stringify({
       closedDistrictIds: [...closedDistrictIds],
+      closedCityIds: [...closedCityIds],
       highlightedEntityIds: [...highlightedEntityIds],
       removedEntityIds: [...removedDistrictIds],
       hoveredEntity: hoveredEntityId ? { id: hoveredEntityId, name: hoveredEntity?.fqn ?? hoveredEntity?.name } : null,

@@ -5,7 +5,7 @@
  * Version of the room contract (state definition and message types).
  * Raise it whenever a change to the contract breaks older frontends.
  */
-export const CONTRACT_VERSION = 3;
+export const CONTRACT_VERSION = 4;
 
 /** The name under which the Room type is registered. */
 export const ROOM_NAME = "collaboration";
@@ -139,7 +139,7 @@ export const ChatRefusal = {
 export type ChatRefusal = (typeof ChatRefusal)[keyof typeof ChatRefusal];
 
 /**
- * One change to the closed and hidden Districts. A user action (a click)
+ * One change to the closed and hidden Districts or the closed Cities. A user action (a click)
  * becomes one list of these, sent as one "districts" message and applied as a
  * whole, so two Participants acting at once never interleave.
  *
@@ -153,19 +153,26 @@ export type DistrictAction =
   | { type: "close"; ids: string[] }
   | { type: "show"; ids: string[] }
   | { type: "hide"; ids: string[] }
-  /** Opens and shows every District. */
+  /** Opens these Cities. */
+  | { type: "openCities"; ids: string[] }
+  /** Closes these Cities. Their Districts stay as they are, and are back once the City is opened. */
+  | { type: "closeCities"; ids: string[] }
+  /** Opens and shows every District and opens every City. */
   | { type: "openAll" }
-  /** Closes every District and hides every one but these top-level Districts, which are shown. */
+  /** Closes every District and hides every one but these top-level Districts, which are shown. Cities stay as they are. */
   | { type: "closeAll"; topLevelIds: string[] };
 
 /**
  * The closed and hidden Districts as plain lists of District ids. An inverted
  * list names the exceptions: with `closedInverted`, every District of the
- * Landscape is closed except those in `closed` (likewise for hidden).
+ * Landscape is closed except those in `closed` (likewise for hidden). The
+ * closed Cities are never inverted.
  */
 export type DistrictLists = {
   closed: string[];
   hidden: string[];
+  /** The ids of the closed Cities; none if left out. */
+  closedCities?: string[];
   closedInverted?: boolean;
   hiddenInverted?: boolean;
 };
@@ -187,6 +194,12 @@ export type DistrictIdSet = {
   clear(): void;
   inverted: boolean;
 };
+
+/** What `applyDistrictActions` changes for the closed Cities: a plain set of City ids. */
+export type CityIdSet = Pick<DistrictIdSet, "add" | "delete" | "clear">;
+
+/** The closed and hidden Districts and the closed Cities, as `applyDistrictActions` changes them. */
+export type DistrictIdSets = { closed: DistrictIdSet; hidden: DistrictIdSet; closedCities: CityIdSet };
 
 const include = (set: DistrictIdSet, ids: readonly string[]) => {
   for (const id of ids) {
@@ -210,10 +223,7 @@ const fill = (set: DistrictIdSet, all: boolean) => {
  * person's own Districts in the browser when alone and the Room's in the
  * service.
  */
-export function applyDistrictActions(
-  districts: { closed: DistrictIdSet; hidden: DistrictIdSet },
-  actions: readonly DistrictAction[],
-): void {
+export function applyDistrictActions(districts: DistrictIdSets, actions: readonly DistrictAction[]): void {
   for (const action of actions) {
     switch (action.type) {
       case "open":
@@ -228,9 +238,16 @@ export function applyDistrictActions(
       case "hide":
         include(districts.hidden, action.ids);
         break;
+      case "openCities":
+        for (const id of action.ids) districts.closedCities.delete(id);
+        break;
+      case "closeCities":
+        for (const id of action.ids) districts.closedCities.add(id);
+        break;
       case "openAll":
         fill(districts.closed, false);
         fill(districts.hidden, false);
+        districts.closedCities.clear();
         break;
       case "closeAll":
         fill(districts.closed, true);
@@ -242,12 +259,11 @@ export function applyDistrictActions(
 }
 
 /** Replaces the Districts with these lists. */
-export function replaceDistricts(
-  districts: { closed: DistrictIdSet; hidden: DistrictIdSet },
-  lists: DistrictLists,
-): void {
+export function replaceDistricts(districts: DistrictIdSets, lists: DistrictLists): void {
   fill(districts.closed, lists.closedInverted === true);
   fill(districts.hidden, lists.hiddenInverted === true);
+  districts.closedCities.clear();
+  for (const id of lists.closedCities ?? []) districts.closedCities.add(id);
   for (const id of lists.closed) districts.closed.add(id);
   for (const id of lists.hidden) districts.hidden.add(id);
 }
@@ -393,7 +409,13 @@ type Clearable = { clear(): void };
 
 /** The parts of the Room state that name entities of its Landscape. */
 export type LandscapeBoundState = {
-  districts: { closed: Clearable; hidden: Clearable; closedInverted: boolean; hiddenInverted: boolean };
+  districts: {
+    closed: Clearable;
+    hidden: Clearable;
+    closedCities: Clearable;
+    closedInverted: boolean;
+    hiddenInverted: boolean;
+  };
   highlights: Clearable;
   popups: Clearable;
   annotations: Clearable;
@@ -402,7 +424,7 @@ export type LandscapeBoundState = {
 
 /**
  * Everything in the Room that is tied to its Landscape, cleared on a
- * Landscape switch: every District open and shown, no highlights, shared
+ * Landscape switch: every District and City open and shown, no highlights, shared
  * popups, annotations or stable layout arrangement. The rest of the Room
  * (Participants, Host, chat history, mutes, the District sharing option, the
  * layout options) stays.
@@ -413,6 +435,7 @@ export type LandscapeBoundState = {
 export function clearLandscapeState(state: LandscapeBoundState): void {
   state.districts.closed.clear();
   state.districts.hidden.clear();
+  state.districts.closedCities.clear();
   state.districts.closedInverted = false;
   state.districts.hiddenInverted = false;
   state.highlights.clear();
@@ -723,6 +746,7 @@ export type Districts = {
   hidden: Record<string, boolean>;
   closedInverted: boolean;
   hiddenInverted: boolean;
+  closedCities: Record<string, boolean>;
 };
 
 export type SharedPopup = {

@@ -16,6 +16,7 @@ import { isOwnHighlight } from 'explorviz-frontend/src/utils/collaboration/highl
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import {
   cityHasClosedDistricts,
+  isCityClosed,
   isDistrictClosed,
 } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
@@ -53,6 +54,7 @@ export default function ContextMenu({ children }: ContextMenuProps) {
   const [isRenaming, setIsRenaming] = useState(false);
 
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
   const isCommRendered = useConfigurationStore((state) => state.isCommRendered);
 
   const hide = useCallback(() => {
@@ -161,6 +163,17 @@ export default function ContextMenu({ children }: ContextMenuProps) {
         },
       },
       {
+        id: 'bg-open-close-all-cities',
+        title: closedCityIds.size > 0 ? 'Open All Cities' : 'Close All Cities',
+        action: () => {
+          if (closedCityIds.size > 0) {
+            EntityManipulation.openAllCitiesInLandscape();
+          } else {
+            EntityManipulation.closeAllCitiesInLandscape();
+          }
+        },
+      },
+      {
         id: 'bg-hide-add-comm',
         title: isCommRendered ? 'Hide Communication' : 'Add Communication',
         action: () =>
@@ -188,7 +201,16 @@ export default function ContextMenu({ children }: ContextMenuProps) {
           ]
         : []),
     ],
-    [closedDistrictIds, resetView, canRecomputeLayout, isCommRendered, pingAnnotations, setVisualizationMode, xrAllowed]
+    [
+      closedDistrictIds,
+      closedCityIds,
+      resetView,
+      canRecomputeLayout,
+      isCommRendered,
+      pingAnnotations,
+      setVisualizationMode,
+      xrAllowed,
+    ]
   );
 
   const getFoundationMenuItems = (cityId: string) => {
@@ -197,6 +219,7 @@ export default function ContextMenu({ children }: ContextMenuProps) {
       return backgroundMenuItems;
     }
     const cityHasClosedDistrict = cityHasClosedDistricts(cityId, closedDistrictIds);
+    const cityIsClosed = isCityClosed(cityId, closedCityIds);
     const foundationIsHighlighted = isOwnHighlight(city.id);
     const isWebViewOpen = useWebViewStore.getState().openCityIds.has(cityId);
     return [
@@ -206,16 +229,32 @@ export default function ContextMenu({ children }: ContextMenuProps) {
         action: () => openRenameCityDialog(cityId),
       },
       {
-        id: `city-open-close-districts-${cityId}`,
-        title: cityHasClosedDistrict ? 'Open All Districts in City' : 'Close All Districts in City',
+        id: `city-open-close-${cityId}`,
+        title: cityIsClosed ? 'Open City' : 'Close City',
         action: () => {
-          if (cityHasClosedDistrict) {
-            EntityManipulation.openAllDistrictsInCity(city);
+          if (cityIsClosed) {
+            EntityManipulation.openCity(cityId);
           } else {
-            EntityManipulation.closeAllDistrictsInCity(city);
+            EntityManipulation.closeCity(cityId);
           }
         },
       },
+      // The districts of a closed city are not shown
+      ...(cityIsClosed
+        ? []
+        : [
+            {
+              id: `city-open-close-districts-${cityId}`,
+              title: cityHasClosedDistrict ? 'Open All Districts in City' : 'Close All Districts in City',
+              action: () => {
+                if (cityHasClosedDistrict) {
+                  EntityManipulation.openAllDistrictsInCity(city);
+                } else {
+                  EntityManipulation.closeAllDistrictsInCity(city);
+                }
+              },
+            },
+          ]),
       {
         id: `city-highlight-foundation-${cityId}`,
         title: foundationIsHighlighted ? 'Unhighlight Foundation' : 'Highlight Foundation',
@@ -316,7 +355,7 @@ export default function ContextMenu({ children }: ContextMenuProps) {
     }
 
     return menuItems;
-  }, [hitEntity, backgroundMenuItems, closedDistrictIds, openRenameCityDialog]);
+  }, [hitEntity, backgroundMenuItems, closedDistrictIds, closedCityIds, openRenameCityDialog]);
 
   const handleLongPress = (pos: LongPressPosition) => {
     setHitEntity(contextMenuPickAt(pos.clientX, pos.clientY));

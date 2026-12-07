@@ -20,8 +20,22 @@ import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 
 const CYLINDER_HEIGHT_MULTIPLIER = 4;
+// The share of a closed city's block that its name may span before it wraps
+const CLOSED_LABEL_WIDTH_SHARE = 0.9;
 
-export default function CityFoundation({ city, layout }: { city: City; layout: BoxLayout }) {
+/**
+ * The foundation of a city. A closed city is shown as its foundation alone,
+ * raised to a block that carries the city's name in its middle.
+ */
+export default function CityFoundation({
+  city,
+  layout,
+  isClosed = false,
+}: {
+  city: City;
+  layout: BoxLayout;
+  isClosed?: boolean;
+}) {
   const [foundationPosition, setFoundationPosition] = useState<THREE.Vector3>(
     new THREE.Vector3(layout.width / 2, layout.positionY, layout.depth / 2)
   );
@@ -73,6 +87,7 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
     foundationTextColor,
     districtLabelPlacement,
     entityOpacity,
+    closedDistrictHeight,
   } = useUserSettingsStore(
     useShallow((state) => ({
       cityLabelMargin: state.visualizationSettings.cityLabelMargin.value,
@@ -86,6 +101,7 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
       foundationTextColor: state.visualizationSettings.foundationTextColor.value,
       districtLabelPlacement: state.visualizationSettings.districtLabelPlacement.value,
       entityOpacity: state.visualizationSettings.entityOpacity.value,
+      closedDistrictHeight: state.visualizationSettings.closedDistrictHeight.value,
     }))
   );
 
@@ -112,7 +128,11 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
   };
 
   const handleDoubleClick = (/*event: any*/) => {
-    EntityManipulation.closeAllDistrictsInCity(city);
+    if (isClosed) {
+      EntityManipulation.openCity(city.id);
+    } else {
+      EntityManipulation.closeCity(city.id);
+    }
   };
 
   const handleRightClick = (event: ThreeEvent<MouseEvent>) => {
@@ -158,6 +178,10 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
 
     // Match base position of scaled cylinder to base of regular foundations
     meshPosition.y += layout.height * (CYLINDER_HEIGHT_MULTIPLIER * 0.5 - 0.5);
+  } else if (isClosed) {
+    // Raised as high as a closed district on the foundation would be
+    meshScale[1] += closedDistrictHeight;
+    meshPosition.y += closedDistrictHeight / 2;
   }
 
   // The label is a child of the foundation mesh, so it is removed together with
@@ -174,9 +198,16 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
   // Half of the actual (scaled) mesh height, i.e., the top of the foundation
   const halfMeshHeight = meshScale[1] / 2;
 
+  // The label runs along the depth of the city when it is placed at the left or right
+  const labelLength =
+    districtLabelPlacement === 'left' || districtLabelPlacement === 'right' ? layout.depth : layout.width;
+
   const getLabelPosition = (): [number, number, number] => {
     const halfMargin = cityLabelMargin / 2;
     const y = halfMeshHeight + labelOffset + 0.01 * layout.height;
+    if (isClosed) {
+      return [0, y, 0];
+    }
     switch (districtLabelPlacement) {
       case 'top':
         return [0, y, -layout.depth / 2 + halfMargin];
@@ -216,7 +247,7 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
           font. Without a boundary that suspends the whole scene, and whatever
           was mounting along with it (a label per building of a new landscape)
           is rendered again once the font is there. */}
-      {cityLabelMargin > MIN_CITY_LABEL_MARGIN && (
+      {(isClosed || cityLabelMargin > MIN_CITY_LABEL_MARGIN) && (
         <Suspense>
           <group scale={inverseScale}>
             <Text
@@ -225,7 +256,13 @@ export default function CityFoundation({ city, layout }: { city: City; layout: B
               outlineColor={'white'}
               position={getLabelPosition()}
               rotation={getLabelRotation(districtLabelPlacement)}
-              fontSize={getCityLabelFontSize(cityLabelMargin)}
+              fontSize={
+                isClosed
+                  ? Math.max(labelLength * 0.1, getCityLabelFontSize(cityLabelMargin))
+                  : getCityLabelFontSize(cityLabelMargin)
+              }
+              maxWidth={isClosed ? CLOSED_LABEL_WIDTH_SHARE * labelLength : undefined}
+              textAlign="center"
               raycast={() => null}
             >
               {getEntityDisplayName(city.name, city.id)}

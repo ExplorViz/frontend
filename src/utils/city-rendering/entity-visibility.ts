@@ -18,6 +18,8 @@ import { getDistricts, useDistrictState } from 'explorviz-frontend/src/utils/col
 export type EntityVisibilityContext = {
   closedDistrictIds: Set<string>;
   hiddenDistrictIds: Set<string>;
+  /** The closed Cities: each stands in for its Districts and Buildings, which are not visible. */
+  closedCityIds: Set<string>;
   removedDistrictIds: Set<string>;
   hiddenBuildingIds: Set<string>;
   hiddenModelTypes: Set<ModelType>;
@@ -75,6 +77,7 @@ function buildEntityVisibilityContext(
     EntityVisibilityContext,
     | 'closedDistrictIds'
     | 'hiddenDistrictIds'
+    | 'closedCityIds'
     | 'removedDistrictIds'
     | 'hiddenBuildingIds'
     | 'hiddenModelTypes'
@@ -88,6 +91,7 @@ function buildEntityVisibilityContext(
   return {
     closedDistrictIds: visualizationState.closedDistrictIds,
     hiddenDistrictIds: visualizationState.hiddenDistrictIds,
+    closedCityIds: visualizationState.closedCityIds,
     removedDistrictIds: visualizationState.removedDistrictIds,
     hiddenBuildingIds: visualizationState.hiddenBuildingIds,
     hiddenModelTypes: visualizationState.hiddenModelTypes,
@@ -224,7 +228,7 @@ export function isDistrictVisible(
   }
 
   const district = useModelStore.getState().getDistrict(districtId);
-  if (!district) {
+  if (!district || context.closedCityIds.has(district.parentCityId)) {
     return false;
   }
 
@@ -256,7 +260,7 @@ export function isCityVisible(
     return false;
   }
 
-  // A closed district stands in for the buildings it collapses, so they still count.
+  // A closed district or city stands in for the buildings it collapses, so they still count.
   return city.allContainedBuildingIds.some((buildingId) =>
     isBuildingVisibleExceptClosedDistrictCollapse(buildingId, context, undefined, animation)
   );
@@ -273,7 +277,10 @@ export function isBuildingVisible(
     return false;
   }
 
-  if (isBuildingHiddenByClosedDistricts(buildingId, context.closedDistrictIds, baseBuilding)) {
+  if (
+    context.closedCityIds.has(baseBuilding.parentCityId) ||
+    isBuildingHiddenByClosedDistricts(buildingId, context.closedDistrictIds, baseBuilding)
+  ) {
     return false;
   }
 
@@ -371,7 +378,7 @@ export function filterVisibleBuildingIds(
 }
 
 export function useEntityVisibilityContext(): EntityVisibilityContext {
-  const { closedDistrictIds, hiddenDistrictIds } = useDistrictState();
+  const { closedDistrictIds, hiddenDistrictIds, closedCityIds } = useDistrictState();
   const { removedDistrictIds, hiddenBuildingIds, hiddenModelTypes, hiddenLanguages } = useVisualizationStore(
     useShallow((state) => ({
       removedDistrictIds: state.removedDistrictIds,
@@ -396,6 +403,7 @@ export function useEntityVisibilityContext(): EntityVisibilityContext {
         {
           closedDistrictIds,
           hiddenDistrictIds,
+          closedCityIds,
           removedDistrictIds,
           hiddenBuildingIds,
           hiddenModelTypes,
@@ -409,6 +417,7 @@ export function useEntityVisibilityContext(): EntityVisibilityContext {
     [
       closedDistrictIds,
       hiddenDistrictIds,
+      closedCityIds,
       removedDistrictIds,
       hiddenBuildingIds,
       hiddenModelTypes,

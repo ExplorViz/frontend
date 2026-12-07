@@ -8,6 +8,8 @@ export type SerializedRoom = {
   landscape: SerializedLandscape;
   highlightedEntities: SerializedHighlightedEntity[];
   closedComponentIds: string[];
+  /** The closed Cities; missing in Snapshots saved before Cities could be closed. */
+  closedCityIds?: string[];
   popups: SerializedPopup[];
   annotations?: SerializedAnnotation[];
   visualizationSettings?: VisualizationSettings;

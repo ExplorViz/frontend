@@ -11,6 +11,8 @@ interface VisualizationStoreState {
   // Read and change them only through `utils/collaboration/districts`, which also knows the Room's.
   closedDistrictIds: Set<string>;
   hiddenDistrictIds: Set<string>; // Usually districts inside closed districts
+  // The own closed Cities. Like the Districts, read and change them only through `utils/collaboration/districts`.
+  closedCityIds: Set<string>;
   // State for buildings
   hiddenBuildingIds: Set<string>; // Buildings hidden by entity filters (Hide mode)
   removedDistrictIds: Set<string>;
@@ -59,6 +61,7 @@ export const useVisualizationStore = create<VisualizationStoreState>((set, get) 
   // District state
   closedDistrictIds: new Set(),
   hiddenDistrictIds: new Set(),
+  closedCityIds: new Set(),
   // Building state
   hiddenBuildingIds: new Set(),
   removedDistrictIds: new Set(),
@@ -92,6 +95,7 @@ export const useVisualizationStore = create<VisualizationStoreState>((set, get) 
         highlightedEntityIds: new Set(),
         closedDistrictIds: new Set(),
         hiddenDistrictIds: new Set(),
+        closedCityIds: new Set(),
         hiddenBuildingIds: new Set(),
         hiddenModelTypes: new Set(),
         hiddenLanguages: new Set(),
@@ -104,6 +108,7 @@ export const useVisualizationStore = create<VisualizationStoreState>((set, get) 
           prevState.hoveredEntityId && validEntityIds.has(prevState.hoveredEntityId) ? prevState.hoveredEntityId : null,
         closedDistrictIds: new Set([...prevState.closedDistrictIds].filter((id) => validEntityIds.has(id))),
         hiddenDistrictIds: new Set([...prevState.hiddenDistrictIds].filter((id) => validEntityIds.has(id))),
+        closedCityIds: new Set([...prevState.closedCityIds].filter((id) => validEntityIds.has(id))),
         // hiddenBuildingIds is left alone: the entity filter applier owns it and derives it from its
         // baseline landscape. When switching from Remove to Hide mode, this runs while the model store
         // still holds the pruned landscape and would drop exactly the buildings the filter hides.
