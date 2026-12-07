@@ -91,6 +91,12 @@ export const useTimestampRepositoryStore = create<TimestampRepositoryState>((set
     }
 
     if (useRenderingServiceStore.getState()._visualizationPaused) {
+      // Nothing is rendered while paused, so the runtime chart is told about the new Timestamps here,
+      // e.g. about the ones of a new bucket size
+      const hasNewTimestamps = [...commitToNewTimestampsMap.values()].some((timestamps) => timestamps.length > 0);
+      if (hasNewTimestamps) {
+        useRenderingServiceStore.setState((state) => ({ timelineUpdateVersion: state.timelineUpdateVersion + 1 }));
+      }
       return;
     }
 

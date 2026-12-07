@@ -5,6 +5,10 @@ import StarPointMenu, {
 import StarredPointsDropdown, {
   StarredPointListItem,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
+import {
+  requestOpenToolbarTool,
+  ToolbarTool,
+} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useDebugSnapshotRepositoryStore } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
@@ -26,6 +30,7 @@ import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeli
 import {
   getCategoryIndices,
   getMarkerPointIndices,
+  getPointIndicesInRange,
 } from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -49,6 +54,8 @@ const STARRED_MARKER_COLOR = '#e0a800';
 const STARRED_MIN_SIZE = 15;
 const DEFAULT_MARKER_SYMBOL = 'circle';
 const STARRED_MARKER_SYMBOL = 'star';
+/** Same distance from which on Plotly treats a mouse movement as a drag instead of a click. */
+const MIN_DRAG_SELECTION_PX = 8;
 
 type TimestampStarMenuState = StarPointMenuTarget & { commitId: string; timestamp: Timestamp };
 
@@ -106,6 +113,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
   const oldPlotlySlidingWindow = useRef({ min: 0, max: 0 });
   const userSlidingWindow = useRef<any>(null);
+  // Set when the Timestamps are replaced, as the visible part then refers to positions that no longer exist
+  const discardsSlidingWindow = useRef(false);
 
   const timelineDiv = useRef<any>(null);
   const plotlyDivRef = useRef<HTMLDivElement>(null);
@@ -136,6 +145,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const [showStarredOnly, setShowStarredOnly] = useState(false);
   const showStarredOnlyRef = useRef(false);
   const [starMenu, setStarMenu] = useState<TimestampStarMenuState | null>(null);
+
+  // Set right after a drag selection, as Plotly reports the end of that drag as a click
+  const hasJustDragSelected = useRef(false);
 
   const showDummyTimeline = (() => {
     if (!timelineDataObject || timelineDataObject.size === 0) {
@@ -194,6 +206,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
   const setupPlotlyTimelineChart = (plotlyDiv: any) => {
     timelineDiv.current = plotlyDiv;
+    discardSlidingWindowIfOutdated();
 
     updateMarkerStates();
 
@@ -239,7 +252,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       max: plotlyTimestampsWithoutNullValues.current,
     };
 
-    layout = { ...layout, shapes };
+    layout = { ...layout, shapes: [...shapes, ...getSelectedRangeShapes(data)] };
 
     plotTimeline(Plotly.newPlot, data, layout);
 
@@ -262,6 +275,10 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
       const timestampId = data.points[0].data.timestampId[pn];
 
+      if (hasJustDragSelected.current) {
+        return;
+      }
+
       if (isSecondaryClick(data.event)) {
         const timestamp = markerStateMap.current.get(commitId)?.[timestampId?.toString()]?.emberModel;
         if (timestamp) {
@@ -279,7 +296,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       if (isAlreadySelected) {
         selectedTimestampsForCommit = selectedTimestampsForCommit.filter((ts) => ts.fromUnixNano !== timestampId);
       } else {
-        if (selectedTimestampsForCommit.length === MAX_TIMESTAMP_SELECTION) {
+        // A time range selected by dragging has two Timestamps
+        while (selectedTimestampsForCommit.length >= MAX_TIMESTAMP_SELECTION) {
           selectedTimestampsForCommit.shift();
         }
         const markerStatesForCommit = markerStateMap.current.get(commitId) || {};
@@ -321,6 +339,15 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
           userSlidingWindow.current = plotlyDiv.layout;
         }
       });
+    }
+  };
+
+  const discardSlidingWindowIfOutdated = () => {
+    const hasTimestamps = Array.from(timelineDataObject.values()).some((data) => data.timestamps.length > 0);
+    if (discardsSlidingWindow.current && hasTimestamps) {
+      discardsSlidingWindow.current = false;
+      userSlidingWindow.current = null;
+      markerStateMap.current = new Map();
     }
   };
 
@@ -418,6 +445,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       return;
     }
 
+    discardSlidingWindowIfOutdated();
+
     const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
 
     for (const [commitId, timelineDataForCommit] of timelineDataObject.entries()) {
@@ -471,9 +500,74 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       max: plotlyTimestampsWithoutNullValues.current,
     };
 
-    layout = { ...layout, ...{ shapes: shapez } };
+    layout = { ...layout, ...{ shapes: [...shapez, ...getSelectedRangeShapes(data)] } };
 
     plotTimeline(Plotly.react, data, layout);
+  };
+
+  /** Shades the time range between the two selected Timestamps of each commit, see selectTimestampsInRange. */
+  const getSelectedRangeShapes = (newLineTraces: any[]) => {
+    return newLineTraces.flatMap((lineTrace) => {
+      const timelineDataForCommit = timelineDataObject.get(lineTrace.commit);
+      const selectedTimestamps = timelineDataForCommit?.selectedTimestamps ?? [];
+      if (selectedTimestamps.length < 2) {
+        return [];
+      }
+
+      const from = getTimestampTickLabel(selectedTimestamps[0].fromUnixNano);
+      const to = getTimestampTickLabel(selectedTimestamps.at(-1)!.fromUnixNano);
+      // Both may be hidden by a filter and are then not on the axis
+      if (!lineTrace.x.includes(from) || !lineTrace.x.includes(to)) {
+        return [];
+      }
+
+      return [
+        {
+          layer: 'below',
+          type: 'rect',
+          xref: 'x',
+          yref: 'paper',
+          x0: from,
+          x1: to,
+          y0: 0,
+          y1: 1,
+          fillcolor: timelineDataForCommit!.highlightedMarkerColor,
+          opacity: 0.1,
+          line: { width: 0 },
+        },
+      ];
+    });
+  };
+
+  /**
+   * Selects the time range that covers the Timestamps between two positions on the x-axis, for every commit
+   * that has Timestamps there. A time range is selected as its first and its last Timestamp.
+   */
+  const selectTimestampsInRange = (fromCategoryIndex: number, toCategoryIndex: number) => {
+    const categoryIndices = getCategoryIndices(lineTraces.current.map((lineTrace) => lineTrace.x));
+    const commitToSelectedTimestamps = new Map(useTimestampStore.getState().commitToSelectedTimestamps);
+    let hasNewSelection = false;
+
+    lineTraces.current.forEach((lineTrace, traceIndex) => {
+      const commitId: string = lineTrace.commit;
+      const markerStates = markerStateMap.current.get(commitId) ?? {};
+      const timestampsInRange = getPointIndicesInRange(categoryIndices[traceIndex], fromCategoryIndex, toCategoryIndex)
+        .map((pointIndex) => markerStates[lineTrace.timestampId[pointIndex]?.toString()]?.emberModel)
+        .filter((timestamp): timestamp is Timestamp => timestamp !== undefined);
+      if (timestampsInRange.length === 0) {
+        return;
+      }
+
+      const selectedTimestamps =
+        timestampsInRange.length === 1 ? timestampsInRange : [timestampsInRange[0], timestampsInRange.at(-1)!];
+      setSelectedTimestamps(selectedTimestamps, commitId);
+      commitToSelectedTimestamps.set(commitId, selectedTimestamps);
+      hasNewSelection = true;
+    });
+
+    if (hasNewSelection) {
+      clicked(commitToSelectedTimestamps);
+    }
   };
 
   /**
@@ -623,6 +717,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
   const applyBucketSize = () => {
     setBucketSize(localBucketSize);
+    // The Timestamps of the old bucket size are discarded, and with them the selection
+    discardsSlidingWindow.current = true;
     restartPolling();
   };
 
@@ -645,7 +741,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     // https://plotly.com/javascript/reference/layout/xaxis/#layout-xaxis-range
     return {
       ...{
-        dragmode: 'pan',
+        // Dragging selects a time range, see the drag selection effect
+        dragmode: false,
         hoverdistance: 3,
         hovermode: 'closest',
         margin: {
@@ -880,6 +977,109 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     }
   }, [landscapeStars]);
 
+  // #region Drag selection
+
+  const selectTimestampsInRangeRef = useRef(selectTimestampsInRange);
+  useEffect(() => {
+    selectTimestampsInRangeRef.current = selectTimestampsInRange;
+  });
+
+  // Dragging in the chart selects the time range that is dragged over, dragging with Shift pans the chart
+  useEffect(() => {
+    const plotDiv: any = plotlyDivRef.current;
+    if (showDummyTimeline || !plotDiv) {
+      return;
+    }
+
+    let stopDragging: (() => void) | null = null;
+
+    const handleMouseDown = (event: MouseEvent) => {
+      const dragLayer = event.target as Element;
+      if (event.button !== 0 || event.ctrlKey || !dragLayer.classList?.contains('nsewdrag') || !plotDiv._fullLayout) {
+        return;
+      }
+
+      // Plotly reads the drag mode when a drag starts, which is right after this listener.
+      // Shift turns its 'zoom' into panning, while without a drag mode it leaves the drag to this listener.
+      plotDiv._fullLayout.dragmode = event.shiftKey ? 'zoom' : false;
+      if (event.shiftKey) {
+        return;
+      }
+
+      // Otherwise dragging selects the text of the axis labels
+      event.preventDefault();
+
+      const plotArea = dragLayer.getBoundingClientRect();
+      const clampToPlotArea = (clientX: number) => Math.min(Math.max(clientX, plotArea.left), plotArea.right);
+      const startX = clampToPlotArea(event.clientX);
+      let selectionBox: HTMLDivElement | null = null;
+
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        const currentX = clampToPlotArea(moveEvent.clientX);
+        if (!selectionBox) {
+          if (Math.abs(currentX - startX) < MIN_DRAG_SELECTION_PX) {
+            return;
+          }
+          selectionBox = document.createElement('div');
+          selectionBox.className = 'runtime-timeline-drag-selection';
+          selectionBox.style.top = `${plotArea.top}px`;
+          selectionBox.style.height = `${plotArea.height}px`;
+          document.body.appendChild(selectionBox);
+        }
+        selectionBox.style.left = `${Math.min(startX, currentX)}px`;
+        selectionBox.style.width = `${Math.abs(currentX - startX)}px`;
+      };
+
+      const handleMouseUp = (upEvent: MouseEvent) => {
+        const hasDragged = selectionBox !== null;
+        stopDragging?.();
+        if (!hasDragged) {
+          return;
+        }
+
+        hasJustDragSelected.current = true;
+        window.setTimeout(() => {
+          hasJustDragSelected.current = false;
+        }, 0);
+
+        const range = plotDiv._fullLayout?.xaxis?.range;
+        if (!range || plotArea.width === 0) {
+          return;
+        }
+        const rangeStart = Number(range[0]);
+        const rangeWidth = Number(range[1]) - rangeStart;
+        const toCategoryIndex = (clientX: number) =>
+          rangeStart + ((clientX - plotArea.left) / plotArea.width) * rangeWidth;
+        const endX = clampToPlotArea(upEvent.clientX);
+        selectTimestampsInRangeRef.current(
+          toCategoryIndex(Math.min(startX, endX)),
+          toCategoryIndex(Math.max(startX, endX))
+        );
+      };
+
+      stopDragging = () => {
+        document.removeEventListener('mousemove', handleMouseMove, true);
+        document.removeEventListener('mouseup', handleMouseUp, true);
+        selectionBox?.remove();
+        selectionBox = null;
+        stopDragging = null;
+      };
+
+      // In the capture phase, to mark the drag as a selection before Plotly reports its end as a click
+      document.addEventListener('mousemove', handleMouseMove, true);
+      document.addEventListener('mouseup', handleMouseUp, true);
+    };
+
+    plotDiv.addEventListener('mousedown', handleMouseDown, true);
+
+    return () => {
+      plotDiv.removeEventListener('mousedown', handleMouseDown, true);
+      stopDragging?.();
+    };
+  }, [showDummyTimeline]);
+
+  // #endregion
+
   // #region Stars
 
   const openStarMenu = (commitId: string, timestamp: Timestamp, event: MouseEvent) => {
@@ -1050,6 +1250,15 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
               onClick={() => applyBucketSize()}
             >
               Apply
+            </Button>
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              style={{ width: '100%', marginTop: '5px' }}
+              onClick={() => requestOpenToolbarTool(ToolbarTool.TracePlayer)}
+              title="Open the Trace Player with the traces of the selected Timestamp or time range"
+            >
+              Trace Player
             </Button>
           </div>
         </div>

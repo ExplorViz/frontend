@@ -1,6 +1,7 @@
 import {
   getCategoryIndices,
   getMarkerPointIndices,
+  getPointIndicesInRange,
 } from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
 import { describe, expect, it } from 'vitest';
 
@@ -51,5 +52,15 @@ describe('getMarkerPointIndices', () => {
 
   it('never draws a marker for a gap', () => {
     expect(getMarkerPointIndices([0, -1, 1], [false, false, false], [-5, 5])).toEqual([0, 2]);
+  });
+});
+
+describe('getPointIndicesInRange', () => {
+  it('returns the points within the range, including its ends, and skips gaps', () => {
+    expect(getPointIndicesInRange([0, 1, -1, 2, 3, 4], 0.5, 3)).toEqual([1, 3, 4]);
+  });
+
+  it('returns no points for a range between two points', () => {
+    expect(getPointIndicesInRange([0, 1, 2], 1.2, 1.8)).toEqual([]);
   });
 });

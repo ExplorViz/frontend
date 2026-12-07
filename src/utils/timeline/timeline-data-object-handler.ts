@@ -189,6 +189,7 @@ export default class TimelineDataObjectHandler {
   // #endregion
 
   resetState() {
-    this.timelineDataObject = new Map();
+    // The runtime chart keeps this map, so it is emptied instead of replaced
+    this.timelineDataObject.clear();
   }
 }

@@ -299,7 +299,10 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
       const timestampFrom = sortedTimestamps[0].fromUnixNano;
       let timestampTo = undefined;
       if (sortedTimestamps.length > 1) {
-        timestampTo = sortedTimestamps[sortedTimestamps.length - 1].fromUnixNano;
+        // A selected time range includes the Time Window of its last Timestamp
+        const lastTimestamp = sortedTimestamps[sortedTimestamps.length - 1];
+        timestampTo =
+          lastTimestamp.toUnixNano > lastTimestamp.fromUnixNano ? lastTimestamp.toUnixNano : lastTimestamp.fromUnixNano;
       }
 
       const [latestFetchedFlatLandscapeData, latestFetchedDynamicLandscapeData, latestFetchedAggregatedCommunication] =

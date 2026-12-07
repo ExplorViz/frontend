@@ -63,3 +63,17 @@ export function getMarkerPointIndices(
   });
   return markerPointIndices;
 }
+
+/**
+ * Indices of the points of one trace that lie in a part of the category axis (both ends included),
+ * e.g. the part that was dragged over to select a time range.
+ */
+export function getPointIndicesInRange(categoryIndices: number[], from: number, to: number): number[] {
+  const pointIndices: number[] = [];
+  categoryIndices.forEach((categoryIndex, pointIndex) => {
+    if (categoryIndex !== -1 && categoryIndex >= from && categoryIndex <= to) {
+      pointIndices.push(pointIndex);
+    }
+  });
+  return pointIndices;
+}

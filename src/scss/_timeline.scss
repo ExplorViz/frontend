@@ -23,6 +23,17 @@
   min-height: 180px;
 }
 
+// Time range that is being selected by dragging in the runtime chart; placed with viewport coordinates
+.runtime-timeline-drag-selection {
+  position: fixed;
+  // Above the bottom bar
+  z-index: 10000001;
+  pointer-events: none;
+  background-color: rgba(31, 119, 180, 0.2);
+  border-left: 1px solid rgba(31, 119, 180, 0.8);
+  border-right: 1px solid rgba(31, 119, 180, 0.8);
+}
+
 .plotlyCommitDiv {
   // Fill whatever height the resizable bottom bar leaves below the controls
   flex: 1 1 auto;
