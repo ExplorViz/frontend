@@ -103,6 +103,9 @@ A closed District that is shown only as large as its label, instead of keeping t
 **Closed City**:
 A City shown as one block that stands in for its Districts and Buildings; communication of its Buildings is shown as communication of the City. Its Districts keep their own open or closed state, which is back once the City is opened.
 
+**Minimized City**:
+A Closed City that is shown only as large as its label, instead of keeping the room of its contents. Closed Cities are minimized while the filter option "Minimize closed cities" is ticked in Remove mode.
+
 **Web View**:
 A web page embedded next to a City (e.g., the running application's UI), opened from the context menu of the City's foundation.
 _Avoid_: Embedded Browser, iFrame (as names for the feature)

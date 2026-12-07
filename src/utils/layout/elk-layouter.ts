@@ -15,6 +15,7 @@ import {
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedCitySize,
   getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement as getPadding,
@@ -228,7 +229,10 @@ async function computeLayout(
   // Add buildings
   const cities = Object.values(landscape.cities);
   cities.forEach((city) => {
-    if (useCustomBuildingLayout) {
+    if (minimizedDistrictIds.has(city.id)) {
+      // Only its label is shown, so its contents are not laid out
+      landscapeGraph.children.push(createdFixedSizeCity(city, getMinimizedCitySize(city, VISUALIZATION_SETTINGS)));
+    } else if (useCustomBuildingLayout) {
       landscapeGraph.children.push(
         createdFixedSizeCity(city, getCustomBuildingLayoutCitySize(landscape, city, VISUALIZATION_SETTINGS))
       );

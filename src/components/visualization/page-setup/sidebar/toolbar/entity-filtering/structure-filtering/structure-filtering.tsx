@@ -43,6 +43,7 @@ const StructureFiltering = function StructureFiltering({
     hideEmptyDistricts,
     hideEmptyCities,
     minimizeClosedDistricts,
+    minimizeClosedCities,
     hideEntitiesWithoutCommunication,
     baselineFlatLandscape,
     baselineCommunicatingBuildingIds,
@@ -50,6 +51,7 @@ const StructureFiltering = function StructureFiltering({
     setHideEmptyDistricts,
     setHideEmptyCities,
     setMinimizeClosedDistricts,
+    setMinimizeClosedCities,
     setMinMethodCount,
     resetFilters,
   } = useEntityFilteringStore(
@@ -61,6 +63,7 @@ const StructureFiltering = function StructureFiltering({
       hideEmptyDistricts: state.hideEmptyDistricts,
       hideEmptyCities: state.hideEmptyCities,
       minimizeClosedDistricts: state.minimizeClosedDistricts,
+      minimizeClosedCities: state.minimizeClosedCities,
       hideEntitiesWithoutCommunication: state.hideEntitiesWithoutCommunication,
       baselineFlatLandscape: state.baselineFlatLandscape,
       baselineCommunicatingBuildingIds: state.baselineCommunicatingBuildingIds,
@@ -68,6 +71,7 @@ const StructureFiltering = function StructureFiltering({
       setHideEmptyDistricts: state.actions.setHideEmptyDistricts,
       setHideEmptyCities: state.actions.setHideEmptyCities,
       setMinimizeClosedDistricts: state.actions.setMinimizeClosedDistricts,
+      setMinimizeClosedCities: state.actions.setMinimizeClosedCities,
       setMinMethodCount: state.actions.setMinMethodCount,
       resetFilters: state.actions.resetFilters,
     }))
@@ -181,6 +185,23 @@ const StructureFiltering = function StructureFiltering({
         checked={hideEmptyCities}
         onChange={(event) => setHideEmptyCities(event.target.checked)}
       />
+      {/* The title is on a wrapper, as a disabled checkbox does not show one in every browser */}
+      <div
+        title={
+          filterMode === 'Remove'
+            ? 'Shrinks closed cities to the size of their label, so the layout becomes more compact.'
+            : 'Only available in Remove mode.'
+        }
+      >
+        <Form.Check
+          type="checkbox"
+          id="minimize-closed-cities"
+          label="Minimize closed cities"
+          disabled={filterMode !== 'Remove'}
+          checked={minimizeClosedCities}
+          onChange={(event) => setMinimizeClosedCities(event.target.checked)}
+        />
+      </div>
 
       <h6 className="mb-3 mt-3">
         <strong>Districts</strong>

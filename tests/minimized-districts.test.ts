@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { minimizesClosedDistricts, useEntityFilteringStore } from '../src/stores/entity-filtering-store';
+import {
+  minimizesClosedCities,
+  minimizesClosedDistricts,
+  useEntityFilteringStore,
+} from '../src/stores/entity-filtering-store';
 import { useUserSettingsStore } from '../src/stores/user-settings';
 import { useVisualizationStore } from '../src/stores/visualization-store';
-import { getMinimizedDistrictIds } from '../src/utils/city-rendering/minimized-districts';
+import { getMinimizedDistrictIds, getMinimizedEntityIds } from '../src/utils/city-rendering/minimized-districts';
 import type { FlatLandscape } from '../src/utils/landscape-schemes/flat-landscape';
-import { getMinimizedDistrictSize } from '../src/utils/layout/layout-dimensions';
+import { getMinimizedCitySize, getMinimizedDistrictSize } from '../src/utils/layout/layout-dimensions';
 import layoutLandscapeWithMaxRects, { resetMaxRectsLayout } from '../src/utils/layout/maxrects-layouter';
 import layoutLandscapeWithTreemap from '../src/utils/layout/treemap-layouter';
 import { defaultVizSettings } from '../src/utils/settings/default-settings';
@@ -30,7 +34,7 @@ describe('minimized districts', () => {
   beforeEach(() => {
     useUserSettingsStore.setState({ visualizationSettings: structuredClone(defaultVizSettings) });
     useEntityFilteringStore.getState().actions.resetFilters();
-    useVisualizationStore.setState({ closedDistrictIds: new Set() });
+    useVisualizationStore.setState({ closedDistrictIds: new Set(), closedCityIds: new Set() });
     resetMaxRectsLayout();
   });
 
@@ -108,5 +112,83 @@ describe('minimized districts', () => {
     setFilterMode('Hide');
     expect(minimizesClosedDistricts(useEntityFilteringStore.getState())).toBe(false);
     expect(getMinimizedDistrictIds().size).toBe(0);
+  });
+
+  describe.each(engines)('minimized cities in the %s layout', (_, layout) => {
+    it.each(['top', 'left'])('are as large as their label placed at the %s', (placement) => {
+      useUserSettingsStore.getState().updateSetting('districtLabelPlacement', placement);
+      const landscape = createLandscape(SPEC);
+      const vs = useUserSettingsStore.getState().visualizationSettings;
+      const full = layout(landscape, NONE);
+      const layoutMap = layout(landscape, NONE, new Set(['shop']));
+
+      const shop = layoutMap.get('shop')!;
+      const size = getMinimizedCitySize(landscape.cities.shop, vs);
+      expect(shop.width).toBeCloseTo(size.width);
+      expect(shop.depth).toBeCloseTo(size.depth);
+      expect(shop.area).toBeLessThan(full.get('shop')!.area);
+      expect(layoutMap.get('landscape')!.area).toBeLessThan(full.get('landscape')!.area);
+    });
+
+    it('keep the other cities apart and inside the landscape', () => {
+      const landscape = createLandscape(SPEC);
+      const layoutMap = layout(landscape, NONE, new Set(['shop', 'auth.login']));
+
+      // What is inside a minimized city or district has no room of its own
+      const shown = structuredClone(landscape);
+      shown.cities.shop.districtIds = [];
+      shown.cities.shop.buildingIds = [];
+      shown.districts['auth.login'].districtIds = [];
+      shown.districts['auth.login'].buildingIds = [];
+      for (const district of Object.values(shown.districts)) {
+        if (district.parentCityId === 'shop') delete shown.districts[district.id];
+      }
+      for (const building of Object.values(shown.buildings)) {
+        if (building.parentCityId === 'shop') delete shown.buildings[building.id];
+      }
+      expectValidNesting(shown, layoutMap);
+    });
+
+    it('give their contents a layout in their middle, relative to the city and at the usual level', () => {
+      const landscape = createLandscape(SPEC);
+      const full = layout(landscape, NONE);
+      const layoutMap = layout(landscape, NONE, new Set(['shop']));
+
+      expect([...layoutMap.keys()].sort()).toEqual(allEntityIds(landscape));
+      const shop = layoutMap.get('shop')!;
+      for (const id of ['shop.checkout', 'shop.checkout.payment', 'shop.checkout.b0', 'shop.checkout.payment.b0']) {
+        const box = layoutMap.get(id)!;
+        expect(box.level).toBe(full.get(id)!.level);
+        expect(box.positionY).toBe(full.get(id)!.positionY);
+        expect(box.center.x).toBeCloseTo(shop.width / 2);
+        expect(box.center.z).toBeCloseTo(shop.depth / 2);
+      }
+    });
+
+    it('get their room back once they are no longer minimized', () => {
+      const landscape = createLandscape(SPEC);
+      const full = snapshot(layout(landscape, NONE));
+      layout(landscape, NONE, new Set(['shop', 'billing']));
+      expect(snapshot(layout(landscape, NONE))).toEqual(full);
+    });
+  });
+
+  it('include the closed cities, but only in Remove mode with the option ticked', () => {
+    const closedDistricts = new Set(['auth.login']);
+    const closedCities = new Set(['shop']);
+    useVisualizationStore.setState({ closedDistrictIds: closedDistricts, closedCityIds: closedCities });
+    const { setMinimizeClosedCities, setMinimizeClosedDistricts, setFilterMode } =
+      useEntityFilteringStore.getState().actions;
+
+    expect(getMinimizedEntityIds().size).toBe(0);
+    setMinimizeClosedCities(true);
+    expect(getMinimizedEntityIds()).toBe(closedCities);
+    setMinimizeClosedDistricts(true);
+    expect([...getMinimizedEntityIds()].sort()).toEqual(['auth.login', 'shop']);
+    // The same closed districts and cities give the same set, so nothing is laid out again
+    expect(getMinimizedEntityIds()).toBe(getMinimizedEntityIds());
+    setFilterMode('Hide');
+    expect(minimizesClosedCities(useEntityFilteringStore.getState())).toBe(false);
+    expect(getMinimizedEntityIds().size).toBe(0);
   });
 });

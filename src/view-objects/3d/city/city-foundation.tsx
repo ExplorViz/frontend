@@ -2,6 +2,7 @@ import { Text } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { minimizesClosedCities, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
@@ -12,7 +13,11 @@ import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-m
 import calculateColorBrightness from 'explorviz-frontend/src/utils/helpers/threejs-helpers';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import { getCityLabelFontSize, MIN_CITY_LABEL_MARGIN } from 'explorviz-frontend/src/utils/layout/label-utils';
+import {
+  getCityLabelFontSize,
+  getMinimizedCityLabelFontSize,
+  MIN_CITY_LABEL_MARGIN,
+} from 'explorviz-frontend/src/utils/layout/label-utils';
 import { getLabelRotation } from 'explorviz-frontend/src/view-objects/utils/label-utils';
 import { gsap } from 'gsap';
 import { Suspense, useEffect, useState } from 'react';
@@ -41,6 +46,8 @@ export default function CityFoundation({
   );
 
   const sceneLayers = useVisualizationStore((state) => state.sceneLayers);
+  // A minimized city is sized for a label in the usual font size of a city
+  const isMinimized = useEntityFilteringStore(minimizesClosedCities) && isClosed;
 
   useEffect(() => {
     if (enableAnimations) {
@@ -257,11 +264,13 @@ export default function CityFoundation({
               position={getLabelPosition()}
               rotation={getLabelRotation(districtLabelPlacement)}
               fontSize={
-                isClosed
-                  ? Math.max(labelLength * 0.1, getCityLabelFontSize(cityLabelMargin))
-                  : getCityLabelFontSize(cityLabelMargin)
+                isMinimized
+                  ? getMinimizedCityLabelFontSize(cityLabelMargin)
+                  : isClosed
+                    ? Math.max(labelLength * 0.1, getCityLabelFontSize(cityLabelMargin))
+                    : getCityLabelFontSize(cityLabelMargin)
               }
-              maxWidth={isClosed ? CLOSED_LABEL_WIDTH_SHARE * labelLength : undefined}
+              maxWidth={isClosed && !isMinimized ? CLOSED_LABEL_WIDTH_SHARE * labelLength : undefined}
               textAlign="center"
               raycast={() => null}
             >

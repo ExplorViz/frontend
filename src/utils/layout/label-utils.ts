@@ -10,6 +10,11 @@ export function getCityLabelFontSize(cityLabelMargin: number): number {
   return cityLabelMargin * 0.8;
 }
 
+/** Font size (world units) of the label of a minimized city, which is shown whatever the label margin. */
+export function getMinimizedCityLabelFontSize(cityLabelMargin: number): number {
+  return getCityLabelFontSize(Math.max(cityLabelMargin, MIN_CITY_LABEL_MARGIN));
+}
+
 /** Font size (world units) of labels of opened districts. */
 export function getOpenDistrictLabelFontSize(districtLabelMargin: number): number {
   return districtLabelMargin * 0.5;

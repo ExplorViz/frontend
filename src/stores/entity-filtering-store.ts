@@ -129,6 +129,9 @@ interface EntityFilteringStoreState {
   // Closed districts shrink to the room their label needs. Only takes effect
   // in Remove mode (see `minimizesClosedDistricts`).
   minimizeClosedDistricts: boolean;
+  // Closed cities shrink to the room their label needs. Only takes effect
+  // in Remove mode (see `minimizesClosedCities`).
+  minimizeClosedCities: boolean;
   // Buildings that take part in no communication: hidden in Hide mode, removed
   // in Remove mode. Districts and cities follow from their buildings.
   hideEntitiesWithoutCommunication: boolean;
@@ -147,6 +150,7 @@ interface EntityFilteringStoreState {
     setHideEmptyDistricts: (hide: boolean) => void;
     setHideEmptyCities: (hide: boolean) => void;
     setMinimizeClosedDistricts: (minimize: boolean) => void;
+    setMinimizeClosedCities: (minimize: boolean) => void;
     setHideEntitiesWithoutCommunication: (hide: boolean) => void;
     setBaselineCommunicatingBuildingIds: (buildingIds: ReadonlySet<string>) => void;
     setBaselineFlatLandscape: (flatLandscape: FlatLandscape) => void;
@@ -164,6 +168,11 @@ export function minimizesClosedDistricts(state: {
   return state.filterMode === 'Remove' && state.minimizeClosedDistricts;
 }
 
+/** Whether closed cities are minimized: the option is ticked and the filter mode lets it take effect. */
+export function minimizesClosedCities(state: { filterMode: EntityFilterMode; minimizeClosedCities: boolean }): boolean {
+  return state.filterMode === 'Remove' && state.minimizeClosedCities;
+}
+
 export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) => ({
   filterMode: 'Remove',
   inclusionExpressions: [],
@@ -172,6 +181,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
   hideEmptyDistricts: false,
   hideEmptyCities: false,
   minimizeClosedDistricts: false,
+  minimizeClosedCities: false,
   hideEntitiesWithoutCommunication: false,
   baselineFlatLandscape: null,
   baselineCommunicatingBuildingIds: new Set(),
@@ -196,6 +206,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
     setHideEmptyDistricts: (hide) => set({ hideEmptyDistricts: hide }),
     setHideEmptyCities: (hide) => set({ hideEmptyCities: hide }),
     setMinimizeClosedDistricts: (minimize) => set({ minimizeClosedDistricts: minimize }),
+    setMinimizeClosedCities: (minimize) => set({ minimizeClosedCities: minimize }),
     setHideEntitiesWithoutCommunication: (hide) => set({ hideEntitiesWithoutCommunication: hide }),
     setBaselineCommunicatingBuildingIds: (buildingIds) => set({ baselineCommunicatingBuildingIds: buildingIds }),
     setBaselineFlatLandscape: (flatLandscape) => set({ baselineFlatLandscape: flatLandscape }),
@@ -213,6 +224,7 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
         hideEmptyDistricts: false,
         hideEmptyCities: false,
         minimizeClosedDistricts: false,
+        minimizeClosedCities: false,
         hideEntitiesWithoutCommunication: false,
       });
     },

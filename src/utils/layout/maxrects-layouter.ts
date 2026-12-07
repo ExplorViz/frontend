@@ -7,6 +7,7 @@ import {
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedCitySize,
   getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement,
@@ -81,6 +82,7 @@ type LayoutContext = {
   arrange: Arranger;
   landscape: FlatLandscape;
   removedDistrictIds: Set<string>;
+  /** The minimized Districts and Cities. */
   minimizedDistrictIds: Set<string>;
   vs: VisualizationSettings;
   buildingSizing: BuildingSizing;
@@ -420,6 +422,11 @@ function measureDistrict(context: LayoutContext, district: District): LayoutNode
 }
 
 function measureCity(context: LayoutContext, city: City): LayoutNode {
+  if (context.minimizedDistrictIds.has(city.id)) {
+    // Only its label is shown, so its contents are not arranged
+    const size = getMinimizedCitySize(city, context.vs);
+    return { id: city.id, isBuilding: false, ...size, x: 0, z: 0, children: [] };
+  }
   if (usesCustomBuildingLayout(context.vs)) {
     // The circle or spiral layout places the Buildings afterwards
     const { width, depth } = getCustomBuildingLayoutCitySize(context.landscape, city, context.vs);

@@ -6,6 +6,7 @@ import {
   BuildingSizing,
   getBuildingFootprint,
   getCustomBuildingLayoutCitySize,
+  getMinimizedCitySize,
   getMinimizedDistrictSize,
   getMinimumCitySize,
   getPaddingForLabelPlacement,
@@ -70,6 +71,7 @@ type Tile = {
 type LayoutContext = {
   landscape: FlatLandscape;
   removedDistrictIds: Set<string>;
+  /** The minimized Districts and Cities. */
   minimizedDistrictIds: Set<string>;
   vs: VisualizationSettings;
   buildingSizing: BuildingSizing;
@@ -453,6 +455,10 @@ function createContentsArranger(context: LayoutContext, container: City | Distri
 
 function createCityTile(context: LayoutContext, city: City): Tile {
   const { landscape, vs } = context;
+  if (context.minimizedDistrictIds.has(city.id)) {
+    // Only its label is shown, so its contents are not arranged
+    return createFixedTile(city.id, getMinimizedCitySize(city, vs), true);
+  }
   if (usesCustomBuildingLayout(vs)) {
     // The circle or spiral layout places the Buildings afterwards
     return createFixedTile(city.id, getCustomBuildingLayoutCitySize(landscape, city, vs));

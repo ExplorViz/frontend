@@ -5,7 +5,7 @@ import type { XRStore } from '@react-three/xr';
 import { createXRStore, IfInSessionMode, TeleportTarget, XR, XROrigin } from '@react-three/xr';
 import SnapshotCameraRestore from 'explorviz-frontend/src/components/visualization/rendering/snapshot-camera-restore';
 import useLandscapeDataWatcher from 'explorviz-frontend/src/hooks/landscape-data-watcher';
-import { useMinimizedDistrictIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
+import { useMinimizedEntityIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
 import {
   CLICK_PREVENTION_DEFAULTS,
   isContextMenuClick,
@@ -326,7 +326,7 @@ function CanvasWrapper({
   );
 
   const relayout = useLandscapeDataWatcher(landscapeData);
-  const minimizedDistrictIds = useMinimizedDistrictIds();
+  const minimizedDistrictIds = useMinimizedEntityIds();
 
   const { resetVisualizationState } = useVisualizationStore(
     useShallow((state) => ({
@@ -371,6 +371,15 @@ function CanvasWrapper({
     // Clear all HAP systems so they are rebuilt fresh for the new landscape.
     hapSystemManager.clearAllHAPSystems();
 
+    // The cities count too: they can be closed and highlighted
+    const cityIds = new Set(
+      useModelStore
+        .getState()
+        .getAllCities()
+        .filter((city) => !removedDistrictIds.has(city.id))
+        .map((city) => city.id)
+    );
+
     const allDistricts = useModelStore
       .getState()
       .getAllDistricts()
@@ -385,7 +394,7 @@ function CanvasWrapper({
 
     const communicationIds = new Set(Object.values(buildingCommunications).map((comm) => comm.id));
 
-    const entityIds = new Set([...districtIds, ...buildingIds, ...communicationIds]);
+    const entityIds = new Set([...cityIds, ...districtIds, ...buildingIds, ...communicationIds]);
 
     // Remove all ids that are no longer part of the landscape
     useVisualizationStore.getState().actions.filterEntityIds(entityIds);

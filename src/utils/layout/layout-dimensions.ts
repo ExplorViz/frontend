@@ -3,6 +3,7 @@ import { Building, City, District, FlatLandscape } from 'explorviz-frontend/src/
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getCityLabelFontSize,
+  getMinimizedCityLabelFontSize,
   getOpenDistrictLabelFontSize,
   getTextWidth,
   MIN_CITY_LABEL_MARGIN,
@@ -235,10 +236,28 @@ export function getMinimizedDistrictSize(district: District, vs: VisualizationSe
 }
 
 /**
- * Gives the Districts and Buildings inside minimized Districts a layout,
- * although they have no room of their own: they are not shown while their
- * District is closed, but whatever has a model is expected to have a layout.
- * They are put in the middle of the minimized District, at their usual level.
+ * The footprint of a minimized City: only the room its label needs, like a
+ * minimized District.
+ */
+export function getMinimizedCitySize(city: City, vs: VisualizationSettings): Size {
+  const labelMargin = Math.max(vs.cityLabelMargin.value, MIN_CITY_LABEL_MARGIN);
+  const labelStrip = Math.max(labelMargin, vs.buildingFootprint.value);
+  const { width, height } = getMinimumSizeForLabel(
+    city.name,
+    getMinimizedCityLabelFontSize(vs.cityLabelMargin.value),
+    vs.cityPadding.value,
+    vs.districtLabelPlacement.value,
+    { width: labelStrip, height: labelStrip }
+  );
+  return { width, depth: height };
+}
+
+/**
+ * Gives the Districts and Buildings inside minimized Districts and Cities a
+ * layout, although they have no room of their own: they are not shown while
+ * their District or City is closed, but whatever has a model is expected to
+ * have a layout. They are put in the middle of the minimized District or City,
+ * at their usual level. `minimizedDistrictIds` holds the minimized Cities too.
  */
 export function addMinimizedDistrictContents(
   layoutMap: Map<string, BoxLayout>,
@@ -262,7 +281,7 @@ export function addMinimizedDistrictContents(
     return box;
   };
 
-  const fill = (district: District, box: BoxLayout) => {
+  const fill = (district: District | City, box: BoxLayout) => {
     for (const buildingId of district.buildingIds) {
       const building = landscape.buildings[buildingId];
       if (building) {
@@ -279,6 +298,17 @@ export function addMinimizedDistrictContents(
 
   // Only the outermost minimized Districts have a layout so far
   const outermost = [...minimizedDistrictIds].filter((districtId) => layoutMap.has(districtId));
+  // What is inside a City is positioned relative to the City
+  for (const city of Object.values(landscape.cities)) {
+    const cityBox = layoutMap.get(city.id);
+    if (cityBox && minimizedDistrictIds.has(city.id)) {
+      const origin = cityBox.copy();
+      origin.level = cityBox.level;
+      origin.positionX = 0;
+      origin.positionZ = 0;
+      fill(city, origin);
+    }
+  }
   for (const districtId of outermost) {
     const district = landscape.districts[districtId];
     if (district) {
