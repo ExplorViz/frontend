@@ -22,7 +22,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-    "types": ["w3c-image-capture"]
+    "types": []
   },
   "include": [
     ".eslintrc.js",
