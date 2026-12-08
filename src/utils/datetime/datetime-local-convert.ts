@@ -6,7 +6,7 @@
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Date_and_time_formats#local_date_and_time_strings|MDN Web Docs}
  */
-export function unixMillisecondsToDatetimeLocal(ms: bigint | number | undefined) {
+function unixMillisecondsToDatetimeLocal(ms: bigint | number | undefined) {
   if (ms === undefined) {
     return '';
   }
@@ -30,7 +30,7 @@ export function unixMillisecondsToDatetimeLocal(ms: bigint | number | undefined)
  *
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Date_and_time_formats#local_date_and_time_strings|MDN Web Docs}
  */
-export function datetimeLocalToUnixMilli(value: string): number | undefined {
+function datetimeLocalToUnixMilli(value: string): number | undefined {
   if (value === '') {
     return undefined;
   }

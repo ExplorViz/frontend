@@ -9,10 +9,10 @@ import { useModelStore } from '../stores/repos/model-repository';
 import { findFirstEntityWithOpenedParent } from './city-rendering/communication-layouter';
 import AggregatedCommunication from './landscape-schemes/dynamic/aggregated-communication';
 import { EntityMetricsSummary, isEntityMetricsSummary } from './landscape-schemes/telemetry/entity-metrics';
-import { CommSpans, isCommSpans, isSpan, Span } from './landscape-schemes/telemetry/traces';
+import { CommSpans, isCommSpans } from './landscape-schemes/telemetry/traces';
 
 /** Base URL for landscape API. Uses the browser origin when unset (Vite dev proxy in development). */
-export function getLandscapeServiceUrl(): string {
+function getLandscapeServiceUrl(): string {
   const configured = import.meta.env.VITE_LANDSCAPE_SERV_URL as string | undefined;
   if (configured === undefined || configured === '') {
     return window.location.origin;
@@ -64,10 +64,6 @@ export function nanosecondsToMilliseconds(nanos: bigint): number {
   return Number(nanos / NANOSECONDS_PER_MILLISECOND);
 }
 
-export function millisecondsToNanoseconds(millis: bigint): bigint {
-  return millis * NANOSECONDS_PER_MILLISECOND;
-}
-
 export async function requestData(startTime: bigint, endTime: bigint, signal?: AbortSignal) {
   const structureDataPromise = requestStructureData(signal);
   const dynamicDataPromise = requestDynamicData(startTime, endTime, signal);
@@ -82,7 +78,7 @@ export async function requestData(startTime: bigint, endTime: bigint, signal?: A
  * Fetches the landscape structure derived from runtime analysis which is not tied to a particular commit.
  * @returns A promise that resolves to the landscape model derived from cross-commit runtime data.
  */
-export function requestStructureData(signal?: AbortSignal) {
+function requestStructureData(signal?: AbortSignal) {
   return new Promise<FlatLandscape>((resolve, reject) => {
     if (useLandscapeTokenStore.getState().token === null) {
       return reject(new Error('No landscape token selected'));
@@ -113,7 +109,7 @@ export function requestStructureData(signal?: AbortSignal) {
  * @param toTimestamp Ending timestamp up to which to search communication, in nanoseconds since Unix epoch.
  * @returns A promise that resolves to the communication within the given time interval.
  */
-export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint, signal?: AbortSignal) {
+function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint, signal?: AbortSignal) {
   return new Promise<CommSummary>((resolve, reject) => {
     if (useLandscapeTokenStore.getState().token === null) {
       return reject(new Error('No landscape token selected'));
@@ -148,7 +144,7 @@ export function requestDynamicData(fromTimestamp: bigint, toTimestamp: bigint, s
  * @param fromTimestamp Start of the interval (inclusive), in nanoseconds since Unix epoch.
  * @param toTimestamp End of the interval (exclusive), in nanoseconds since Unix epoch.
  */
-export async function requestEntityMetrics(
+async function requestEntityMetrics(
   fromTimestamp: bigint,
   toTimestamp: bigint,
   signal?: AbortSignal
@@ -198,35 +194,6 @@ export function deleteTraceData(): Promise<void> {
       })
       .catch((e) => reject(e));
   });
-}
-
-export async function requestEntitySpans(telemetryKey: string, limit?: number, offset?: number): Promise<Span[]> {
-  const landscapeToken = useLandscapeTokenStore.getState().token?.value;
-
-  if (!landscapeToken) {
-    throw new Error('No landscape token selected');
-  }
-
-  let url = new URL(`${telemetryService}/v3/landscapes/${landscapeToken}/entities/${telemetryKey}/spans`);
-  if (limit) url.searchParams.set('limit', limit.toString());
-  if (offset) url.searchParams.set('offset', offset.toString());
-
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(await getResponseErrorMessage(response));
-  }
-
-  const spans = JSON.parse(await response.text(), (k, v) => {
-    return k === 'startUnixNano' || k === 'endUnixNano' ? BigInt(v) : v;
-  });
-  if (!Array.isArray(spans) || !spans.every(isSpan)) {
-    throw new Error(`JSON fails type guard ${isSpan.name}`);
-  }
-  return spans;
 }
 
 /**

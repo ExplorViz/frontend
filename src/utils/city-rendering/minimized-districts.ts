@@ -19,7 +19,7 @@ export function getMinimizedDistrictIds(): Set<string> {
 }
 
 /** The Cities the layout minimizes, for reading outside of rendering. */
-export function getMinimizedCityIds(): Set<string> {
+function getMinimizedCityIds(): Set<string> {
   return minimizesClosedCities(useEntityFilteringStore.getState()) ? getDistricts().closedCityIds : NONE;
 }
 

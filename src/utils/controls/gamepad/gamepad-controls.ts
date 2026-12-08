@@ -3,11 +3,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { gamepadMappings } from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-mappings';
 import { defaultRaycastFilter } from 'explorviz-frontend/src/utils/raycaster';
 import CrosshairMesh from 'explorviz-frontend/src/view-objects/3d/crosshair-mesh.ts';
-
-export type Position2D = {
-  x: number;
-  y: number;
-};
+import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 
 /**
  * Checks an axis position against a fixed threshold to filter out small disturbances

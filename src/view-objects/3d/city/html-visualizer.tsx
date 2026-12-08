@@ -349,7 +349,7 @@ export default function HtmlVisualizer({
               value={restrictToLayer}
               onChange={(event) => {
                 const value = parseInt(event.target.value, 10);
-                if (!isNaN(value)) setRestrictToLayer(Math.max(0, Math.min(maxLayer + 1, value)));
+                if (!isNaN(value)) setRestrictToLayer(THREE.MathUtils.clamp(value, 0, maxLayer + 1));
               }}
               onWheel={(event) => changeDistanceByScrolling(event.nativeEvent)}
             />
@@ -507,15 +507,11 @@ function stringToHash(str: string) {
   return hash >>> 0; // Ensure it's unsigned
 }
 
-function clamp(num: number, min: number, max: number) {
-  return Math.min(Math.max(num, min), max);
-}
-
 function getClampedRect(rect: DOMRect, width: number, height: number) {
-  const clampedLeft = clamp(rect.left, 0, width);
-  const clampedRight = clamp(rect.right, 0, width);
-  const clampedTop = clamp(rect.top, 0, height);
-  const clampedBottom = clamp(rect.bottom, 0, height);
+  const clampedLeft = THREE.MathUtils.clamp(rect.left, 0, width);
+  const clampedRight = THREE.MathUtils.clamp(rect.right, 0, width);
+  const clampedTop = THREE.MathUtils.clamp(rect.top, 0, height);
+  const clampedBottom = THREE.MathUtils.clamp(rect.bottom, 0, height);
 
   return new DOMRect(
     clampedLeft,

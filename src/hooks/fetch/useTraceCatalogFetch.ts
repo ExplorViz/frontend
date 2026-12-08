@@ -37,7 +37,7 @@ export interface TraceSearchParams {
   cursor?: TraceOverview;
 }
 
-export type TraceSearchOrdering = 'newest' | 'oldest';
+type TraceSearchOrdering = 'newest' | 'oldest';
 
 /**
  * Provides a fetch function to search for available traces belonging to a landscape,

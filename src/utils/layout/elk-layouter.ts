@@ -437,7 +437,7 @@ function addEdges(landscapeGraph: any, cities: City[]) {
   });
 }
 
-export function convertElkToBoxLayout(
+function convertElkToBoxLayout(
   elkGraph: any,
   layoutMap = new Map<string, BoxLayout>(),
   xOffset = 0,

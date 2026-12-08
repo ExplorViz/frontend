@@ -7,6 +7,7 @@ import {
   FRACTIONAL_CODE_METRICS,
   sortBuildingMetricNames,
 } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import * as THREE from 'three';
 
 type MetricBounds = { min: number; max: number };
 
@@ -33,7 +34,7 @@ const getMetricStep = (metricName: string, bounds: MetricBounds) =>
 
 /** Clamps a dialed or typed value into the bounds and snaps it to the metric's step. */
 const snapMetricValue = (value: number, bounds: MetricBounds, step: number) => {
-  const clamped = Math.min(bounds.max, Math.max(bounds.min, value));
+  const clamped = THREE.MathUtils.clamp(value, bounds.min, bounds.max);
   // Rounding via toFixed avoids float noise such as 0.29000000000000004 from step snapping.
   const snapped = step < 1 ? Number(clamped.toFixed(2)) : Math.round(clamped);
   // Rounding up must not exceed the largest value, as this would exclude its building.
@@ -87,8 +88,8 @@ const BuildingMetricFiltering = function BuildingMetricFiltering({
           const bounds = metricBounds[metricName];
           const step = getMetricStep(metricName, bounds);
           const range = selectedMetricRanges[metricName] ?? UNBOUNDED_METRIC_RANGE;
-          const lower = Math.min(bounds.max, Math.max(bounds.min, range.min));
-          const upper = Math.min(bounds.max, Math.max(bounds.min, range.max));
+          const lower = THREE.MathUtils.clamp(range.min, bounds.min, bounds.max);
+          const upper = THREE.MathUtils.clamp(range.max, bounds.min, bounds.max);
           const rowStart = index * 2 + 1;
 
           return (

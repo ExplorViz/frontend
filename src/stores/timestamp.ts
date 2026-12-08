@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { CROSS_COMMIT_IDENTIFIER } from '../utils/evolution-schemes/evolution-data';
 import { Timestamp } from '../utils/landscape-schemes/timestamp';
 
-export const NEW_SELECTED_TIMESTAMP_EVENT = 'new_selected_timestamp';
+const NEW_SELECTED_TIMESTAMP_EVENT = 'new_selected_timestamp';
 
 interface TimestampState {
   timestamp: Map<string, bigint[]>;

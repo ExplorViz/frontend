@@ -24,7 +24,7 @@ export type CommitStatisticsYearGroup = {
   endIndex: number;
 };
 
-export type CommitStatisticsAuthorSeries = {
+type CommitStatisticsAuthorSeries = {
   authorKey: string;
   label: string;
   values: number[];
@@ -78,75 +78,13 @@ export function getBranchesWithCommits(commitTree: CommitTree | undefined): Bran
   return commitTree.branches.filter((branch) => branch.commits.length > 0);
 }
 
-export function getBranchCommits(commitTree: CommitTree | undefined, branchName: string): CommitNode[] {
+function getBranchCommits(commitTree: CommitTree | undefined, branchName: string): CommitNode[] {
   if (!commitTree) {
     return [];
   }
 
   const branch = commitTree.branches.find((candidate) => candidate.name === branchName);
   return branch?.commits ?? [];
-}
-
-export function getBranchesWithDatedCommits(branch: Branch | undefined): boolean {
-  return branch?.commits.some((commit) => getCommitDateMs(commit) != null) ?? false;
-}
-
-export function getDatedBranchNames(commitTree: CommitTree | undefined): string[] {
-  if (!commitTree) {
-    return [];
-  }
-
-  return commitTree.branches.filter((branch) => getBranchesWithDatedCommits(branch)).map((branch) => branch.name);
-}
-
-/**
- * Branch names that exist (with dated commits) in every selected repository.
- * Names are sorted alphabetically for stable UI ordering.
- */
-export function getSharedDatedBranchNames(
-  repoNameCommitTreeMap: RepoNameCommitTreeMap,
-  selectedRepoNames: string[]
-): string[] {
-  if (selectedRepoNames.length === 0) {
-    return [];
-  }
-
-  let sharedNames: Set<string> | null = null;
-
-  for (const repoName of selectedRepoNames) {
-    const branchNames = new Set(getDatedBranchNames(repoNameCommitTreeMap.get(repoName)));
-
-    if (sharedNames == null) {
-      sharedNames = branchNames;
-      continue;
-    }
-
-    for (const name of [...sharedNames]) {
-      if (!branchNames.has(name)) {
-        sharedNames.delete(name);
-      }
-    }
-  }
-
-  return [...(sharedNames ?? [])].sort((left, right) => left.localeCompare(right));
-}
-
-export function getCommitsForReposAndBranch(
-  repoNameCommitTreeMap: RepoNameCommitTreeMap,
-  selectedRepoNames: string[],
-  branchName: string
-): CommitNode[] {
-  if (!branchName || selectedRepoNames.length === 0) {
-    return [];
-  }
-
-  const commits: CommitNode[] = [];
-
-  for (const repoName of selectedRepoNames) {
-    commits.push(...getBranchCommits(repoNameCommitTreeMap.get(repoName), branchName));
-  }
-
-  return commits;
 }
 
 export function getCommitsForReposAndBranchNames(

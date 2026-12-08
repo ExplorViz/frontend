@@ -1,12 +1,12 @@
 import { sha256Hex } from 'explorviz-frontend/src/utils/helpers/sha256';
 import isObject from 'explorviz-frontend/src/utils/object-helpers';
 
-export interface Variable {
+interface Variable {
   private: boolean;
   name: string;
   type: string;
 }
-export interface Parameters {
+interface Parameters {
   name: string;
   type: string;
 }
@@ -19,7 +19,7 @@ export type Method = {
   methodHash: string;
   parameters: Parameters[];
 };
-export interface Interface {
+interface Interface {
   name: string;
   methods: Method[];
   variables: Variable[];
@@ -85,11 +85,7 @@ export interface StructureLandscapeData {
   nodes: Node[];
 }
 
-export function isLandscape(x: any): x is StructureLandscapeData {
-  return isObject(x) && Object.prototype.hasOwnProperty.call(x, 'nodes');
-}
-
-export function isNode(x: any): x is Node {
+function isNode(x: any): x is Node {
   return isObject(x) && Object.prototype.hasOwnProperty.call(x, 'hostName');
 }
 
@@ -107,40 +103,6 @@ export function isClass(x: any): x is Class {
 
 export function isMethod(x: any): x is Method {
   return isObject(x) && Object.prototype.hasOwnProperty.call(x, 'methodHash');
-}
-
-export function getApplicationsFromNodes(nodes: Node[]) {
-  const applications: Application[] = [];
-  for (let i = 0; i < nodes.length; ++i) {
-    const node = nodes[i];
-    for (let j = 0; j < node.applications.length; ++j) {
-      applications.push(node.applications[j]);
-    }
-  }
-  return applications;
-}
-
-export function getAllPackagesAndClassesFromLandscape(landscapeStructure: StructureLandscapeData): {
-  packages: Package[];
-  classes: Class[];
-} {
-  const packages: Package[] = [];
-  const classes: Class[] = [];
-
-  function collectPackagesAndClasses(pkg: Package) {
-    packages.push(pkg);
-    classes.push(...pkg.classes);
-    pkg.subPackages.forEach(collectPackagesAndClasses);
-  }
-
-  // Get packages and classes from regular nodes
-  landscapeStructure.nodes.forEach((node) => {
-    node.applications.forEach((app) => {
-      app.packages.forEach(collectPackagesAndClasses);
-    });
-  });
-
-  return { packages, classes };
 }
 
 export function getNodeById(landscapeStructure: StructureLandscapeData, id: string) {

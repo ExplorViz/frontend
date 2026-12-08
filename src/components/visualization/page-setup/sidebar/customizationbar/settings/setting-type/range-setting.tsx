@@ -6,6 +6,7 @@ import {
   RangeSetting as RangeSettingSchema,
   VisualizationSettingId,
 } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import * as THREE from 'three';
 
 export default function RangeSetting({
   onChange,
@@ -51,7 +52,7 @@ export default function RangeSetting({
         max={max}
         step={step}
         value={setting.value.toFixed(2)}
-        style={{ ['--fill' as string]: `${Math.min(100, Math.max(0, fill))}%` }}
+        style={{ ['--fill' as string]: `${THREE.MathUtils.clamp(fill, 0, 100)}%` }}
         onChange={(event) => handleInput(Number(event.target.value))}
       />
       <div className="setting-range-bounds" aria-hidden>

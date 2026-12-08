@@ -15,7 +15,7 @@ export type Slot = { x: number; z: number; width: number; depth: number };
  * How one container (the landscape, a City or a District) arranges its
  * children: the place of each child and the width it packs them into.
  */
-export type Arrangement = { slots: Map<string, Slot>; width: number };
+type Arrangement = { slots: Map<string, Slot>; width: number };
 
 /** The arrangements of all containers, by container id ("landscape" for the landscape). */
 export type Arrangements = Map<string, Arrangement>;

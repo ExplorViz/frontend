@@ -8,11 +8,7 @@ import { SerializedPopup } from 'explorviz-frontend/src/utils/collaboration/web-
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-
-type Position2D = {
-  x: number;
-  y: number;
-};
+import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 
 interface PopupHandlerState {
   popupData: PopupData[];

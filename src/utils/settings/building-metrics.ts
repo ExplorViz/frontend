@@ -1,23 +1,24 @@
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
 import { Building, MetricValue } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import * as THREE from 'three';
 
 export type MetricBounds = {
   min: number;
   max: number;
   sortedValues?: number[];
 };
-export const DEFAULT_METRIC_BUCKETS = 3;
+const DEFAULT_METRIC_BUCKETS = 3;
 
 export type MetricKey = SelectedBuildingMetric;
 
 /** Expands mid-range normalized values so metric differences read more clearly. */
-export const LOGARITHMIC_MAPPING_CONTRAST = 2.5;
+const LOGARITHMIC_MAPPING_CONTRAST = 2.5;
 
 /** Scales logarithmic output to produce taller/shorter building dimensions. */
-export const LOGARITHMIC_MAPPING_SCALE = 2.5;
+const LOGARITHMIC_MAPPING_SCALE = 2.5;
 
-export const metricMappingMultipliers = {
+const metricMappingMultipliers = {
   [BuildingMetricMapping.Linear]: {
     [SelectedBuildingMetric.None]: 1,
     [SelectedBuildingMetric.size]: 0.001,
@@ -136,7 +137,7 @@ let cachedDiffMode = false;
  * Called once per building in the sizing hot paths, so the result is memoized
  * on the identity of the underlying store state.
  */
-export function isCommitComparisonDiffMode(): boolean {
+function isCommitComparisonDiffMode(): boolean {
   const repositoryName = useCommitTreeStateStore.getState()._currentSelectedRepositoryName;
   const selectedCommits = useCommitTreeStateStore.getState().getSelectedCommits();
 
@@ -243,12 +244,12 @@ function getQuantile(values: number[], quantile: number): number | null {
   }
   const sorted = [...values].sort((a, b) => a - b);
   const rank = Math.ceil(Math.max(0, quantile) * sorted.length);
-  return sorted[Math.min(sorted.length - 1, Math.max(0, rank - 1))];
+  return sorted[THREE.MathUtils.clamp(rank - 1, 0, sorted.length - 1)];
 }
 
 const cachedEdgesBySource = new WeakMap<number[], { buckets: number; edges: number[] }>();
 
-export function getBucketEdges(sorted: number[], buckets: number): number[] {
+function getBucketEdges(sorted: number[], buckets: number): number[] {
   const cached = cachedEdgesBySource.get(sorted);
   if (cached && cached.buckets === buckets) {
     return cached.edges;
@@ -256,7 +257,7 @@ export function getBucketEdges(sorted: number[], buckets: number): number[] {
 
   const edges: number[] = [];
   for (let i = 1; i <= buckets; i++) {
-    const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil((i / buckets) * sorted.length) - 1));
+    const index = THREE.MathUtils.clamp(Math.ceil((i / buckets) * sorted.length) - 1, 0, sorted.length - 1);
     edges.push(sorted[index]);
   }
 
@@ -292,7 +293,7 @@ export function applyMetricMapping(
   if (mapping === BuildingMetricMapping.Logarithmic) {
     const min = bounds?.min ?? 0;
     const max = bounds?.max ?? safeValue;
-    const clampedValue = Math.min(max, Math.max(min, safeValue));
+    const clampedValue = THREE.MathUtils.clamp(safeValue, min, max);
     const logMin = Math.log1p(Math.max(0, min));
     const logMax = Math.log1p(Math.max(0, max));
     const logValue = Math.log1p(clampedValue);
@@ -301,7 +302,7 @@ export function applyMetricMapping(
       return 0;
     }
     const normalized = (logValue - logMin) / logRange;
-    const contrasted = Math.min(1, Math.max(0, 0.5 + (normalized - 0.5) * LOGARITHMIC_MAPPING_CONTRAST));
+    const contrasted = THREE.MathUtils.clamp(0.5 + (normalized - 0.5) * LOGARITHMIC_MAPPING_CONTRAST, 0, 1);
     return contrasted * logMax * LOGARITHMIC_MAPPING_SCALE;
   }
 

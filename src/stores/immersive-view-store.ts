@@ -7,13 +7,13 @@ import { create } from 'zustand';
 // All other components using this always look at changes of the ID and the position to determine wether the system is currently
 // in the immersive view mode or not (e.g. using the useEffect hook).
 
-export interface MethodData {
+interface MethodData {
   name: string;
   returnType: string;
   parameters: { name: string; type: string }[];
 }
 
-export interface VariableData {
+interface VariableData {
   name: string;
   type: string;
 }

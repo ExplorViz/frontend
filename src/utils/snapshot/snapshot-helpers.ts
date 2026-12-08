@@ -29,7 +29,7 @@ import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/la
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 
-export function buildSnapshotStructureData(landscapeData: LandscapeData | null): SnapshotStructureData {
+function buildSnapshotStructureData(landscapeData: LandscapeData | null): SnapshotStructureData {
   return {
     flatLandscapeData: landscapeData?.flatLandscapeData,
     aggregatedFileCommunication: landscapeData?.aggregatedFileCommunication,
@@ -198,7 +198,7 @@ export async function restoreSnapshotFromToken(snapshot: SnapshotToken): Promise
   queueSnapshotCameraRestore(snapshot.camera);
 }
 
-export function queueSnapshotCameraRestore(camera?: SnapshotToken['camera']): void {
+function queueSnapshotCameraRestore(camera?: SnapshotToken['camera']): void {
   const snapshotCamera = camera ?? useSnapshotTokenStore.getState().snapshotToken?.camera;
 
   if (!snapshotCamera || !useSnapshotTokenStore.getState().snapshotSelected) {

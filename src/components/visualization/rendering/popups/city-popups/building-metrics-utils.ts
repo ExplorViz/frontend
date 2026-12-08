@@ -4,7 +4,7 @@ import { SOCIAL_METRICS } from 'explorviz-frontend/src/utils/landscape-schemes/s
 import { FRACTIONAL_TELEMETRY_METRICS } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { FRACTIONAL_CODE_METRICS } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 
-export const NULL_METRIC_DISPLAY = '—';
+const NULL_METRIC_DISPLAY = '—';
 
 export function coerceMetricNumber(value: number | null | undefined): number | null {
   if (value == null) {
@@ -15,7 +15,7 @@ export function coerceMetricNumber(value: number | null | undefined): number | n
   return Number.isFinite(numericValue) ? numericValue : null;
 }
 
-export function formatInteger(value: number | null | undefined): string {
+function formatInteger(value: number | null | undefined): string {
   const numericValue = coerceMetricNumber(value);
   if (numericValue === null) {
     return NULL_METRIC_DISPLAY;
@@ -36,7 +36,7 @@ export function formatWithUpToTwoDecimals(value: number | null | undefined): str
   });
 }
 
-export function formatSizeMetric(valueInBytes: number): string {
+function formatSizeMetric(valueInBytes: number): string {
   const kiloBytes = 1024;
   const megaBytes = kiloBytes * 1024;
 
@@ -51,7 +51,7 @@ export function formatSizeMetric(valueInBytes: number): string {
   return `${formatWithUpToTwoDecimals(valueInBytes)} Bytes`;
 }
 
-export function getMetricNumericValue(value: MetricValue | number | string | null | undefined): number | null {
+function getMetricNumericValue(value: MetricValue | number | string | null | undefined): number | null {
   if (value == null) {
     return null;
   }
@@ -63,7 +63,7 @@ export function getMetricNumericValue(value: MetricValue | number | string | nul
   return coerceMetricNumber(value.current);
 }
 
-export function getMetricPreviousNumericValue(value: MetricValue | number | string | null | undefined): number | null {
+function getMetricPreviousNumericValue(value: MetricValue | number | string | null | undefined): number | null {
   if (value == null || typeof value !== 'object') {
     return null;
   }
@@ -93,7 +93,7 @@ export function formatMetricValue(name: string, value: number | null | undefined
 }
 
 /** Averages of large numbers are shown without decimals. */
-export function formatMetricAverage(name: string, average: number): string {
+function formatMetricAverage(name: string, average: number): string {
   if (name === 'size') {
     return formatSizeMetric(average);
   }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import * as THREE from 'three';
 
 const STORAGE_KEY = 'bottomBarHeightInPx';
 const MIN_HEIGHT_IN_PX = 120;
@@ -9,7 +10,7 @@ const COMMIT_CHART_DEFAULT_HEIGHT_IN_PERCENT_OF_WINDOW = 30;
 
 export function clampBottomBarHeight(height: number) {
   const maxHeight = Math.max(MIN_HEIGHT_IN_PX, window.innerHeight - MIN_VISIBLE_CANVAS_IN_PX);
-  return Math.min(Math.max(height, MIN_HEIGHT_IN_PX), maxHeight);
+  return THREE.MathUtils.clamp(height, MIN_HEIGHT_IN_PX, maxHeight);
 }
 
 /** Bottom bar height in px, persisted across sessions */

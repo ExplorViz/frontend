@@ -357,7 +357,7 @@ export class HierarchicalAttractionSystem {
 
       // t = (OPn · OD) / ||OD||²
       let t = OPn.dot(OD) / OD.lengthSq();
-      t = Math.max(0, Math.min(1, t));
+      t = THREE.MathUtils.clamp(t, 0, 1);
       // P′n = O + t * OD
       const P_prime = origin.clone().add(OD.multiplyScalar(t));
 

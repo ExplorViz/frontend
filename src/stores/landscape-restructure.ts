@@ -46,7 +46,7 @@ import {
   createClass,
   createPackage,
   duplicateApplication,
-  EntityType,
+  RestructureEntityType,
   getClassInApplicationById,
   moveClass,
   movePackage,
@@ -67,7 +67,7 @@ import { useUserSettingsStore } from './user-settings';
 
 type MeshModelTextureMapping = {
   action: RestructureAction;
-  meshType: EntityType;
+  meshType: RestructureEntityType;
   texturePath: string;
   app: Application;
   pckg?: Package;
@@ -173,7 +173,7 @@ interface LandscapeRestructureState {
   undoEntry: (entry: BaseChangeLogEntry) => void;
   removeMeshModelTextureMapping: (
     action: RestructureAction,
-    entityType: EntityType,
+    entityType: RestructureEntityType,
     app: Application,
     pckg?: Package,
     clazz?: Class
@@ -426,7 +426,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           ...get().meshModelTextureMappings,
           {
             action: RestructureAction.CopyPaste,
-            meshType: EntityType.App,
+            meshType: RestructureEntityType.App,
             texturePath: 'images/x.png',
             app: duplicatedApp,
           },
@@ -452,7 +452,8 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
 
   renameApplication: (name: string, id: string, collabMode: boolean = false, undo: boolean = false) => {
     if (get().landscapeData?.structureLandscapeData) {
-      if (!collabMode) useMessageSenderStore.getState().sendRestructureUpdate(EntityType.App, id, name, null, undo);
+      if (!collabMode)
+        useMessageSenderStore.getState().sendRestructureUpdate(RestructureEntityType.App, id, name, null, undo);
 
       const app = getApplicationInLandscapeById(get().landscapeData!.structureLandscapeData, id);
 
@@ -466,7 +467,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
               ...get().meshModelTextureMappings,
               {
                 action: RestructureAction.Rename,
-                meshType: EntityType.App,
+                meshType: RestructureEntityType.App,
                 texturePath: 'images/hashtag.png',
                 app: app as Application,
               },
@@ -475,7 +476,9 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         } else {
           const undoMapping = get().meshModelTextureMappings.find(
             (mapping) =>
-              mapping.action === RestructureAction.Rename && mapping.meshType === EntityType.App && mapping.app === app
+              mapping.action === RestructureAction.Rename &&
+              mapping.meshType === RestructureEntityType.App &&
+              mapping.app === app
           );
           set({
             meshModelTextureMappings: get().meshModelTextureMappings.filter(
@@ -498,7 +501,8 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
 
   renamePackage: (name: string, id: string, collabMode: boolean = false, undo: boolean = false) => {
     if (get().landscapeData?.structureLandscapeData) {
-      if (!collabMode) useMessageSenderStore.getState().sendRestructureUpdate(EntityType.Package, id, name, null, undo);
+      if (!collabMode)
+        useMessageSenderStore.getState().sendRestructureUpdate(RestructureEntityType.Package, id, name, null, undo);
 
       const pckg = getPackageById(get().landscapeData!.structureLandscapeData, id);
 
@@ -515,7 +519,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
               ...get().meshModelTextureMappings,
               {
                 action: RestructureAction.Rename,
-                meshType: EntityType.Package,
+                meshType: RestructureEntityType.Package,
                 texturePath: 'images/hashtag.png',
                 app: app as Application,
                 pckg: pckg,
@@ -526,7 +530,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           const undoMapping = get().meshModelTextureMappings.find(
             (mapping) =>
               mapping.action === RestructureAction.Rename &&
-              mapping.meshType === EntityType.Package &&
+              mapping.meshType === RestructureEntityType.Package &&
               mapping.app === app &&
               mapping.pckg === pckg
           );
@@ -554,7 +558,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
   renameSubPackage: (name: string, id: string, collabMode: boolean = false, undo: boolean = false) => {
     if (get().landscapeData?.structureLandscapeData) {
       if (!collabMode)
-        useMessageSenderStore.getState().sendRestructureUpdate(EntityType.SubPackage, id, name, null, undo);
+        useMessageSenderStore.getState().sendRestructureUpdate(RestructureEntityType.SubPackage, id, name, null, undo);
 
       const pckg = getPackageById(get().landscapeData!.structureLandscapeData, id);
 
@@ -570,7 +574,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
               ...get().meshModelTextureMappings,
               {
                 action: RestructureAction.Rename,
-                meshType: EntityType.Package,
+                meshType: RestructureEntityType.Package,
                 texturePath: 'images/hashtag.png',
                 app: app as Application,
                 pckg: pckg,
@@ -581,7 +585,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           const undoMapping = get().meshModelTextureMappings.find(
             (mapping) =>
               mapping.action === RestructureAction.Rename &&
-              mapping.meshType === EntityType.Package &&
+              mapping.meshType === RestructureEntityType.Package &&
               mapping.app === app &&
               mapping.pckg === pckg
           );
@@ -621,7 +625,8 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
 
   renameClass: (name: string, id: string, appId: string, collabMode: boolean = false, undo: boolean = false) => {
     if (get().landscapeData?.structureLandscapeData) {
-      if (!collabMode) useMessageSenderStore.getState().sendRestructureUpdate(EntityType.Clazz, id, name, appId, undo);
+      if (!collabMode)
+        useMessageSenderStore.getState().sendRestructureUpdate(RestructureEntityType.Clazz, id, name, appId, undo);
 
       const application = getApplicationInLandscapeById(get().landscapeData!.structureLandscapeData, appId);
       if (application) {
@@ -637,7 +642,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 ...get().meshModelTextureMappings,
                 {
                   action: RestructureAction.Rename,
-                  meshType: EntityType.Clazz,
+                  meshType: RestructureEntityType.Clazz,
                   texturePath: 'images/hashtag.png',
                   app: application as Application,
                   clazz: clazzToRename,
@@ -648,7 +653,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             const undoMapping = get().meshModelTextureMappings.find(
               (mapping) =>
                 mapping.action === RestructureAction.Rename &&
-                mapping.meshType === EntityType.Clazz &&
+                mapping.meshType === RestructureEntityType.Clazz &&
                 mapping.app === application &&
                 mapping.clazz === clazzToRename
             );
@@ -723,7 +728,9 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
     get().restoreDeletedAppData(app as Application);
     const undoMapping = get().meshModelTextureMappings.find(
       (mapping) =>
-        mapping.action === RestructureAction.Delete && mapping.meshType === EntityType.App && mapping.app === app
+        mapping.action === RestructureAction.Delete &&
+        mapping.meshType === RestructureEntityType.App &&
+        mapping.app === app
     );
     set({
       meshModelTextureMappings: get().meshModelTextureMappings.filter(
@@ -766,7 +773,9 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
     get().restoreDeletedPackageData(pckg as Package);
     const undoMapping = get().meshModelTextureMappings.find(
       (mapping) =>
-        mapping.action === RestructureAction.Delete && mapping.meshType === EntityType.Package && mapping.pckg === pckg
+        mapping.action === RestructureAction.Delete &&
+        mapping.meshType === RestructureEntityType.Package &&
+        mapping.pckg === pckg
     );
     set({
       meshModelTextureMappings: get().meshModelTextureMappings.filter(
@@ -795,7 +804,12 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           }
         });
       }
-      get().removeMeshModelTextureMapping(RestructureAction.CutInsert, EntityType.Package, app as Application, pckg);
+      get().removeMeshModelTextureMapping(
+        RestructureAction.CutInsert,
+        RestructureEntityType.Package,
+        app as Application,
+        pckg
+      );
       restoreID({ entity: pckg }, 'removed|');
     } else {
       let newCompletelyDeletedAggregatedCommunications = new Map(get().completelyDeletedAggregatedCommunications);
@@ -824,7 +838,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
     const undoMapping = get().meshModelTextureMappings.find(
       (mapping) =>
         mapping.action === RestructureAction.Delete &&
-        mapping.meshType === EntityType.Clazz &&
+        mapping.meshType === RestructureEntityType.Clazz &&
         mapping.app === app &&
         mapping.clazz === clazz
     );
@@ -862,7 +876,13 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           }
         });
       }
-      get().removeMeshModelTextureMapping(RestructureAction.CutInsert, EntityType.Clazz, app, clazz.parent, clazz);
+      get().removeMeshModelTextureMapping(
+        RestructureAction.CutInsert,
+        RestructureEntityType.Clazz,
+        app,
+        clazz.parent,
+        clazz
+      );
     } else {
       let newCompletelyDeletedAggregatedCommunications = new Map(get().completelyDeletedAggregatedCommunications);
       newCompletelyDeletedAggregatedCommunications.delete(clazz.id);
@@ -892,13 +912,15 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         element.id
       ) as Application;
     }
-    get().removeMeshModelTextureMapping(RestructureAction.CutInsert, EntityType.Package, app, element);
+    get().removeMeshModelTextureMapping(RestructureAction.CutInsert, RestructureEntityType.Package, app, element);
   },
 
   undoDuplicateApp: (app: Application) => {
     const undoMapping = get().meshModelTextureMappings.find(
       (mapping) =>
-        mapping.action === RestructureAction.CopyPaste && mapping.meshType === EntityType.App && mapping.app === app
+        mapping.action === RestructureAction.CopyPaste &&
+        mapping.meshType === RestructureEntityType.App &&
+        mapping.app === app
     );
     set({
       meshModelTextureMappings: get().meshModelTextureMappings.filter(
@@ -919,7 +941,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
     const undoMapping = get().meshModelTextureMappings.find(
       (mapping) =>
         mapping.action === RestructureAction.CopyPaste &&
-        mapping.meshType === EntityType.Package &&
+        mapping.meshType === RestructureEntityType.Package &&
         mapping.app === app &&
         mapping.pckg === pckg
     );
@@ -966,7 +988,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCreateOrDeleteMessage(
-            EntityType.App,
+            RestructureEntityType.App,
             RestructureAction.Create,
             appName,
             language,
@@ -988,7 +1010,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           ...get().meshModelTextureMappings,
           {
             action: RestructureAction.Create,
-            meshType: EntityType.App,
+            meshType: RestructureEntityType.App,
             texturePath: 'images/plus.png',
             app: app as Application,
             pckg: pckg as Package,
@@ -1060,7 +1082,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         const currentAppModel = useApplicationRendererStore.getState().getApplicationById(elem.app?.id as string);
         // Apply Plus texture for new created Meshes
         if (elem.action === RestructureAction.Create) {
-          if (elem.meshType === EntityType.App) {
+          if (elem.meshType === RestructureEntityType.App) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               if (mesh instanceof ClazzMesh) {
                 mesh.changeTexture(elem.texturePath);
@@ -1068,7 +1090,10 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 mesh.changeTexture(elem.texturePath);
               }
             });
-          } else if (elem.meshType === EntityType.Package || elem.meshType === EntityType.SubPackage) {
+          } else if (
+            elem.meshType === RestructureEntityType.Package ||
+            elem.meshType === RestructureEntityType.SubPackage
+          ) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               const isCorrectComponent = mesh instanceof ComponentMesh && mesh.dataModel.id === elem.pckg?.id;
               const isCorrectClass = mesh instanceof ClazzMesh && mesh.dataModel.id === elem.clazz?.id;
@@ -1079,7 +1104,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 mesh.changeTexture(elem.texturePath);
               }
             });
-          } else if (elem.meshType === EntityType.Clazz) {
+          } else if (elem.meshType === RestructureEntityType.Clazz) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               const isCorrectClass = mesh instanceof ClazzMesh && mesh.dataModel.id === elem.clazz?.id;
               if (isCorrectClass) {
@@ -1089,11 +1114,14 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           }
           // Apply Minus texture for deleted Meshes
         } else if (elem.action === RestructureAction.Delete) {
-          if (elem.meshType === EntityType.App) {
+          if (elem.meshType === RestructureEntityType.App) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               mesh.changeTexture(elem.texturePath);
             });
-          } else if (elem.meshType === EntityType.Package || elem.meshType === EntityType.SubPackage) {
+          } else if (
+            elem.meshType === RestructureEntityType.Package ||
+            elem.meshType === RestructureEntityType.SubPackage
+          ) {
             const allSubPackages = getSubPackagesOfPackage(elem.pckg as Package, true);
             const allClassesInPackage = getClassesInPackage(elem.pckg as Package, true);
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
@@ -1118,7 +1146,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 }
               });
             });
-          } else if (elem.meshType === EntityType.Clazz) {
+          } else if (elem.meshType === RestructureEntityType.Clazz) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               const isCorrectClass = mesh instanceof ClazzMesh && mesh.dataModel.id === elem.clazz?.id;
               if (isCorrectClass) {
@@ -1128,20 +1156,20 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           }
           // Apply Hashtag texture for renamed operations
         } else if (elem.action === RestructureAction.Rename) {
-          if (elem.meshType === EntityType.App) {
+          if (elem.meshType === RestructureEntityType.App) {
             const appliedTexture = get()._findAppliedTexture(elem.app);
             if (!appliedTexture) {
               const foundationMesh = currentAppModel?.modelIdToMesh.get(elem.app.id);
               foundationMesh?.changeTexture(elem.texturePath);
             }
-          } else if (elem.meshType === EntityType.Package) {
+          } else if (elem.meshType === RestructureEntityType.Package) {
             const appliedTexture = get()._findAppliedTexture(elem.pckg as Package, RestructureAction.CutInsert);
 
             if (!appliedTexture) {
               const componentMesh = currentAppModel?.modelIdToMesh.get(elem.pckg?.id as string);
               componentMesh?.changeTexture(elem.texturePath);
             }
-          } else if (elem.meshType === EntityType.Clazz) {
+          } else if (elem.meshType === RestructureEntityType.Clazz) {
             const appliedTexture = get()._findAppliedTexture(elem.clazz as Class, RestructureAction.CutInsert);
             if (!appliedTexture) {
               const clazzMesh = currentAppModel?.modelIdToMesh.get(elem.clazz?.id as string);
@@ -1150,7 +1178,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           }
           // Apply X texture for copied Meshes
         } else if (elem.action === RestructureAction.CopyPaste) {
-          if (elem.meshType === EntityType.App) {
+          if (elem.meshType === RestructureEntityType.App) {
             currentAppModel?.modelIdToMesh.forEach((mesh) => {
               if (mesh instanceof ClazzMesh) {
                 mesh.changeTexture(elem.texturePath);
@@ -1158,7 +1186,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 mesh.changeTexture(elem.texturePath);
               }
             });
-          } else if (elem.meshType === EntityType.Package) {
+          } else if (elem.meshType === RestructureEntityType.Package) {
             const allSubPackages = getSubPackagesOfPackage(elem.pckg as Package, true);
             const allClassesInPackage = getClassesInPackage(elem.pckg as Package, true);
 
@@ -1180,13 +1208,13 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 }
               });
             });
-          } else if (elem.meshType === EntityType.Clazz) {
+          } else if (elem.meshType === RestructureEntityType.Clazz) {
             const clazzMesh = currentAppModel?.modelIdToMesh.get(elem.clazz?.id as string);
             clazzMesh?.changeTexture(elem.texturePath);
           }
           // Apply Slash texture for inserted Meshes
         } else if (elem.action === RestructureAction.CutInsert) {
-          if (elem.meshType === EntityType.Package) {
+          if (elem.meshType === RestructureEntityType.Package) {
             const appliedTexture = get()._findAppliedTexture(elem.pckg as Package);
             if (!appliedTexture) {
               const allSubPackages = getSubPackagesOfPackage(elem.pckg as Package, true);
@@ -1209,7 +1237,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
                 });
               });
             }
-          } else if (elem.meshType === EntityType.Clazz) {
+          } else if (elem.meshType === RestructureEntityType.Clazz) {
             const appliedTexture = get()._findAppliedTexture(elem.clazz as Class);
             if (!appliedTexture) {
               const clazzMesh = currentAppModel?.modelIdToMesh.get(elem.clazz?.id as string);
@@ -1240,7 +1268,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCreateOrDeleteMessage(
-            EntityType.SubPackage,
+            RestructureEntityType.SubPackage,
             RestructureAction.Create,
             null,
             null,
@@ -1266,7 +1294,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Create,
-              meshType: EntityType.Package,
+              meshType: RestructureEntityType.Package,
               texturePath: 'images/plus.png',
               app: app as Application,
               pckg: subPackage as Package,
@@ -1300,7 +1328,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCreateOrDeleteMessage(
-            EntityType.Package,
+            RestructureEntityType.Package,
             RestructureAction.Create,
             null,
             null,
@@ -1323,7 +1351,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
           ...get().meshModelTextureMappings,
           {
             action: RestructureAction.Create,
-            meshType: EntityType.Package,
+            meshType: RestructureEntityType.Package,
             texturePath: 'images/plus.png',
             app: app as Application,
             pckg: newPckg as Package,
@@ -1352,7 +1380,14 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
       if (!collabMode)
         useMessageSenderStore
           .getState()
-          .sendRestructureCreateOrDeleteMessage(EntityType.Clazz, RestructureAction.Create, null, null, pckg.id, false);
+          .sendRestructureCreateOrDeleteMessage(
+            RestructureEntityType.Clazz,
+            RestructureAction.Create,
+            null,
+            null,
+            pckg.id,
+            false
+          );
 
       const app = get().getAppFromPackage(pckg);
       if (app) {
@@ -1369,7 +1404,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Create,
-              meshType: EntityType.Clazz,
+              meshType: RestructureEntityType.Clazz,
               texturePath: 'images/plus.png',
               app: app as Application,
               pckg: clazz.parent as Package,
@@ -1402,7 +1437,14 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
       if (!collabMode)
         useMessageSenderStore
           .getState()
-          .sendRestructureCreateOrDeleteMessage(EntityType.App, RestructureAction.Delete, null, null, app.id, undo);
+          .sendRestructureCreateOrDeleteMessage(
+            RestructureEntityType.App,
+            RestructureAction.Delete,
+            null,
+            null,
+            app.id,
+            undo
+          );
 
       let shouldUndo = undo;
       if (!shouldUndo && (app.id.includes('newApp') || app.id.includes('duplicated'))) {
@@ -1466,7 +1508,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         ...get().meshModelTextureMappings,
         {
           action: RestructureAction.Delete,
-          meshType: EntityType.App,
+          meshType: RestructureEntityType.App,
           texturePath: 'images/minus.png',
           app: app,
         },
@@ -1485,7 +1527,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCreateOrDeleteMessage(
-            EntityType.Package,
+            RestructureEntityType.Package,
             RestructureAction.Delete,
             null,
             null,
@@ -1531,7 +1573,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Delete,
-              meshType: EntityType.Package,
+              meshType: RestructureEntityType.Package,
               texturePath: 'images/minus.png',
               app: app as Application,
               pckg: pckg,
@@ -1661,7 +1703,14 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
       if (!collabMode)
         useMessageSenderStore
           .getState()
-          .sendRestructureCreateOrDeleteMessage(EntityType.Clazz, RestructureAction.Delete, null, null, clazz.id, undo);
+          .sendRestructureCreateOrDeleteMessage(
+            RestructureEntityType.Clazz,
+            RestructureAction.Delete,
+            null,
+            null,
+            clazz.id,
+            undo
+          );
 
       const application = getApplicationFromClass(get().landscapeData!.structureLandscapeData, clazz);
 
@@ -1691,7 +1740,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Delete,
-              meshType: EntityType.Clazz,
+              meshType: RestructureEntityType.Clazz,
               texturePath: 'images/minus.png',
               app: application as Application,
               clazz: clazz,
@@ -1825,12 +1874,16 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         if (isApplication(destination)) {
           useMessageSenderStore
             .getState()
-            .sendRestructureCopyAndPastePackageMessage(EntityType.App, destination.id, get().clippedMesh?.id as string);
+            .sendRestructureCopyAndPastePackageMessage(
+              RestructureEntityType.App,
+              destination.id,
+              get().clippedMesh?.id as string
+            );
         } else if (isPackage(destination)) {
           useMessageSenderStore
             .getState()
             .sendRestructureCopyAndPastePackageMessage(
-              EntityType.Package,
+              RestructureEntityType.Package,
               destination.id,
               get().clippedMesh?.id as string
             );
@@ -1853,7 +1906,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
       const meshTextureMapping: Partial<MeshModelTextureMapping> = {
         action: RestructureAction.CopyPaste,
         texturePath: 'images/x.png',
-        meshType: EntityType.Package,
+        meshType: RestructureEntityType.Package,
         pckg: copiedPackage,
       };
 
@@ -1943,7 +1996,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
       const meshTextureMapping: Partial<MeshModelTextureMapping> = {
         action: RestructureAction.CopyPaste,
         texturePath: 'images/x.png',
-        meshType: EntityType.Clazz,
+        meshType: RestructureEntityType.Clazz,
         clazz: copiedClass,
       };
 
@@ -2048,7 +2101,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         cuttedPackage = get()._addOriginOfData(cuttedPackage);
 
         // Set the texture to correct mesh
-        meshTextureMapping.meshType = EntityType.Package;
+        meshTextureMapping.meshType = RestructureEntityType.Package;
         meshTextureMapping.pckg = cuttedPackage;
 
         movePackage(get().landscapeData!.structureLandscapeData, cuttedPackage, destination, wrapper);
@@ -2083,7 +2136,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Delete,
-              meshType: EntityType.Package,
+              meshType: RestructureEntityType.Package,
               texturePath: 'images/minus.png',
               app: app as Application,
               pckg: get().clippedMesh as Package,
@@ -2097,7 +2150,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         cuttedClass.parent = get().clippedMesh!.parent;
 
         // Set the texture to correct mesh
-        meshTextureMapping.meshType = EntityType.Clazz;
+        meshTextureMapping.meshType = RestructureEntityType.Clazz;
         meshTextureMapping.clazz = cuttedClass;
 
         moveClass(get().landscapeData!.structureLandscapeData, cuttedClass, destination as Package, wrapper);
@@ -2120,7 +2173,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
             ...get().meshModelTextureMappings,
             {
               action: RestructureAction.Delete,
-              meshType: EntityType.Clazz,
+              meshType: RestructureEntityType.Clazz,
               texturePath: 'images/minus.png',
               app: app as Application,
               pckg: get().clippedMesh!.parent,
@@ -2289,7 +2342,7 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
 
   removeMeshModelTextureMapping: (
     action: RestructureAction,
-    entityType: EntityType,
+    entityType: RestructureEntityType,
     app: Application,
     pckg?: Package,
     clazz?: Class
@@ -2315,18 +2368,18 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCutAndInsertMessage(
-            EntityType.App,
+            RestructureEntityType.App,
             destination.id,
-            EntityType.Package,
+            RestructureEntityType.Package,
             get().clippedMesh?.id as string
           );
       else
         useMessageSenderStore
           .getState()
           .sendRestructureCutAndInsertMessage(
-            EntityType.App,
+            RestructureEntityType.App,
             destination.id,
-            EntityType.Clazz,
+            RestructureEntityType.Clazz,
             get().clippedMesh?.id as string
           );
     } else {
@@ -2334,18 +2387,18 @@ export const useLandscapeRestructureStore = create<LandscapeRestructureState>((s
         useMessageSenderStore
           .getState()
           .sendRestructureCutAndInsertMessage(
-            EntityType.Package,
+            RestructureEntityType.Package,
             destination.id,
-            EntityType.Package,
+            RestructureEntityType.Package,
             get().clippedMesh?.id as string
           );
       else
         useMessageSenderStore
           .getState()
           .sendRestructureCutAndInsertMessage(
-            EntityType.Package,
+            RestructureEntityType.Package,
             destination.id,
-            EntityType.Clazz,
+            RestructureEntityType.Clazz,
             get().clippedMesh?.id as string
           );
     }

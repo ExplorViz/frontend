@@ -30,7 +30,7 @@ function metric(id: TimelineMetricId, label: string, read: TimelineMetric['read'
   return { id, label, read, getValue: (timestamp) => read(timestamp) ?? 0 };
 }
 
-export const TIMELINE_METRICS: readonly TimelineMetric[] = [
+const TIMELINE_METRICS: readonly TimelineMetric[] = [
   metric('spanCount', 'Requests', (timestamp) => timestamp.spanCount),
   metric('traceCount', 'Traces', (timestamp) => timestamp.traceIds.length),
   metric('errorSpanCount', 'Error spans', (timestamp) => timestamp.errorSpanCount),

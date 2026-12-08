@@ -15,7 +15,7 @@ import {
   StructureLandscapeData,
 } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { getAncestorPackages } from 'explorviz-frontend/src/utils/package-helpers';
-import { EntityType, RestructureAction } from 'explorviz-frontend/src/utils/restructure-helper';
+import { RestructureEntityType, RestructureAction } from 'explorviz-frontend/src/utils/restructure-helper';
 import { create } from 'zustand';
 
 interface ChangelogState {
@@ -88,7 +88,7 @@ interface ChangelogState {
   getChangeLog: () => string[];
   restoreDeletedEntries: (key: string, collabMode?: boolean) => void;
   findBaseChangeLogEntry: (
-    entityType: EntityType,
+    entityType: RestructureEntityType,
     entity: Application | Package | Class
   ) => BaseChangeLogEntry | undefined;
   findCommunicationLogEntry: (clazzOrId: Class | string, searchById: boolean) => BaseChangeLogEntry | undefined;
@@ -166,7 +166,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
 
   // TODO: Rename methods could be generalized by giving the class type of the ChangeLogEntry as parameter
   renameAppEntry: (app: Application, newName: string) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.App, app);
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.App, app);
     if (!foundEntry) {
       const appLogEntry = new AppChangeLogEntry(RestructureAction.Rename, app);
       appLogEntry.newName = newName;
@@ -185,7 +185,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   renamePackageEntry: (app: Application, pckg: Package, newName: string) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.Package, pckg) as PackageChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.Package, pckg) as PackageChangeLogEntry;
 
     if (!foundEntry) {
       const pckgLogEntry = new PackageChangeLogEntry(RestructureAction.Rename, app, pckg);
@@ -205,7 +205,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   renameSubPackageEntry: (app: Application, pckg: Package, newName: string) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.SubPackage, pckg) as SubPackageChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.SubPackage, pckg) as SubPackageChangeLogEntry;
 
     if (!foundEntry) {
       const pckgLogEntry = new SubPackageChangeLogEntry(RestructureAction.Rename, app, pckg);
@@ -225,7 +225,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   renameClassEntry: (app: Application, clazz: Class, newName: string) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.Clazz, clazz) as ClassChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.Clazz, clazz) as ClassChangeLogEntry;
 
     if (!foundEntry || foundEntry.action === RestructureAction.CutInsert) {
       const clazzLogEntry = new ClassChangeLogEntry(RestructureAction.Rename, app, clazz);
@@ -245,7 +245,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   deleteAppEntry: (app: Application, undoInsert: boolean = false) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.App, app) as AppChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.App, app) as AppChangeLogEntry;
     let originalAppName = '';
 
     get().storeDeletedEntries(app.id);
@@ -309,7 +309,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   deleteSubPackageEntry(app: Application, pckg: Package, undoInsert: boolean = false) {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.SubPackage, pckg) as SubPackageChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.SubPackage, pckg) as SubPackageChangeLogEntry;
 
     // We don't want to undo the undo, thats why we dont store the data then
     if (!undoInsert) get().storeDeletedEntries(pckg.id);
@@ -354,7 +354,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   deletePackageEntry: (app: Application, pckg: Package, undoInsert: boolean = false) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.Package, pckg) as PackageChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.Package, pckg) as PackageChangeLogEntry;
 
     if (!undoInsert) get().storeDeletedEntries(pckg.id);
 
@@ -392,7 +392,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
   },
 
   deleteClassEntry(app: Application, clazz: Class, undoInsert: boolean = false) {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.Clazz, clazz) as ClassChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.Clazz, clazz) as ClassChangeLogEntry;
     const commEntry = get().findCommunicationLogEntry(clazz, false);
 
     // We don't want to undo the undo, thats why we dont store the data then
@@ -484,8 +484,8 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
     landscapeData: StructureLandscapeData
   ) => {
     const foundEntry =
-      get().findBaseChangeLogEntry(EntityType.Package, pckg) ||
-      get().findBaseChangeLogEntry(EntityType.SubPackage, pckg);
+      get().findBaseChangeLogEntry(RestructureEntityType.Package, pckg) ||
+      get().findBaseChangeLogEntry(RestructureEntityType.SubPackage, pckg);
     if (foundEntry) {
       if (foundEntry.action == RestructureAction.Create) {
         get()._updateCreateLogEntries(app, pckg, destination, landscapeData);
@@ -509,8 +509,8 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
     landscapeData: StructureLandscapeData
   ) => {
     const foundEntry =
-      get().findBaseChangeLogEntry(EntityType.SubPackage, pckg) ||
-      get().findBaseChangeLogEntry(EntityType.Package, pckg);
+      get().findBaseChangeLogEntry(RestructureEntityType.SubPackage, pckg) ||
+      get().findBaseChangeLogEntry(RestructureEntityType.Package, pckg);
 
     if (foundEntry) {
       if (foundEntry.action == RestructureAction.Create) {
@@ -534,7 +534,7 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
     origin: Class,
     landscapeData: StructureLandscapeData
   ) => {
-    const foundEntry = get().findBaseChangeLogEntry(EntityType.Clazz, clazz) as ClassChangeLogEntry;
+    const foundEntry = get().findBaseChangeLogEntry(RestructureEntityType.Clazz, clazz) as ClassChangeLogEntry;
 
     if (foundEntry) {
       if (foundEntry.action === RestructureAction.Create) {
@@ -644,27 +644,27 @@ export const useChangelogStore = create<ChangelogState>((set, get) => ({
     eventEmitter.emit('showChangeLog');
   },
 
-  findBaseChangeLogEntry: (entityType: EntityType, entity: Application | Package | Class) => {
+  findBaseChangeLogEntry: (entityType: RestructureEntityType, entity: Application | Package | Class) => {
     switch (entityType) {
-      case EntityType.App: {
+      case RestructureEntityType.App: {
         const appEntries = get().changeLogEntries.filter(
           (entry) => entry instanceof AppChangeLogEntry
         ) as AppChangeLogEntry[];
         return appEntries.find((entry) => entry.app === entity);
       }
-      case EntityType.Package: {
+      case RestructureEntityType.Package: {
         const pckgEntries = get().changeLogEntries.filter(
           (entry) => entry instanceof PackageChangeLogEntry
         ) as PackageChangeLogEntry[];
         return pckgEntries.find((entry) => entry.pckg === entity);
       }
-      case EntityType.SubPackage: {
+      case RestructureEntityType.SubPackage: {
         const subpckgEntries = get().changeLogEntries.filter(
           (entry) => entry instanceof SubPackageChangeLogEntry
         ) as SubPackageChangeLogEntry[];
         return subpckgEntries.find((entry) => entry.pckg === entity);
       }
-      case EntityType.Clazz: {
+      case RestructureEntityType.Clazz: {
         const clazzEntries = get().changeLogEntries.filter(
           (entry) => entry instanceof ClassChangeLogEntry
         ) as ClassChangeLogEntry[];

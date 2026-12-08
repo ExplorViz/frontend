@@ -62,10 +62,10 @@ export interface SpanSearchParams {
   cursor?: SpanSearchCursor;
 }
 
-export type SpanSearchOrdering = 'newest' | 'oldest' | 'duration';
+type SpanSearchOrdering = 'newest' | 'oldest' | 'duration';
 
 /** Specifies the last known span from a previous fetch, for use with pagination. */
-export interface SpanSearchCursor {
+interface SpanSearchCursor {
   /** Span ID of the last known span */
   cursorId: string;
 

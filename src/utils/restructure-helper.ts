@@ -22,7 +22,7 @@ import {
   getSubPackagesOfPackage,
 } from 'explorviz-frontend/src/utils/package-helpers';
 
-export enum EntityType {
+export enum RestructureEntityType {
   App = 'APP',
   Package = 'PACKAGE',
   SubPackage = 'SUBPACKAGE',

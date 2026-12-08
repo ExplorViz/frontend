@@ -15,6 +15,7 @@ import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { useShallow } from 'zustand/react/shallow';
+import * as THREE from 'three';
 
 const LEGEND_RATIOS = [1, 0.75, 0.5, 0.25, 0];
 
@@ -76,7 +77,7 @@ export default function HeatmapLegend() {
       }
 
       // Keep labels consistent with selected metric boundaries in the UI.
-      const boundedValue = Math.min(max, Math.max(min, value));
+      const boundedValue = THREE.MathUtils.clamp(value, min, max);
       const label = formatMetricValue(selectedClassMetric.name, boundedValue);
       // Values above the anchor share the top color.
       return ratio === 1 && anchor < max ? `≥ ${label}` : label;

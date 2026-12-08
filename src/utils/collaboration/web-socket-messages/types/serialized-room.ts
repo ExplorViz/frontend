@@ -1,7 +1,3 @@
-import { EntityType } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/entity-type';
-import { Position } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/position';
-import { Quaternion } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/quaternion';
-import { Scale } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/Scale';
 import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 
 export type SerializedRoom = {
@@ -20,7 +16,7 @@ export type SerializedLandscape = {
   timestamp: bigint;
 };
 
-export type SerializedHighlightedEntity = {
+type SerializedHighlightedEntity = {
   userId: string;
   entityId: string;
 };
@@ -50,14 +46,4 @@ export type SerializedAnnotation = {
   wasMoved?: boolean;
   hidden?: boolean;
   minimized?: boolean;
-};
-
-export type SerializedDetachedMenu = {
-  objectId: string | null;
-  userId: string | null;
-  entityId: string;
-  entityType: EntityType;
-  position: Position;
-  quaternion: Quaternion;
-  scale: Scale;
 };

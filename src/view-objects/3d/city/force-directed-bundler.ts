@@ -224,6 +224,6 @@ export class ForceDirectedBundlerPaper {
   private clampedT(P: PaperEdge, x: THREE.Vector3, u: THREE.Vector3, lenUSq: number): number {
     const ux = x.clone().sub(P.P0);
     const t = ux.dot(u) / lenUSq;
-    return Math.max(0, Math.min(1, t));
+    return THREE.MathUtils.clamp(t, 0, 1);
   }
 }

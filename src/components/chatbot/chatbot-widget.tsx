@@ -10,6 +10,7 @@ import ResizeHandle from 'explorviz-frontend/src/components/visualization/page-s
 import { type CSSProperties, type PropsWithChildren, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
+import * as THREE from 'three';
 
 /**
  * Floating chat: an action button in the bottom right corner that toggles a
@@ -169,7 +170,7 @@ function maxChatbotWidth(widget: HTMLElement | null) {
 }
 
 function clampChatbotWidth(width: number, widget: HTMLElement | null) {
-  return Math.min(Math.max(width, MIN_WIDTH_IN_PX), maxChatbotWidth(widget));
+  return THREE.MathUtils.clamp(width, MIN_WIDTH_IN_PX, maxChatbotWidth(widget));
 }
 
 function applyChatbotWidth(widget: HTMLElement | null, width: number) {

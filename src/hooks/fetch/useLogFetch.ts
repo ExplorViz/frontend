@@ -79,10 +79,10 @@ export interface LogSearchParams {
   cursor?: LogSearchCursor;
 }
 
-export type LogSearchOrdering = 'newest' | 'oldest' | 'severity';
+type LogSearchOrdering = 'newest' | 'oldest' | 'severity';
 
 /** Specifies the last known log from a previous fetch, for use with pagination. */
-export interface LogSearchCursor {
+interface LogSearchCursor {
   /** Log ID of the last known log */
   cursorId: string;
 

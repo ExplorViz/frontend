@@ -56,7 +56,7 @@ export type FlatBaseModel = {
 };
 
 /** Classification of the analysis subject from which a model originates */
-export const MODEL_TYPES = [
+const MODEL_TYPES = [
   'unknown',
   'service',
   'instrumentation_scope',
@@ -185,7 +185,7 @@ export function isBuilding(x: any): x is Building {
   );
 }
 
-export function isMetricValue(x: any): x is MetricValue {
+function isMetricValue(x: any): x is MetricValue {
   return (
     x !== null &&
     typeof x === 'object' &&
@@ -210,10 +210,6 @@ export function getAllIdsOfFlatLandscape(flatLandscape: FlatLandscape): string[]
   return ids;
 }
 
-export function getBuildingById(flatLandscape: FlatLandscape, buildingId: string): Building | undefined {
-  return flatLandscape.buildings[buildingId];
-}
-
 export type FlatLandscapeEntityType = 'city' | 'district' | 'building';
 
 export function getFlatLandscapeEntityType(
@@ -230,16 +226,6 @@ export function getFlatLandscapeEntityType(
     return 'building';
   }
   return null;
-}
-
-export function getFunctionIdToBuildingMap(flatLandscape: FlatLandscape) {
-  const functionIdToBuildingMap = new Map<string, Building>();
-
-  Object.values(flatLandscape.buildings).forEach((building) => {
-    functionIdToBuildingMap.set(building.id, building);
-  });
-
-  return functionIdToBuildingMap;
 }
 
 /**

@@ -108,7 +108,6 @@
     "react-window": "^2.4.1",
     "react-window-infinite-loader": "^2.0.1",
     "recharts": "^3.10.1",
-    "simpleheat": "0.4.0",
     "socket.io-client": "4.8.4",
     "svg-parser": "^2.1.0",
     "three": "0.186.1",

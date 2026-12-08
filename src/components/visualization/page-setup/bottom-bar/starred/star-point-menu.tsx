@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import { createPortal } from 'react-dom';
+import * as THREE from 'three';
 
 export type StarPointMenuTarget = {
   /** Where the menu opens, in viewport coordinates. */
@@ -36,7 +37,7 @@ export default function StarPointMenu({ target, onStar, onUnstar, onSaveNote, on
       return;
     }
     const { width, height } = menu.getBoundingClientRect();
-    const left = Math.max(VIEWPORT_MARGIN_PX, Math.min(target.x, window.innerWidth - width - VIEWPORT_MARGIN_PX));
+    const left = THREE.MathUtils.clamp(target.x, VIEWPORT_MARGIN_PX, window.innerWidth - width - VIEWPORT_MARGIN_PX);
     const top = target.y + height > window.innerHeight - VIEWPORT_MARGIN_PX ? target.y - height : target.y;
     setPosition({ left, top: Math.max(VIEWPORT_MARGIN_PX, top) });
   }, [target.x, target.y, editingNote]);

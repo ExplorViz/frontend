@@ -1,6 +1,5 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { City, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { Application, Package } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 let CITY_LABEL_MARGIN: number;
@@ -15,7 +14,7 @@ let DISTRICT_HEIGHT: number;
  * Sets the visualization settings needed for circle layout.
  * This should be called before using circle layout functions.
  */
-export function setCircleLayoutSettings() {
+function setCircleLayoutSettings() {
   const { visualizationSettings: vs } = useUserSettingsStore.getState();
   BUILDING_FOOTPRINT = vs.buildingFootprint.value;
   WIDTH_METRIC = vs.buildingWidthMetric.value;
@@ -25,24 +24,6 @@ export function setCircleLayoutSettings() {
   CITY_LABEL_MARGIN = vs.cityLabelMargin.value;
   CITY_PADDING = vs.cityPadding.value;
   DISTRICT_HEIGHT = vs.openedDistrictHeight.value;
-}
-
-/**
- * Collects all package IDs from an application recursively.
- * Used to remove package layouts from the layout map when circle layout is enabled.
- */
-export function collectPackageIds(application: Application, removedComponentIds: Set<string>): Set<string> {
-  const packageIds = new Set<string>();
-
-  function collectPackageIdsRecursive(pkg: Package) {
-    if (!removedComponentIds.has(pkg.id)) {
-      packageIds.add(pkg.id);
-    }
-    pkg.subPackages.forEach(collectPackageIdsRecursive);
-  }
-
-  application.packages.forEach(collectPackageIdsRecursive);
-  return packageIds;
 }
 
 /**

@@ -6,11 +6,7 @@ import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-sche
 import { create } from 'zustand';
 import { Building, City, District } from '../utils/landscape-schemes/flat-landscape';
 import { useAuthStore } from './auth';
-
-type Position2D = {
-  x: number;
-  y: number;
-};
+import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 
 interface AnnotationHandlerState {
   annotationData: AnnotationData[]; // tracked

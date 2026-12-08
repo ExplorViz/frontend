@@ -59,7 +59,7 @@ function isSameCommit(star: StarredCommit, repoName: string, commitHash: string)
  * The bucket size of the runtime timeline can change, so a star matches the loaded Timestamp
  * whose time range contains the start of the starred Timestamp.
  */
-export function isStarInTimestamp(
+function isStarInTimestamp(
   star: StarredTimestamp,
   commitId: string,
   timestamp: { fromUnixNano: bigint; toUnixNano: bigint }

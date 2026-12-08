@@ -16,7 +16,7 @@ export function stringifySnapshotJson(value: unknown): string {
   });
 }
 
-export function reviveSnapshotJson(_key: string, value: unknown): unknown {
+function reviveSnapshotJson(_key: string, value: unknown): unknown {
   if (
     value !== null &&
     typeof value === 'object' &&

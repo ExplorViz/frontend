@@ -43,7 +43,7 @@ interface UserSettingsState {
   setSelectedPreset: (presetName: string | null) => void;
 }
 
-export type ExplorVizColors = Record<ColorSettingId, THREE.Color>;
+type ExplorVizColors = Record<ColorSettingId, THREE.Color>;
 
 /**
  * Carries over the stored values that are compatible with the current
@@ -52,7 +52,7 @@ export type ExplorVizColors = Record<ColorSettingId, THREE.Color>;
  * defaults unless given. Metadata such as select options always comes from
  * the current defaults.
  */
-export function mergeWithDefaultSettings(
+function mergeWithDefaultSettings(
   stored: unknown,
   source: string,
   base: VisualizationSettings = defaultVizSettings

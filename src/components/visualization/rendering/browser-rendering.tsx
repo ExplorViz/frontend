@@ -407,10 +407,3 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
     </EditingProvider>
   );
 }
-
-// MARK: Types
-
-export type TickCallback = {
-  id: string;
-  callback: (delta: number, frame: XRFrame | undefined) => void | Promise<void>;
-};

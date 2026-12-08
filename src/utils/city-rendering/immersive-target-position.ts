@@ -25,7 +25,7 @@ const SPHERE_CLEARANCE_ABOVE_ROOF = 0.35;
  * How far below the camera the roof should meet the user (eye → feet).
  * Keeps the roof just under the viewpoint so it feels like standing on it.
  */
-export const IMMERSIVE_EYE_HEIGHT = 0.2;
+const IMMERSIVE_EYE_HEIGHT = 0.2;
 
 /** Immersive grow/restore runs at this fraction of normal animation speed (8 ⇒ 8× slower). */
 export const IMMERSIVE_ANIMATION_DURATION_FACTOR = 8;

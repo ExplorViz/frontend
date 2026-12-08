@@ -5,6 +5,7 @@ import {
   CommitComparison,
   FlatLandscape,
 } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import * as THREE from 'three';
 
 export type EvolutionBuildingVisualState = {
   isPlaceholder: boolean;
@@ -49,7 +50,7 @@ export function computeEvolutionFrameVisuals(
           input.timeMode === 'time'
             ? (currentDate - fileState.lastChangeDate) / input.agingMs
             : (currentFrameIndex - fileState.lastChangeIndex) / input.agingCommits;
-        agingFactor = Math.min(1, Math.max(0, raw));
+        agingFactor = THREE.MathUtils.clamp(raw, 0, 1);
       }
 
       visuals.set(id, {
@@ -98,9 +99,9 @@ export function computeEvolutionFrameVisuals(
         factor = 1;
       } else if (input.timeMode === 'time') {
         const changeTs = input.loadedFrames.get(changeIdx)?.authorDate ?? currentTs;
-        factor = Math.min(1, Math.max(0, (currentTs - changeTs) / input.agingMs));
+        factor = THREE.MathUtils.clamp((currentTs - changeTs) / input.agingMs, 0, 1);
       } else {
-        factor = Math.min(1, Math.max(0, (currentFrameIndex - changeIdx) / input.agingCommits));
+        factor = THREE.MathUtils.clamp((currentFrameIndex - changeIdx) / input.agingCommits, 0, 1);
       }
       agingFactorByFqn.set(fqn, factor);
     });
@@ -164,19 +165,4 @@ export function mergeEvolutionVisualStates(
     changed: true,
     changedBuildingIds,
   };
-}
-
-export function buildMergedFlatLandscape(input: EvolutionFrameVisualInput): FlatLandscape | null {
-  const { stableFrame } = input;
-  if (!stableFrame) return null;
-
-  const visuals = computeEvolutionFrameVisuals(input);
-  if (!visuals) return null;
-
-  const mergedBuildings = { ...stableFrame.buildings };
-  visuals.forEach((visual, id) => {
-    mergedBuildings[id] = { ...mergedBuildings[id], ...visual };
-  });
-
-  return { ...stableFrame, buildings: mergedBuildings };
 }

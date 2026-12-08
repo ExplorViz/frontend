@@ -1,9 +1,8 @@
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { EntityType } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/entity-type';
 import { create } from 'zustand';
-
-export type EntityType = 'city' | 'district' | 'building' | 'communication' | null;
 
 interface ModelRepositoryState {
   cities: Record<string, City>;
@@ -22,7 +21,7 @@ interface ModelRepositoryState {
   getAggregatedCommunication: (id: string) => AggregatedCommunication | undefined;
   getCommunication: (id: string) => Comm | AggregatedCommunication | undefined;
   getModel: (id: string) => City | District | Building | AggregatedCommunication | undefined;
-  getEntityType: (id: string) => EntityType;
+  getEntityType: (id: string) => EntityType | null;
 
   // Getter functions for all models
   getAllCities: () => City[];

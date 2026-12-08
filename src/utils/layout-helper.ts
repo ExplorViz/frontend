@@ -79,7 +79,7 @@ export function getWorldPositionOfModel(modelId: string): THREE.Vector3 | undefi
  * based on the current layout and landscape settings. Unlike getWorldPositionOfModel,
  * this returns the position relative to the landscape coordinate system (without the landscape center offset).
  */
-export function getLandscapePositionOfModel(modelId: string): THREE.Vector3 | undefined {
+function getLandscapePositionOfModel(modelId: string): THREE.Vector3 | undefined {
   // Check is model is a communication
   if (useModelStore.getState().getCommunication(modelId)) {
     return getLandscapePositionOfCommunication(modelId);
@@ -128,7 +128,7 @@ export function getLandscapePositionOfModel(modelId: string): THREE.Vector3 | un
   return cityPosition.add(modelPosition);
 }
 
-export function getLandscapePositionOfCommunication(communicationId: string): THREE.Vector3 {
+function getLandscapePositionOfCommunication(communicationId: string): THREE.Vector3 {
   const modelStore = useModelStore.getState();
   const userSettings = useUserSettingsStore.getState().visualizationSettings;
 
@@ -256,7 +256,7 @@ export function getWorldPositionsForEntities(entityIds: string[]): {
   };
 }
 
-export function getWorldPositionOfCommunication(communicationId: string): THREE.Vector3 {
+function getWorldPositionOfCommunication(communicationId: string): THREE.Vector3 {
   const modelStore = useModelStore.getState();
   const userSettings = useUserSettingsStore.getState().visualizationSettings;
 

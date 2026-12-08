@@ -4,27 +4,21 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { isCityClosed, isDistrictClosed } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import * as THREE from 'three';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import CommunicationLayout from 'explorviz-frontend/src/utils/layout/communication-layout';
 import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 
 /** How much higher than its foundation a closed city is: as high as a closed district on it would be. */
-export function getClosedCityExtraHeight() {
+function getClosedCityExtraHeight() {
   return useUserSettingsStore.getState().visualizationSettings.closedDistrictHeight.value;
 }
 
 export function calculateLineThickness(communication: AggregatedCommunication, commLineThickness: number) {
-  const normalizedRequestCount = clamp(communication.metrics.normalizedRequestCount, 0.25, 2.0);
+  const normalizedRequestCount = THREE.MathUtils.clamp(communication.metrics.normalizedRequestCount, 0.25, 2.0);
 
   // Apply line thickness depending on request count
   return normalizedRequestCount * commLineThickness;
-}
-
-/**
- * Limits a value to a given range
- */
-export function clamp(value: number, min: number, max: number) {
-  return value > max ? max : value < min ? min : value;
 }
 
 /**

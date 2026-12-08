@@ -26,6 +26,7 @@ import {
 import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
 import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { IRectangleInput, MaxRectsBin, PACKING_LOGIC, Rectangle } from 'maxrects-packer';
+import * as THREE from 'three';
 
 /**
  * Stable layout: arranges the landscape by packing rectangles with
@@ -513,7 +514,7 @@ function arrangeFiltered(
   });
   const widestChild = Math.max(0, ...children.map((child) => child.width));
   const targetWidth = getTargetWidth(getPackedArea(children, spacing), widestChild, aspectRatio);
-  const width = Math.max(widestChild, Math.min(remembered?.width ?? targetWidth, targetWidth));
+  const width = THREE.MathUtils.clamp(remembered?.width ?? targetWidth, widestChild, targetWidth);
   const slots = packInOrder(ordered, width, spacing);
   return { slots, ...getExtent(slots.values()) };
 }

@@ -22,7 +22,7 @@ export const CHATBOT_WIDGET_CLASS = 'chatbot-widget';
 export const EMPTY_MODEL: Model = { id: '', name: '', agentId: '' };
 export const EMPTY_PROVIDER: Provider = { id: '', name: '', models: [] };
 
-export type EntityFilteringFilters = {
+type EntityFilteringFilters = {
   minClassMethodCount?: number;
 };
 

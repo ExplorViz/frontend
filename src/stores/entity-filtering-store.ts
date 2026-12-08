@@ -12,10 +12,10 @@ export type FqnFilterOption = {
 };
 
 export type LanguageCount = readonly [language: Language, count: number];
-export type FileExtensionCount = readonly [extension: string, count: number];
+type FileExtensionCount = readonly [extension: string, count: number];
 export type LanguageFileExtensionStats = Readonly<Record<Language, readonly FileExtensionCount[]>>;
 
-export function getFileExtensionFromPath(path: string): string {
+function getFileExtensionFromPath(path: string): string {
   const fileName = path.split(/[/\\]/).pop() ?? path;
   const lastDotIndex = fileName.lastIndexOf('.');
 

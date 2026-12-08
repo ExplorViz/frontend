@@ -44,7 +44,7 @@ type RoomConnectionState = {
 };
 
 /** What the creator chooses for a new Room. */
-export type RoomChoices = {
+type RoomChoices = {
   /** The Room's name; none if empty. */
   roomName?: string;
   /** Who may find the Room; public if left out. */

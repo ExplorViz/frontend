@@ -171,7 +171,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
   }
 
   set hapClassElevation(value: number) {
-    const newValue = Math.max(0, Math.min(5000, value)); // Clamp value
+    const newValue = THREE.MathUtils.clamp(value, 0, 5000); // Clamp value
     if (Math.abs(this._hapClassElevation - newValue) > 0.1) {
       this._hapClassElevation = newValue;
       this._needsRender = true;
@@ -180,7 +180,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
   }
 
   set hapPackageElevation(value: number) {
-    const newValue = Math.max(0, Math.min(5000, value));
+    const newValue = THREE.MathUtils.clamp(value, 0, 5000);
     if (Math.abs(this._hapPackageElevation - newValue) > 0.1) {
       this._hapPackageElevation = newValue;
       this._needsRender = true;
@@ -189,7 +189,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
   }
 
   set hapApplicationElevation(value: number) {
-    const newValue = Math.max(0, Math.min(5000, value));
+    const newValue = THREE.MathUtils.clamp(value, 0, 5000);
     if (Math.abs(this._hapApplicationElevation - newValue) > 0.1) {
       this._hapApplicationElevation = newValue;
       this._needsRender = true;
@@ -267,21 +267,21 @@ export default class ClazzCommunicationMesh extends BaseMesh {
     let needsUpdate = false;
 
     // Class elevation
-    const newClass = Math.max(0, Math.min(5000, settings.class));
+    const newClass = THREE.MathUtils.clamp(settings.class, 0, 5000);
     if (Math.abs(this._hapClassElevation - newClass) > 0.1) {
       this._hapClassElevation = newClass;
       needsUpdate = true;
     }
 
     // Package elevation
-    const newPackage = Math.max(0, Math.min(5000, settings.package));
+    const newPackage = THREE.MathUtils.clamp(settings.package, 0, 5000);
     if (Math.abs(this._hapPackageElevation - newPackage) > 0.1) {
       this._hapPackageElevation = newPackage;
       needsUpdate = true;
     }
 
     // Application elevation
-    const newApp = Math.max(0, Math.min(5000, settings.application));
+    const newApp = THREE.MathUtils.clamp(settings.application, 0, 5000);
     if (Math.abs(this._hapApplicationElevation - newApp) > 0.1) {
       this._hapApplicationElevation = newApp;
       needsUpdate = true;
@@ -365,7 +365,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
 
   set beta(value: number) {
     if (Math.abs(this._beta - value) > 0.001) {
-      this._beta = Math.max(0, Math.min(1, value));
+      this._beta = THREE.MathUtils.clamp(value, 0, 1);
       this._lastBeta = this._beta;
       this._needsRender = true;
     }
@@ -388,7 +388,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
 
   set scatterRadius(value: number) {
     const oldValue = this._scatterRadius;
-    const newValue = Math.max(0, Math.min(30, value));
+    const newValue = THREE.MathUtils.clamp(value, 0, 30);
 
     if (Math.abs(oldValue - newValue) > 0.001) {
       this._scatterRadius = newValue;
@@ -746,7 +746,7 @@ export default class ClazzCommunicationMesh extends BaseMesh {
     const projectedLength = vertexDirection.dot(lineDirection);
     const totalLength = start.distanceTo(end);
 
-    return Math.min(1, Math.max(0, projectedLength / totalLength));
+    return THREE.MathUtils.clamp(projectedLength / totalLength, 0, 1);
   }
 
   /**

@@ -1,9 +1,8 @@
-import { ColorSettingId } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ColorResult, SketchPicker } from 'react-color';
 import { createPortal } from 'react-dom';
-import { Color } from 'three';
 import ResetButton from './setting-type/reset-button';
+import * as THREE from 'three';
 
 const COLOR_WHEN_NULL = '#ffffff';
 const SKETCH_PICKER_WIDTH = 220;
@@ -24,8 +23,8 @@ function computePopupPosition(trigger: HTMLElement): PopupPosition {
     top = rect.top - SKETCH_PICKER_HEIGHT - 4;
   }
 
-  top = Math.max(POPUP_MARGIN, Math.min(top, window.innerHeight - SKETCH_PICKER_HEIGHT - POPUP_MARGIN));
-  left = Math.max(POPUP_MARGIN, Math.min(left, window.innerWidth - SKETCH_PICKER_WIDTH - POPUP_MARGIN));
+  top = THREE.MathUtils.clamp(top, POPUP_MARGIN, window.innerHeight - SKETCH_PICKER_HEIGHT - POPUP_MARGIN);
+  left = THREE.MathUtils.clamp(left, POPUP_MARGIN, window.innerWidth - SKETCH_PICKER_WIDTH - POPUP_MARGIN);
 
   return { top, left };
 }
@@ -104,7 +103,7 @@ export default function ColorPicker({ label, value, initialValue, onChange }: Co
     onChange?.(color.hex);
   };
 
-  const colorObject = new Color(value ?? selectedValue ?? COLOR_WHEN_NULL);
+  const colorObject = new THREE.Color(value ?? selectedValue ?? COLOR_WHEN_NULL);
 
   const popup =
     displayColorPicker && popupPosition
@@ -154,5 +153,3 @@ export default function ColorPicker({ label, value, initialValue, onChange }: Co
     </>
   );
 }
-
-export type ExplorVizColors = Record<ColorSettingId, Color>;

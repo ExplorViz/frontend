@@ -44,6 +44,7 @@ import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { create } from 'zustand';
+import * as THREE from 'three';
 // const Plotly = require('plotly.js-dist');
 
 export interface IMarkerStates {
@@ -1043,7 +1044,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       event.preventDefault();
 
       const plotArea = dragLayer.getBoundingClientRect();
-      const clampToPlotArea = (clientX: number) => Math.min(Math.max(clientX, plotArea.left), plotArea.right);
+      const clampToPlotArea = (clientX: number) => THREE.MathUtils.clamp(clientX, plotArea.left, plotArea.right);
       const startX = clampToPlotArea(event.clientX);
       let selectionBox: HTMLDivElement | null = null;
 

@@ -4,8 +4,7 @@ import {
   collectDistrictSubtreeIds,
   filterDistrictIdsForCity,
 } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { Package } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import {
   changeDistricts,
   getDistricts,
@@ -26,24 +25,6 @@ function getValidatedChildDistrictIds(district: District): string[] {
       childDistrict.parentDistrictId === district.id
     );
   });
-}
-
-/**
- * Given a district or building, returns a list of all ancestor districts.
- *
- * @param entity District or Building of which the ancestors shall be returned (entity is not included in the list)
- */
-export function getAllAncestorDistricts(entity: District | Building): (Package | District)[] {
-  if (!entity.parentDistrictId) {
-    return [];
-  }
-
-  const parent = useModelStore.getState().getDistrict(entity.parentDistrictId);
-  if (!parent) {
-    return [];
-  }
-
-  return [parent, ...getAllAncestorDistricts(parent)];
 }
 
 export function closeDistrictsByList(districtIds: string[], hide = false, _sendMessage = true) {

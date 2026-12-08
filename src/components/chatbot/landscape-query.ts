@@ -11,7 +11,7 @@ import {
  * one before, so the cheapest level that answers the question should be used.
  */
 export const LANDSCAPE_DETAIL_LEVELS = ['summary', 'structure', 'full'] as const;
-export type LandscapeDetailLevel = (typeof LANDSCAPE_DETAIL_LEVELS)[number];
+type LandscapeDetailLevel = (typeof LANDSCAPE_DETAIL_LEVELS)[number];
 
 export const DEFAULT_MAX_DISTRICTS = 50;
 export const DEFAULT_MAX_BUILDINGS = 50;

@@ -18,6 +18,7 @@ import {
 import { LANDSCAPE_ID, type LayoutNode, toBoxLayouts } from 'explorviz-frontend/src/utils/layout/layout-tree';
 import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
 import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import * as THREE from 'three';
 
 /**
  * Squarified treemap (Bruls, Huizing, van Wijk, 2000): divides the landscape
@@ -120,7 +121,7 @@ function getContentTarget(target: Size, area: number, spacing: number, aspectRat
   const width = Math.max(target.width, 0) + spacing;
   const depth = Math.max(target.depth, 0) + spacing;
   const ratio = width > 0 && depth > 0 ? width / depth : aspectRatio;
-  return withAspectRatio(area, Math.min(aspectRatio * MAX_STRETCH, Math.max(aspectRatio / MAX_STRETCH, ratio)));
+  return withAspectRatio(area, THREE.MathUtils.clamp(ratio, aspectRatio / MAX_STRETCH, aspectRatio * MAX_STRETCH));
 }
 
 /**

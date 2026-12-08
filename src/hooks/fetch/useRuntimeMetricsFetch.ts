@@ -55,10 +55,10 @@ export interface MetricsSearchParams {
   cursor?: MetricsSearchCursor;
 }
 
-export type MetricsSearchOrdering = 'nameAsc' | 'nameDesc';
+type MetricsSearchOrdering = 'nameAsc' | 'nameDesc';
 
 /** Specifies the last known metric from a previous fetch, for use with pagination. */
-export interface MetricsSearchCursor {
+interface MetricsSearchCursor {
   /** Name of the last known metric. */
   cursorName: string;
 

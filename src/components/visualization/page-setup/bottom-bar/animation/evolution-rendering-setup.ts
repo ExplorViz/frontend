@@ -8,7 +8,7 @@ import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/c
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { invalidateLayoutCache } from 'explorviz-frontend/src/utils/layout/elk-layouter';
 
-export const EVOLUTION_ANIMATION_RENDER_CONFIG = {
+const EVOLUTION_ANIMATION_RENDER_CONFIG = {
   renderDynamic: false,
   renderStatic: true,
   renderOnlyDifferences: true,
@@ -72,7 +72,7 @@ export function applyEvolutionRenderingConfig() {
   useVisibilityServiceStore.getState().applyEvolutionModeRenderingConfiguration(EVOLUTION_ANIMATION_RENDER_CONFIG);
 }
 
-export function triggerEvolutionLandscapeRendering(flatLandscape: FlatLandscape) {
+function triggerEvolutionLandscapeRendering(flatLandscape: FlatLandscape) {
   useRenderingServiceStore.getState().triggerRenderingForGivenLandscapeData(flatLandscape, [], {
     communications: [],
     fromUnixNano: 0n,

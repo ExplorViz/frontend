@@ -23,8 +23,8 @@ import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/set
  * gets the same footprint no matter which layout engine arranges it.
  */
 
-export const MINIMUM_CITY_WIDTH = 50;
-export const MINIMUM_CITY_HEIGHT = 50;
+const MINIMUM_CITY_WIDTH = 50;
+const MINIMUM_CITY_HEIGHT = 50;
 
 export type Padding = { top: number; left: number; bottom: number; right: number };
 

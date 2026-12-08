@@ -59,7 +59,7 @@ export function useVisibleEntityCounts({
   ]);
 }
 
-export function countVisibleEntities(
+function countVisibleEntities(
   { directDistrictIds, containedDistrictIds, directBuildingIds, containedBuildingIds }: VisibleEntityCountsInput,
   context: EntityVisibilityContext,
   animation: EvolutionAnimationSnapshot = getEvolutionAnimationSnapshot()

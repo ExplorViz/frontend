@@ -32,7 +32,7 @@ export type MetricValues = SumMetricValues | GaugeMetricValues | HistogramMetric
  * Depending on the requested data, this does not necessarily correspond to a single
  * measurement, but may be an aggregated value, either temporally or spatially.
  */
-export interface SumMetricPoint {
+interface SumMetricPoint {
   /** The measured value, or the result value from aggregation of multiple measurements. */
   value: number;
 
@@ -71,7 +71,7 @@ export interface SumMetricValues {
  * Depending on the requested data, this does not necessarily correspond to a single
  * measurement, but may be an aggregated value, either temporally or spatially.
  */
-export interface GaugeMetricPoint {
+interface GaugeMetricPoint {
   /** The measured value, or the result value from aggregation of multiple measurements. */
   value: number;
 
@@ -111,7 +111,7 @@ export interface GaugeMetricValues {
  * within it. Note that the lower bound of the bucket is inferred from the previous bucket.
  * If no previous bucket exists, the lower bound is assumed to be negative infinity.
  */
-export interface HistogramMetricPoint {
+interface HistogramMetricPoint {
   /**
    * The upper boundary (inclusive) of the bucket represented by this datapoint.
    * An undefined value indicates that this is the last bucket in the histogram,
@@ -164,11 +164,11 @@ export function isMetricValues(x: any): x is MetricValues {
   return isSumMetricValues(x) || isGaugeMetricValues(x) || isHistogramMetricValues(x);
 }
 
-export function isSumMetricPoint(x: any): x is SumMetricPoint {
+function isSumMetricPoint(x: any): x is SumMetricPoint {
   return x !== null && typeof x.value === 'number' && typeof x.timeUnixMilli === 'number';
 }
 
-export function isSumMetricValues(x: any): x is SumMetricValues {
+function isSumMetricValues(x: any): x is SumMetricValues {
   const points = x.points;
   return (
     x !== null &&
@@ -180,11 +180,11 @@ export function isSumMetricValues(x: any): x is SumMetricValues {
   );
 }
 
-export function isGaugeMetricPoint(x: any): x is GaugeMetricPoint {
+function isGaugeMetricPoint(x: any): x is GaugeMetricPoint {
   return x !== null && typeof x.value === 'number' && typeof x.timeUnixMilli === 'number';
 }
 
-export function isGaugeMetricValues(x: any): x is GaugeMetricValues {
+function isGaugeMetricValues(x: any): x is GaugeMetricValues {
   const points = x.points;
   return (
     x !== null &&
@@ -196,11 +196,11 @@ export function isGaugeMetricValues(x: any): x is GaugeMetricValues {
   );
 }
 
-export function isHistogramMetricPoint(x: any): x is HistogramMetricPoint {
+function isHistogramMetricPoint(x: any): x is HistogramMetricPoint {
   return x !== null && ['number', 'undefined'].includes(typeof x.bound) && typeof x.count === 'number';
 }
 
-export function isHistogramMetricValues(x: any): x is HistogramMetricValues {
+function isHistogramMetricValues(x: any): x is HistogramMetricValues {
   const points = x.points;
   return (
     x !== null &&

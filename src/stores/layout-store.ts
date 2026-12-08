@@ -33,7 +33,7 @@ interface LayoutStoreState {
   recomputeLayout: () => void;
 }
 
-export function areLayoutsGeometricallyEqual(a: BoxLayout, b: BoxLayout): boolean {
+function areLayoutsGeometricallyEqual(a: BoxLayout, b: BoxLayout): boolean {
   return (
     a.positionX === b.positionX &&
     a.positionY === b.positionY &&

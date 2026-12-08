@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import * as THREE from 'three';
 
 export type FloatingPanelPosition = { left: number; top: number };
 
@@ -88,8 +89,8 @@ export function useFloatingPanel(anchor: () => FloatingPanelPosition | null, doc
 
         const maxLeft = window.innerWidth - panel.offsetWidth;
         const maxTop = window.innerHeight - panel.offsetHeight;
-        panel.style.left = `${Math.min(Math.max(0, panel.offsetLeft - diffX), maxLeft)}px`;
-        panel.style.top = `${Math.min(Math.max(0, panel.offsetTop - diffY), maxTop)}px`;
+        panel.style.left = `${THREE.MathUtils.clamp(panel.offsetLeft - diffX, 0, maxLeft)}px`;
+        panel.style.top = `${THREE.MathUtils.clamp(panel.offsetTop - diffY, 0, maxTop)}px`;
       };
     },
     [element, isMinimized, stopDrag]

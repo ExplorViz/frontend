@@ -34,7 +34,7 @@ export function getEntityDisplayName(entityName: string, entityId: string): stri
  * Gets the annotation icon character for display in labels
  * @returns The annotation icon character
  */
-export function getAnnotationIcon(): string {
+function getAnnotationIcon(): string {
   return '📝'; // Note/memo emoji
 }
 

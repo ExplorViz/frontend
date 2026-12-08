@@ -44,11 +44,11 @@ export interface CommSummary {
   metrics: Record<string, MetricRange>;
 }
 
-export function isMetricRange(x: any): x is MetricRange {
+function isMetricRange(x: any): x is MetricRange {
   return isObject(x) && typeof x.min === 'number' && typeof x.max === 'number';
 }
 
-export function isComm(x: any): x is Comm {
+function isComm(x: any): x is Comm {
   return (
     isObject(x) &&
     typeof x.id === 'string' &&

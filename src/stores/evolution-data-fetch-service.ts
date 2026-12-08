@@ -36,7 +36,7 @@ export type CommitMetricsFilterRequestBody = {
   exclusionExpressions: readonly string[];
 };
 
-export type MetricScore = { raw: number; normalized: number };
+type MetricScore = { raw: number; normalized: number };
 
 export type SocialMetricDto = {
   fileRevisionId: number;

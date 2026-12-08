@@ -41,7 +41,7 @@ export type ToolbarActions = {
 };
 
 /** The tabs of the Search: landscape entities first, then the telemetry related to them. */
-export const SEARCH_TABS = ['landscape', 'spans', 'metrics', 'logs'] as const;
+const SEARCH_TABS = ['landscape', 'spans', 'metrics', 'logs'] as const;
 export type SearchTab = (typeof SEARCH_TABS)[number];
 
 export function isSearchTab(tab: string | null): tab is SearchTab {

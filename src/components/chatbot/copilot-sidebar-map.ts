@@ -2,7 +2,7 @@ import { SettingsSidebarTab } from 'explorviz-frontend/src/components/visualizat
 import { ToolbarTool } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
 
 /** Copilot tool ids -> tools sidebar tab (see open-close-tools-component). */
-export const copilotToolComponentToToolbarTool: Record<string, ToolbarTool> = {
+const copilotToolComponentToToolbarTool: Record<string, ToolbarTool> = {
   'entity-filtering': ToolbarTool.Filter,
   search: ToolbarTool.Search,
   'Trace-Replayer': ToolbarTool.TracePlayer,
@@ -29,7 +29,7 @@ export function resolveCopilotToolbarTool(id: string): ToolbarTool | undefined {
 }
 
 /** Copilot setting ids -> settings sidebar tab (see open-close-settings-component). */
-export const copilotSettingComponentToTab: Record<string, SettingsSidebarTab> = {
+const copilotSettingComponentToTab: Record<string, SettingsSidebarTab> = {
   Collaboration: SettingsSidebarTab.Collaboration,
   'VSCode-Extension-Settings': SettingsSidebarTab.VsCodeExtension,
   'Restructure-Landscape': SettingsSidebarTab.Restructure,

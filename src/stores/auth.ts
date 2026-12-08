@@ -32,7 +32,7 @@ const getDefaultUser = (): AuthenticatedUser => ({
 
 const getDefaultAccessToken = (): string => import.meta.env.VITE_DEV_ACCESS_TOKEN || 'dev-token';
 
-export const keycloak = new Keycloak({
+const keycloak = new Keycloak({
   url: import.meta.env.VITE_KEYCLOAK_URL || window.location.origin,
   realm: import.meta.env.VITE_KEYCLOAK_REALM,
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID,

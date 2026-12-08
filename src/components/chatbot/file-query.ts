@@ -8,7 +8,7 @@ import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-la
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 
 export const FILE_SECTIONS = ['imports', 'functions', 'dataStructures'] as const;
-export type FileSection = (typeof FILE_SECTIONS)[number];
+type FileSection = (typeof FILE_SECTIONS)[number];
 
 /** Every file is a request to the landscape service. */
 export const MAX_FILES = 10;

@@ -39,7 +39,6 @@ import globalBundlingService from 'explorviz-frontend/src/view-objects/3d/city/g
 import { HAPSystemManager } from 'explorviz-frontend/src/view-objects/3d/city/hap-system-manager';
 import ImmersiveSphere from 'explorviz-frontend/src/view-objects/3d/city/immersive-sphere';
 import ImmersiveInterface from 'explorviz-frontend/src/view-objects/3d/city/ImmersiveInterface';
-import TraceReplayOverlayR3F from 'explorviz-frontend/src/view-objects/3d/city/trace-replay-overlay-r3f';
 import ClusterCentroidsR3F from 'explorviz-frontend/src/view-objects/3d/cluster-centroids-r3f';
 import LandscapeR3F from 'explorviz-frontend/src/view-objects/3d/landscape/landscape-r3f';
 import {
@@ -596,7 +595,6 @@ function CanvasWrapper({
           {enableClustering && <ClusterCentroidsR3F />}
           {enableClustering && autoOpenCloseDistricts && <AutoDistrictOpenerR3F />}
           <AnimatedPing />
-          <TraceReplayOverlayR3F />
           <ambientLight />
           <directionalLight
             name="DirectionalLight"

@@ -18,7 +18,7 @@ export function getLocalSvgPath(imageHref: string): string | null {
  * Load an SVG from the public directory and return its content.
  * Returns null if the file doesn't exist.
  */
-export async function loadSvg(path: string, diagramColor: string): Promise<string | null> {
+async function loadSvg(path: string, diagramColor: string): Promise<string | null> {
   if (svgCache.has(path)) {
     const svg = svgCache.get(path) ?? null;
     return svg ? applyColorsToSvg(svg, diagramColor) : null;
@@ -184,7 +184,7 @@ export function decodeXmlEntities(value: string): string {
   return textarea.value;
 }
 
-export function decodeHtmlEntities(str: string): string {
+function decodeHtmlEntities(str: string): string {
   return str.replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
@@ -225,12 +225,12 @@ export function findImagesByLabel(root: SvgRootNode, target: string): SvgElement
 }
 
 /** Apply colors to SVG content by replacing the Kubernetes blue fill/stroke. */
-export function applyColorsToSvg(svgContent: string, diagramColor: string): string {
+function applyColorsToSvg(svgContent: string, diagramColor: string): string {
   return svgContent.replace(/#326[cC][eE]5[0-9a-fA-F]{0,2}|rgb\s*\(\s*50\s*,\s*108\s*,\s*229\s*\)/gi, diagramColor);
 }
 
 /** Extract all unique local SVG paths referenced by <image> elements in the AST. */
-export function extractLocalSvgPaths(node: SvgNode, paths = new Set<string>()): Set<string> {
+function extractLocalSvgPaths(node: SvgNode, paths = new Set<string>()): Set<string> {
   if (node.type === 'element') {
     if (node.tagName === 'image' && (node.properties?.href || node.properties?.['xlink:href'])) {
       const href = node.properties?.href || node.properties?.['xlink:href'];

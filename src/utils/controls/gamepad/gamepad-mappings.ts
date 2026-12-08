@@ -35,7 +35,7 @@ export type GamepadMapping = {
   buttons: ButtonMapping;
 };
 
-export type ButtonMapping = {
+type ButtonMapping = {
   FaceDown: number;
   FaceRight: number;
   FaceUp: number;
@@ -51,7 +51,7 @@ export type ButtonMapping = {
   StickRightPress: number;
 };
 
-export type AxisMapping = {
+type AxisMapping = {
   StickLeftH: number;
   StickLeftV: number;
   TriggerLeft: number;

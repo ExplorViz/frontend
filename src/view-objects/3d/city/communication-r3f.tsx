@@ -30,7 +30,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { BundledCommunicationLayout } from './bundled-communication-layout';
 import { HierarchicalAttractionSystem } from './edge-bundling-utils';
 import globalBundlingService from './global-bundling-service';
-import { getGlobalLayoutMap } from './global-layout-map';
 import { HAPSystemManager } from './hap-system-manager';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 import { highlighterColor, useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
@@ -220,9 +219,6 @@ export default function CommunicationR3F({
     return 0;
   }, []);
 
-  // Use effective layout map from prop or global
-  const effectiveLayoutMap = layoutMap || getGlobalLayoutMap();
-
   const getExactHAPPosition = useCallback(
     (element: any, layout: BoxLayout): THREE.Vector3 => {
       const level = getHapLevel(element);
@@ -254,8 +250,8 @@ export default function CommunicationR3F({
       }
 
       let appPosition = new THREE.Vector3(0, 0, 0);
-      if (resolvedCityElement && effectiveLayoutMap?.has(resolvedCityElement.id)) {
-        appPosition = effectiveLayoutMap.get(resolvedCityElement.id)!.position;
+      if (resolvedCityElement && layoutMap?.has(resolvedCityElement.id)) {
+        appPosition = layoutMap.get(resolvedCityElement.id)!.position;
       }
 
       const buildingCenter = layout.center.clone();
@@ -272,7 +268,7 @@ export default function CommunicationR3F({
       hapApplicationElevation,
       hapUseRelativeElevation,
       resolvedCityElement,
-      effectiveLayoutMap,
+      layoutMap,
     ]
   );
 
@@ -338,10 +334,10 @@ export default function CommunicationR3F({
 
       // 1. APPLICATION
       if (isApplication(element)) {
-        if (!effectiveLayoutMap?.has(element.id)) {
+        if (!layoutMap?.has(element.id)) {
           return new THREE.Vector3(0, hapApplicationElevation, 0);
         }
-        const layout = effectiveLayoutMap.get(element.id)!;
+        const layout = layoutMap.get(element.id)!;
         return getExactHAPPosition(element, layout);
       }
 
@@ -368,8 +364,8 @@ export default function CommunicationR3F({
             let count = 0;
 
             allClasses.forEach((cls) => {
-              if (effectiveLayoutMap?.has(cls.id)) {
-                const layout = effectiveLayoutMap.get(cls.id)!;
+              if (layoutMap?.has(cls.id)) {
+                const layout = layoutMap.get(cls.id)!;
                 const pos = getExactHAPPosition(cls, layout);
                 total.add(pos);
                 count++;
@@ -389,8 +385,8 @@ export default function CommunicationR3F({
           return new THREE.Vector3((Math.random() - 0.5) * 100, hapPackageElevation, (Math.random() - 0.5) * 100);
         }
 
-        if (effectiveLayoutMap?.has(element.id)) {
-          const layout = effectiveLayoutMap.get(element.id)!;
+        if (layoutMap?.has(element.id)) {
+          const layout = layoutMap.get(element.id)!;
           return getExactHAPPosition(element, layout);
         }
 
@@ -400,17 +396,17 @@ export default function CommunicationR3F({
 
       // 3. CLASS
       if (isClass(element)) {
-        if (!effectiveLayoutMap?.has(element.id)) {
+        if (!layoutMap?.has(element.id)) {
           return new THREE.Vector3(0, hapClassElevation, 0);
         }
-        const layout = effectiveLayoutMap.get(element.id)!;
+        const layout = layoutMap.get(element.id)!;
         return getExactHAPPosition(element, layout);
       }
 
       return new THREE.Vector3(0, 0, 0);
     },
     [
-      effectiveLayoutMap,
+      layoutMap,
       getExactHAPPosition,
       getChildren,
       buildingLayoutAlgorithm,
@@ -495,7 +491,7 @@ export default function CommunicationR3F({
   }, [
     applicationElement?.id,
     enableEdgeBundling,
-    effectiveLayoutMap,
+    layoutMap,
     getChildren,
     getPosition,
     getHapLevel,
@@ -526,8 +522,8 @@ export default function CommunicationR3F({
     (element: any): THREE.Vector3 => {
       const isCircleLayout = buildingLayoutAlgorithm === 'circle';
 
-      if (effectiveLayoutMap && effectiveLayoutMap.has(element.id)) {
-        const layout = effectiveLayoutMap.get(element.id)!;
+      if (layoutMap && layoutMap.has(element.id)) {
+        const layout = layoutMap.get(element.id)!;
         const hapLevel = getHapLevel(element);
 
         const elevationY = hapLevel * 15;
@@ -542,16 +538,16 @@ export default function CommunicationR3F({
         }
 
         if (isCircleLayout && isPackage(element)) {
-          if (element.parent && effectiveLayoutMap.has(element.parent.id)) {
-            const parentLayout = effectiveLayoutMap.get(element.parent.id)!;
+          if (element.parent && layoutMap.has(element.parent.id)) {
+            const parentLayout = layoutMap.get(element.parent.id)!;
             const parentPosition = parentLayout.position.clone();
 
             return new THREE.Vector3(parentPosition.x, parentPosition.y + elevationY, parentPosition.z);
           }
         }
 
-        if (applicationElement && effectiveLayoutMap.has(applicationElement.id)) {
-          const appLayout = effectiveLayoutMap.get(applicationElement.id)!;
+        if (applicationElement && layoutMap.has(applicationElement.id)) {
+          const appLayout = layoutMap.get(applicationElement.id)!;
           const appPosition = appLayout.position.clone();
           const modelCenter = layout.center.clone();
 
@@ -566,14 +562,7 @@ export default function CommunicationR3F({
 
       return getFallbackPosition(element);
     },
-    [
-      effectiveLayoutMap,
-      getHapLevel,
-      getFallbackPosition,
-      applicationElement,
-      buildingLayoutAlgorithm,
-      getExactHAPPosition,
-    ]
+    [layoutMap, getHapLevel, getFallbackPosition, applicationElement, buildingLayoutAlgorithm, getExactHAPPosition]
   );
 
   const hapNodes = useMemo(() => {
@@ -692,8 +681,8 @@ export default function CommunicationR3F({
 
       const directClasses = children.filter(isClass);
       directClasses.forEach((cls) => {
-        if (effectiveLayoutMap?.has(cls.id)) {
-          const layout = effectiveLayoutMap.get(cls.id)!;
+        if (layoutMap?.has(cls.id)) {
+          const layout = layoutMap.get(cls.id)!;
           const pos = getExactHAPPosition(cls, layout);
           totalX += pos.x;
           totalY += pos.y;
@@ -739,7 +728,7 @@ export default function CommunicationR3F({
     applicationElement,
     shouldUsePackageCentroids,
     buildingLayoutAlgorithm,
-    effectiveLayoutMap,
+    layoutMap,
     getChildren,
     getExactHAPPosition,
   ]);
@@ -783,8 +772,8 @@ export default function CommunicationR3F({
               let count = 0;
 
               allClasses.forEach((cls) => {
-                if (effectiveLayoutMap?.has(cls.id)) {
-                  const layout = effectiveLayoutMap.get(cls.id)!;
+                if (layoutMap?.has(cls.id)) {
+                  const layout = layoutMap.get(cls.id)!;
                   const pos = getExactHAPPosition(cls, layout);
                   total.add(pos);
                   count++;
@@ -824,7 +813,7 @@ export default function CommunicationR3F({
     leafPackagesOnly,
     buildingLayoutAlgorithm,
     packageCentroidsCache,
-    effectiveLayoutMap,
+    layoutMap,
     getExactHAPPosition,
   ]);
 
@@ -1236,8 +1225,8 @@ export default function CommunicationR3F({
     }
 
     // Visualize application-level HAP tree for intra-app communications
-    hapSystemManager.visualizeHAPs(applicationElement.id, scene, effectiveLayoutMap || undefined);
-  }, [applicationElement?.id, scene, showHAPTree, isInterAppCommunication, effectiveLayoutMap]);
+    hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
+  }, [applicationElement?.id, scene, showHAPTree, isInterAppCommunication, layoutMap]);
 
   useEffect(() => {
     if (!enableEdgeBundling || !enable3DHAPAlgorithm) return;
@@ -1274,7 +1263,7 @@ export default function CommunicationR3F({
 
         // Only visualize application HAP tree if it's not an inter-app communication
         if (showHAPTree && !isInterAppCommunication) {
-          hapSystemManager.visualizeHAPs(applicationElement.id, scene, effectiveLayoutMap || undefined);
+          hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
         }
 
         ClazzCommunicationMesh.clearSharedGeometries();
@@ -1358,8 +1347,8 @@ export default function CommunicationR3F({
                 let count = 0;
 
                 allClasses.forEach((cls) => {
-                  if (effectiveLayoutMap?.has(cls.id)) {
-                    const layout = effectiveLayoutMap.get(cls.id)!;
+                  if (layoutMap?.has(cls.id)) {
+                    const layout = layoutMap.get(cls.id)!;
                     const pos = getExactHAPPosition(cls, layout);
                     total.add(pos);
                     count++;
@@ -1442,8 +1431,8 @@ export default function CommunicationR3F({
             let count = 0;
 
             allClasses.forEach((cls) => {
-              if (effectiveLayoutMap?.has(cls.id)) {
-                const layout = effectiveLayoutMap.get(cls.id)!;
+              if (layoutMap?.has(cls.id)) {
+                const layout = layoutMap.get(cls.id)!;
                 const pos = getExactHAPPosition(cls, layout);
                 total.add(pos);
                 count++;
@@ -1526,7 +1515,7 @@ export default function CommunicationR3F({
         }
 
         setTimeout(() => {
-          hapSystemManager.visualizeHAPs(applicationElement.id, scene, effectiveLayoutMap || undefined);
+          hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
         }, 50);
       }
     }
@@ -1543,7 +1532,7 @@ export default function CommunicationR3F({
     enable3DHAPAlgorithm,
     showHAPTree,
     scene,
-    effectiveLayoutMap,
+    layoutMap,
     isInterAppCommunication,
     beta,
     scatterRadius,
@@ -1636,8 +1625,8 @@ export default function CommunicationR3F({
                   let count = 0;
 
                   allClasses.forEach((cls) => {
-                    if (effectiveLayoutMap?.has(cls.id)) {
-                      const layout = effectiveLayoutMap.get(cls.id)!;
+                    if (layoutMap?.has(cls.id)) {
+                      const layout = layoutMap.get(cls.id)!;
                       const pos = getExactHAPPosition(cls, layout);
                       total.add(pos);
                       count++;
@@ -1690,7 +1679,7 @@ export default function CommunicationR3F({
     leafPackagesOnly,
     getExactHAPPosition,
     hapPackageElevation,
-    effectiveLayoutMap,
+    layoutMap,
   ]);
 
   useEffect(() => {

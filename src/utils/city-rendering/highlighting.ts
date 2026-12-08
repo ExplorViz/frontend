@@ -8,7 +8,7 @@ import * as THREE from 'three';
  * which also says what is highlighted and by whom.
  */
 
-export function getLocalHighlightingColor(): THREE.Color {
+function getLocalHighlightingColor(): THREE.Color {
   return new THREE.Color(useUserSettingsStore.getState().visualizationSettings.highlightedEntityColor.value);
 }
 
@@ -18,7 +18,7 @@ export function getHighlightingColorForEntity(entityId: string): THREE.Color {
   return color ? new THREE.Color(color) : getLocalHighlightingColor();
 }
 
-export function setHighlightingById(modelId: string, highlight: boolean) {
+function setHighlightingById(modelId: string, highlight: boolean) {
   changeHighlights({ type: highlight ? 'highlight' : 'unhighlight', entityId: modelId });
 }
 

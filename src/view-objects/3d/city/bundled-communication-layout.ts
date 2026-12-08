@@ -54,7 +54,7 @@ export class BundledCommunicationLayout extends CommunicationLayout {
   }
 
   public setScatterRadius(radius: number): void {
-    this._scatterRadius = Math.max(0, Math.min(30, radius));
+    this._scatterRadius = THREE.MathUtils.clamp(radius, 0, 30);
     if (this._originHAP && this._destinationHAP) {
       this.updatePathFromHAP();
     }
@@ -119,7 +119,7 @@ export class BundledCommunicationLayout extends CommunicationLayout {
 
   // Set attraction power beta factor
   public setBeta(beta: number): void {
-    this._beta = Math.max(0, Math.min(1, beta));
+    this._beta = THREE.MathUtils.clamp(beta, 0, 1);
     if (this._originHAP && this._destinationHAP) {
       this.updatePathFromHAP();
     }

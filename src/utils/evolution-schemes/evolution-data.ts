@@ -1,5 +1,3 @@
-import { CommitComparisonMetric } from 'explorviz-frontend/src/utils/metric-schemes/metric-data';
-
 export type RepoNameCommitTreeMap = Map<string, CommitTree>;
 
 export type CommitTree = {
@@ -81,7 +79,7 @@ export type Branch = {
   branchPoint: BranchPoint;
 };
 
-export type BranchPoint = {
+type BranchPoint = {
   name: string;
   commit: string;
 };
@@ -91,24 +89,11 @@ export type Commit = {
   branchName: string;
 };
 
-export type CommitComparison = {
-  modified: string[];
-  added: string[];
-  deleted: string[];
-  addedPackages: string[];
-  deletedPackages: string[];
-  metrics: CommitComparisonMetric[];
-};
-
 export const CROSS_COMMIT_IDENTIFIER = 'cross-commit';
 
 export const NONE_METRIC = 'None';
 
 const NO_BRANCH_POINT: BranchPoint = { name: 'NONE', commit: '' };
-
-export function getCommitHash(commit: CommitNode | string): string {
-  return typeof commit === 'string' ? commit : commit.hash;
-}
 
 /** Normalizes legacy string commits and fills defaults for the branch-based metrics chart. */
 export function normalizeCommitNode(commit: CommitNode | string): CommitNode {

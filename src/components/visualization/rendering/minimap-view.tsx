@@ -274,7 +274,7 @@ export default function MinimapView({ mainCameraControls, landscapeData }: Minim
 
         // Calculate new zoom and clamp it to the range
         const newZoom = currentZoom + -Math.sign(event.deltaY) * 0.05;
-        const clampedZoom = Math.max(min, Math.min(max, newZoom));
+        const clampedZoom = THREE.MathUtils.clamp(newZoom, min, max);
 
         useUserSettingsStore.getState().updateSetting('minimapZoom', clampedZoom);
       }

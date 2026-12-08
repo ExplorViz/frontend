@@ -7,40 +7,6 @@ function getMetricBounds(metricName: BuildingMetricIds, anchor: HeatmapAnchor): 
   return getMetricBoundsForHeatmap(buildings, metricName, anchor);
 }
 
-export enum SelectedBuildingHeatmapMetric {
-  None = 'None',
-  size = 'size',
-  lineCount = 'lineCount',
-  sloc = 'sloc',
-  cloc = 'cloc',
-  importCount = 'importCount',
-  classCount = 'classCount',
-  functionCount = 'functionCount',
-  variableCount = 'variableCount',
-  cyclomaticComplexity = 'cyclomaticComplexity',
-  averageCyclomaticComplexity = 'averageCyclomaticComplexity',
-  npathComplexity = 'npathComplexity',
-  nestedBlockDepth = 'nestedBlockDepth',
-  lcom4 = 'lcom4',
-  unmaintainabilityIndex = 'unmaintainabilityIndex',
-  commitCount = 'commitCount',
-  commitActivity = 'commitActivity',
-  coreContributorActivity = 'coreContributorActivity',
-  knowledgeSilo = 'knowledgeSilo',
-  issueActivity = 'issueActivity',
-  reviewFriction = 'reviewFriction',
-  knowledgeStaleness = 'knowledgeStaleness',
-  abandonedKnowledgeSilo = 'abandonedKnowledgeSilo',
-  spanCount = 'spanCount',
-  traceCount = 'traceCount',
-  logCount = 'logCount',
-  metricCount = 'metricCount',
-  errorSpanCount = 'errorSpanCount',
-  errorLogCount = 'errorLogCount',
-  averageSpanDuration = 'averageSpanDuration',
-  metricDataPointCount = 'metricDataPointCount',
-}
-
 export enum BuildingMetricIds {
   None = 'None',
   size = 'size',

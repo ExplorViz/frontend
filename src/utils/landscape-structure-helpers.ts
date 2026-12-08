@@ -1,24 +1,17 @@
-import {
-  applicationHasClass,
-  getAllClassesInApplication,
-  getAllMethodHashCodesInApplication,
-} from 'explorviz-frontend/src/utils/application-helpers';
+import { applicationHasClass } from 'explorviz-frontend/src/utils/application-helpers';
 import {
   Application,
   BaseModel,
   Class,
-  isApplication,
   Method,
   Node,
   Package,
   StructureLandscapeData,
   TypeOfAnalysis,
 } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
-import { Trace } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { getAncestorPackages, getPackageById } from 'explorviz-frontend/src/utils/package-helpers';
-import { getTraceIdToSpanTree, SpanTree } from 'explorviz-frontend/src/utils/trace-helpers';
 
-export function getAllApplicationsInLandscape(landscapeStructure: StructureLandscapeData) {
+function getAllApplicationsInLandscape(landscapeStructure: StructureLandscapeData) {
   return landscapeStructure.nodes.map((node) => node.applications).flat();
 }
 
@@ -76,113 +69,13 @@ export function getApplicationFromClass(structureData: StructureLandscapeData, c
   return matchingApplication;
 }
 
-export function getHashCodeToApplicationMap(landscapeStructure: StructureLandscapeData) {
-  const hashCodeToApplicationMap = new Map<string, Application>();
-
-  landscapeStructure.nodes.forEach((node) =>
-    node.applications.forEach((application) =>
-      getAllMethodHashCodesInApplication(application).forEach((hashCode) =>
-        hashCodeToApplicationMap.set(hashCode, application)
-      )
-    )
-  );
-
-  return hashCodeToApplicationMap;
-}
-
-export function getAllMethodHashesOfLandscapeStructureData(landscapeStructure: StructureLandscapeData): string[] {
-  const methodHashes: string[] = [];
-
-  landscapeStructure.nodes.forEach((node) =>
-    node.applications.forEach((application) =>
-      getAllMethodHashCodesInApplication(application).forEach((hashCode) => methodHashes.push(hashCode))
-    )
-  );
-
-  return methodHashes;
-}
-
-export function getHashCodeToClassMap(structureData: StructureLandscapeData | Application) {
-  const hashCodeToClassMap = new Map<string, Class>();
-
-  let classList: Class[];
-
-  if (isApplication(structureData)) {
-    classList = getAllClassesInApplication(structureData);
-  } else {
-    classList = structureData.nodes
-      .map((node) => node.applications.map((application) => getAllClassesInApplication(application)))
-      .flat(2);
-  }
-
-  classList.forEach((cls) => {
-    cls.methods.forEach(({ methodHash }) => {
-      hashCodeToClassMap.set(methodHash, cls);
-    });
-  });
-
-  return hashCodeToClassMap;
-}
-
-export function createTraceIdToSpanTrees(traces: Trace[]) {
-  const traceIdToSpanTree = new Map<string, SpanTree>();
-
-  traces.forEach((trace) => {
-    traceIdToSpanTree.set(trace.traceId, getTraceIdToSpanTree(trace));
-  });
-
-  return traceIdToSpanTree;
-}
-
-export function getSpanIdToClassMap(structureData: Application | StructureLandscapeData, trace: Trace) {
-  const hashCodeToClassMap = getHashCodeToClassMap(structureData);
-
-  const spanIdToClassMap = new Map<string, Class>();
-
-  trace.spans.forEach((span) => {
-    const { functionId, spanId } = span;
-
-    const cls = hashCodeToClassMap.get(functionId);
-
-    if (cls !== undefined) {
-      spanIdToClassMap.set(spanId, cls);
-    }
-  });
-
-  return spanIdToClassMap;
-}
-
-export function spanIdToClass(structureData: Application | StructureLandscapeData, trace: Trace, spanId: string) {
-  const spanIdToClassMap = getSpanIdToClassMap(structureData, trace);
-  return spanIdToClassMap.get(spanId);
-}
-
 export function createEmptyStructureLandscapeData(): StructureLandscapeData {
   return { landscapeToken: '', nodes: [] };
 }
 
-export function calculateFqn(classInstance: Class, delimiter: string): string {
-  // Helper function to traverse the package hierarchy
-  function getPackageNameHierarchy(pkg: Package | undefined): string[] {
-    if (!pkg) {
-      return [];
-    }
-    const parentNames = getPackageNameHierarchy(pkg.parent);
-    return [...parentNames, pkg.name];
-  }
-
-  // Get the package name hierarchy
-  const packageNames = getPackageNameHierarchy(classInstance.parent);
-
-  // Join the package names with the given delimiter and append the class name
-  const fqn = [...packageNames, classInstance.name].join(delimiter);
-
-  return fqn;
-}
-
 // #region Combination
 
-export function combineStructureLandscapeData(
+function combineStructureLandscapeData(
   structureA: StructureLandscapeData,
   structureB: StructureLandscapeData
 ): StructureLandscapeData {

@@ -5,15 +5,10 @@ import layoutLandscapeWithElk from 'explorviz-frontend/src/utils/layout/elk-layo
 import layoutLandscapeWithMaxRects from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
 import layoutLandscapeWithTreemap from 'explorviz-frontend/src/utils/layout/treemap-layouter';
 
-export type LayoutEngine = 'elk' | 'maxrects' | 'treemap';
+type LayoutEngine = 'elk' | 'maxrects' | 'treemap';
 
-export function getLayoutEngine(): LayoutEngine {
+function getLayoutEngine(): LayoutEngine {
   return useUserSettingsStore.getState().visualizationSettings.layoutEngine.value as LayoutEngine;
-}
-
-/** Whether the layout is kept stable and only recomputed on request. */
-export function isLayoutStable(): boolean {
-  return getLayoutEngine() === 'maxrects';
 }
 
 /**

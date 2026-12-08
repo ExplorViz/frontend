@@ -52,6 +52,7 @@ import {
   referenceEarlierResult,
 } from './landscape-query';
 import { getErrorMessage, reportErrors } from './tool-errors';
+import * as THREE from 'three';
 
 const SCREENSHOT_MAX_WIDTH = 1280;
 const SCREENSHOT_MAX_HEIGHT = 720;
@@ -778,7 +779,7 @@ export function CopilotTools() {
     _isRenderAndWait: true,
     handler: async ({ seconds }) => {
       // The arguments are not validated against the schema before they arrive here.
-      const waitInSeconds = Math.min(Math.max(Number(seconds) || 0, 0), MAX_WAIT_IN_SECONDS);
+      const waitInSeconds = THREE.MathUtils.clamp(Number(seconds) || 0, 0, MAX_WAIT_IN_SECONDS);
       await new Promise((resolve) => setTimeout(resolve, waitInSeconds * 1000));
       return `Waited ${waitInSeconds} seconds.`;
     },

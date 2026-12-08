@@ -3,7 +3,7 @@ import type { ContextMenuHitEntity } from 'explorviz-frontend/src/utils/context-
 /** DOM pointer fields needed to position the HTML context menu overlay. */
 type NativePointerSubset = Pick<MouseEvent, 'clientX' | 'clientY' | 'pageX' | 'pageY' | 'preventDefault'>;
 
-export type ContextMenuBridgePayload = {
+type ContextMenuBridgePayload = {
   hit: ContextMenuHitEntity;
   pointer: Pick<NativePointerSubset, 'clientX' | 'clientY' | 'pageX' | 'pageY'>;
 };

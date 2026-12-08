@@ -4,7 +4,7 @@
  */
 
 /** With more points than this in view, markers overlap and only the emphasized ones are drawn. */
-export const MAX_MARKERS_IN_VIEW = 300;
+const MAX_MARKERS_IN_VIEW = 300;
 
 /**
  * Position of every point on a Plotly category axis that several traces share:

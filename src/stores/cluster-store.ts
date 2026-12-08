@@ -7,11 +7,6 @@ export interface ClusterCentroid {
   position: THREE.Vector3;
 }
 
-export interface ClusterMapping {
-  entityId: string;
-  clusterId: number;
-}
-
 interface ClusterStoreState {
   entityIdToCluster: Map<string, number>;
 

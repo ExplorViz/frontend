@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
  */
 
 /** The canvas element R3F renders into (id set in CanvasWrapper). */
-export function canvasElement(): HTMLCanvasElement | null {
+function canvasElement(): HTMLCanvasElement | null {
   const byId = document.getElementById('three-js-canvas');
   if (byId instanceof HTMLCanvasElement) return byId;
   return byId?.querySelector('canvas') ?? document.getElementById('rendering')?.querySelector('canvas') ?? null;

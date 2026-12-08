@@ -10,6 +10,7 @@ import {
   EvolutionBuildingVisualState,
   mergeEvolutionVisualStates,
 } from './evolution-frame-visuals';
+import * as THREE from 'three';
 
 export const WINDOW_SIZE = 50;
 
@@ -227,7 +228,7 @@ export const useEvolutionAnimationStore = create<EvolutionAnimationState>((set) 
       }),
     seekTo: (index) =>
       set((s) => {
-        const nextIndex = Math.max(0, Math.min(index, s.totalCount - 1));
+        const nextIndex = THREE.MathUtils.clamp(index, 0, s.totalCount - 1);
         if (nextIndex === s.currentFrameIndex) return s;
         const loaded = s.deltaMode ? s.deltaFrames.has(nextIndex) : s.loadedFrames.has(nextIndex);
         if (loaded && s.pausedForLoading) {
@@ -303,7 +304,7 @@ export const useEvolutionAnimationStore = create<EvolutionAnimationState>((set) 
       }),
     setAgingSteps: (steps) =>
       set((s) => ({
-        agingSteps: Math.max(1, Math.min(Math.round(steps), s.timeMode === 'commit' ? s.agingCommits : 10)),
+        agingSteps: THREE.MathUtils.clamp(Math.round(steps), 1, s.timeMode === 'commit' ? s.agingCommits : 10),
       })),
     setKeepRemovedVisible: (keep) =>
       set((s) => ({
@@ -352,8 +353,3 @@ export const useEvolutionAnimationStore = create<EvolutionAnimationState>((set) 
       }),
   },
 }));
-
-export const getCurrentFrame = (): FlatLandscape | null => {
-  const { loadedFrames, currentFrameIndex } = useEvolutionAnimationStore.getState();
-  return loadedFrames.get(currentFrameIndex)?.landscape ?? null;
-};

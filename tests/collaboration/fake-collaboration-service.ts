@@ -240,7 +240,7 @@ const REQUEST_HANDLERS: Record<string, (state: ServerState, payload: any, from: 
 export type FakeRequestHandler = (sessionId: string, payload: any) => string | void;
 
 /** A refusal as the SDK reports it: an error with the service's error code. */
-export class FakeServerError extends Error {
+class FakeServerError extends Error {
   constructor(
     readonly code: number,
     message: string
@@ -513,7 +513,7 @@ export class FakeServerRoom {
   }
 }
 
-export class FakeCollaborationService {
+class FakeCollaborationService {
   readonly rooms = new Map<string, FakeServerRoom>();
   /** Every `create` and `joinById` call, in order. */
   readonly requests: {

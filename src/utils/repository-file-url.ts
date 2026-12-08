@@ -35,7 +35,7 @@ function isValidCommitHash(commitId: string): boolean {
   return commitId.length > 0 && commitId !== CROSS_COMMIT_IDENTIFIER;
 }
 
-export function fqnToRepositoryPath(fqn: string | undefined, repositoryName: string | undefined): string | undefined {
+function fqnToRepositoryPath(fqn: string | undefined, repositoryName: string | undefined): string | undefined {
   if (!fqn?.trim()) {
     return undefined;
   }

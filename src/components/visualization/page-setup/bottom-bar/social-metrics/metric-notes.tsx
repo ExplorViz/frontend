@@ -3,9 +3,9 @@ import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/store
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-export type Applicability = 'yes' | 'auto' | 'no';
+type Applicability = 'yes' | 'auto' | 'no';
 
-export interface MetricNote {
+interface MetricNote {
   contributorSelection: Applicability;
   timeSelection: Applicability;
   note?: string;

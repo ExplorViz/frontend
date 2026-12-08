@@ -1,5 +1,4 @@
 export type ColorSchemeId = 'default' | 'classic' | 'blue' | 'dark' | 'desert';
-export type ColorScheme = typeof defaultColors;
 
 export const defaultColors = {
   backgroundColor: '#ffffff', // white

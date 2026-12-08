@@ -17,7 +17,7 @@ export type BottomBarActions = {
   setSelectedMetricEntity(entity: Building | City | null): void;
 };
 
-export type RuntimeMetricsState = {
+type RuntimeMetricsState = {
   selectedMetric: MetricOverview | null;
   selectedEntity: Building | City | null;
 };

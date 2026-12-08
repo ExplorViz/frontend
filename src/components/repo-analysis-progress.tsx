@@ -1,5 +1,6 @@
 import { Button, ProgressBar, Spinner } from 'react-bootstrap';
 import { ProgressState } from '../hooks/useWatchAnalysisState';
+import * as THREE from 'three';
 
 const CURRENT_FILE_AREA_HEIGHT = '3rem';
 const CURRENT_FILE_LINE_HEIGHT = '1.5rem';
@@ -34,7 +35,7 @@ export const RepoAnalysisProgress = ({
   }
 
   const totalFiles = Math.max(0, state.totalFiles);
-  const analyzedFiles = Math.min(Math.max(0, state.analyzedFiles), totalFiles);
+  const analyzedFiles = THREE.MathUtils.clamp(state.analyzedFiles, 0, totalFiles);
   const percentage = totalFiles > 0 ? (analyzedFiles / totalFiles) * 100 : 0;
   const currentFile = state.currentAnalyzingFile ?? '';
 

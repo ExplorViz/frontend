@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import * as THREE from 'three';
 
 /** Size of the embedded page (iframe) of a web view in CSS pixels. */
 export type WebViewSize = {
@@ -10,10 +11,10 @@ export const DEFAULT_WEB_VIEW_SIZE: WebViewSize = { width: 1280, height: 720 };
 export const MIN_WEB_VIEW_SIZE: WebViewSize = { width: 320, height: 180 };
 export const MAX_WEB_VIEW_SIZE: WebViewSize = { width: 3840, height: 2160 };
 
-export function clampWebViewSize(size: WebViewSize): WebViewSize {
+function clampWebViewSize(size: WebViewSize): WebViewSize {
   return {
-    width: Math.round(Math.min(MAX_WEB_VIEW_SIZE.width, Math.max(MIN_WEB_VIEW_SIZE.width, size.width))),
-    height: Math.round(Math.min(MAX_WEB_VIEW_SIZE.height, Math.max(MIN_WEB_VIEW_SIZE.height, size.height))),
+    width: Math.round(THREE.MathUtils.clamp(size.width, MIN_WEB_VIEW_SIZE.width, MAX_WEB_VIEW_SIZE.width)),
+    height: Math.round(THREE.MathUtils.clamp(size.height, MIN_WEB_VIEW_SIZE.height, MAX_WEB_VIEW_SIZE.height)),
   };
 }
 

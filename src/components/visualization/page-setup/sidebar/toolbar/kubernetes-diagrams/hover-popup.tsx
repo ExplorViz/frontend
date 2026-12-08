@@ -3,6 +3,7 @@ import CopyButton from 'explorviz-frontend/src/components/copy-button.tsx';
 import { useLayoutEffect, useRef } from 'react';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
+import * as THREE from 'three';
 
 export function KubeDiagramHoverPopup({
   nodeName,
@@ -81,8 +82,8 @@ export function KubeDiagramHoverPopup({
     lastMousePos.current.x = event.clientX;
     lastMousePos.current.y = event.clientY;
 
-    el.style.left = `${Math.max(0, Math.min(el.offsetLeft - diffX, window.innerWidth - el.offsetWidth))}px`;
-    el.style.top = `${Math.max(0, Math.min(el.offsetTop - diffY, window.innerHeight - el.offsetHeight))}px`;
+    el.style.left = `${THREE.MathUtils.clamp(el.offsetLeft - diffX, 0, window.innerWidth - el.offsetWidth)}px`;
+    el.style.top = `${THREE.MathUtils.clamp(el.offsetTop - diffY, 0, window.innerHeight - el.offsetHeight)}px`;
   };
 
   const dragEnd = () => {

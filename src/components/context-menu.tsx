@@ -33,7 +33,7 @@ import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/distric
 import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/utils/collaboration/layout';
 import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
 
-export type ContextMenuItem = {
+type ContextMenuItem = {
   id: string;
   title: string;
   action: () => void;

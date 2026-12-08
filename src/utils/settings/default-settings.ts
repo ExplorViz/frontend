@@ -9,7 +9,7 @@ import {
   VisualizationSettings,
 } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 
-export const MOUSE_ACTIONS = ['NONE', 'ROTATE', 'TRUCK', 'SCREEN_PAN', 'OFFSET', 'DOLLY', 'ZOOM'];
+const MOUSE_ACTIONS = ['NONE', 'ROTATE', 'TRUCK', 'SCREEN_PAN', 'OFFSET', 'DOLLY', 'ZOOM'];
 
 export const defaultVizSettings: VisualizationSettings = {
   ...DEFAULT_METRIC_SETTINGS,

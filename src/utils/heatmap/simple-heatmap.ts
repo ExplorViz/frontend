@@ -3,7 +3,7 @@ import {
   HeatmapValueMapping,
   useHeatmapStore,
 } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import simpleheat from 'simpleheat';
+import * as THREE from 'three';
 
 export function getColorGradient(
   gradientSetting: HeatmapGradient = useHeatmapStore.getState().selectedGradient
@@ -20,7 +20,7 @@ export function getColorGradient(
   }
 }
 
-export function getDefaultColorGradient() {
+function getDefaultColorGradient() {
   return {
     '0_00': 'rgb(0, 0, 255)',
     '0_10': 'rgb(0, 153, 255)',
@@ -35,14 +35,14 @@ export function getDefaultColorGradient() {
   };
 }
 
-export function getTemperatureGradient() {
+function getTemperatureGradient() {
   return {
     '0_00': 'rgb(0, 0, 255)',
     '1_00': 'rgb(255, 0, 0)',
   };
 }
 
-export function getMonochromeGradient() {
+function getMonochromeGradient() {
   return {
     '0_00': 'rgb(255, 255, 255)',
     '1_00': 'rgb(0, 0, 0)',
@@ -53,7 +53,7 @@ export function getMonochromeGradient() {
  * Viridis: readable with any color vision deficiency, because its lightness rises steadily from
  * low to high values and it runs from blue to yellow instead of from red to green.
  */
-export function getViridisGradient() {
+function getViridisGradient() {
   return {
     '0_00': 'rgb(68, 1, 84)',
     '0_10': 'rgb(72, 36, 117)',
@@ -82,9 +82,9 @@ export function getNoValueColor(
 function parseRgb(s: string): RGB {
   const m = s.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
   if (!m) throw new Error(`Invalid RGB color: ${s}`);
-  const r = Math.min(255, Math.max(0, Number(m[1])));
-  const g = Math.min(255, Math.max(0, Number(m[2])));
-  const b = Math.min(255, Math.max(0, Number(m[3])));
+  const r = THREE.MathUtils.clamp(Number(m[1]), 0, 255);
+  const g = THREE.MathUtils.clamp(Number(m[2]), 0, 255);
+  const b = THREE.MathUtils.clamp(Number(m[3]), 0, 255);
   return [r, g, b];
 }
 
@@ -167,7 +167,7 @@ function normalizeMetricValue(value: number, max: number, valueMapping: HeatmapV
     return 0;
   }
 
-  const clampedValue = Math.min(max, Math.max(0, value));
+  const clampedValue = THREE.MathUtils.clamp(value, 0, max);
 
   if (valueMapping === HeatmapValueMapping.LOGARITHMIC) {
     const denominator = Math.log1p(max);
@@ -183,20 +183,6 @@ export function revertKey(gradient: Gradient) {
     [key.replace(/_/g, '.').replace(/\+/g, '')]: gradient[key],
   }));
   return Object.assign({}, ...replacedItems);
-}
-
-export default function simpleHeatmap(
-  maximumValue: number,
-  canvas: HTMLCanvasElement,
-  gradient: any,
-  heatmapRadius: number,
-  blurRadius: number
-) {
-  const simpleHeatMap = simpleheat(canvas);
-  simpleHeatMap.radius(heatmapRadius, blurRadius);
-  simpleHeatMap.max(maximumValue);
-  simpleHeatMap.gradient(gradient);
-  return simpleHeatMap;
 }
 
 type RGB = [number, number, number];

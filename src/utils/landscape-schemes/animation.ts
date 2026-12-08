@@ -20,14 +20,14 @@ export type AnimationSkeleton = {
   orderedCommitTimestamps: number[];
 };
 
-export type BuildingState = {
+type BuildingState = {
   fqn: string;
   lastChangeOrdinal: number;
   lastChangeDate: number;
   lastAction: CommitComparison;
 };
 
-export type BuildingChange = {
+type BuildingChange = {
   fqn: string;
   action: CommitComparison;
 };

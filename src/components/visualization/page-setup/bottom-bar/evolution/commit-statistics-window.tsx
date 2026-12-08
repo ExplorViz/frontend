@@ -18,6 +18,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import { createPortal } from 'react-dom';
+import * as THREE from 'three';
 
 const BAR_COLOR = 'rgba(70, 130, 180, 0.85)';
 const DEFAULT_WINDOW_POSITION = { left: 120, top: 80 };
@@ -296,13 +297,15 @@ export default function CommitStatisticsWindow({
     const diffY = lastPointerPosition.current.y - event.clientY;
     lastPointerPosition.current = { x: event.clientX, y: event.clientY };
 
-    const nextLeft = Math.max(
+    const nextLeft = THREE.MathUtils.clamp(
+      windowElement.offsetLeft - diffX,
       0,
-      Math.min(windowElement.offsetLeft - diffX, window.innerWidth - windowElement.offsetWidth)
+      window.innerWidth - windowElement.offsetWidth
     );
-    const nextTop = Math.max(
+    const nextTop = THREE.MathUtils.clamp(
+      windowElement.offsetTop - diffY,
       0,
-      Math.min(windowElement.offsetTop - diffY, window.innerHeight - windowElement.offsetHeight)
+      window.innerHeight - windowElement.offsetHeight
     );
 
     windowElement.style.left = `${nextLeft}px`;

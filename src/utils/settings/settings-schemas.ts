@@ -16,7 +16,7 @@ export type SettingGroup =
   | 'Semantic Zoom'
   | 'Virtual Reality';
 
-export type CameraSettings = {
+type CameraSettings = {
   cameraNear: RangeSetting;
   cameraFar: RangeSetting;
   cameraFov: RangeSetting;
@@ -25,7 +25,7 @@ export type CameraSettings = {
   raycastNear: RangeSetting;
   raycastFar: RangeSetting;
 };
-export type CameraSettingId = keyof CameraSettings;
+type CameraSettingId = keyof CameraSettings;
 
 export type ColorSettingId =
   | 'backgroundColor'
@@ -51,7 +51,7 @@ export type ColorSettingId =
   | 'agedBuildingColor'
   | 'k8sDiagramColor';
 
-export type ColorSettings = Record<ColorSettingId, ColorSetting>;
+type ColorSettings = Record<ColorSettingId, ColorSetting>;
 
 export const BUILDING_GEOMETRY_OPTIONS = ['Box', 'Cone', 'Sphere', 'Cylinder'] as const;
 export type BuildingGeometryType = (typeof BUILDING_GEOMETRY_OPTIONS)[number];
@@ -59,10 +59,10 @@ export type BuildingGeometryType = (typeof BUILDING_GEOMETRY_OPTIONS)[number];
 export const CITY_GEOMETRY_OPTIONS = ['Box', 'Cylinder'] as const;
 export type CityGeometryType = (typeof CITY_GEOMETRY_OPTIONS)[number];
 
-export type GeometrySettings = {
+type GeometrySettings = {
   buildingGeometry: SelectSetting<BuildingGeometryType>;
 };
-export type GeometrySettingId = keyof GeometrySettings;
+type GeometrySettingId = keyof GeometrySettings;
 
 export type AppearanceOverride<T> = {
   modelType: Partial<Record<string, T>>;
@@ -70,20 +70,20 @@ export type AppearanceOverride<T> = {
 };
 export type AppearanceOverrideGroupKey = keyof AppearanceOverride<unknown>;
 
-export type ColorOverrideSettings = {
+type ColorOverrideSettings = {
   cityColorOverrides: Setting<AppearanceOverride<string>>;
   districtColorOverrides: Setting<AppearanceOverride<string>>;
   buildingColorOverrides: Setting<AppearanceOverride<string>>;
 };
-export type ColorOverrideSettingsId = keyof ColorOverrideSettings;
+type ColorOverrideSettingsId = keyof ColorOverrideSettings;
 
-export type GeometryOverrideSettings = {
+type GeometryOverrideSettings = {
   buildingGeometryOverrides: Setting<AppearanceOverride<BuildingGeometryType>>;
   cityGeometryOverrides: Setting<AppearanceOverride<CityGeometryType>>;
 };
-export type GeometryOverrideSettingsId = keyof GeometryOverrideSettings;
+type GeometryOverrideSettingsId = keyof GeometryOverrideSettings;
 
-export type ControlSettings = {
+type ControlSettings = {
   leftMouseButtonAction: SelectSetting<string>;
   middleMouseButtonAction: SelectSetting<string>;
   mouseWheelAction: SelectSetting<string>;
@@ -91,9 +91,9 @@ export type ControlSettings = {
   enableGamepadControls: FlagSetting;
   selectedGamepadIndex: RangeSetting;
 };
-export type ControlSettingId = keyof ControlSettings;
+type ControlSettingId = keyof ControlSettings;
 
-export type CommunicationSettingId =
+type CommunicationSettingId =
   | 'commThickness'
   | 'commArrowSize'
   | 'commArrowOffset'
@@ -111,7 +111,7 @@ export type CommunicationSettingId =
   | 'edgeBundlingAlgorithm'
   | 'enableEdgeColoring';
 
-export type CommunicationSettings = {
+type CommunicationSettings = {
   commThickness: RangeSetting;
   commArrowSize: RangeSetting;
   commArrowOffset: RangeSetting;
@@ -130,7 +130,7 @@ export type CommunicationSettings = {
   enableEdgeColoring: FlagSetting;
 };
 
-export type DebugSettings = {
+type DebugSettings = {
   showExtendedSettings: FlagSetting;
   showFpsCounter: FlagSetting;
   showAxesHelper: FlagSetting;
@@ -140,9 +140,9 @@ export type DebugSettings = {
   resetToDefaults: ButtonSetting;
   clearTraceData: ButtonSetting;
 };
-export type DebugSettingId = keyof DebugSettings;
+type DebugSettingId = keyof DebugSettings;
 
-export type EffectSettings = {
+type EffectSettings = {
   animationDuration: RangeSetting;
   castShadows: FlagSetting;
   enableAnimations: FlagSetting;
@@ -150,9 +150,9 @@ export type EffectSettings = {
   showAllBuildingLabels: FlagSetting;
   showOutlines: FlagSetting;
 };
-export type EffectSettingId = keyof EffectSettings;
+type EffectSettingId = keyof EffectSettings;
 
-export type LabelSettings = {
+type LabelSettings = {
   cityLabelMargin: RangeSetting;
   buildingLabelFontSize: RangeSetting;
   buildingLabelLength: RangeSetting;
@@ -161,9 +161,9 @@ export type LabelSettings = {
   districtLabelMargin: RangeSetting;
   districtLabelPlacement: SelectSetting<string>;
 };
-export type LabelSettingId = keyof LabelSettings;
+type LabelSettingId = keyof LabelSettings;
 
-export type LayoutSettings = {
+type LayoutSettings = {
   layoutEngine: SelectSetting<string>;
   recomputeLayout: ButtonSetting;
   cityLayoutAlgorithm: SelectSetting<string>;
@@ -196,9 +196,9 @@ export type LayoutSettings = {
   spiralCenterOffset: RangeSetting;
   spiralGap: RangeSetting;
 };
-export type LayoutSettingId = keyof LayoutSettings;
+type LayoutSettingId = keyof LayoutSettings;
 
-export type MinimapSettings = {
+type MinimapSettings = {
   isMinimapEnabled: FlagSetting;
   minimapBgColor: ColorSetting;
   minimapZoom: RangeSetting;
@@ -218,9 +218,9 @@ export type MinimapSettings = {
   layer6: FlagSetting;
   layer7: FlagSetting;
 };
-export type MinimapSettingId = keyof MinimapSettings;
+type MinimapSettingId = keyof MinimapSettings;
 
-export type SemanticZoomSettings = {
+type SemanticZoomSettings = {
   enableClustering: FlagSetting;
   displayClusters: FlagSetting;
   clusterCount: RangeSetting;
@@ -231,9 +231,9 @@ export type SemanticZoomSettings = {
   districtNestingInfluence: RangeSetting;
   districtSizeInfluence: RangeSetting;
 };
-export type SemanticZoomSettingId = keyof SemanticZoomSettings;
+type SemanticZoomSettingId = keyof SemanticZoomSettings;
 
-export type MagnifierSettings = {
+type MagnifierSettings = {
   isMagnifierActive: FlagSetting;
   magnifierZoom: RangeSetting;
   magnifierExponent: RangeSetting;
@@ -242,15 +242,15 @@ export type MagnifierSettings = {
   magnifierOutlineThickness: RangeSetting;
   magnifierAntialias: FlagSetting;
 };
-export type MagnifierSettingId = keyof MagnifierSettings;
+type MagnifierSettingId = keyof MagnifierSettings;
 
 /** Metrics of buildings and, like the number of files, of commits only. */
 export type ToggleableMetric = `${BuildingMetrics}` | 'fileCount';
 export type MetricSettingId = `metric${Capitalize<ToggleableMetric>}`;
 export type MetricSettings = Record<MetricSettingId, FlagSetting>;
 
-export type XrSettingId = 'autoEnterVr';
-export type XrSettings = Record<XrSettingId, FlagSetting>;
+type XrSettingId = 'autoEnterVr';
+type XrSettings = Record<XrSettingId, FlagSetting>;
 
 export type VisualizationSettingId =
   | CameraSettingId
@@ -289,12 +289,12 @@ export type VisualizationSettings = CameraSettings &
   GeometrySettings &
   ImmersiveSettings;
 
-export type ImmersiveSettings = {
+type ImmersiveSettings = {
   sphereColor: ColorSetting;
   sphereOpacity: RangeSetting;
   sphereRadius: RangeSetting;
 };
-export type ImmersiveSettingId = keyof ImmersiveSettings;
+type ImmersiveSettingId = keyof ImmersiveSettings;
 
 export enum SettingLevel {
   DEFAULT,
@@ -364,7 +364,7 @@ export type SettingDependency =
       anyOf: SettingDependency[];
     };
 
-export type Setting<T> = {
+type Setting<T> = {
   value: T;
   group: SettingGroup;
   displayName: string;
@@ -383,7 +383,7 @@ export interface ButtonSetting extends Setting<boolean> {
   readonly isButtonSetting: true;
 }
 
-export enum BuildingMetrics {
+enum BuildingMetrics {
   size = 'size',
   lineCount = 'lineCount',
   sloc = 'sloc',

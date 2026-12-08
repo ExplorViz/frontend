@@ -1,13 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import ResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/resize-handle';
+import * as THREE from 'three';
 
 const MIN_WIDTH_IN_PERCENT = 20;
 const MAX_WIDTH_IN_PERCENT = 50;
 const DEFAULT_WIDTH_IN_PERCENT = 100 / 3;
 
 function clampWidthInPercent(widthInPercent: number) {
-  return Math.min(Math.max(widthInPercent, MIN_WIDTH_IN_PERCENT), MAX_WIDTH_IN_PERCENT);
+  return THREE.MathUtils.clamp(widthInPercent, MIN_WIDTH_IN_PERCENT, MAX_WIDTH_IN_PERCENT);
 }
 
 function applySidebarWidth(sidebarId: string, widthInPercent: number) {

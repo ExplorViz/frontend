@@ -3,7 +3,7 @@ import { Building, FlatLandscape, MetricValue } from 'explorviz-frontend/src/uti
 /**
  * Metrics that count the telemetry of an entity. An entity without such telemetry has a count of zero.
  */
-export const TELEMETRY_COUNT_METRICS = [
+const TELEMETRY_COUNT_METRICS = [
   'spanCount',
   'traceCount',
   'logCount',
@@ -14,7 +14,7 @@ export const TELEMETRY_COUNT_METRICS = [
 ] as const;
 
 /** Average duration of the spans of an entity in milliseconds. Entities without spans do not have it. */
-export const AVERAGE_SPAN_DURATION_METRIC = 'averageSpanDuration';
+const AVERAGE_SPAN_DURATION_METRIC = 'averageSpanDuration';
 
 /** Metrics that the telemetry service derives from the telemetry of an entity within a time range. */
 export const TELEMETRY_METRICS: ReadonlySet<string> = new Set([
@@ -25,7 +25,7 @@ export const TELEMETRY_METRICS: ReadonlySet<string> = new Set([
 /** Telemetry metrics whose values are not integers. */
 export const FRACTIONAL_TELEMETRY_METRICS: ReadonlySet<string> = new Set([AVERAGE_SPAN_DURATION_METRIC]);
 
-export interface EntityMetrics {
+interface EntityMetrics {
   /** Telemetry lookup key of the entity */
   entityKey: string;
 
@@ -37,7 +37,7 @@ export interface EntityMetricsSummary {
   entities: EntityMetrics[];
 }
 
-export function isEntityMetrics(x: any): x is EntityMetrics {
+function isEntityMetrics(x: any): x is EntityMetrics {
   return (
     isObject(x) &&
     typeof x.entityKey === 'string' &&

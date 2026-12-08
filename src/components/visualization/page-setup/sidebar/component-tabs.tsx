@@ -42,7 +42,7 @@ interface ComponentTabProps<T> {
   onClick(value: T): void;
 }
 
-export function ComponentTab<T>({ value, selected, onClick }: ComponentTabProps<T>) {
+function ComponentTab<T>({ value, selected, onClick }: ComponentTabProps<T>) {
   return (
     <li className="nav-item">
       <div className="nav-link-with-cursor" title={'Show/Hide ' + String(value)} onClick={() => onClick(value)}>

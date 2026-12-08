@@ -86,7 +86,7 @@ export function latestCameraOf(sessionId: string): CameraPose | undefined {
 }
 
 /** How far behind `smoothCameraOf` shows the received camera, so that there is a next pose to move towards. */
-export const SMOOTHING_DELAY_MS = 50;
+const SMOOTHING_DELAY_MS = 50;
 
 /**
  * Puts into `camera` this Participant's position and orientation as received

@@ -87,32 +87,6 @@ export function commitsHaveAuthorData(commits: CommitNode[]): boolean {
   return commits.some((commit) => commit.author != null);
 }
 
-export function getCommitTreeDateRange(commitTree: CommitTree | undefined): { from: number; to: number } | null {
-  if (!commitTree) {
-    return null;
-  }
-
-  let min: number | null = null;
-  let max: number | null = null;
-
-  for (const branch of commitTree.branches) {
-    for (const commit of branch.commits) {
-      const commitDateMs = getCommitDateMs(commit);
-      if (commitDateMs == null) {
-        continue;
-      }
-      min = min == null ? commitDateMs : Math.min(min, commitDateMs);
-      max = max == null ? commitDateMs : Math.max(max, commitDateMs);
-    }
-  }
-
-  if (min == null || max == null) {
-    return null;
-  }
-
-  return { from: min, to: max };
-}
-
 export function removeCommitsNotInCommitTrees(
   selectedCommits: Map<string, Commit[]>,
   repoNameCommitTreeMap: RepoNameCommitTreeMap
@@ -143,7 +117,7 @@ export function removeCommitsNotInCommitTrees(
   return changed ? updatedSelectedCommits : selectedCommits;
 }
 
-export function calculateCommitOffset(
+function calculateCommitOffset(
   repoNameCommitTreeMap: RepoNameCommitTreeMap,
   selectedRepoName: string,
   branch: Branch
@@ -195,10 +169,6 @@ export function getCommitXPosition(
   }
 
   return pointNumber + calculateCommitOffset(repoNameCommitTreeMap, repoName, branch);
-}
-
-export function getCommitXValuesForBranch(branch: Branch, placement: CommitXAxisPlacement): number[] {
-  return buildBranchChartSeries(branch, placement, NONE_METRIC).xValues;
 }
 
 export type BranchChartSeries = {
@@ -272,7 +242,7 @@ export function isCommitVisibleWithAuthorFilter(commit: CommitNode, authorKeys: 
   return authorKeys.includes(getCommitAuthorKey(commit));
 }
 
-export function getMetricChangeMagnitude(
+function getMetricChangeMagnitude(
   commit: CommitNode,
   previousCommit: CommitNode | undefined,
   metricName: string,
@@ -295,7 +265,7 @@ export function getMetricChangeMagnitude(
   return Math.abs(current - previous);
 }
 
-export function meetsMetricChangeThreshold(
+function meetsMetricChangeThreshold(
   commit: CommitNode,
   previousCommit: CommitNode | undefined,
   metricName: string,
@@ -315,7 +285,7 @@ export function meetsMetricChangeThreshold(
   return magnitude >= threshold;
 }
 
-export function isMetricChangeTriggerAtIndex(
+function isMetricChangeTriggerAtIndex(
   branch: Branch,
   index: number,
   metricName: string,
@@ -343,7 +313,7 @@ export function commitHasAnalyzedMetrics(commit: CommitNode): boolean {
   return commit.hasAccumulatedMetrics === true;
 }
 
-export function getCommitIndicesWithAnalyzedMetrics(branch: Branch): number[] {
+function getCommitIndicesWithAnalyzedMetrics(branch: Branch): number[] {
   return branch.commits.reduce<number[]>((indices, commit, index) => {
     if (commitHasAnalyzedMetrics(commit)) {
       indices.push(index);
@@ -352,7 +322,7 @@ export function getCommitIndicesWithAnalyzedMetrics(branch: Branch): number[] {
   }, []);
 }
 
-export function getCommitIndicesMeetingMetricChangeThreshold(
+function getCommitIndicesMeetingMetricChangeThreshold(
   branch: Branch,
   metricName: string,
   threshold: number,
@@ -378,7 +348,7 @@ export function getCommitIndicesMeetingMetricChangeThreshold(
   return [...visibleIndices].sort((left, right) => left - right);
 }
 
-export function isCommitVisibleWithMetricChangeFilter(
+function isCommitVisibleWithMetricChangeFilter(
   branch: Branch,
   commitId: string,
   metricName: string,

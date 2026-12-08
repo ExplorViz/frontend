@@ -3,7 +3,7 @@ import { isStringRecord } from 'explorviz-frontend/src/utils/object-helpers';
 /**
  * A detailed representation of an OpenTelemetry trace.
  */
-export interface Trace {
+interface Trace {
   traceId: string;
 
   /** Start time of the trace in nanoseconds since Unix epoch */
@@ -96,18 +96,6 @@ export interface TraceOverview {
   entrypointService: string;
 }
 
-export function isTrace(x: any): x is Trace {
-  return (
-    x !== null &&
-    typeof x === 'object' &&
-    typeof x.traceId === 'string' &&
-    typeof x.startUnixNano === 'bigint' &&
-    typeof x.endUnixNano === 'bigint' &&
-    Array.isArray(x.spans) &&
-    x.spans.every(isSpan)
-  );
-}
-
 export function isSpan(x: any): x is Span {
   return (
     x !== null &&
@@ -126,7 +114,7 @@ export function isSpan(x: any): x is Span {
   );
 }
 
-export function isSpanPair(x: any): x is SpanPair {
+function isSpanPair(x: any): x is SpanPair {
   return x !== null && typeof x === 'object' && typeof x.parentSpanId === 'string' && typeof x.childSpanId === 'string';
 }
 

@@ -1,6 +1,6 @@
 import type React from 'react';
 
-export type SvgTextNode = {
+type SvgTextNode = {
   type: 'text';
   value: string;
 };
@@ -19,7 +19,7 @@ export type SvgRootNode = {
   children: SvgNode[];
 };
 
-export type NodeClickHandler = (nodeName: string) => void;
+type NodeClickHandler = (nodeName: string) => void;
 
 export type DiagramRenderContext = {
   loadedSvgs: Map<string, React.ReactNode>;

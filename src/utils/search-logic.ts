@@ -7,9 +7,9 @@ import {
   SUPPORTED_LANGUAGES,
 } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
-export const ENTITY_KINDS = ['city', 'district', 'building'] as const;
+const ENTITY_KINDS = ['city', 'district', 'building'] as const;
 
-export type EntityKind = (typeof ENTITY_KINDS)[number];
+type EntityKind = (typeof ENTITY_KINDS)[number];
 
 export interface EntitySearchEntry {
   modelId: string;
@@ -46,7 +46,7 @@ export interface EntitySearch {
   getEntries(count: number): EntitySearchEntry[];
 }
 
-export const EMPTY_ENTITY_SEARCH: EntitySearch = { totalMatches: 0, highlight: null, getEntries: () => [] };
+const EMPTY_ENTITY_SEARCH: EntitySearch = { totalMatches: 0, highlight: null, getEntries: () => [] };
 
 function failedSearch(error: string): EntitySearch {
   return { ...EMPTY_ENTITY_SEARCH, error };

@@ -246,7 +246,7 @@ export function pingPosition(
 /**
  * Cleans up all active pings and resets the ping system
  */
-export function cleanupPings(): void {
+function cleanupPings(): void {
   if (globalScene) {
     cleanupAllActivePings(globalScene);
   }

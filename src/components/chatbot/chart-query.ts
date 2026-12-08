@@ -110,7 +110,7 @@ function findCommitTrees(chart: CommitChart, repository?: string): [string, Comm
  * The author as shown in the chart, but never as an email address: what is
  * returned here leaves the browser for the provider of the language model.
  */
-export function getAuthorWithoutEmail(author: CommitAuthor | undefined): string {
+function getAuthorWithoutEmail(author: CommitAuthor | undefined): string {
   const name = [author?.githubLogin, author?.gitUsername].find((candidate) => candidate && !candidate.includes('@'));
   return name ?? (author?.contributorId != null ? `#${author.contributorId}` : 'Unknown author');
 }

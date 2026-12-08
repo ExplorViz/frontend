@@ -6,9 +6,9 @@ import useCancelablePromises from 'explorviz-frontend/src/hooks/useCancelablePro
 import { contextMenuPressDrift } from 'explorviz-frontend/src/utils/context-menu-gesture';
 import { cancelablePromise } from 'explorviz-frontend/src/utils/helpers/promise-helpers';
 
-export const delay = (n: number) => new Promise((resolve) => setTimeout(resolve, n));
+const delay = (n: number) => new Promise((resolve) => setTimeout(resolve, n));
 
-export type ClickPreventionOptions = {
+type ClickPreventionOptions = {
   /**
    * Wait this long before firing a single click; a double-click within this
    * window cancels the pending click.

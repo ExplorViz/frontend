@@ -22,7 +22,7 @@ import { createEmptyStructureLandscapeData } from 'explorviz-frontend/src/utils/
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { create } from 'zustand';
 
-export type AnalysisMode = 'evolution' | 'runtime' | 'evolution+runtime' | 'evolution comparison';
+type AnalysisMode = 'evolution' | 'runtime' | 'evolution+runtime' | 'evolution comparison';
 
 export type EvolutionModeRenderingConfiguration = {
   renderDynamic: boolean;

@@ -1,10 +1,7 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { PopperRef } from 'react-bootstrap/types';
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
-}
+import * as THREE from 'three';
 
 function percentage(value: number, min: number, max: number) {
   return ((value - min) / (max - min)) * 100;
@@ -102,7 +99,7 @@ export default function DualRangeSlider({
   }, [range[0], range[1]]);
 
   const updateValue = (index: 0 | 1, newValue: number) => {
-    newValue = clamp(newValue, min, max);
+    newValue = THREE.MathUtils.clamp(newValue, min, max);
     if (range[index] === newValue) {
       return;
     }
@@ -132,12 +129,12 @@ export default function DualRangeSlider({
     }
 
     const rect = track.getBoundingClientRect();
-    const percent = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const percent = THREE.MathUtils.clamp((clientX - rect.left) / rect.width, 0, 1);
 
     const rawValue = min + percent * (max - min);
     const snappedValue = Math.round((rawValue - min) / step) * step + min;
 
-    return clamp(snappedValue, min, max);
+    return THREE.MathUtils.clamp(snappedValue, min, max);
   };
 
   const handleMove = (index: 0 | 1, clientX: number) => updateValue(index, pointerPositionToValue(clientX));
@@ -146,7 +143,7 @@ export default function DualRangeSlider({
     if (disabled) return;
     e.preventDefault(); // Focus should be given to thumb, not track
 
-    const clickedValue = clamp(pointerPositionToValue(e.clientX), min, max);
+    const clickedValue = THREE.MathUtils.clamp(pointerPositionToValue(e.clientX), min, max);
 
     const diffLower = Math.abs(range[0] - clickedValue);
     const diffUpper = Math.abs(range[1] - clickedValue);
