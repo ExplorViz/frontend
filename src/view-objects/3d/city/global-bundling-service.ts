@@ -7,8 +7,8 @@ class GlobalBundlingService {
   private animationId: number | null = null;
   private subscribers: (() => void)[] = [];
 
-  // Edges which are already added
-  private registeredEdges = new Set<string>();
+  // Whether bundling was asked for; changed edges then restart the calculation
+  private calculationRequested = false;
 
   static getInstance(): GlobalBundlingService {
     if (!this.instance) {
@@ -17,11 +17,24 @@ class GlobalBundlingService {
     return this.instance;
   }
 
+  /** Adds the edge, or moves it to its new end points, e.g. after its city moved. */
   addEdge(edgeId: string, startPoint: THREE.Vector3, endPoint: THREE.Vector3, _options?: any): void {
-    if (this.registeredEdges.has(edgeId)) return;
+    if (this.bundler.setEdge(edgeId, startPoint, endPoint)) {
+      this.restartIfRequested();
+    }
+  }
 
-    this.registeredEdges.add(edgeId);
-    this.bundler.addEdge(edgeId, startPoint, endPoint);
+  removeEdge(edgeId: string): void {
+    if (this.bundler.removeEdge(edgeId)) {
+      this.restartIfRequested();
+    }
+  }
+
+  private restartIfRequested(): void {
+    if (!this.calculationRequested) return;
+    if (this.animationId !== null) cancelAnimationFrame(this.animationId);
+    this.animationId = null;
+    this.scheduleStart();
   }
 
   getBundler(): this {
@@ -33,6 +46,7 @@ class GlobalBundlingService {
   }
 
   startCalculation(): void {
+    this.calculationRequested = true;
     if (this.animationId !== null) return;
 
     this.bundler.start();
@@ -67,19 +81,14 @@ class GlobalBundlingService {
   }
 
   stopCalculation(): void {
-    if (this.animationId) cancelAnimationFrame(this.animationId);
+    this.calculationRequested = false;
+    if (this.animationId !== null) cancelAnimationFrame(this.animationId);
     this.animationId = null;
     this.bundler.stop();
   }
 
-  clear(): void {
-    this.stopCalculation();
-    this.registeredEdges.clear();
-  }
-
   reset(): void {
     this.stopCalculation();
-    this.registeredEdges.clear();
     this.bundler = new ForceDirectedBundlerPaper();
   }
 

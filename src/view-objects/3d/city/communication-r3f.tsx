@@ -213,10 +213,10 @@ export default function CommunicationR3F({
   const isApplication = isCity;
 
   const getHapLevel = useCallback((element: any): number => {
-    if (isClass(element)) return 0; // LOWEST level - closest to geometry
-    if (isPackage(element)) return 1; // Middle level
+    // Districts also pass the structural isBuilding check, so test them first
     if (isApplication(element)) return 2; // HIGHEST level - farthest from geometry
-    return 0;
+    if (isPackage(element)) return 1; // Middle level
+    return 0; // Class: LOWEST level - closest to geometry
   }, []);
 
   const getExactHAPPosition = useCallback(
@@ -285,12 +285,6 @@ export default function CommunicationR3F({
 
   const isInterAppCommunication = sourceCityId !== targetCityId;
 
-  const [updateTrigger, setUpdateTrigger] = useState(0);
-
-  const shouldUsePackageCentroids = useMemo(() => {
-    return enable3DHAPAlgorithm && enableEdgeBundling && buildingLayoutAlgorithm !== 'None';
-  }, [buildingLayoutAlgorithm, enable3DHAPAlgorithm, enableEdgeBundling]);
-
   // Memoize helper functions to prevent recreating on each render
   const getChildren = useCallback((element: any): any[] => {
     if (isDistrict(element)) {
@@ -322,90 +316,68 @@ export default function CommunicationR3F({
     return [];
   }, []);
 
-  const [packageCentroidsCache] = useState(() => new Map<string, THREE.Vector3>());
-
   const getPosition = useCallback(
     (element: any): THREE.Vector3 => {
+      // Anything without a layout of its own is attracted to the center of its city,
+      // never to the landscape's origin, which may lie far outside the city.
+      const cityLayout = applicationElement ? layoutMap?.get(applicationElement.id) : undefined;
+      const fallback = (elevation: number) =>
+        cityLayout
+          ? new THREE.Vector3(
+              cityLayout.position.x + cityLayout.width / 2,
+              cityLayout.position.y + elevation,
+              cityLayout.position.z + cityLayout.depth / 2
+            )
+          : new THREE.Vector3(0, elevation, 0);
+
       if (!element || typeof element !== 'object') {
-        return new THREE.Vector3(0, 0, 0);
+        return fallback(0);
       }
 
-      const currentLayoutAlgorithm = buildingLayoutAlgorithm;
-
-      // 1. APPLICATION
       if (isApplication(element)) {
-        if (!layoutMap?.has(element.id)) {
-          return new THREE.Vector3(0, hapApplicationElevation, 0);
-        }
-        const layout = layoutMap.get(element.id)!;
-        return getExactHAPPosition(element, layout);
+        const layout = layoutMap?.get(element.id);
+        return layout ? getExactHAPPosition(element, layout) : fallback(hapApplicationElevation);
       }
 
-      // 2. PACKAGE
       if (isPackage(element)) {
-        // CIRCLE LAYOUT: Package Centroids
-        if (currentLayoutAlgorithm === 'circle') {
-          if (packageCentroidsCache.has(element.id)) {
-            return packageCentroidsCache.get(element.id)!.clone();
-          }
-
-          const children = getChildren(element);
-          const allClasses: any[] = [];
-
-          const collectClasses = (el: any) => {
-            if (isClass(el)) allClasses.push(el);
-            else if (isPackage(el)) getChildren(el).forEach(collectClasses);
-          };
-
-          children.forEach(collectClasses);
-
-          if (allClasses.length > 0) {
-            let total = new THREE.Vector3(0, 0, 0);
-            let count = 0;
-
-            allClasses.forEach((cls) => {
-              if (layoutMap?.has(cls.id)) {
-                const layout = layoutMap.get(cls.id)!;
-                const pos = getExactHAPPosition(cls, layout);
-                total.add(pos);
+        // Circle layout: a package is attracted to the centroid of its classes
+        if (buildingLayoutAlgorithm === 'circle') {
+          const total = new THREE.Vector3();
+          let count = 0;
+          const collect = (el: any) => {
+            if (isPackage(el)) {
+              getChildren(el).forEach(collect);
+            } else if (isClass(el)) {
+              const layout = layoutMap?.get(el.id);
+              if (layout) {
+                total.add(getExactHAPPosition(el, layout));
                 count++;
               }
-            });
-
-            if (count > 0) {
-              const centroid = total.divideScalar(count);
-              centroid.y = hapPackageElevation;
-
-              packageCentroidsCache.set(element.id, centroid.clone());
-
-              return centroid;
             }
+          };
+          getChildren(element).forEach(collect);
+
+          if (count > 0) {
+            const centroid = total.divideScalar(count);
+            centroid.y = hapPackageElevation;
+            return centroid;
           }
-          // Fallback
-          return new THREE.Vector3((Math.random() - 0.5) * 100, hapPackageElevation, (Math.random() - 0.5) * 100);
+          return fallback(hapPackageElevation);
         }
 
-        if (layoutMap?.has(element.id)) {
-          const layout = layoutMap.get(element.id)!;
-          return getExactHAPPosition(element, layout);
-        }
-
-        // Fallback
-        return new THREE.Vector3(0, hapPackageElevation, 0);
+        const layout = layoutMap?.get(element.id);
+        return layout ? getExactHAPPosition(element, layout) : fallback(hapPackageElevation);
       }
 
-      // 3. CLASS
       if (isClass(element)) {
-        if (!layoutMap?.has(element.id)) {
-          return new THREE.Vector3(0, hapClassElevation, 0);
-        }
-        const layout = layoutMap.get(element.id)!;
-        return getExactHAPPosition(element, layout);
+        const layout = layoutMap?.get(element.id);
+        return layout ? getExactHAPPosition(element, layout) : fallback(hapClassElevation);
       }
 
-      return new THREE.Vector3(0, 0, 0);
+      return fallback(0);
     },
     [
+      applicationElement,
       layoutMap,
       getExactHAPPosition,
       getChildren,
@@ -416,177 +388,61 @@ export default function CommunicationR3F({
     ]
   );
 
-  const getParentEntity = useCallback((element: any) => {
-    if (element && 'parent' in element) return element.parent;
-    if (element && 'parentDistrictId' in element && element.parentDistrictId) {
-      return useModelStore.getState().getDistrict(element.parentDistrictId);
-    }
-    if (element && 'parentCityId' in element && element.parentCityId) {
-      return useModelStore.getState().getCity(element.parentCityId);
-    }
-    return undefined;
-  }, []);
-
-  // Helper functions for position calculation
-  const getFallbackPosition = useCallback(
-    (element: any): THREE.Vector3 => {
-      const level = getHapLevel(element);
-      const parent = getParentEntity(element);
-
-      if (isCity(element)) {
-        return new THREE.Vector3(
-          (Math.random() - 0.5) * 5,
-          0 + level * 10, // Application (Level 2) = 20
-          (Math.random() - 0.5) * 5
-        );
-      } else if (isDistrict(element) && parent) {
-        const parentPos = getPosition(parent);
-        return new THREE.Vector3(
-          parentPos.x + (Math.random() - 0.5) * 30,
-          0 + level * 10, // Package (Level 1) = 10
-          parentPos.z + (Math.random() - 0.5) * 30
-        );
-      } else if (isBuilding(element) && parent) {
-        const parentPos = getPosition(parent);
-        return new THREE.Vector3(
-          parentPos.x + (Math.random() - 0.5) * 10,
-          0 + level * 10, // Class (Level 0) = 0
-          parentPos.z + (Math.random() - 0.5) * 10
-        );
-      }
-
-      return new THREE.Vector3(0, 0, 0);
-    },
-    [getHapLevel, getPosition, getParentEntity]
-  );
-
   // Subscribe for updates
   const [forceUpdate, setForceUpdate] = useState(0);
 
+  // One HAP tree per city, shared by all its communications and rebuilt whenever
+  // the layout or a setting its positions depend on changes. Taking the nodes
+  // from this tree (instead of a tree built earlier) keeps the edges attracted
+  // to where the city is now, not where it was when the tree was first built.
   const hapSystem = useMemo<HierarchicalAttractionSystem | null>(() => {
-    if (!applicationElement || !enableEdgeBundling) return null;
+    if (!applicationElement || !layoutMap || !enable3DHAPAlgorithm || isInterAppCommunication) return null;
 
-    // Use landscape HAP system for inter-app communications
-    if (isInterAppCommunication) {
-      const landscapeSystem = hapSystemManager.getHAPSystem('LANDSCAPE');
-      return landscapeSystem || null;
-    }
-
-    // Use application-level HAP system for intra-app communications
-    let system = hapSystemManager.getHAPSystem(applicationElement.id);
-    if (!system) {
-      hapSystemManager.buildApplicationHAPTree(
-        applicationElement.id,
-        applicationElement,
+    return hapSystemManager.getApplicationHAPSystem(
+      applicationElement.id,
+      [
+        layoutMap,
+        buildingLayoutAlgorithm,
+        leafPackagesOnly,
+        hapClassElevation,
+        hapPackageElevation,
+        hapApplicationElevation,
+        hapUseRelativeElevation,
+      ],
+      {
+        rootElement: applicationElement,
         getChildren,
         getPosition,
-        getHapLevel
-      );
-
-      // Get HAPSystem
-      system = hapSystemManager.getHAPSystem(applicationElement.id);
-    }
-
-    return system || null;
+        getLevel: getHapLevel,
+        leafPackagesOnly,
+        isCircleLayout: buildingLayoutAlgorithm === 'circle',
+      }
+    );
   }, [
-    applicationElement?.id,
-    enableEdgeBundling,
+    applicationElement,
     layoutMap,
+    enable3DHAPAlgorithm,
+    isInterAppCommunication,
+    buildingLayoutAlgorithm,
+    leafPackagesOnly,
+    hapClassElevation,
+    hapPackageElevation,
+    hapApplicationElevation,
+    hapUseRelativeElevation,
     getChildren,
     getPosition,
     getHapLevel,
-    isInterAppCommunication,
   ]);
-
-  useEffect(() => {
-    if (enable3DHAPAlgorithm && buildingLayoutAlgorithm) {
-      packageCentroidsCache.clear();
-      ClazzCommunicationMesh.clearSharedGeometries();
-
-      if (meshRef.current) {
-        meshRef.current.clearHAPSystem();
-        meshRef.current.geometry = new THREE.BufferGeometry();
-        meshRef.current._needsRender = true;
-        meshRef.current.requestRender();
-      }
-
-      const timer = setTimeout(() => {
-        setForceUpdate((prev) => prev + 1);
-      }, 200);
-
-      return () => clearTimeout(timer);
-    }
-  }, [buildingLayoutAlgorithm, enable3DHAPAlgorithm]);
-
-  const getCorrectedPosition = useCallback(
-    (element: any): THREE.Vector3 => {
-      const isCircleLayout = buildingLayoutAlgorithm === 'circle';
-
-      if (layoutMap && layoutMap.has(element.id)) {
-        const layout = layoutMap.get(element.id)!;
-        const hapLevel = getHapLevel(element);
-
-        const elevationY = hapLevel * 15;
-
-        if (isApplication(element) || isCity(element)) {
-          // For applications: use position + (width/2, 0, depth/2) as center
-          return new THREE.Vector3(
-            layout.position.x + layout.width / 2,
-            layout.position.y + elevationY,
-            layout.position.z + layout.depth / 2
-          );
-        }
-
-        if (isCircleLayout && isPackage(element)) {
-          if (element.parent && layoutMap.has(element.parent.id)) {
-            const parentLayout = layoutMap.get(element.parent.id)!;
-            const parentPosition = parentLayout.position.clone();
-
-            return new THREE.Vector3(parentPosition.x, parentPosition.y + elevationY, parentPosition.z);
-          }
-        }
-
-        if (applicationElement && layoutMap.has(applicationElement.id)) {
-          const appLayout = layoutMap.get(applicationElement.id)!;
-          const appPosition = appLayout.position.clone();
-          const modelCenter = layout.center.clone();
-
-          return new THREE.Vector3(
-            appPosition.x + modelCenter.x,
-            modelCenter.y + elevationY,
-            appPosition.z + modelCenter.z
-          );
-        }
-        return getExactHAPPosition(element, layout);
-      }
-
-      return getFallbackPosition(element);
-    },
-    [layoutMap, getHapLevel, getFallbackPosition, applicationElement, buildingLayoutAlgorithm, getExactHAPPosition]
-  );
 
   const hapNodes = useMemo(() => {
     if (!hapSystem) return null;
 
-    const originHAP = hapSystemManager.getHAPNode(communicationModel.sourceEntity.id);
-    const destinationHAP = hapSystemManager.getHAPNode(communicationModel.targetEntity.id);
-
-    if (!originHAP || !destinationHAP) {
-      return null;
-    }
+    const originHAP = hapSystem.getNode(communicationModel.sourceEntity.id);
+    const destinationHAP = hapSystem.getNode(communicationModel.targetEntity.id);
+    if (!originHAP || !destinationHAP) return null;
 
     return { originHAP, destinationHAP };
-  }, [
-    hapSystem,
-    communicationModel.sourceEntity.id,
-    communicationModel.targetEntity.id,
-    enable3DHAPAlgorithm,
-    enableEdgeBundling,
-    isInterAppCommunication,
-    applicationElement?.id,
-    communicationModel.id,
-    buildingLayoutAlgorithm,
-  ]);
+  }, [hapSystem, communicationModel.sourceEntity.id, communicationModel.targetEntity.id]);
 
   const computedCurveHeight = useMemo(() => {
     let baseCurveHeight = 50;
@@ -637,211 +493,6 @@ export default function CommunicationR3F({
     if (!hapNodes) return '';
     return `${hapNodes.originHAP?.id || ''}|${hapNodes.destinationHAP?.id || ''}`;
   }, [hapNodes]);
-
-  useEffect(() => {
-    if (!meshRef.current) return;
-
-    // Only enable 3D-HAP if we have valid HAP nodes
-    meshRef.current.enable3DHAPAlgorithm = enable3DHAPAlgorithm && !!hapNodes;
-
-    if (enableEdgeBundling && enable3DHAPAlgorithm && hapNodes) {
-      const systemId = isInterAppCommunication ? 'LANDSCAPE' : applicationElement?.id || 'default';
-      const hapSystem = hapSystemManager.getHAPSystem(systemId);
-      if (hapSystem) {
-        meshRef.current.initializeHAPSystem(hapSystem, hapNodes.originHAP, hapNodes.destinationHAP);
-      }
-    } else if (meshRef.current.enable3DHAPAlgorithm === false) {
-      // Clear HAP system if disabled or nodes not found
-      meshRef.current.clearHAPSystem();
-    }
-
-    // Force re-render
-    if (meshRef.current.render) meshRef.current.render();
-  }, [enable3DHAPAlgorithm, enableEdgeBundling, hapNodes, isInterAppCommunication]);
-
-  const calculatePackageCentroids = useCallback(() => {
-    if (!shouldUsePackageCentroids || !applicationElement) {
-      packageCentroidsCache.clear();
-
-      return;
-    }
-
-    const newCache = new Map<string, THREE.Vector3>();
-
-    const calculateForPackage = (pkg: any): THREE.Vector3 => {
-      if (newCache.has(pkg.id)) {
-        return newCache.get(pkg.id)!.clone();
-      }
-
-      const children = getChildren(pkg);
-      let totalX = 0;
-      let totalY = 0;
-      let totalZ = 0;
-      let validCount = 0;
-
-      const directClasses = children.filter(isClass);
-      directClasses.forEach((cls) => {
-        if (layoutMap?.has(cls.id)) {
-          const layout = layoutMap.get(cls.id)!;
-          const pos = getExactHAPPosition(cls, layout);
-          totalX += pos.x;
-          totalY += pos.y;
-          totalZ += pos.z;
-          validCount++;
-        }
-      });
-
-      const subPackages = children.filter(isPackage);
-      subPackages.forEach((subPkg) => {
-        const subPos = calculateForPackage(subPkg);
-        if (subPos.lengthSq() > 0) {
-          totalX += subPos.x;
-          totalY += subPos.y;
-          totalZ += subPos.z;
-          validCount++;
-        }
-      });
-
-      let centroid: THREE.Vector3;
-      if (validCount > 0) {
-        centroid = new THREE.Vector3(totalX / validCount, totalY / validCount + 25, totalZ / validCount);
-      } else {
-        const hash = (pkg.name || pkg.id).split('').reduce((acc: number, char: string) => {
-          return char.charCodeAt(0) + ((acc << 5) - acc);
-        }, 0);
-
-        const angle = (hash % 360) * (Math.PI / 180);
-        const radius = 50 + (hash % 30);
-        centroid = new THREE.Vector3(Math.cos(angle) * radius, 40, Math.sin(angle) * radius);
-      }
-
-      newCache.set(pkg.id, centroid.clone());
-      return centroid;
-    };
-
-    const appPackages = getChildren(applicationElement).filter(isPackage);
-    appPackages.forEach((pkg) => calculateForPackage(pkg));
-
-    packageCentroidsCache.clear();
-    newCache.forEach((value, key) => packageCentroidsCache.set(key, value));
-  }, [
-    applicationElement,
-    shouldUsePackageCentroids,
-    buildingLayoutAlgorithm,
-    layoutMap,
-    getChildren,
-    getExactHAPPosition,
-  ]);
-
-  useEffect(() => {
-    calculatePackageCentroids();
-  }, [calculatePackageCentroids]);
-
-  useEffect(() => {
-    if (!applicationElement) return;
-
-    if (shouldUsePackageCentroids) {
-      calculatePackageCentroids();
-    } else {
-      packageCentroidsCache.clear();
-    }
-  }, [buildingLayoutAlgorithm, shouldUsePackageCentroids, applicationElement, calculatePackageCentroids]);
-
-  useEffect(() => {
-    if (applicationElement && enableEdgeBundling && enable3DHAPAlgorithm) {
-      const isCircle = buildingLayoutAlgorithm === 'circle';
-      packageCentroidsCache.clear();
-      hapSystemManager.clearHAPSystem(applicationElement.id);
-      const getPackageCentroid = isCircle
-        ? (pkg: any): THREE.Vector3 => {
-            if (packageCentroidsCache.has(pkg.id)) {
-              return packageCentroidsCache.get(pkg.id)!.clone();
-            }
-            const children = getChildren(pkg);
-            const allClasses: any[] = [];
-
-            const collectClasses = (el: any) => {
-              if (isClass(el)) allClasses.push(el);
-              else if (isPackage(el)) getChildren(el).forEach(collectClasses);
-            };
-
-            children.forEach(collectClasses);
-
-            if (allClasses.length > 0) {
-              let total = new THREE.Vector3(0, 0, 0);
-              let count = 0;
-
-              allClasses.forEach((cls) => {
-                if (layoutMap?.has(cls.id)) {
-                  const layout = layoutMap.get(cls.id)!;
-                  const pos = getExactHAPPosition(cls, layout);
-                  total.add(pos);
-                  count++;
-                }
-              });
-
-              if (count > 0) {
-                const centroid = total.divideScalar(count);
-                centroid.y += 25;
-                return centroid;
-              }
-            }
-
-            return new THREE.Vector3(0, 40, 0);
-          }
-        : undefined;
-
-      hapSystemManager.buildApplicationHAPTree(
-        applicationElement.id,
-        applicationElement,
-        getChildren,
-        getCorrectedPosition,
-        getHapLevel,
-        leafPackagesOnly,
-        isCircle,
-        getPackageCentroid
-      );
-      ClazzCommunicationMesh.clearSharedGeometries();
-    }
-  }, [
-    applicationElement?.id,
-    enableEdgeBundling,
-    enable3DHAPAlgorithm,
-    getChildren,
-    getCorrectedPosition,
-    getHapLevel,
-    leafPackagesOnly,
-    buildingLayoutAlgorithm,
-    packageCentroidsCache,
-    layoutMap,
-    getExactHAPPosition,
-  ]);
-
-  useEffect(() => {
-    const handleLayoutChange = (event: CustomEvent) => {
-      const { layoutAlgorithm } = event.detail;
-
-      if (applicationElement?.id) {
-        hapSystemManager.clearHAPSystem(applicationElement.id);
-      }
-
-      packageCentroidsCache.clear();
-
-      if (meshRef.current) {
-        meshRef.current.clearHAPSystem();
-      }
-
-      setForceUpdate((prev) => prev + 1);
-
-      ClazzCommunicationMesh.clearSharedGeometries();
-    };
-
-    window.addEventListener('hapLayoutChanged', handleLayoutChange as EventListener);
-
-    return () => {
-      window.removeEventListener('hapLayoutChanged', handleLayoutChange as EventListener);
-    };
-  }, [applicationElement?.id]);
 
   const finalLayout = useMemo(() => {
     if (!communicationLayout) return undefined;
@@ -894,25 +545,12 @@ export default function CommunicationR3F({
 
     if (shouldUse3DHAPForThisEdge) {
       if (hapNodes) {
-        const systemId = applicationElement?.id || 'default';
-        const hapSystem = hapSystemManager.getHAPSystem(systemId);
-
-        if (hapSystem) {
-          const currentOriginHAP = hapSystemManager.getHAPNode(communicationModel.sourceEntity?.id);
-          const currentDestinationHAP = hapSystemManager.getHAPNode(communicationModel.targetEntity?.id);
-
-          if (currentOriginHAP && currentDestinationHAP) {
-            bundledLayout.setHAPNodes(currentOriginHAP, currentDestinationHAP);
-            bundledLayout.setBeta(beta);
-            bundledLayout.setScatterRadius(scatterRadius);
-            bundledLayout.setStreamline(edgeBundlingStreamline);
-            bundledLayout.setLeafPackagesOnly(leafPackagesOnly);
-            bundledLayout.setUseForceDirected(false);
-          } else {
-            // Fallback
-            shouldUseForceDirectedForThisEdge = true;
-          }
-        }
+        bundledLayout.setHAPNodes(hapNodes.originHAP, hapNodes.destinationHAP);
+        bundledLayout.setBeta(beta);
+        bundledLayout.setScatterRadius(scatterRadius);
+        bundledLayout.setStreamline(edgeBundlingStreamline);
+        bundledLayout.setLeafPackagesOnly(leafPackagesOnly);
+        bundledLayout.setUseForceDirected(false);
       } else {
         // Fallback
         shouldUseForceDirectedForThisEdge = true;
@@ -1067,35 +705,6 @@ export default function CommunicationR3F({
     computedCurveHeight,
   ]);
 
-  const [layoutMapHash, setLayoutMapHash] = useState('');
-
-  useEffect(() => {
-    if (!layoutMap || !applicationElement) return;
-
-    // Calculate hash of layout positions
-    const positions: string[] = [];
-    layoutMap.forEach((layout, id) => {
-      positions.push(`${id}:${layout.positionX},${layout.positionY},${layout.positionZ}`);
-    });
-    const newHash = positions.sort().join('|');
-
-    if (newHash !== layoutMapHash) {
-      if (enableEdgeBundling) {
-        hapSystemManager.clearHAPSystem(applicationElement.id);
-
-        hapSystemManager.buildApplicationHAPTree(
-          applicationElement.id,
-          applicationElement,
-          getChildren,
-          getPosition,
-          getHapLevel
-        );
-      }
-
-      setLayoutMapHash(newHash);
-    }
-  }, [layoutMap, applicationElement?.id, enableEdgeBundling]);
-
   useEffect(() => {
     if (!meshRef.current || !finalLayout) return;
 
@@ -1134,15 +743,11 @@ export default function CommunicationR3F({
 
   // Initialize HAP system on the mesh when it's created
   useEffect(() => {
-    if (meshRef.current && enableEdgeBundling && enable3DHAPAlgorithm && hapNodes) {
-      const systemId = isInterAppCommunication ? 'LANDSCAPE' : applicationElement?.id || 'default';
-      const hapSystem = hapSystemManager.getHAPSystem(systemId);
-      if (hapSystem) {
-        meshRef.current.initializeHAPSystem(hapSystem, hapNodes.originHAP, hapNodes.destinationHAP);
-        meshRef.current.beta = beta;
-        meshRef.current.enable3DHAPAlgorithm = true;
-        meshRef.current.enableEdgeBundling = true;
-      }
+    if (meshRef.current && enableEdgeBundling && enable3DHAPAlgorithm && hapNodes && hapSystem) {
+      meshRef.current.initializeHAPSystem(hapSystem, hapNodes.originHAP, hapNodes.destinationHAP);
+      meshRef.current.beta = beta;
+      meshRef.current.enable3DHAPAlgorithm = true;
+      meshRef.current.enableEdgeBundling = true;
     } else if (meshRef.current) {
       // Ensure 3D-HAP is disabled when not needed
       meshRef.current.enable3DHAPAlgorithm = false;
@@ -1152,10 +757,11 @@ export default function CommunicationR3F({
         meshRef.current.clearHAPSystem();
       }
     }
-  }, [meshInstance, enableEdgeBundling, enable3DHAPAlgorithm, hapNodes, applicationElement, beta]);
+  }, [meshInstance, enableEdgeBundling, enable3DHAPAlgorithm, hapNodes, hapSystem, beta]);
 
   useEffect(() => {
     const currentApplicationId = applicationElement?.id;
+    const communicationId = communicationModel.id;
     const currentScene = scene;
     const currentMesh = meshRef.current;
     return () => {
@@ -1182,9 +788,8 @@ export default function CommunicationR3F({
             }
           }
         }
-        // Clear the HAP system for this application to free memory
-        hapSystemManager.clearHAPSystem(currentApplicationId);
       }
+      globalBundlingService.removeEdge(communicationId);
     };
   }, []);
 
@@ -1225,8 +830,8 @@ export default function CommunicationR3F({
     }
 
     // Visualize application-level HAP tree for intra-app communications
-    hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
-  }, [applicationElement?.id, scene, showHAPTree, isInterAppCommunication, layoutMap]);
+    hapSystemManager.visualizeHAPs(applicationElement.id, scene);
+  }, [applicationElement?.id, scene, showHAPTree, isInterAppCommunication, hapSystem]);
 
   useEffect(() => {
     if (!enableEdgeBundling || !enable3DHAPAlgorithm) return;
@@ -1248,154 +853,6 @@ export default function CommunicationR3F({
   }, [edgeBundlingStreamline, beta, scatterRadius, enableEdgeBundling, enable3DHAPAlgorithm]);
 
   useEffect(() => {
-    const handleRebuildHAPTree = (event: CustomEvent) => {
-      const { leafPackagesOnly } = event.detail;
-
-      if (applicationElement && enableEdgeBundling) {
-        hapSystemManager.rebuildHAPTreeWithLeafSetting(
-          applicationElement.id,
-          applicationElement,
-          getChildren,
-          getPosition,
-          getHapLevel,
-          leafPackagesOnly
-        );
-
-        // Only visualize application HAP tree if it's not an inter-app communication
-        if (showHAPTree && !isInterAppCommunication) {
-          hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
-        }
-
-        ClazzCommunicationMesh.clearSharedGeometries();
-      }
-    };
-
-    window.addEventListener('rebuildHAPTree', handleRebuildHAPTree as EventListener);
-
-    return () => {
-      window.removeEventListener('rebuildHAPTree', handleRebuildHAPTree as EventListener);
-    };
-  }, [applicationElement?.id, enableEdgeBundling, showHAPTree, scene, isInterAppCommunication, getChildren]);
-
-  useEffect(() => {
-    // Only build application-level HAP trees for intra-app communications
-    // Inter-app communications use the landscape HAP system
-    if (enableEdgeBundling && applicationElement && !isInterAppCommunication) {
-      ClazzCommunicationMesh.clearSharedGeometries();
-
-      hapSystemManager.clearHAPSystem(applicationElement.id);
-
-      hapSystemManager.buildApplicationHAPTree(
-        applicationElement.id,
-        applicationElement,
-        getChildren,
-        getPosition,
-        getHapLevel,
-        leafPackagesOnly
-      );
-    }
-  }, [enableEdgeBundling, applicationElement?.id, leafPackagesOnly, getPosition, getHapLevel, isInterAppCommunication]);
-
-  const lastElevationRef = useRef({
-    class: hapClassElevation,
-    package: hapPackageElevation,
-    app: hapApplicationElevation,
-    relative: hapUseRelativeElevation,
-  });
-
-  useEffect(() => {
-    const currentSettings = {
-      class: hapClassElevation,
-      package: hapPackageElevation,
-      app: hapApplicationElevation,
-      relative: hapUseRelativeElevation,
-    };
-
-    const lastSettings = lastElevationRef.current;
-
-    const hasChanged =
-      Math.abs(currentSettings.class - lastSettings.class) > 0.1 ||
-      Math.abs(currentSettings.package - lastSettings.package) > 0.1 ||
-      Math.abs(currentSettings.app - lastSettings.app) > 0.1 ||
-      currentSettings.relative !== lastSettings.relative;
-
-    if (hasChanged && enableEdgeBundling && enable3DHAPAlgorithm) {
-      if (applicationElement?.id) {
-        const isCircle = buildingLayoutAlgorithm === 'circle';
-
-        packageCentroidsCache.clear();
-
-        hapSystemManager.clearHAPSystem(applicationElement.id);
-
-        const getPackageCentroid = isCircle
-          ? (pkg: any): THREE.Vector3 => {
-              if (packageCentroidsCache.has(pkg.id)) {
-                return packageCentroidsCache.get(pkg.id)!.clone();
-              }
-              const children = getChildren(pkg);
-              const allClasses: any[] = [];
-
-              const collectClasses = (el: any) => {
-                if (isClass(el)) allClasses.push(el);
-                else if (isPackage(el)) getChildren(el).forEach(collectClasses);
-              };
-
-              children.forEach(collectClasses);
-
-              if (allClasses.length > 0) {
-                let total = new THREE.Vector3(0, 0, 0);
-                let count = 0;
-
-                allClasses.forEach((cls) => {
-                  if (layoutMap?.has(cls.id)) {
-                    const layout = layoutMap.get(cls.id)!;
-                    const pos = getExactHAPPosition(cls, layout);
-                    total.add(pos);
-                    count++;
-                  }
-                });
-
-                if (count > 0) {
-                  const centroid = total.divideScalar(count);
-                  centroid.y += 25;
-                  return centroid;
-                }
-              }
-
-              return new THREE.Vector3(0, 40, 0);
-            }
-          : undefined;
-
-        hapSystemManager.buildApplicationHAPTree(
-          applicationElement.id,
-          applicationElement,
-          getChildren,
-          getCorrectedPosition,
-          getHapLevel,
-          leafPackagesOnly,
-          isCircle,
-          getPackageCentroid
-        );
-      }
-
-      ClazzCommunicationMesh.clearSharedGeometries();
-
-      setForceUpdate((prev) => prev + 1);
-
-      lastElevationRef.current = currentSettings;
-    }
-  }, [
-    hapClassElevation,
-    hapPackageElevation,
-    hapApplicationElevation,
-    hapUseRelativeElevation,
-    enableEdgeBundling,
-    enable3DHAPAlgorithm,
-    applicationElement?.id,
-    buildingLayoutAlgorithm,
-  ]);
-
-  useEffect(() => {
     if (!meshRef.current) return;
 
     meshRef.current.setHAPElevationSettings?.({
@@ -1405,336 +862,6 @@ export default function CommunicationR3F({
       useRelative: hapUseRelativeElevation,
     });
   }, [hapClassElevation, hapPackageElevation, hapApplicationElevation, hapUseRelativeElevation, meshInstance]);
-  useEffect(() => {
-    if (!applicationElement?.id || !enableEdgeBundling || !enable3DHAPAlgorithm) {
-      return;
-    }
-
-    const getPackageCentroid = shouldUsePackageCentroids
-      ? (pkg: any): THREE.Vector3 => {
-          if (packageCentroidsCache.has(pkg.id)) {
-            return packageCentroidsCache.get(pkg.id)!.clone();
-          }
-
-          const children = getChildren(pkg);
-          const allClasses: any[] = [];
-
-          const collectClasses = (el: any) => {
-            if (isClass(el)) allClasses.push(el);
-            else if (isPackage(el)) getChildren(el).forEach(collectClasses);
-          };
-
-          children.forEach(collectClasses);
-
-          if (allClasses.length > 0) {
-            let total = new THREE.Vector3(0, 0, 0);
-            let count = 0;
-
-            allClasses.forEach((cls) => {
-              if (layoutMap?.has(cls.id)) {
-                const layout = layoutMap.get(cls.id)!;
-                const pos = getExactHAPPosition(cls, layout);
-                total.add(pos);
-                count++;
-              }
-            });
-
-            if (count > 0) {
-              const centroid = total.divideScalar(count);
-              centroid.y += 25;
-
-              packageCentroidsCache.set(pkg.id, centroid.clone());
-              return centroid;
-            }
-          }
-
-          return new THREE.Vector3(0, 40, 0);
-        }
-      : undefined;
-
-    const positionsUpdated = hapSystemManager.updateHAPTreeElevations(
-      applicationElement.id,
-      getPosition,
-      getPackageCentroid
-    );
-
-    if (positionsUpdated) {
-      const originHAP = hapSystemManager.getHAPNode(communicationModel.sourceEntity?.id);
-      const destinationHAP = hapSystemManager.getHAPNode(communicationModel.targetEntity?.id);
-
-      if (originHAP && destinationHAP) {
-        if (meshRef.current) {
-          const systemId = applicationElement.id;
-          const hapSystem = hapSystemManager.getHAPSystem(systemId);
-
-          if (hapSystem) {
-            meshRef.current.clearHAPSystem();
-
-            meshRef.current.initializeHAPSystem(hapSystem, originHAP, destinationHAP, edgeBundlingStreamline);
-
-            meshRef.current.beta = beta;
-            meshRef.current.scatterRadius = scatterRadius;
-            meshRef.current.streamline = edgeBundlingStreamline;
-            meshRef.current.leafPackagesOnly = leafPackagesOnly;
-            meshRef.current.hapClassElevation = hapClassElevation;
-            meshRef.current.hapPackageElevation = hapPackageElevation;
-            meshRef.current.hapApplicationElevation = hapApplicationElevation;
-            meshRef.current.hapUseRelativeElevation = hapUseRelativeElevation;
-
-            meshRef.current._needsRender = true;
-            meshRef.current.requestRender();
-          }
-        }
-
-        setForceUpdate((prev) => {
-          const newValue = prev + 1;
-
-          return newValue;
-        });
-      }
-
-      ClazzCommunicationMesh.clearSharedGeometries();
-
-      if (showHAPTree && !isInterAppCommunication) {
-        const landscapeGroup = scene.children.find((child) => child.type === 'Group' && child.scale.x < 1);
-        if (landscapeGroup) {
-          const groupName = `HAP_GROUP_${applicationElement.id}`;
-          const hapGroup = landscapeGroup.children.find((child: any) => child.name === groupName) as THREE.Group;
-
-          if (hapGroup) {
-            landscapeGroup.remove(hapGroup);
-            for (let i = hapGroup.children.length - 1; i >= 0; i--) {
-              const child = hapGroup.children[i];
-              if (child instanceof THREE.Line && child.geometry) {
-                child.geometry.dispose();
-              } else if (child instanceof THREE.InstancedMesh) {
-                child.dispose();
-              }
-            }
-          }
-        }
-
-        setTimeout(() => {
-          hapSystemManager.visualizeHAPs(applicationElement.id, scene, layoutMap || undefined);
-        }, 50);
-      }
-    }
-  }, [
-    hapClassElevation,
-    hapPackageElevation,
-    hapApplicationElevation,
-    hapUseRelativeElevation,
-    buildingLayoutAlgorithm,
-    getPosition,
-    getExactHAPPosition,
-    applicationElement?.id,
-    enableEdgeBundling,
-    enable3DHAPAlgorithm,
-    showHAPTree,
-    scene,
-    layoutMap,
-    isInterAppCommunication,
-    beta,
-    scatterRadius,
-    edgeBundlingStreamline,
-    leafPackagesOnly,
-    calculatePackageCentroids,
-    getChildren,
-    shouldUsePackageCentroids,
-  ]);
-
-  useEffect(() => {
-    const handleHAPTreeUpdated = (event: CustomEvent) => {
-      const { applicationId, updateCount } = event.detail;
-
-      if (applicationId !== applicationElement?.id) return;
-
-      if (meshRef.current) {
-        const originHAP = hapSystemManager.getHAPNode(communicationModel.sourceEntity?.id);
-        const destinationHAP = hapSystemManager.getHAPNode(communicationModel.targetEntity?.id);
-
-        if (originHAP && destinationHAP) {
-          const hapSystem = hapSystemManager.getHAPSystem(applicationId);
-          if (hapSystem) {
-            meshRef.current.initializeHAPSystem(hapSystem, originHAP, destinationHAP, edgeBundlingStreamline);
-
-            meshRef.current._needsRender = true;
-            meshRef.current.requestRender();
-          }
-        }
-      }
-
-      setForceUpdate((prev) => prev + 1);
-
-      ClazzCommunicationMesh.clearSharedGeometries();
-    };
-
-    const forceVisualizationUpdate = (event: CustomEvent) => {
-      const { applicationId } = event.detail;
-
-      if (applicationId !== applicationElement?.id) return;
-
-      setForceUpdate((prev) => prev + 1);
-
-      if (meshRef.current) {
-        meshRef.current._needsRender = true;
-        meshRef.current.requestRender();
-      }
-    };
-
-    window.addEventListener('hapTreeUpdated', handleHAPTreeUpdated as EventListener);
-    window.addEventListener('forceHAPVisualizationUpdate', forceVisualizationUpdate as EventListener);
-
-    return () => {
-      window.removeEventListener('hapTreeUpdated', handleHAPTreeUpdated as EventListener);
-      window.removeEventListener('forceHAPVisualizationUpdate', forceVisualizationUpdate as EventListener);
-    };
-  }, [
-    applicationElement?.id,
-    communicationModel.sourceEntity?.id,
-    communicationModel.targetEntity?.id,
-    edgeBundlingStreamline,
-  ]);
-
-  useEffect(() => {
-    const handleLayoutAlgorithmChange = (event: CustomEvent) => {
-      const { layoutAlgorithm } = event.detail;
-
-      packageCentroidsCache.clear();
-      ClazzCommunicationMesh.clearSharedGeometries();
-      ClazzCommunicationMesh.clearHoverCache();
-
-      if (applicationElement?.id) {
-        hapSystemManager.clearHAPSystem(applicationElement.id);
-
-        const getPackageCentroid =
-          layoutAlgorithm === 'circle'
-            ? (pkg: any): THREE.Vector3 => {
-                const children = getChildren(pkg);
-                const allClasses: any[] = [];
-
-                const collectClasses = (el: any) => {
-                  if (isClass(el)) allClasses.push(el);
-                  else if (isPackage(el)) getChildren(el).forEach(collectClasses);
-                };
-
-                children.forEach(collectClasses);
-
-                if (allClasses.length > 0) {
-                  let total = new THREE.Vector3(0, 0, 0);
-                  let count = 0;
-
-                  allClasses.forEach((cls) => {
-                    if (layoutMap?.has(cls.id)) {
-                      const layout = layoutMap.get(cls.id)!;
-                      const pos = getExactHAPPosition(cls, layout);
-                      total.add(pos);
-                      count++;
-                    }
-                  });
-
-                  if (count > 0) {
-                    const centroid = total.divideScalar(count);
-                    centroid.y += hapPackageElevation;
-                    return centroid;
-                  }
-                }
-
-                return new THREE.Vector3(0, hapPackageElevation, 0);
-              }
-            : undefined;
-
-        hapSystemManager.buildApplicationHAPTree(
-          applicationElement.id,
-          applicationElement,
-          getChildren,
-          getPosition,
-          getHapLevel,
-          leafPackagesOnly,
-          layoutAlgorithm === 'circle',
-          getPackageCentroid
-        );
-      }
-
-      if (meshRef.current) {
-        meshRef.current.clearHAPSystem();
-        meshRef.current.geometry = new THREE.BufferGeometry();
-        meshRef.current._needsRender = true;
-        meshRef.current.requestRender();
-      }
-
-      setForceUpdate((prev) => prev + 1);
-    };
-
-    window.addEventListener('layoutAlgorithmChanged', handleLayoutAlgorithmChange as EventListener);
-
-    return () => {
-      window.removeEventListener('layoutAlgorithmChanged', handleLayoutAlgorithmChange as EventListener);
-    };
-  }, [
-    applicationElement?.id,
-    getChildren,
-    getPosition,
-    getHapLevel,
-    leafPackagesOnly,
-    getExactHAPPosition,
-    hapPackageElevation,
-    layoutMap,
-  ]);
-
-  useEffect(() => {
-    if (!applicationElement || !enableEdgeBundling || !enable3DHAPAlgorithm) {
-      return;
-    }
-
-    calculatePackageCentroids();
-
-    hapSystemManager.rebuildHAPSystemForLayoutChange(
-      applicationElement.id,
-      applicationElement,
-      getChildren,
-      getPosition,
-      getHapLevel,
-      buildingLayoutAlgorithm,
-      leafPackagesOnly
-    );
-
-    if (meshRef.current) {
-      meshRef.current.releaseSharedGeometry(meshRef.current.geometry);
-
-      const originHAP = hapSystemManager.getHAPNode(communicationModel.sourceEntity?.id);
-      const destinationHAP = hapSystemManager.getHAPNode(communicationModel.targetEntity?.id);
-
-      if (originHAP && destinationHAP) {
-        const hapSystem = hapSystemManager.getHAPSystem(applicationElement.id);
-        if (hapSystem) {
-          meshRef.current.initializeHAPSystem(hapSystem, originHAP, destinationHAP, edgeBundlingStreamline);
-        }
-      }
-
-      meshRef.current._needsRender = true;
-      meshRef.current.requestRender();
-    }
-
-    ClazzCommunicationMesh.clearSharedGeometries();
-
-    setForceUpdate((prev) => prev + 1);
-  }, [buildingLayoutAlgorithm]);
-
-  useEffect(() => {
-    if (meshRef.current && hapNodes && hapSystem) {
-      meshRef.current.initializeHAPSystem(
-        hapSystem,
-        hapNodes.originHAP,
-        hapNodes.destinationHAP,
-        edgeBundlingStreamline
-      );
-
-      // Force 3D-HAP algorithm
-      meshRef.current.enable3DHAPAlgorithm = true;
-      meshRef.current.enableEdgeBundling = true;
-    }
-  }, [hapNodes, hapSystem, edgeBundlingStreamline]);
   const constructorArgs = useMemo<ThreeElements['clazzCommunicationMesh']['args']>(() => {
     const dataModel = new ClazzCommuMeshDataModel(communicationModel, communicationModel.id);
     return [dataModel, { enable3DHAPAlgorithm }];

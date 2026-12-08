@@ -26,19 +26,42 @@ export class ForceDirectedBundlerPaper {
   // Sparse compatibility
   private compatibility: Array<CompatibilityEntry[]> = [];
 
-  addEdge(id: string, start: THREE.Vector3, end: THREE.Vector3): void {
-    if (this.active) {
-      return;
+  /**
+   * Adds the edge, or moves it to new end points.
+   * @returns Whether anything changed; the bundling has to be recalculated then.
+   */
+  setEdge(id: string, start: THREE.Vector3, end: THREE.Vector3): boolean {
+    const existing = this.edges.find((edge) => edge.id === id);
+    if (existing && existing.P0.equals(start) && existing.P1.equals(end)) {
+      return false;
     }
 
-    const edge: PaperEdge = {
-      id,
-      P0: start.clone(),
-      P1: end.clone(),
-      originalLength: start.distanceTo(end),
-      subdivisionPoints: [],
-    };
-    this.edges.push(edge);
+    this.stop();
+    if (existing) {
+      existing.P0.copy(start);
+      existing.P1.copy(end);
+      existing.originalLength = start.distanceTo(end);
+      existing.subdivisionPoints = [];
+    } else {
+      this.edges.push({
+        id,
+        P0: start.clone(),
+        P1: end.clone(),
+        originalLength: start.distanceTo(end),
+        subdivisionPoints: [],
+      });
+    }
+    return true;
+  }
+
+  /** @returns Whether the edge was there. */
+  removeEdge(id: string): boolean {
+    const index = this.edges.findIndex((edge) => edge.id === id);
+    if (index === -1) return false;
+
+    this.stop();
+    this.edges.splice(index, 1);
+    return true;
   }
 
   start(): void {

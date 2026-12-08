@@ -420,7 +420,10 @@ export default class ClazzCommunicationMesh extends BaseMesh {
       destinationId: destinationHAP.id,
     };
 
-    const hasChanged = this._originHAP?.id !== originHAP.id || this._destinationHAP?.id !== destinationHAP.id;
+    // Compare the nodes themselves, not their ids: a rebuilt tree has new nodes with the
+    // same ids but current positions, and keeping the old ones leaves the edge stale.
+    const hasChanged =
+      this._hapSystem !== hapSystem || this._originHAP !== originHAP || this._destinationHAP !== destinationHAP;
 
     if (hasChanged) {
       this._hapSystem = hapSystem;
@@ -796,17 +799,17 @@ export default class ClazzCommunicationMesh extends BaseMesh {
    * Generate unique key for geometry caching
    */
   private generateGeometryKey(curve: THREE.Curve<THREE.Vector3>, segments: number): string {
-    if (this._enable3DHAPAlgorithm && this._originHAP && this._destinationHAP) {
-      const elevationKey = `C${Math.round(this._hapClassElevation)}_P${Math.round(this._hapPackageElevation)}_A${Math.round(this._hapApplicationElevation)}_R${this._hapUseRelativeElevation ? 1 : 0}`;
+    // The key is made of the points the curve actually runs through, so that a curve
+    // only ever reuses a tube of the same shape. A key made of settings (ids, elevations,
+    // beta, ...) goes stale whenever the positions change without them, e.g. when the
+    // mesh renders before it has been handed the new settings.
+    const points =
+      curve instanceof THREE.CatmullRomCurve3
+        ? curve.points
+        : [curve.getPoint(0), curve.getPoint(0.5), curve.getPoint(1)];
+    const shape = points.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`).join('_');
 
-      return `HAP_${this._originHAP.id}_${this._destinationHAP.id}_${this._beta}_${this._scatterRadius}_${this._streamline ? 'S' : 'F'}_${this._leafPackagesOnly ? 'L' : 'A'}_${elevationKey}_H${this._curveHeight.toFixed(2)}_EB${this._enableEdgeBundling ? 'ON' : 'OFF'}_${segments}_${this.layout.lineThickness}`;
-    }
-
-    const start = curve.getPoint(0);
-    const end = curve.getPoint(1);
-    const mid = curve.getPoint(0.5);
-
-    return `CURVE_${start.x.toFixed(2)}_${start.y.toFixed(2)}_${start.z.toFixed(2)}_${end.x.toFixed(2)}_${end.y.toFixed(2)}_${end.z.toFixed(2)}_${mid.x.toFixed(2)}_${mid.y.toFixed(2)}_${mid.z.toFixed(2)}_H${this._curveHeight.toFixed(2)}_EB${this._enableEdgeBundling ? 'ON' : 'OFF'}_${segments}_${this.layout.lineThickness}`;
+    return `CURVE_${curve.type}_${shape}_${segments}_${this.layout.lineThickness}`;
   }
 
   public releaseSharedGeometry(geometry: THREE.BufferGeometry): void {

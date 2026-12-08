@@ -6,6 +6,7 @@ export class HAPSystemManager {
   private static instance: HAPSystemManager;
   private hapSystems: Map<string, HierarchicalAttractionSystem> = new Map();
   private elementToHAP: Map<string, HAPNode> = new Map();
+  private applicationBuildInputs: Map<string, readonly unknown[]> = new Map();
 
   private landscapeHAPTree: HAPNode | null = null;
 
@@ -35,7 +36,9 @@ export class HAPSystemManager {
     getPosition: (element: any) => THREE.Vector3,
     getLevel: (element: any) => number
   ): void {
-    this.clearAllHAPSystems();
+    // Only the landscape's own tree is replaced; the cities' trees stay valid.
+    this.hapSystems.delete('LANDSCAPE');
+    this.landscapeHAPTree = null;
 
     // 1. Create virtual landscape root (Level 3)
     const landscapeRoot: HAPNode = {
@@ -93,6 +96,47 @@ export class HAPSystemManager {
     const landscapeHAPSystem = new HierarchicalAttractionSystem();
     landscapeHAPSystem.setHAPTree(landscapeRoot);
     this.hapSystems.set('LANDSCAPE', landscapeHAPSystem);
+  }
+
+  /**
+   * The HAP system of a city, built from the given options. It is rebuilt only
+   * when one of `inputs` (whatever the positions depend on, such as the layout
+   * map and elevation settings) differs from the last build, so that all
+   * communications of a city share one tree whose positions are current.
+   */
+  public getApplicationHAPSystem(
+    applicationId: string,
+    inputs: readonly unknown[],
+    options: {
+      rootElement: any;
+      getChildren: (element: any) => any[];
+      getPosition: (element: any) => THREE.Vector3;
+      getLevel: (element: any) => number;
+      leafPackagesOnly: boolean;
+      isCircleLayout: boolean;
+    }
+  ): HierarchicalAttractionSystem | null {
+    const previousInputs = this.applicationBuildInputs.get(applicationId);
+    const isCurrent =
+      this.hapSystems.has(applicationId) &&
+      previousInputs !== undefined &&
+      previousInputs.length === inputs.length &&
+      previousInputs.every((input, index) => Object.is(input, inputs[index]));
+
+    if (!isCurrent) {
+      this.buildApplicationHAPTree(
+        applicationId,
+        options.rootElement,
+        options.getChildren,
+        options.getPosition,
+        options.getLevel,
+        options.leafPackagesOnly,
+        options.isCircleLayout
+      );
+      this.applicationBuildInputs.set(applicationId, inputs);
+    }
+
+    return this.hapSystems.get(applicationId) ?? null;
   }
 
   public buildApplicationHAPTree(
@@ -278,20 +322,20 @@ export class HAPSystemManager {
       return true;
     }
 
-    // Always include classes
-    if (isBuilding(element)) {
-      return true;
-    }
-
     // For packages
     if (isDistrict(element)) {
       if (leafPackagesOnly) {
         const children = getChildren(element);
-        const hasSubPackages = children.some((child) => child.type === 'package' || child.type === 'Package');
+        const hasSubPackages = children.some(isDistrict);
         return !hasSubPackages;
       } else {
         return true;
       }
+    }
+
+    // Always include classes (tested after districts, which also pass isBuilding)
+    if (isBuilding(element)) {
+      return true;
     }
 
     return true;
@@ -343,6 +387,7 @@ export class HAPSystemManager {
 
   public clearHAPSystem(applicationId: string): void {
     this.hapSystems.delete(applicationId);
+    this.applicationBuildInputs.delete(applicationId);
 
     // Delete all HAP-Nodes for application
     const elementsToRemove: string[] = [];
@@ -368,7 +413,7 @@ export class HAPSystemManager {
     return false;
   }
 
-  public visualizeHAPs(applicationId: string, scene: THREE.Scene, layoutMap?: Map<string, any>): void {
+  public visualizeHAPs(applicationId: string, scene: THREE.Scene): void {
     const system = this.getHAPSystem(applicationId);
     if (!system) {
       return;
@@ -411,28 +456,8 @@ export class HAPSystemManager {
     const scale = landscapeGroup.scale.x;
     const sizeMultiplier = 0.05 / scale;
 
-    // For application-level HAP trees, we need to transform relative coordinates to world coordinates
-    // The root node (application) is in landscape coordinates, children have relative coordinates to the application
-    const isApplicationTree = applicationId !== 'LANDSCAPE';
-
-    // Get application corner position for coordinate transformation
-    let appCornerPosition = new THREE.Vector3(0, 0, 0);
-    if (isApplicationTree && hapTree.element?.id && layoutMap) {
-      const appLayout = layoutMap.get(hapTree.element.id);
-      if (appLayout) {
-        appCornerPosition = appLayout.position.clone();
-      }
-    }
-
-    // Helper function to get visualization position (transforms relative to world for app trees)
-    const getVisPosition = (node: HAPNode): THREE.Vector3 => {
-      if (!isApplicationTree || node === hapTree) {
-        // Landscape tree or application root: use position as-is
-        return node.position.clone();
-      }
-      // Application tree children: add application corner position to convert relative to world coords
-      return node.position.clone().add(appCornerPosition);
-    };
+    // Node positions are in landscape coordinates, the same as the communications use
+    const getVisPosition = (node: HAPNode): THREE.Vector3 => node.position.clone();
 
     // Collect nodes by level for instancing
     const nodesByLevel: Map<number, Array<{ node: HAPNode; size: number; position: THREE.Vector3 }>> = new Map();
@@ -644,6 +669,7 @@ export class HAPSystemManager {
 
   public clearAllHAPSystems(): void {
     this.hapSystems.clear();
+    this.applicationBuildInputs.clear();
     this.elementToHAP.clear();
     this.landscapeHAPTree = null;
   }

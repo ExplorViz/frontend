@@ -19,6 +19,7 @@ export interface HAPNode {
 
 export class HierarchicalAttractionSystem {
   private hapTree: HAPNode | null = null;
+  private nodesByElementId = new Map<string, HAPNode>();
   private beta: number = 0.8;
   private hapManager = HAPSystemManager.getInstance();
 
@@ -377,6 +378,18 @@ export class HierarchicalAttractionSystem {
 
   public setHAPTree(tree: HAPNode): void {
     this.hapTree = tree;
+    this.nodesByElementId.clear();
+    const stack: HAPNode[] = [tree];
+    while (stack.length > 0) {
+      const node = stack.pop()!;
+      if (node.element?.id) this.nodesByElementId.set(node.element.id, node);
+      stack.push(...node.children);
+    }
+  }
+
+  /** The node of this tree that stands for the given model element, if any. */
+  public getNode(elementId: string): HAPNode | null {
+    return this.nodesByElementId.get(elementId) ?? null;
   }
 
   // Get HAP tree for debugging
