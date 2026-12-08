@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { SimpleClass } from '../../utils/landscape-structure-helpers';
+import { SimpleClass } from '../../utils/flat-landscape-editing';
 
 export interface EditingContextData {
   canGoBack: boolean;

@@ -27,7 +27,6 @@ import {
   useTimestampPollingStore,
 } from 'explorviz-frontend/src/stores/timestamp-polling';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/user-api-token';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
@@ -36,7 +35,6 @@ import {
   markNewestCommitAutoSelectedForCurrentLandscape,
 } from 'explorviz-frontend/src/utils/code-analysis-reload';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
-import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { currentRoom, useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import { joinRoomFromLink, ROOM_PARAM } from 'explorviz-frontend/src/utils/collaboration/room-link';
 import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/utils/collaboration/snapshots';
@@ -55,9 +53,7 @@ import {
   BottomBarState,
 } from '../components/visualization/page-setup/bottom-bar/bottom-bar-context';
 import { useImmersiveViewStore } from '../stores/immersive-view-store';
-import { useLandscapeRestructureStore } from '../stores/landscape-restructure';
 import { usePopupHandlerStore } from '../stores/popup-handler';
-import { FlatLandscape } from '../utils/landscape-schemes/flat-landscape';
 
 const RUNTIME_VISUALIZATION_DEFAULTS: EvolutionModeRenderingConfiguration = {
   renderDynamic: true,
@@ -106,8 +102,6 @@ export default function Visualization() {
   const unmounted = useRef(false);
 
   // #region States
-  const [userApiTokens, setUserApiTokens] = useState<ApiToken[]>([]);
-  const [visualizationPaused, setVisualizationPaused] = useState<boolean>(false);
   const [timelineDataObjectHandler] = useState<TimelineDataObjectHandler>(() => new TimelineDataObjectHandler());
 
   const [selectedChartOverride, setSelectedChartOverride] = useState<BottomBarChartView>();
@@ -162,9 +156,6 @@ export default function Visualization() {
   const setVisualizationPausedRenderingService = useRenderingServiceStore((state) => state.setVisualizationPaused);
   const renderingServiceTriggerRenderingForSelectedCommits = useRenderingServiceStore(
     (state) => state.triggerRenderingForSelectedCommits
-  );
-  const renderingServiceTriggerRenderingForGivenLandscapeData = useRenderingServiceStore(
-    (state) => state.triggerRenderingForGivenLandscapeData
   );
   const xrAllowed = useXrAllowed();
   const storedVisualizationMode = useLocalUserStore((state) => state.visualizationMode);
@@ -245,15 +236,6 @@ export default function Visualization() {
   }, [joinedRoomCode, searchParams, setSearchParams]);
 
   useEffect(() => {
-    const loadUserAPITokens = async () => {
-      const token = await useUserApiTokenStore.getState().retrieveApiTokens();
-      setUserApiTokens(token);
-    };
-
-    loadUserAPITokens();
-  }, []);
-
-  useEffect(() => {
     if (
       landscapeTokenServiceToken === null &&
       !searchParams.get('landscapeToken') &&
@@ -272,26 +254,16 @@ export default function Visualization() {
   }, [landscapeTokenRemoveToken]);
 
   useEffect(() => {
-    const handleRestructureLandscapeData = (flatStructure: FlatLandscape, dynamicData: DynamicLandscapeData) => {
-      renderingServiceTriggerRenderingForGivenLandscapeData(flatStructure, dynamicData, {
-        metrics: {},
-        communications: [],
-        fromUnixNano: 0n,
-        toUnixNano: 0n,
-      });
-    };
     const handleToggleVisualizationUpdating = () => {
       renderingServiceToggleVisualizationUpdating();
     };
 
-    eventEmitter.on('restructureLandscapeData', handleRestructureLandscapeData);
     eventEmitter.on('toggleVisualization', handleToggleVisualizationUpdating);
 
     return () => {
-      eventEmitter.off('restructureLandscapeData', handleRestructureLandscapeData);
       eventEmitter.off('toggleVisualization', handleToggleVisualizationUpdating);
     };
-  }, [renderingServiceToggleVisualizationUpdating, renderingServiceTriggerRenderingForGivenLandscapeData]);
+  }, [renderingServiceToggleVisualizationUpdating]);
 
   // Another Landscape was opened while this one is shown (in a Room, the Host switched it): load it as if
   // the page was opened anew. Restoring a Snapshot sets the token of its own Landscape; that is no switch.
@@ -506,7 +478,6 @@ export default function Visualization() {
 
       useEvolutionDataRepositoryStore.getState().resetAllEvolutionData();
       useImmersiveViewStore.getState().exitImmersive();
-      useLandscapeRestructureStore.getState().resetLandscapeRestructure();
       usePopupHandlerStore.getState().cleanup();
       useRenderingServiceStore.getState().resetAllRenderingStates();
       useTimestampPollingStore.getState().resetState();
@@ -579,7 +550,7 @@ export default function Visualization() {
           </div>
         )}
 
-        <BrowserRendering userApiTokens={userApiTokens} visualizationPaused={visualizationPaused} />
+        <BrowserRendering />
       </div>
 
       {shouldDisplayBottomBar && <BottomBar timelineDataObjectHandler={timelineDataObjectHandler} />}

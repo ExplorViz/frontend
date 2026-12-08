@@ -3,11 +3,6 @@ import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos
 import { requestData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import {
-  preProcessAndEnhanceStructureLandscape,
-  StructureLandscapeData,
-  TypeOfAnalysis,
-} from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { mergeTelemetryMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { create } from 'zustand';
@@ -19,10 +14,6 @@ interface ReloadHandlerState {
     timestampTo?: bigint,
     signal?: AbortSignal
   ) => Promise<[FlatLandscape, DynamicLandscapeData, CommSummary]>;
-  loadLandscapeByTimestampSnapshot: (
-    structureData: StructureLandscapeData,
-    dynamicData: DynamicLandscapeData
-  ) => Promise<[StructureLandscapeData, DynamicLandscapeData, FlatLandscape | undefined]>;
   findLastIndexPolyfill: <T>(array: T[], predicate: (value: T) => boolean) => number;
 }
 
@@ -108,24 +99,6 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
     } catch (e: any) {
       throw Error('Failed to request landscape data', { cause: e });
     }
-  },
-
-  loadLandscapeByTimestampSnapshot: async (
-    structureData: StructureLandscapeData,
-    dynamicData: DynamicLandscapeData
-  ) => {
-    const structure = preProcessAndEnhanceStructureLandscape(structureData, TypeOfAnalysis.Runtime);
-    const dynamic = dynamicData;
-
-    for (const t of dynamic) {
-      const traceId = t.traceId;
-
-      for (const s of t.spans) {
-        s.traceId = traceId;
-      }
-    }
-
-    return [structure, dynamic, undefined];
   },
 
   findLastIndexPolyfill: <T>(array: T[], predicate: (value: T) => boolean) => {

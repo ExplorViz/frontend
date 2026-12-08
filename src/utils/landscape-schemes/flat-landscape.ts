@@ -1,5 +1,12 @@
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { isStringRecord } from '../object-helpers';
+
+/** The kind of analysis a model was obtained from */
+export enum TypeOfAnalysis {
+  Runtime = 'runtime',
+  Static = 'static',
+  StaticAndRuntime = 'static+runtime',
+  Editing = 'editing',
+}
 
 export type CommitComparison = 'ADDED' | 'REMOVED' | 'MODIFIED' | 'UNCHANGED';
 
@@ -39,7 +46,7 @@ export type FlatBaseModel = {
    */
   commitComparison?: CommitComparison;
 
-  /** Indicates changes made to this model when using restructuring mode */
+  /** Indicates changes made to this model in editing mode (e.g. by the chatbot) */
   editingState?: 'added' | 'removed';
 
   /** For use with evolution animation. If true, the model is made invisible in animation */

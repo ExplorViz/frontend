@@ -15,10 +15,8 @@ import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dyna
 import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { haveSameTelemetryMetrics } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
-import { StructureLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
-import { createEmptyStructureLandscapeData } from 'explorviz-frontend/src/utils/landscape-structure-helpers';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { create } from 'zustand';
 
@@ -44,8 +42,7 @@ interface RenderingServiceState {
   triggerRenderingForGivenLandscapeData: (
     flatData: FlatLandscape,
     dynamicData: DynamicLandscapeData,
-    aggregatedFileCommunication: CommSummary,
-    structureData?: StructureLandscapeData // TODO: Should be remove, when LandscapeData doesn't contain StructureLandscapeData anymore
+    aggregatedFileCommunication: CommSummary
   ) => void;
   triggerRenderingForSelectedCommits: () => Promise<void>;
   rerenderEvolutionLandscapeWithCurrentFilter: () => void;
@@ -154,7 +151,6 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
       }
 
       let combinedRuntimeLandscapeData: LandscapeData = {
-        structureLandscapeData: createEmptyStructureLandscapeData(),
         dynamicLandscapeData: [],
         aggregatedFileCommunication: {
           metrics: {},

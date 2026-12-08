@@ -17,13 +17,11 @@ import CommunicationPopup from 'explorviz-frontend/src/components/visualization/
 import DistrictPopup from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/district/district-popup';
 import FoundationPopup from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/foundation/foundation-popup';
 import HtmlPopup from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/html-popup';
-import MethodPopup from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/method/method-popup';
 
 import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
 import { LogSearchParams } from 'explorviz-frontend/src/hooks/fetch/useLogFetch';
 import { MetricsSearchParams } from 'explorviz-frontend/src/hooks/fetch/useRuntimeMetricsFetch';
 import { SpanSearchParams } from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
-import { useLandscapeRestructureStore } from 'explorviz-frontend/src/stores/landscape-restructure';
 import { getPopup, useCanSharePopups } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
@@ -38,7 +36,6 @@ import {
   isDistrict,
   isFlatBaseModel,
 } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { isMethod } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
@@ -67,7 +64,6 @@ export default function PopupCoordinator({
   addAnnotationForPopup,
 }: PopupCoordinatorProps) {
   const canShare = useCanSharePopups();
-  const restructureMode = useLandscapeRestructureStore((state) => state.restructureMode);
   const showErrorToastMessage = useToastHandlerStore((state) => state.showErrorToastMessage);
 
   const element = useRef<HTMLDivElement | null>(null);
@@ -441,7 +437,6 @@ export default function PopupCoordinator({
       {entityType == 'city' && <FoundationPopup popupData={popupData} />}
       {entityType == 'district' && <DistrictPopup popupData={popupData} />}
       {entityType == 'building' && <BuildingPopup popupData={popupData} />}
-      {entityType == 'method' && <MethodPopup restructureMode={restructureMode} popupData={popupData} />}
       {entityType == 'classCommunication' && <CommunicationPopup popupData={popupData} />}
 
       {entityType == 'html' && <HtmlPopup data={popupData} />}
@@ -461,9 +456,6 @@ function getEntityType(popupData?: PopupData) {
   }
   if (isBuilding(popupData.entity)) {
     return 'building';
-  }
-  if (isMethod(popupData.entity)) {
-    return 'method';
   }
   if (isAggregatedCommunication(popupData.entity)) {
     return 'classCommunication';

@@ -4,7 +4,6 @@ export enum SettingsSidebarTab {
   EntityConfig = 'Entity Config',
   Collaboration = 'Collaboration',
   VsCodeExtension = 'Extension',
-  Restructure = 'Restructure',
   Snapshot = 'Snapshot',
   Settings = 'Settings',
 }

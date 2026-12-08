@@ -1,5 +1,4 @@
 import { ChevronRightIcon } from '@primer/octicons-react';
-import UndoRestructure from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/restructure/undo-restructure';
 import { ReactNode } from 'react';
 import SidebarResizeHandle from '../sidebar-resize-handle';
 
@@ -21,7 +20,6 @@ export default function SettingsSidebar({ closeSettingsSidebar, children }: Sett
         >
           <ChevronRightIcon size="small" />
         </button>
-        <UndoRestructure />
       </div>
       <div className="sidebar-card-container">
         <div className="sidebar-content">

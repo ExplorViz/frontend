@@ -11,7 +11,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import generateUuidv4 from 'explorviz-frontend/src/utils/helpers/uuid4-generator';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { buildRepositoryTreeUrl } from 'explorviz-frontend/src/utils/repository-file-url';
 import { useMemo } from 'react';
 import { Tab, Table, Tabs } from 'react-bootstrap';

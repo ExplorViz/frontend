@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { describeFile, MAX_FILES, queryFiles } from '../../src/components/chatbot/file-query';
 import type { ClazzDto, FileDetailedDto } from '../../src/utils/landscape-schemes/file-detailed-data';
 import type { Building } from '../../src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from '../../src/utils/landscape-schemes/structure-data';
+import { TypeOfAnalysis } from '../../src/utils/landscape-schemes/flat-landscape';
 
 const functionOf = (name: string, returnType: string) => ({ name, returnType, metrics: { loc: 3 } });
 

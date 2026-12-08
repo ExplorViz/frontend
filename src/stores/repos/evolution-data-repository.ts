@@ -125,13 +125,13 @@ export const useEvolutionDataRepositoryStore = create<EvolutionDataRepositorySta
         })),
       };
 
-      const structureLandscapeData = await useEvolutionDataFetchServiceStore
+      const fetchedFlatLandscape = await useEvolutionDataFetchServiceStore
         .getState()
         .fetchFlatLandscapeForRepositoriesAndCommits(body);
 
       const newRepoNameToFlatLandscapeMap = new Map<string, FlatLandscape>();
       for (const [repoName] of selections) {
-        newRepoNameToFlatLandscapeMap.set(repoName, structureLandscapeData);
+        newRepoNameToFlatLandscapeMap.set(repoName, fetchedFlatLandscape);
       }
 
       set({ _repoNameToFlatLandscapeMap: newRepoNameToFlatLandscapeMap });

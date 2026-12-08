@@ -25,7 +25,7 @@ import {
   FunctionDto,
 } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';
 import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { applyCommitHashToRepositoryFileUrl } from 'explorviz-frontend/src/utils/repository-file-url';
 import { getOrderedBuildingMetricEntries } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { useEffect, useMemo, useState } from 'react';

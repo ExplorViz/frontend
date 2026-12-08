@@ -5,7 +5,6 @@ import LandscapeRenderingIndicator from 'explorviz-frontend/src/components/visua
 import ComponentTabs from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/component-tabs';
 import { ChatbotWidget } from 'explorviz-frontend/src/components/chatbot/chatbot-widget';
 import EntityConfig from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/entity-config/entity-config';
-import Restructure from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/restructure/restructure';
 import SettingsSidebar from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/settings-sidebar';
 import {
   defaultSettingsSidebarState,
@@ -44,7 +43,6 @@ import { useConfigurationStore } from 'explorviz-frontend/src/stores/configurati
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
-import { ApiToken } from 'explorviz-frontend/src/stores/user-api-token';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';
 import GamepadControls from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-controls';
@@ -60,12 +58,7 @@ import TracePlayer from '../page-setup/sidebar/toolbar/trace-player/trace-player
 import AnnotationCoordinator from './annotations/annotation-coordinator';
 import Popups from './popups/popups';
 
-interface BrowserRenderingProps {
-  readonly userApiTokens: ApiToken[];
-  readonly visualizationPaused: boolean;
-}
-
-export default function BrowserRendering({ userApiTokens, visualizationPaused }: BrowserRenderingProps) {
+export default function BrowserRendering() {
   // MARK: Stores
   const landscapeData = useRenderingServiceStore((state) => state._landscapeData);
   const landscapeToken = useLandscapeTokenStore((state) => state.token);
@@ -76,8 +69,6 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
       setIsCommRendered: state.setIsCommRendered,
     }))
   );
-
-  const toggleVisualizationUpdating = useRenderingServiceStore((state) => state.toggleVisualizationUpdating);
 
   const popupHandlerActions = usePopupHandlerStore(
     useShallow((state) => ({
@@ -361,21 +352,6 @@ export default function BrowserRendering({ userApiTokens, visualizationPaused }:
                           {
                             value: SettingsSidebarTab.VsCodeExtension,
                             content: <VscodeExtensionSettings />,
-                          },
-                          {
-                            value: SettingsSidebarTab.Restructure,
-                            content: (
-                              <Restructure
-                                landscapeData={landscapeData}
-                                restructureLandscape={() => {}}
-                                visualizationPaused={visualizationPaused}
-                                toggleVisualizationUpdating={toggleVisualizationUpdating}
-                                userApiTokens={userApiTokens}
-                                annotationData={annotationHandlerState.annotationData}
-                                minimizedAnnotations={annotationHandlerState.minimizedAnnotations}
-                                landscapeToken={landscapeToken}
-                              />
-                            ),
                           },
                           {
                             value: SettingsSidebarTab.Snapshot,

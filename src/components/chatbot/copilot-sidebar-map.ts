@@ -32,7 +32,6 @@ export function resolveCopilotToolbarTool(id: string): ToolbarTool | undefined {
 const copilotSettingComponentToTab: Record<string, SettingsSidebarTab> = {
   Collaboration: SettingsSidebarTab.Collaboration,
   'VSCode-Extension-Settings': SettingsSidebarTab.VsCodeExtension,
-  'Restructure-Landscape': SettingsSidebarTab.Restructure,
   'Persist-Landscape': SettingsSidebarTab.Snapshot,
   'Building-Config': SettingsSidebarTab.EntityConfig,
   Settings: SettingsSidebarTab.Settings,

@@ -33,7 +33,6 @@ function buildSnapshotStructureData(landscapeData: LandscapeData | null): Snapsh
   return {
     flatLandscapeData: landscapeData?.flatLandscapeData,
     aggregatedFileCommunication: landscapeData?.aggregatedFileCommunication,
-    structureLandscapeData: landscapeData?.structureLandscapeData,
     dynamicLandscapeData: landscapeData?.dynamicLandscapeData ?? [],
   };
 }
@@ -152,19 +151,6 @@ async function resolveSnapshotLandscapeData(snapshot: SnapshotToken): Promise<{
     } catch (error) {
       console.error('Failed to load snapshot landscape from service:', error);
     }
-  }
-
-  if (structureData.structureLandscapeData) {
-    const [structure, dynamic] = await useReloadHandlerStore
-      .getState()
-      .loadLandscapeByTimestampSnapshot(structureData.structureLandscapeData, structureData.dynamicLandscapeData ?? []);
-    if (structure) {
-      console.warn(
-        'Snapshot uses legacy structure format without flat landscape data; visualization may be incomplete.'
-      );
-    }
-    void structure;
-    void dynamic;
   }
 
   return null;

@@ -1,5 +1,5 @@
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { Application, TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 export default class ClazzCommuMeshDataModel {
   communication: AggregatedCommunication;
@@ -9,8 +9,6 @@ export default class ClazzCommuMeshDataModel {
   name: string;
 
   originOfData: TypeOfAnalysis = TypeOfAnalysis.Runtime;
-
-  targetApplication?: Application;
 
   constructor(communication: AggregatedCommunication, id: string) {
     this.communication = communication;

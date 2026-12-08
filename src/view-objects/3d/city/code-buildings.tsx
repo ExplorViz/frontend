@@ -29,7 +29,7 @@ import {
 import calculateColorBrightness from 'explorviz-frontend/src/utils/helpers/threejs-helpers';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { type Building, type City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
 import {
   computeMappedBuildingHeight,

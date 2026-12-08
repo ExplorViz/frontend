@@ -791,27 +791,12 @@ export function CopilotTools() {
   useChatbotTool({
     name: 'add-application',
     description:
-      'Adds a new city (application) with the given classes to the landscape and returns its id. Each class needs its fully qualified name; methods are optional.',
+      'Adds a new city (application) with the given classes to the landscape and returns its id. Each class needs its fully qualified name; its packages become districts.',
     parameters: z.object({
       name: z.string(),
       classes: z.array(
         z.object({
           fqn: z.string(),
-          methods: z
-            .array(
-              z.object({
-                name: z.string(),
-                private: z.boolean(),
-                parameters: z.array(
-                  z.object({
-                    name: z.string(),
-                    type: z.string(),
-                  })
-                ),
-                returnType: z.string(),
-              })
-            )
-            .optional(),
         })
       ),
     }),
@@ -828,27 +813,12 @@ export function CopilotTools() {
   useChatbotTool({
     name: 'add-classes-to-application',
     description:
-      'Adds classes to an existing city (application). Each class needs its fully qualified name; methods are optional.',
+      'Adds classes to an existing city (application). Each class needs its fully qualified name; its packages become districts.',
     parameters: z.object({
       applicationId: z.string(),
       classes: z.array(
         z.object({
           fqn: z.string(),
-          methods: z
-            .array(
-              z.object({
-                name: z.string(),
-                private: z.boolean(),
-                parameters: z.array(
-                  z.object({
-                    name: z.string(),
-                    type: z.string(),
-                  })
-                ),
-                returnType: z.string(),
-              })
-            )
-            .optional(),
         })
       ),
     }),

@@ -1,4 +1,4 @@
-import { isApplication, isClass, isPackage } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
+import { isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { HAPNode, HierarchicalAttractionSystem } from 'explorviz-frontend/src/view-objects/3d/city/edge-bundling-utils';
 import * as THREE from 'three';
 
@@ -113,9 +113,9 @@ export class HAPSystemManager {
     const packageInfo = new Map<string, { index: number; total: number }>();
     if (isCircleLayout) {
       const collectPackages = (element: any, startIndex: number = 0) => {
-        if (isPackage(element)) {
+        if (isDistrict(element)) {
           const children = getChildren(element);
-          const subPackages = children.filter(isPackage);
+          const subPackages = children.filter(isDistrict);
           let currentIndex = startIndex;
 
           packageInfo.set(element.id, {
@@ -131,7 +131,7 @@ export class HAPSystemManager {
         }
       };
 
-      const appPackages = getChildren(rootElement).filter(isPackage);
+      const appPackages = getChildren(rootElement).filter(isDistrict);
       appPackages.forEach((pkg, index) => {
         collectPackages(pkg, index);
       });
@@ -142,7 +142,7 @@ export class HAPSystemManager {
         return null;
       }
 
-      if (isCircleLayout && isPackage(element)) {
+      if (isCircleLayout && isDistrict(element)) {
         let position = getPosition(element);
 
         if (getPackageCentroid && position.lengthSq() < 1) {
@@ -176,12 +176,12 @@ export class HAPSystemManager {
       }
 
       if (isCircleLayout) {
-        if (isPackage(element) && element !== rootElement) {
+        if (isDistrict(element) && element !== rootElement) {
           const children = getChildren(element);
           const childNodes: HAPNode[] = [];
 
           children.forEach((child) => {
-            if (isClass(child)) {
+            if (isBuilding(child)) {
               const childNode = buildTree(child, parent, depth + 1);
               if (childNode) {
                 childNodes.push(childNode);
@@ -227,7 +227,7 @@ export class HAPSystemManager {
       }
 
       let effectiveLevel = getLevel(element);
-      if (isCircleLayout && isPackage(element)) {
+      if (isCircleLayout && isDistrict(element)) {
         effectiveLevel = 1;
       }
 
@@ -269,22 +269,22 @@ export class HAPSystemManager {
     depth: number,
     isCircleLayout: boolean = false
   ): boolean {
-    if (isCircleLayout && isPackage(element)) {
+    if (isCircleLayout && isDistrict(element)) {
       return false;
     }
 
     // Always include root application
-    if (depth === 0 && isApplication(element)) {
+    if (depth === 0 && isCity(element)) {
       return true;
     }
 
     // Always include classes
-    if (isClass(element)) {
+    if (isBuilding(element)) {
       return true;
     }
 
     // For packages
-    if (isPackage(element)) {
+    if (isDistrict(element)) {
       if (leafPackagesOnly) {
         const children = getChildren(element);
         const hasSubPackages = children.some((child) => child.type === 'package' || child.type === 'Package');

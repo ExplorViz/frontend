@@ -4,7 +4,6 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handle
 import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/serialized-room';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { StructureLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/structure-data';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { parseSnapshotJson, stringifySnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
@@ -14,7 +13,6 @@ import { create } from 'zustand';
 export type SnapshotStructureData = {
   flatLandscapeData?: FlatLandscape;
   aggregatedFileCommunication?: CommSummary;
-  structureLandscapeData?: StructureLandscapeData;
   dynamicLandscapeData?: DynamicLandscapeData;
 };
 

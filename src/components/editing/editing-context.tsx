@@ -4,11 +4,11 @@ import { useShallow } from 'zustand/react/shallow';
 import { useRenderingServiceStore } from '../../stores/rendering-service';
 import { useVisualizationStore } from '../../stores/visualization-store';
 import {
-  insertApplicationToLandscape,
-  insertClassesToLandscape,
-  removeComponentFromLandscape,
-  SimpleClass,
-} from '../../utils/landscape-structure-helpers';
+  insertBuildingsToFlatLandscape,
+  insertCityToFlatLandscape,
+  removeEntityFromFlatLandscape,
+} from '../../utils/flat-landscape-editing';
+import { SimpleClass } from '../../utils/flat-landscape-editing';
 import { EditingContext } from './editing-context-store';
 
 export function EditingProvider({ children }: PropsWithChildren) {
@@ -61,16 +61,8 @@ export function EditingProvider({ children }: PropsWithChildren) {
   const addApplication = (name: string, classes: SimpleClass[]) => {
     if (!landscapeData) return;
 
-    const [structureLandscapeData, id] = insertApplicationToLandscape(
-      landscapeData.structureLandscapeData,
-      name,
-      classes
-    );
-
-    addToHistory({
-      dynamicLandscapeData: landscapeData.dynamicLandscapeData,
-      structureLandscapeData,
-    });
+    const [flatLandscapeData, id] = insertCityToFlatLandscape(landscapeData.flatLandscapeData, name, classes);
+    addToHistory({ ...landscapeData, flatLandscapeData });
 
     return id;
   };
@@ -78,25 +70,16 @@ export function EditingProvider({ children }: PropsWithChildren) {
   const addClasses = (id: string, classes: SimpleClass[]) => {
     if (!landscapeData) return;
 
-    const structureLandscapeData = insertClassesToLandscape(landscapeData.structureLandscapeData, id, classes);
-
-    addToHistory({
-      dynamicLandscapeData: landscapeData.dynamicLandscapeData,
-      structureLandscapeData,
-    });
+    const flatLandscapeData = insertBuildingsToFlatLandscape(landscapeData.flatLandscapeData, id, classes);
+    addToHistory({ ...landscapeData, flatLandscapeData });
   };
 
   const removeComponent = (id: string) => {
     if (!landscapeData) return;
 
-    const [structureLandscapeData, removedIds] = removeComponentFromLandscape(landscapeData.structureLandscapeData, id);
-    addToHistory(
-      {
-        dynamicLandscapeData: landscapeData.dynamicLandscapeData,
-        structureLandscapeData,
-      },
-      removedIds
-    );
+    // The removed entities are deleted from the landscape, so the layout needs no list of removed ids.
+    const [flatLandscapeData] = removeEntityFromFlatLandscape(landscapeData.flatLandscapeData, id);
+    addToHistory({ ...landscapeData, flatLandscapeData });
   };
 
   const goBack = () => {
