@@ -1,7 +1,5 @@
 import { type LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { createContext, RefObject } from 'react';
-import { SettingsSidebarTab } from '../visualization/page-setup/sidebar/customizationbar/settings-sidebar-context';
-import { ToolbarTool } from '../visualization/page-setup/sidebar/toolbar/toolbar-context';
 
 export interface Model {
   id: string;
@@ -31,10 +29,6 @@ export type EntityFilteringController = {
   reset: () => void;
 };
 
-export type SidebarSelectionOptions = {
-  showSidebar?: boolean;
-};
-
 export interface ChatbotContextData {
   providers: Provider[];
   selectedProvider: Provider;
@@ -43,14 +37,6 @@ export interface ChatbotContextData {
   setSelectedModel: (model: Model) => void;
   landscapeData: LandscapeData | null;
   pingScreenAtPoint: (x: number, y: number) => void;
-  showToolsSidebar: boolean;
-  setShowToolsSidebar: (open: boolean) => void;
-  showSettingsSidebar: boolean;
-  setShowSettingsSidebar: (open: boolean) => void;
-  selectedToolbarTool: ToolbarTool | null;
-  setSelectedToolbarTool: (tool: ToolbarTool | null, options?: SidebarSelectionOptions) => void;
-  selectedSettingsSidebarTab: string | null;
-  setSelectedSettingsSidebarTab: (tab: SettingsSidebarTab | null, options?: SidebarSelectionOptions) => void;
   entityFilteringControllerRef: RefObject<EntityFilteringController | null> | null;
   providersError: string | null;
   isLoadingProviders: boolean;
@@ -76,14 +62,6 @@ const defaultContext: ChatbotContextData = {
   setSelectedModel: () => {},
   landscapeData: null,
   pingScreenAtPoint: () => {},
-  showToolsSidebar: false,
-  setShowToolsSidebar: () => {},
-  showSettingsSidebar: false,
-  setShowSettingsSidebar: () => {},
-  selectedToolbarTool: null,
-  setSelectedToolbarTool: () => {},
-  selectedSettingsSidebarTab: null,
-  setSelectedSettingsSidebarTab: () => {},
   entityFilteringControllerRef: null,
   providersError: null,
   isLoadingProviders: false,

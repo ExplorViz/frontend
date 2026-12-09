@@ -8,7 +8,7 @@ import {
   formatMetricDifference,
   formatMetricValue,
 } from '../../src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import BuildingMetricFiltering from '../../src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/structure-filtering/building-metric-filtering';
+import BuildingMetricFiltering from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/building-metric-filtering';
 import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/entity-filtering-store';
 import {
   BuildingMetricIds,

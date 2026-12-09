@@ -41,7 +41,7 @@ import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
-import { ToolbarContext } from '../../page-setup/sidebar/toolbar/toolbar-context';
+import { LeftPanelContext } from '../../page-setup/panels/left-panel/left-panel-context';
 
 // Height of the navbar (--ev-navbar-height), so popups never slide behind it
 const POPUP_MIN_TOP_POSITION = 64;
@@ -83,7 +83,7 @@ export default function PopupCoordinator({
   const entityType = getEntityType(popupData);
   const telemetryKey: string | undefined = (popupData.entity as any).telemetryKey;
 
-  const toolbarContext = use(ToolbarContext);
+  const leftPanelContext = use(LeftPanelContext);
 
   const setHoveredEntityId = useVisualizationStore((state) => state.actions.setHoveredEntityId);
 
@@ -283,7 +283,7 @@ export default function PopupCoordinator({
       return;
     }
 
-    toolbarContext.searchSpans(params);
+    leftPanelContext.searchSpans(params);
   };
 
   const handleSearchMetricsClick = () => {
@@ -298,7 +298,7 @@ export default function PopupCoordinator({
       return;
     }
 
-    toolbarContext.searchMetrics(params);
+    leftPanelContext.searchMetrics(params);
   };
 
   const handleSearchLogsClick = () => {
@@ -313,7 +313,7 @@ export default function PopupCoordinator({
       return;
     }
 
-    toolbarContext.searchLogs(params);
+    leftPanelContext.searchLogs(params);
   };
 
   return (

@@ -1,4 +1,4 @@
-// The Settings tab of the right sidebar, styled like the Collaboration section
+// The Settings tab of the right panel, styled like the Collaboration section
 
 :root {
   --settings-surface: var(--bs-body-bg, #fff);
@@ -604,7 +604,7 @@
   outline-offset: 2px;
 }
 
-// Sliders of the trace replayer in the left sidebar
+// Sliders of the trace replayer in the left panel
 
 .range-slider--container {
   display: flex;

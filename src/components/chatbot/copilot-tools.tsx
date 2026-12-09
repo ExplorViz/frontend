@@ -2,6 +2,7 @@ import { useFrontendTool } from '@copilotkit/react-core/v2';
 import { ToolCallCard } from 'explorviz-frontend/src/components/chatbot/tool-call-card';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/landscape-search-store';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
@@ -24,8 +25,8 @@ import { use } from 'react';
 import { z } from 'zod';
 import { EditingContext } from '../editing/editing-context-store';
 import { BottomBarChartView, BottomBarContext } from '../visualization/page-setup/bottom-bar/bottom-bar-context';
-import { SettingsSidebarTab } from '../visualization/page-setup/sidebar/customizationbar/settings-sidebar-context';
-import { ToolbarContext, ToolbarTool } from '../visualization/page-setup/sidebar/toolbar/toolbar-context';
+import { RightPanelComponent } from '../visualization/page-setup/panels/right-panel/right-panel-component';
+import { LeftPanelContext, LeftPanelComponent } from '../visualization/page-setup/panels/left-panel/left-panel-context';
 import { DEFAULT_MAX_COMMITS, DEFAULT_MAX_TIMESTAMPS, queryCommitChart, queryRuntimeChart } from './chart-query';
 import {
   assertRequestedByUser,
@@ -37,11 +38,11 @@ import {
 } from './chart-selection';
 import { CHATBOT_WIDGET_CLASS, ChatbotContext } from './chatbot-context-store';
 import {
-  copilotSettingComponentIds,
-  copilotToolComponentIds,
-  resolveCopilotSettingsTab,
-  resolveCopilotToolbarTool,
-} from './copilot-sidebar-map';
+  copilotLeftPanelComponentIds,
+  copilotRightPanelComponentIds,
+  resolveCopilotLeftPanelComponent,
+  resolveCopilotRightPanelComponent,
+} from './copilot-panel-map';
 import { DEFAULT_MAX_ENTRIES, FILE_SECTIONS, MAX_FILES, queryFiles } from './file-query';
 import {
   DEFAULT_MAX_BUILDINGS,
@@ -153,21 +154,12 @@ export function CopilotTools() {
   const { addApplication, addClasses, removeComponent, goBack, goForward, canGoBack, canGoForward } =
     use(EditingContext);
 
-  const {
-    pingScreenAtPoint,
-    showToolsSidebar,
-    setShowToolsSidebar,
-    showSettingsSidebar,
-    setShowSettingsSidebar,
-    selectedToolbarTool,
-    setSelectedToolbarTool,
-    selectedSettingsSidebarTab,
-    setSelectedSettingsSidebarTab,
-    entityFilteringControllerRef,
-  } = use(ChatbotContext);
+  const { pingScreenAtPoint, entityFilteringControllerRef } = use(ChatbotContext);
+  // Read on call rather than subscribed, so handlers never act on a stale panel state
+  const panels = () => usePanelsStore.getState();
 
   const { setIsExpanded, setSelectedChart } = use(BottomBarContext);
-  const { openSearch } = use(ToolbarContext);
+  const { openSearch } = use(LeftPanelContext);
 
   const showChart = (chart: BottomBarChartView) => {
     setSelectedChart(chart);
@@ -468,52 +460,48 @@ export function CopilotTools() {
   });
 
   useChatbotTool({
-    name: 'open-close-tools-sidebar',
-    description: 'Opens or closes the tools sidebar (top left of the screen).',
+    name: 'open-close-left-panel',
+    description: 'Opens or closes the left panel of the screen, showing the component it showed last.',
     parameters: z.object({
       open: z.boolean(),
     }),
     // @ts-ignore
     _isRenderAndWait: true,
     handler: async ({ open }) => {
-      if (showToolsSidebar !== open) {
-        setShowToolsSidebar(open);
-      }
+      panels().setOpen('left', open);
     },
     render: ({ args, status }) => (
       <ToolCallCard
-        component={{ id: 'tools-sidebar', name: 'Tools Sidebar' }}
+        component={{ id: 'left-panel', name: 'Left Panel' }}
         status={status}
-        action={args.open ? 'openToolsSidebar' : 'closeToolsSidebar'}
+        action={args.open ? 'openLeftPanel' : 'closeLeftPanel'}
       />
     ),
   });
 
   useChatbotTool({
-    name: 'open-close-settings-sidebar',
-    description: 'Opens or closes the settings sidebar (top right of the screen).',
+    name: 'open-close-right-panel',
+    description: 'Opens or closes the right panel of the screen, showing the component it showed last.',
     parameters: z.object({
       open: z.boolean(),
     }),
     // @ts-ignore
     _isRenderAndWait: true,
     handler: async ({ open }) => {
-      if (showSettingsSidebar !== open) {
-        setShowSettingsSidebar(open);
-      }
+      panels().setOpen('right', open);
     },
     render: ({ args, status }) => (
       <ToolCallCard
-        component={{ id: 'settings-sidebar', name: 'Settings Sidebar' }}
+        component={{ id: 'right-panel', name: 'Right Panel' }}
         status={status}
-        action={args.open ? 'openSettingsSidebar' : 'closeSettingsSidebar'}
+        action={args.open ? 'openRightPanel' : 'closeRightPanel'}
       />
     ),
   });
 
   useChatbotTool({
-    name: 'open-close-tools-component',
-    description: `Opens or closes a component inside the tools sidebar. Opening a component also opens the sidebar. Component ids: ${copilotToolComponentIds.join(', ')}.`,
+    name: 'open-close-left-panel-component',
+    description: `Opens or closes a component of the left panel. Opening a component also opens the panel. Component ids: ${copilotLeftPanelComponentIds.join(', ')}.`,
     parameters: z.object({
       id: z.string(),
       open: z.boolean(),
@@ -521,28 +509,28 @@ export function CopilotTools() {
     // @ts-ignore
     _isRenderAndWait: true,
     handler: async ({ id, open }) => {
-      const tool = resolveCopilotToolbarTool(id);
-      if (!tool) {
-        throw new Error(`Unknown component id "${id}". Allowed ids: ${copilotToolComponentIds.join(', ')}.`);
+      const component = resolveCopilotLeftPanelComponent(id);
+      if (!component) {
+        throw new Error(`Unknown component id "${id}". Allowed ids: ${copilotLeftPanelComponentIds.join(', ')}.`);
       }
       if (open) {
-        setSelectedToolbarTool(tool, { showSidebar: true });
-      } else if (selectedToolbarTool === tool) {
-        setSelectedToolbarTool(null);
+        panels().open('left', component);
+      } else {
+        panels().close('left', component);
       }
     },
     render: ({ args, status }) => (
       <ToolCallCard
         component={{ name: args.id }}
         status={status}
-        action={args.open ? 'openToolsComponent' : 'closeToolsComponent'}
+        action={args.open ? 'openLeftPanelComponent' : 'closeLeftPanelComponent'}
       />
     ),
   });
 
   useChatbotTool({
-    name: 'open-close-settings-component',
-    description: `Opens or closes a component inside the settings sidebar. Opening a component also opens the sidebar. Component ids: ${copilotSettingComponentIds.join(', ')}.`,
+    name: 'open-close-right-panel-component',
+    description: `Opens or closes a component of the right panel. Opening a component also opens the panel. Component ids: ${copilotRightPanelComponentIds.join(', ')}.`,
     parameters: z.object({
       id: z.string(),
       open: z.boolean(),
@@ -550,21 +538,21 @@ export function CopilotTools() {
     // @ts-ignore
     _isRenderAndWait: true,
     handler: async ({ id, open }) => {
-      const tab = resolveCopilotSettingsTab(id);
-      if (!tab) {
-        throw new Error(`Unknown component id "${id}". Allowed ids: ${copilotSettingComponentIds.join(', ')}.`);
+      const component = resolveCopilotRightPanelComponent(id);
+      if (!component) {
+        throw new Error(`Unknown component id "${id}". Allowed ids: ${copilotRightPanelComponentIds.join(', ')}.`);
       }
       if (open) {
-        setSelectedSettingsSidebarTab(tab, { showSidebar: true });
-      } else if (selectedSettingsSidebarTab === tab) {
-        setSelectedSettingsSidebarTab(null);
+        panels().open('right', component);
+      } else {
+        panels().close('right', component);
       }
     },
     render: ({ args, status }) => (
       <ToolCallCard
         component={{ name: args.id }}
         status={status}
-        action={args.open ? 'openSettingsComponent' : 'closeSettingsComponent'}
+        action={args.open ? 'openRightPanelComponent' : 'closeRightPanelComponent'}
       />
     ),
   });
@@ -579,7 +567,7 @@ export function CopilotTools() {
     // @ts-ignore
     _isRenderAndWait: true,
     handler: async ({ minClassMethodCount }) => {
-      setSelectedToolbarTool(ToolbarTool.Filter, { showSidebar: true });
+      panels().open('left', LeftPanelComponent.Filter);
       setTimeout(() => {
         entityFilteringControllerRef?.current?.applyFilters({
           minClassMethodCount,
@@ -654,9 +642,7 @@ export function CopilotTools() {
         status={status}
         action={'updateSettings'}
         onClick={() => {
-          setSelectedSettingsSidebarTab(SettingsSidebarTab.Settings, {
-            showSidebar: true,
-          });
+          panels().open('right', RightPanelComponent.Settings);
         }}
       />
     ),

@@ -8,7 +8,7 @@ import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/t
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { use } from 'react';
 import { Button, Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { ToolbarContext } from '../../../page-setup/sidebar/toolbar/toolbar-context';
+import { LeftPanelContext } from '../../../page-setup/panels/left-panel/left-panel-context';
 
 interface SpanDetailsCardProps {
   span: Span;
@@ -27,7 +27,7 @@ export default function SpanDetailsCard({ span, onParentSpanIdClick }: SpanDetai
   const lookAtEntity = useCameraControlsStore((state) => state.lookAtEntity);
   const showErrorToastMessage = useToastHandlerStore((state) => state.showErrorToastMessage);
 
-  const toolbarContext = use(ToolbarContext);
+  const leftPanelContext = use(LeftPanelContext);
 
   const parentSpanId = span.parentSpanId;
 
@@ -56,21 +56,21 @@ export default function SpanDetailsCard({ span, onParentSpanIdClick }: SpanDetai
   };
 
   const handleSearchServiceClick = () => {
-    toolbarContext.searchSpans({
+    leftPanelContext.searchSpans({
       serviceName: span.serviceName,
       sortBy: 'oldest',
     });
   };
 
   const handleSearchEntityClick = () => {
-    toolbarContext.searchSpans({
+    leftPanelContext.searchSpans({
       telemetryKey: span.telemetryKey,
       sortBy: 'oldest',
     });
   };
 
   const handleTraceIdClick = () => {
-    toolbarContext.searchSpans({ traceId: span.traceId, sortBy: 'oldest' });
+    leftPanelContext.searchSpans({ traceId: span.traceId, sortBy: 'oldest' });
   };
 
   return (

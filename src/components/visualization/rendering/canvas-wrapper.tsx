@@ -76,7 +76,7 @@ function CameraLayerHandler() {
   return null;
 }
 
-// Memoized: the surrounding page re-renders for every sidebar interaction,
+// Memoized: the surrounding page re-renders for every panel interaction,
 // which must not re-render the scene.
 export default memo(CanvasWrapper);
 

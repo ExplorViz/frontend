@@ -33,6 +33,88 @@
 
 .navbar-left {
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+// Buttons that open the components of the docked panels, see panel-buttons.tsx
+.panel-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.panel-buttons-right {
+  margin-right: 1rem;
+}
+
+.panel-buttons-row {
+  display: flex;
+  gap: 0.25rem;
+}
+
+// Square icon buttons as high as the logo, so the navbar doesn't grow
+.panel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--bs-secondary-color, #6c757d);
+  background: transparent;
+  border: var(--bs-border-width) solid transparent;
+  border-radius: var(--bs-border-radius);
+  transition:
+    color var(--ev-transition-fast),
+    background-color var(--ev-transition-fast);
+
+  &:hover {
+    color: var(--bs-body-color, #212529);
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
+  }
+
+  &:focus-visible {
+    outline: var(--ev-focus-outline);
+    outline-offset: 1px;
+  }
+
+  // Shows the component its panel shows
+  &.active {
+    color: var(--bs-primary, #0d6efd);
+    background-color: var(--bs-primary-bg-subtle, #cfe2ff);
+    border-color: var(--bs-primary-border-subtle, #9ec5fe);
+  }
+}
+
+// The menu replaces the row of buttons where the row doesn't fit
+.panel-buttons-menu {
+  display: none;
+
+  > .dropdown-toggle::after {
+    display: none;
+  }
+}
+
+// Above the panels (10000001) and the bottom bar (up to 10000005), below tooltips (10000010)
+.panel-buttons-dropdown-menu {
+  // Bootstrap's .dropdown-menu reads its z-index from this variable
+  --bs-dropdown-zindex: 10000006;
+  z-index: 10000006;
+}
+
+.panel-buttons-menu-icon-mirrored {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 991.98px) {
+  .panel-buttons-row {
+    display: none;
+  }
+
+  .panel-buttons-menu {
+    display: block;
+  }
 }
 
 .navbar-logo {

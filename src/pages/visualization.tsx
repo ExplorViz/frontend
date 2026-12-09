@@ -141,7 +141,7 @@ export default function Visualization() {
   const [countdown, setCountdown] = useState<number>(10);
   // Counts switches from one Landscape to another while the page is open (in a Room, the Host's switch).
   const [landscapeSwitches, setLandscapeSwitches] = useState(0);
-  // The Snapshot chosen in the sidebar that the next switch opens. Kept here rather than read from the URL,
+  // The Snapshot chosen in the right panel that the next switch opens. Kept here rather than read from the URL,
   // since the router applies the new search params only after the switch has started loading.
   const snapshotToOpenOnSwitch = useRef<SnapshotSwitch>(null);
 
@@ -279,7 +279,7 @@ export default function Visualization() {
     [setSearchParams]
   );
 
-  // Another Snapshot (or the live Landscape) was chosen in the sidebar: load it as if the page was opened anew.
+  // Another Snapshot (or the live Landscape) was chosen in the right panel: load it as if the page was opened anew.
   useEffect(
     () =>
       onSnapshotSwitch((target) => {

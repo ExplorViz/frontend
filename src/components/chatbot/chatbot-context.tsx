@@ -1,7 +1,5 @@
 import { type LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { PropsWithChildren, RefObject, useEffect, useState } from 'react';
-import { SettingsSidebarTab } from '../visualization/page-setup/sidebar/customizationbar/settings-sidebar-context';
-import { ToolbarTool } from '../visualization/page-setup/sidebar/toolbar/toolbar-context';
 import {
   EMPTY_MODEL,
   EMPTY_PROVIDER,
@@ -9,7 +7,6 @@ import {
   type EntityFilteringController,
   type Model,
   type Provider,
-  type SidebarSelectionOptions,
   ChatbotContext,
 } from './chatbot-context-store';
 import { PingIndicator } from './ping-indicator';
@@ -88,30 +85,10 @@ function isUnreachableChatServiceError(error: unknown): boolean {
 
 interface ChatbotProviderProps extends PropsWithChildren {
   landscapeData: LandscapeData | null;
-  showToolsSidebar: boolean;
-  setShowToolsSidebar: (open: boolean) => void;
-  showSettingsSidebar: boolean;
-  setShowSettingsSidebar: (open: boolean) => void;
-  selectedToolbarTool: ToolbarTool | null;
-  setSelectedToolbarTool: (tool: ToolbarTool | null, options?: SidebarSelectionOptions) => void;
-  selectedSettingsSidebarTab: string | null;
-  setSelectedSettingsSidebarTab: (tab: SettingsSidebarTab | null, options?: SidebarSelectionOptions) => void;
   entityFilteringControllerRef: RefObject<EntityFilteringController | null> | null;
 }
 
-export function ChatbotProvider({
-  children,
-  landscapeData,
-  showToolsSidebar,
-  setShowToolsSidebar,
-  showSettingsSidebar,
-  setShowSettingsSidebar,
-  selectedToolbarTool,
-  setSelectedToolbarTool,
-  selectedSettingsSidebarTab,
-  setSelectedSettingsSidebarTab,
-  entityFilteringControllerRef,
-}: ChatbotProviderProps) {
+export function ChatbotProvider({ children, landscapeData, entityFilteringControllerRef }: ChatbotProviderProps) {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<Provider>(EMPTY_PROVIDER);
   const [selectedModel, setSelectedModel] = useState<Model>(EMPTY_MODEL);
@@ -281,14 +258,6 @@ export function ChatbotProvider({
     setSelectedModel: setSelectedModelPersistent,
     landscapeData,
     pingScreenAtPoint,
-    showToolsSidebar,
-    setShowToolsSidebar,
-    showSettingsSidebar,
-    setShowSettingsSidebar,
-    selectedToolbarTool,
-    setSelectedToolbarTool,
-    selectedSettingsSidebarTab,
-    setSelectedSettingsSidebarTab,
     entityFilteringControllerRef,
     providersError,
     isLoadingProviders,

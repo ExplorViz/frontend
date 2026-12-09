@@ -1,5 +1,6 @@
 import { useAgent } from '@copilotkit/react-core/v2';
 import { DownloadIcon } from '@primer/octicons-react';
+import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getCircularReplacer } from 'explorviz-frontend/src/utils/circular-replacer';
@@ -24,15 +25,9 @@ export function StudyDownloadButton() {
   const { hoveredEntityId, removedDistrictIds } = useVisualizationStore();
   const highlightedEntityIds = useHighlights((ids) => ids);
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
-  const {
-    selectedProvider,
-    selectedModel,
-    landscapeData,
-    showToolsSidebar,
-    showSettingsSidebar,
-    selectedToolbarTool,
-    selectedSettingsSidebarTab,
-  } = use(ChatbotContext);
+  const { selectedProvider, selectedModel, landscapeData } = use(ChatbotContext);
+  const leftPanel = usePanelsStore((state) => state.left);
+  const rightPanel = usePanelsStore((state) => state.right);
   // Messages are read on click, so skip re-rendering on every streamed update.
   const { agent } = useAgent({ agentId: selectedModel.agentId, updates: [] });
   const { canGoBack, canGoForward } = use(EditingContext);
@@ -61,10 +56,8 @@ export function StudyDownloadButton() {
         removedDistrictIds: [...removedDistrictIds],
         canGoBack,
         canGoForward,
-        showToolsSidebar,
-        showSettingsSidebar,
-        openedToolComponent: selectedToolbarTool,
-        openedSettingComponent: selectedSettingsSidebarTab,
+        leftPanel: { open: leftPanel.open, component: shownComponent(leftPanel) },
+        rightPanel: { open: rightPanel.open, component: shownComponent(rightPanel) },
         visualizationSettings: flattenSettings(visualizationSettings),
         defaultVisualizationSettings: flattenSettings(defaultVizSettings),
       },

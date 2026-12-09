@@ -2,9 +2,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MetricSelector from '../../src/components/heatmap/heatmap-metric-selector';
-import BuildingMetricSettings from '../../src/components/visualization/page-setup/sidebar/customizationbar/entity-config/buildings/building-metric-settings';
-import Settings from '../../src/components/visualization/page-setup/sidebar/customizationbar/settings/settings';
-import StructureFiltering from '../../src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/structure-filtering/structure-filtering';
+import BuildingMetricSettings from '../../src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-metric-settings';
+import Settings from '../../src/components/visualization/page-setup/panels/right-panel/settings/settings';
+import StructureFiltering from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
 import AggregatedBuildingMetricsTable from '../../src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
 import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/entity-filtering-store';
 import { BuildingMetricIds, useHeatmapStore } from '../../src/stores/heatmap/heatmap-store';

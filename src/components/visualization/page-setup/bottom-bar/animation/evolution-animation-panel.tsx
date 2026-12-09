@@ -10,7 +10,7 @@ import {
   rememberLayoutBeforeAnimation,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-rendering-setup';
 import {
-  FloatingPanelPosition,
+  anchorBesideLeftPanel,
   useFloatingPanel,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/floating-panel.ts';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
@@ -83,21 +83,9 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     setRange,
   } = useEvolutionAnimationStore.getState().actions;
   const [isLoading, setIsLoading] = useState(false);
-  const anchorAtToolsButton = useCallback((): FloatingPanelPosition | null => {
-    const toolSidebar = document.getElementById('toolsSidebarButtonContainer');
-    if (toolSidebar) {
-      const rect = toolSidebar.getBoundingClientRect();
-      return { left: rect.right + 8, top: rect.top };
-    }
-    const tools = document.querySelector('.sidebar-tools-button');
-    if (tools) {
-      const rect = tools.getBoundingClientRect();
-      return { left: rect.left, top: rect.bottom + 8 };
-    }
-    return null;
-  }, []);
+  const anchorAtLeftPanel = useCallback(() => anchorBesideLeftPanel(8), []);
 
-  const { ref, isMinimized, toggleMinimized, onDragStart } = useFloatingPanel(anchorAtToolsButton, 8);
+  const { ref, isMinimized, toggleMinimized, onDragStart } = useFloatingPanel(anchorAtLeftPanel, 8);
 
   const [timeCount, setTimeCount] = useState(1);
   const [timeUnit, setTimeUnit] = useState(86400000);

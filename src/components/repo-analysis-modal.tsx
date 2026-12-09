@@ -1,4 +1,4 @@
-import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/code-analysis-trigger/code-analysis-trigger-form';
+import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/code-analysis-trigger/code-analysis-trigger-form';
 import { useWatchAnalysisState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/cancel-analysis-job';

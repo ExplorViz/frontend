@@ -2,7 +2,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
+import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
 import { LeaveCode } from '../../src/utils/collaboration/room-contract.generated';
 import eventEmitter from '../../src/utils/event-emitter';

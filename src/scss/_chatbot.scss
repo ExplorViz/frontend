@@ -1,6 +1,6 @@
 // Floating chat in the bottom right corner. Positioned against the same box
-// as the sidebars and layered just below them (.sidebar has 10000001), so an
-// opened sidebar covers the button and the window.
+// as the left and right panel and layered just below them (.panel has 10000001),
+// so an opened panel covers the button and the window.
 .chatbot-widget {
   --chatbot-gap: var(--ev-canvas-inset, 1rem);
   --chatbot-fab-size: 3.5rem;
@@ -65,7 +65,7 @@
   border-bottom: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
 }
 
-// Left edge, dragged like the sidebars' inner edges
+// Left edge, dragged like the panels' inner edges
 .chatbot-resize-handle {
   position: absolute;
   top: 0;

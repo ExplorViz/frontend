@@ -68,7 +68,7 @@ export default function LandscapeR3F({ children }: { children: React.ReactNode }
           }
           pingPosition(pingedPoint);
           // Walk up the hierarchy to find the CodeCity group (which stores
-          // applicationName in userData) so the sidebar can show a ping.
+          // applicationName in userData) so the Kubernetes diagram in the left panel can show a ping.
           interface NodeLike {
             userData?: Record<string, unknown>;
             parent: NodeLike | null;

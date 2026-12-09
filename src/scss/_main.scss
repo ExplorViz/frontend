@@ -180,7 +180,7 @@ body {
   }
 }
 
-// Keeps floating controls and sidebars clear of the navbar
+// Keeps floating controls and the left and right panel clear of the navbar
 .below-navbar {
   margin-top: calc(var(--ev-navbar-height) + var(--ev-canvas-inset));
 }

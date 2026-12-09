@@ -8,6 +8,7 @@ import {
   UndoIcon,
   VscodeIcon,
 } from '@primer/octicons-react';
+import PanelButtons from 'explorviz-frontend/src/components/page-setup/panel-buttons';
 import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
 import { useIdeWebsocketStore } from 'explorviz-frontend/src/ide/ide-websocket';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
@@ -70,6 +71,7 @@ export default function Navbar() {
             draggable="false"
             onClick={goToLandscapeSelection}
           />
+          <PanelButtons side="left" />
         </div>
         <div className="navbar-center">
           {!isSingleLandscapeMode() && landscapeToken && (
@@ -89,6 +91,7 @@ export default function Navbar() {
           )}
         </div>
         <div id="navbar-user-options" className="btn-group pointer-events-all">
+          <PanelButtons side="right" />
           <StatusIcons />
           <div className="btn-group" style={{ marginLeft: '1rem' }}>
             <DropdownButton variant="white" title={<PersonIcon size="small" />}>

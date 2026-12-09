@@ -1,8 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { panelElementId } from 'explorviz-frontend/src/stores/panels-store';
 import * as THREE from 'three';
 
 export type FloatingPanelPosition = { left: number; top: number };
+
+/** Beside the open left panel, or else at the top left of the canvas, below the navbar. */
+export function anchorBesideLeftPanel(gap: number): FloatingPanelPosition | null {
+  const leftPanel = document.querySelector(`#${panelElementId('left')}.panel .panel-card`);
+  if (leftPanel) {
+    const rect = leftPanel.getBoundingClientRect();
+    return { left: rect.right + gap, top: rect.top };
+  }
+  const navbar = document.querySelector('.navbar-container');
+  if (navbar) {
+    return { left: 2 * gap, top: navbar.getBoundingClientRect().bottom + gap };
+  }
+  return null;
+}
 
 export function useFloatingPanel(anchor: () => FloatingPanelPosition | null, dockGap: number) {
   const [element, setElement] = useState<HTMLElement | null>(null);

@@ -109,3 +109,11 @@ A Closed City that is shown only as large as its label, instead of keeping the r
 **Web View**:
 A web page embedded next to a City (e.g., the running application's UI), opened from the context menu of the City's foundation.
 _Avoid_: Embedded Browser, iFrame (as names for the feature)
+
+### Visualization page
+
+**Left panel**:
+The panel docked to the left of the canvas that shows one of Filter, Search, Trace Player, Repo Analysis or K8s Diagrams, opened with the buttons on the left of the navbar.
+
+**Right panel**:
+The panel docked to the right of the canvas that shows one of Entity Config, Collaboration, Extension, Snapshot or Settings, opened with the buttons on the right of the navbar.

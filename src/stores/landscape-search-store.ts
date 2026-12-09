@@ -31,8 +31,8 @@ interface LandscapeSearchState {
 }
 
 /**
- * State of the Landscape tab of the Search. It lives outside of the search panel, so that it
- * survives switching to another sidebar tool and can be driven while the panel
+ * State of the Landscape tab of the Search. It lives outside of the Search, so that it
+ * survives switching to another component of the left panel and can be driven while the panel
  * is closed, e.g. by the chatbot.
  */
 export const useLandscapeSearchStore = create<LandscapeSearchState>((set, get) => ({

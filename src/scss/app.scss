@@ -1,5 +1,5 @@
 @use '_main';
-@use '_sidebar';
+@use '_panels';
 @use '_settings';
 @use '_landscape_search';
 @use '_chat';
@@ -7,7 +7,6 @@
 @use '_timeline';
 @use '_toast';
 @use '_navbar';
-@use '_visualization_navbar';
 @use '_token_selection';
 @use '_context_menu';
 @use '_popover';

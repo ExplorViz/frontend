@@ -139,7 +139,7 @@ function showReceivedPing({ entityId, position, color }: ReceivedPing): void {
 export function pingByModelId(modelId: string, sendMessage: boolean = true, options: PingByModelIdOptions = {}): void {
   const { color = ownColor(), durationMs = 3000, replay = false, removeOldPings = false } = options;
 
-  // Always notify the ping store so the sidebar can react.
+  // Always notify the ping store so the Kubernetes diagram in the left panel can react.
   // Store by resolved name so SVG nodes (identified by name) can match directly.
   usePingStore.getState().addPing(getEntityName(modelId), durationMs);
 

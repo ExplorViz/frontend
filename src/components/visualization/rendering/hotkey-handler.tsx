@@ -1,7 +1,7 @@
 import {
   FOCUS_LANDSCAPE_SEARCH_EVENT,
-  ToolbarContext,
-} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+  LeftPanelContext,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
@@ -15,7 +15,7 @@ import { useShallow } from 'zustand/react/shallow';
  * Component responsible for handling global keyboard hotkeys to quickly change settings.
  */
 export default function HotkeyHandler() {
-  const { openSearch } = use(ToolbarContext);
+  const { openSearch } = use(LeftPanelContext);
 
   const { updateSetting, visualizationSettings } = useUserSettingsStore(
     useShallow((state) => ({

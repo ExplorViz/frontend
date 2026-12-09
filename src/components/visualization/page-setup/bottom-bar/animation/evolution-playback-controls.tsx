@@ -11,6 +11,7 @@ import { useEvolutionAnimationStore, WINDOW_SIZE } from './evolution-animation-s
 import Form from 'react-bootstrap/Form';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, PauseIcon, PlayIcon, XIcon } from '@primer/octicons-react';
 import {
+  anchorBesideLeftPanel,
   useFloatingPanel,
   FloatingPanelPosition,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/floating-panel.ts';
@@ -49,17 +50,7 @@ export default function EvolutionPlaybackControls() {
       const rect = panel.getBoundingClientRect();
       return { left: rect.right + 8, top: rect.top };
     }
-    const toolSidebar = document.getElementById('toolsSidebarButtonContainer');
-    if (toolSidebar) {
-      const rect = toolSidebar.getBoundingClientRect();
-      return { left: rect.right + 8, top: rect.top };
-    }
-    const tools = document.querySelector('.sidebar-tools-button');
-    if (tools) {
-      const rect = tools.getBoundingClientRect();
-      return { left: rect.left, top: rect.bottom + 8 };
-    }
-    return null;
+    return anchorBesideLeftPanel(8);
   }, []);
 
   const { ref, isMinimized, toggleMinimized, onDragStart } = useFloatingPanel(anchorNextToPanel, 8);

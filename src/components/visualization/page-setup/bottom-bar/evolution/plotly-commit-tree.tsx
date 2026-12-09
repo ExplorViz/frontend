@@ -12,11 +12,9 @@ import StarPointMenu, {
 import StarredPointsDropdown, {
   StarredPointListItem,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
-import {
-  requestOpenToolbarTool,
-  ToolbarTool,
-} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import useFilteredCommitMetrics from 'explorviz-frontend/src/hooks/useFilteredCommitMetrics';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
@@ -1153,7 +1151,7 @@ export default function PlotlyCommitTree() {
             variant="link"
             size="sm"
             className="commit-metrics-chart-filters-link"
-            onClick={() => requestOpenToolbarTool(ToolbarTool.Filter)}
+            onClick={() => usePanelsStore.getState().open('left', LeftPanelComponent.Filter)}
             title="Open the entity filter to edit the FQN inclusions and exclusions"
           >
             FQN Filters

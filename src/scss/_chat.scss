@@ -11,10 +11,10 @@
   --chat-hover: rgba(0, 0, 0, 0.05);
 }
 
-// While the chat is shown, the Collaboration card spans the full sidebar height
+// While the chat is shown, the Collaboration card spans the full panel height
 // so the chat sits at the bottom of the screen below the scrolling controls
-.sidebar-content:has(.collaboration-controls .chat),
-.sidebar-card:has(.collaboration-controls .chat) {
+.panel-content:has(.collaboration-controls .chat),
+.panel-card:has(.collaboration-controls .chat) {
   flex: 1 1 auto;
 }
 

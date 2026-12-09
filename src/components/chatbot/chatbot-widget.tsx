@@ -14,7 +14,7 @@ import * as THREE from 'three';
 
 /**
  * Floating chat: an action button in the bottom right corner that toggles a
- * chat window above it. Both are layered below the sidebars.
+ * chat window above it. Both are layered below the left and right panel.
  */
 export function ChatbotWidget() {
   const {
@@ -178,7 +178,7 @@ function applyChatbotWidth(widget: HTMLElement | null, width: number) {
 }
 
 /**
- * Left edge of the chat window, resizing its width like the sidebars' edges
+ * Left edge of the chat window, resizing its width like the panels' edges
  * do. The width is persisted in localStorage.
  */
 function ChatbotResizeHandle({ widgetRef }: { widgetRef: React.RefObject<HTMLDivElement | null> }) {

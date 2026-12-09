@@ -10,14 +10,14 @@ type Action =
   | 'removeHighlight'
   | 'open'
   | 'close'
-  | 'openToolsSidebar'
-  | 'closeToolsSidebar'
-  | 'openSettingsSidebar'
-  | 'closeSettingsSidebar'
-  | 'openToolsComponent'
-  | 'closeToolsComponent'
-  | 'openSettingsComponent'
-  | 'closeSettingsComponent'
+  | 'openLeftPanel'
+  | 'closeLeftPanel'
+  | 'openRightPanel'
+  | 'closeRightPanel'
+  | 'openLeftPanelComponent'
+  | 'closeLeftPanelComponent'
+  | 'openRightPanelComponent'
+  | 'closeRightPanelComponent'
   | 'filterEntities'
   | 'searchComponents'
   | 'updateSettings'
@@ -126,22 +126,22 @@ function getMessage(
           return 'Opening';
         case 'close':
           return 'Closing';
-        case 'openToolsSidebar':
-          return 'Opening tools sidebar';
-        case 'closeToolsSidebar':
-          return 'Closing tools sidebar';
-        case 'openSettingsSidebar':
-          return 'Opening settings sidebar';
-        case 'closeSettingsSidebar':
-          return 'Closing settings sidebar';
-        case 'openToolsComponent':
-          return 'Opening tools component';
-        case 'closeToolsComponent':
-          return 'Closing tools component';
-        case 'openSettingsComponent':
-          return 'Opening settings component';
-        case 'closeSettingsComponent':
-          return 'Closing settings component';
+        case 'openLeftPanel':
+          return 'Opening left panel';
+        case 'closeLeftPanel':
+          return 'Closing left panel';
+        case 'openRightPanel':
+          return 'Opening right panel';
+        case 'closeRightPanel':
+          return 'Closing right panel';
+        case 'openLeftPanelComponent':
+          return 'Opening left panel component';
+        case 'closeLeftPanelComponent':
+          return 'Closing left panel component';
+        case 'openRightPanelComponent':
+          return 'Opening right panel component';
+        case 'closeRightPanelComponent':
+          return 'Closing right panel component';
         case 'filterEntities':
           return 'Filtering entities';
         case 'searchComponents':
@@ -195,22 +195,22 @@ function getMessage(
           return 'Opened';
         case 'close':
           return 'Closed';
-        case 'openToolsSidebar':
-          return 'Opened tools sidebar';
-        case 'closeToolsSidebar':
-          return 'Closed tools sidebar';
-        case 'openSettingsSidebar':
-          return 'Opened settings sidebar';
-        case 'closeSettingsSidebar':
-          return 'Closed settings sidebar';
-        case 'openToolsComponent':
-          return 'Opened tools component';
-        case 'closeToolsComponent':
-          return 'Closed tools component';
-        case 'openSettingsComponent':
-          return 'Opened settings component';
-        case 'closeSettingsComponent':
-          return 'Closed settings component';
+        case 'openLeftPanel':
+          return 'Opened left panel';
+        case 'closeLeftPanel':
+          return 'Closed left panel';
+        case 'openRightPanel':
+          return 'Opened right panel';
+        case 'closeRightPanel':
+          return 'Closed right panel';
+        case 'openLeftPanelComponent':
+          return 'Opened left panel component';
+        case 'closeLeftPanelComponent':
+          return 'Closed left panel component';
+        case 'openRightPanelComponent':
+          return 'Opened right panel component';
+        case 'closeRightPanelComponent':
+          return 'Closed right panel component';
         case 'filterEntities':
           return 'Filtered entities';
         case 'searchComponents':

@@ -2,7 +2,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
-import CollaborationControls from '../../../src/components/collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
+import CollaborationControls from '../../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import StatusIcons from '../../../src/components/page-setup/status-icons';
 import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
 import {

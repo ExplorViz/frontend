@@ -1,10 +1,10 @@
 import { useAgentContext } from '@copilotkit/react-core/v2';
-import { ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
+import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
@@ -84,8 +84,8 @@ export function CopilotResources({ cities }: CopilotResourcesProps) {
     return result;
   };
 
-  const { showToolsSidebar, showSettingsSidebar, selectedToolbarTool, selectedSettingsSidebarTab } =
-    use(ChatbotContext);
+  const leftPanel = usePanelsStore((state) => state.left);
+  const rightPanel = usePanelsStore((state) => state.right);
 
   const hoveredEntity = hoveredEntityId
     ? (useModelStore.getState().getBuilding(hoveredEntityId) ??
@@ -107,10 +107,10 @@ export function CopilotResources({ cities }: CopilotResourcesProps) {
 
   useAgentContext({
     description:
-      'Current state of the user interface: opened sidebars and their opened component (null if none), whether a landscape edit can be undone or redone, and the visualization settings that differ from their defaults (all others have their default).',
+      'Current state of the user interface: opened panels and the component each shows (null if closed), whether a landscape edit can be undone or redone, and the visualization settings that differ from their defaults (all others have their default).',
     value: JSON.stringify({
-      toolsSidebar: { open: showToolsSidebar, component: selectedToolbarTool },
-      settingsSidebar: { open: showSettingsSidebar, component: selectedSettingsSidebarTab },
+      leftPanel: { open: leftPanel.open, component: shownComponent(leftPanel) },
+      rightPanel: { open: rightPanel.open, component: shownComponent(rightPanel) },
       canUndoEdit: canGoBack,
       canRedoEdit: canGoForward,
       changedSettings: changedSettings(visualizationSettings),

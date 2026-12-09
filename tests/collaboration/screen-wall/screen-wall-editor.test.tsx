@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CollaborationControls from '../../../src/components/collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
+import CollaborationControls from '../../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
 import {
   fakeCollaborationService as service,

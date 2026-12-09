@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const STORAGE_KEY = 'bottomBarHeightInPx';
 const MIN_HEIGHT_IN_PX = 120;
-// Keep the navbar, sidebar buttons and a strip of the city visible
+// Keep the navbar and a strip of the city visible
 const MIN_VISIBLE_CANVAS_IN_PX = 160;
 const DEFAULT_HEIGHT_IN_PERCENT_OF_WINDOW = 40;
 const COMMIT_CHART_DEFAULT_HEIGHT_IN_PERCENT_OF_WINDOW = 30;

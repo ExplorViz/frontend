@@ -5,7 +5,7 @@ import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { useAuthStore } from '../../src/stores/auth';
 import { useLandscapeTokenStore } from '../../src/stores/landscape-token';
 import { useSnapshotTokenStore } from '../../src/stores/snapshot-token';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
+import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
 import { CONTRACT_VERSION, JoinRefusal } from '../../src/utils/collaboration/room-contract.generated';
 import eventEmitter from '../../src/utils/event-emitter';

@@ -1,36 +1,26 @@
-import { GearIcon, ToolsIcon } from '@primer/octicons-react';
-import VscodeExtensionSettings from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/sidebar/customizationbar/vscode/vscode-extension-settings';
+import VscodeExtensionSettings from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/vscode/vscode-extension-settings';
 import HeatmapInfo from 'explorviz-frontend/src/components/heatmap/heatmap-info';
 import LandscapeRenderingIndicator from 'explorviz-frontend/src/components/visualization/rendering/landscape-rendering-indicator';
-import ComponentTabs from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/component-tabs';
+import PanelContent from 'explorviz-frontend/src/components/visualization/page-setup/panels/panel-content';
 import { ChatbotWidget } from 'explorviz-frontend/src/components/chatbot/chatbot-widget';
-import EntityConfig from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/entity-config/entity-config';
-import SettingsSidebar from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/settings-sidebar';
+import EntityConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/entity-config';
+import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
+import Settings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/settings';
+import Snapshot from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/snapshot/snapshot';
+import { CodeAnalysisSection } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/code-analysis-trigger/code-analysis-section';
+import EntityFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering';
+import EntityFilteringApplier from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering-applier';
+import KubernetesDiagrams from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/kubernetes-diagrams';
+import Search from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/search/search';
+import Panel from 'explorviz-frontend/src/components/visualization/page-setup/panels/panel';
 import {
-  defaultSettingsSidebarState,
-  SettingsSidebarActions,
-  SettingsSidebarContext,
-  SettingsSidebarState,
-  SettingsSidebarTab,
-} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/settings-sidebar-context';
-import Settings from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/settings/settings';
-import Snapshot from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/customizationbar/snapshot/snapshot';
-import { CodeAnalysisSection } from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/code-analysis-trigger/code-analysis-section';
-import EntityFiltering from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/entity-filtering';
-import EntityFilteringApplier from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/entity-filtering/entity-filtering-applier';
-import KubernetesDiagrams from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/kubernetes-diagrams/kubernetes-diagrams';
-import Search from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/search/search';
-import ToolSelection from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/tool-selection';
-import {
-  defaultToolbarState,
-  OPEN_TOOLBAR_TOOL_EVENT,
+  defaultSearchState,
   SearchState,
   SearchTab,
-  ToolbarActions,
-  ToolbarContext,
-  ToolbarState,
-  ToolbarTool,
-} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+  LeftPanelActions,
+  LeftPanelContext,
+  LeftPanelComponent,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import CanvasWrapper from 'explorviz-frontend/src/components/visualization/rendering/canvas-wrapper';
 import ScreenWallTileMode from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-tile-mode';
 import { useIdeWebsocketStore } from 'explorviz-frontend/src/ide/ide-websocket';
@@ -41,20 +31,20 @@ import {
 } from 'explorviz-frontend/src/utils/collaboration/annotations';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';
 import GamepadControls from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-controls';
 import { useEffect, useRef, useState } from 'react';
-import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';
 import { ChatbotProvider } from '../../chatbot/chatbot-context';
-import { EntityFilteringController, SidebarSelectionOptions } from '../../chatbot/chatbot-context-store';
-import CollaborationControls from '../../collaboration/visualization/page-setup/sidebar/customizationbar/collaboration/collaboration-controls';
+import { EntityFilteringController } from '../../chatbot/chatbot-context-store';
+import CollaborationControls from '../../collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import ContextMenu from '../../context-menu';
 import { EditingProvider } from '../../editing/editing-context';
-import TracePlayer from '../page-setup/sidebar/toolbar/trace-player/trace-player';
+import TracePlayer from '../page-setup/panels/left-panel/trace-player/trace-player';
 import AnnotationCoordinator from './annotations/annotation-coordinator';
 import Popups from './popups/popups';
 
@@ -106,88 +96,40 @@ export default function BrowserRendering() {
 
   // MARK: State
 
-  const [toolbarState, setToolbarState] = useState<ToolbarState>(defaultToolbarState);
+  // Panel buttons in the navbar choose what the panels show
+  const leftPanel = usePanelsStore((state) => state.left);
+  const rightPanel = usePanelsStore((state) => state.right);
+  const panelActions = usePanelsStore(
+    useShallow((state) => ({
+      open: state.open,
+      setOpen: state.setOpen,
+      setAvailable: state.setAvailable,
+      reset: state.reset,
+    }))
+  );
 
-  const showToolsSidebar = toolbarState.showSidebar;
-  const setShowToolsSidebar = (isShow: boolean) => setToolbarState((state) => ({ ...state, showSidebar: isShow }));
-
-  const selectedToolbarTool = toolbarState.selectedTool;
-  const setSelectedToolbarTool = (tool: ToolbarTool | null, options?: SidebarSelectionOptions) =>
-    setToolbarState((state) => ({
-      ...state,
-      showSidebar: options?.showSidebar ?? state.showSidebar,
-      selectedTool: tool,
-    }));
-
-  // Components outside of the toolbar context, e.g. the commit chart, ask for tools by event.
+  // The navbar offers the panels only while they exist, and they start closed on every visit.
   useEffect(() => {
-    const openRequestedTool = (event: Event) => {
-      const tool = (event as CustomEvent<ToolbarTool>).detail;
-      setToolbarState((state) => ({ ...state, showSidebar: true, selectedTool: tool }));
+    panelActions.setAvailable(true);
+    return () => {
+      panelActions.setAvailable(false);
+      panelActions.reset();
     };
-    window.addEventListener(OPEN_TOOLBAR_TOOL_EVENT, openRequestedTool);
-    return () => window.removeEventListener(OPEN_TOOLBAR_TOOL_EVENT, openRequestedTool);
   }, []);
 
-  const onToolbarTabChange = (tool: ToolbarTool | null) => {
-    if (tool === null) {
-      setSelectedToolbarTool(null);
-      return;
-    }
-    setSelectedToolbarTool(selectedToolbarTool === tool ? null : tool, {
-      showSidebar: true,
-    });
+  const [searchState, setSearchState] = useState<SearchState>(defaultSearchState);
+
+  const openSearch = (tab: SearchTab, requests?: Partial<Omit<SearchState, 'selectedTab'>>) => {
+    setSearchState((state) => ({ ...state, ...requests, selectedTab: tab }));
+    panelActions.open('left', LeftPanelComponent.Search);
   };
 
-  const openSearch = (tab: SearchTab, requests?: Partial<Omit<SearchState, 'selectedTab'>>) =>
-    setToolbarState((state) => ({
-      ...state,
-      showSidebar: true,
-      selectedTool: ToolbarTool.Search,
-      searchState: { ...state.searchState, ...requests, selectedTab: tab },
-    }));
-
-  const toolbarActions: ToolbarActions = {
-    setShowSidebar: (showSidebar) => {
-      setShowToolsSidebar(showSidebar);
-      setToolbarState((state) => ({ ...state, showSidebar }));
-    },
-
-    openTool: (tool) => setSelectedToolbarTool(tool, { showSidebar: true }),
-
+  const leftPanelActions: LeftPanelActions = {
+    closePanel: () => panelActions.setOpen('left', false),
     openSearch: (tab) => openSearch(tab),
     searchSpans: (spanSearchRequest) => openSearch('spans', { spanSearchRequest }),
     searchMetrics: (metricsSearchRequest) => openSearch('metrics', { metricsSearchRequest }),
     searchLogs: (logSearchRequest) => openSearch('logs', { logSearchRequest }),
-  };
-
-  const [settingsSidebarState, setSettingsSidebarState] = useState<SettingsSidebarState>(defaultSettingsSidebarState);
-
-  const showSettingsSidebar = settingsSidebarState.showSidebar;
-  const setShowSettingsSidebar = (isShow: boolean) =>
-    setSettingsSidebarState((state) => ({
-      ...state,
-      showSidebar: isShow,
-    }));
-
-  const selectedSettingsSidebarTab = settingsSidebarState.selectedTab;
-  const setSelectedSettingsSidebarTab = (tab: SettingsSidebarTab | null, options?: SidebarSelectionOptions) =>
-    setSettingsSidebarState((state) => ({
-      ...state,
-      showSidebar: options?.showSidebar ?? state.showSidebar,
-      selectedTab: tab,
-    }));
-
-  const onSettingsTabChange = (tab: SettingsSidebarTab | null) => {
-    if (tab === null) {
-      setSelectedSettingsSidebarTab(null);
-      return;
-    }
-    setSelectedSettingsSidebarTab(selectedSettingsSidebarTab === tab ? null : tab, { showSidebar: true });
-  };
-
-  const settingsSidebarActions: SettingsSidebarActions = {
-    openSettingsSidebarTab: (tab) => setSelectedSettingsSidebarTab(tab, { showSidebar: true }),
   };
 
   // MARK: Refs
@@ -216,169 +158,109 @@ export default function BrowserRendering() {
 
   return (
     <EditingProvider>
-      <ChatbotProvider
-        landscapeData={landscapeData}
-        showToolsSidebar={showToolsSidebar}
-        setShowToolsSidebar={setShowToolsSidebar}
-        showSettingsSidebar={showSettingsSidebar}
-        setShowSettingsSidebar={setShowSettingsSidebar}
-        selectedToolbarTool={selectedToolbarTool}
-        setSelectedToolbarTool={setSelectedToolbarTool}
-        selectedSettingsSidebarTab={selectedSettingsSidebarTab}
-        setSelectedSettingsSidebarTab={setSelectedSettingsSidebarTab}
-        entityFilteringControllerRef={entityFilteringRef}
-      >
-        <ToolbarContext value={{ ...toolbarState, ...toolbarActions }}>
-          <SettingsSidebarContext value={{ ...settingsSidebarState, ...settingsSidebarActions }}>
-            <div className="d-flex h-100">
-              <div className="d-flex flex-column h-100 w-100">
-                <div id="rendering" ref={outerDiv}>
-                  {!showToolsSidebar && (
-                    <div className="sidebar-tools-button foreground below-navbar">
-                      <Button
-                        id="toolsOpener"
-                        variant="outline-secondary"
-                        title="Tools"
-                        onClick={() => setShowToolsSidebar(true)}
-                      >
-                        <ToolsIcon size="small" />
-                      </Button>
-                    </div>
-                  )}
+      <ChatbotProvider landscapeData={landscapeData} entityFilteringControllerRef={entityFilteringRef}>
+        <LeftPanelContext value={{ searchState, ...leftPanelActions }}>
+          <div className="d-flex h-100">
+            <div className="d-flex flex-column h-100 w-100">
+              <div id="rendering" ref={outerDiv}>
+                {heatmapEnabled && <HeatmapInfo />}
 
-                  {!showSettingsSidebar && (
-                    <div className="sidebar-open-button foreground below-navbar">
-                      <Button
-                        id="undoAction"
-                        variant="outline-secondary"
-                        title="Settings"
-                        onClick={() => setShowSettingsSidebar(true)}
-                      >
-                        <GearIcon size="small" />
-                      </Button>
-                    </div>
-                  )}
+                <LandscapeRenderingIndicator />
 
-                  {heatmapEnabled && <HeatmapInfo />}
+                <ContextMenu>
+                  <CanvasWrapper key={landscapeToken?.value ?? 'no-token'} landscapeData={landscapeData} />
+                </ContextMenu>
 
-                  <LandscapeRenderingIndicator />
+                {landscapeData && <Popups landscapeData={landscapeData} />}
 
-                  <ContextMenu>
-                    <CanvasWrapper key={landscapeToken?.value ?? 'no-token'} landscapeData={landscapeData} />
-                  </ContextMenu>
+                <ScreenWallTileMode />
 
-                  {landscapeData && <Popups landscapeData={landscapeData} />}
+                {landscapeData && <EntityFilteringApplier landscapeData={landscapeData} />}
 
-                  <ScreenWallTileMode />
-
-                  {landscapeData && <EntityFilteringApplier landscapeData={landscapeData} />}
-
-                  {annotationHandlerState.annotationData.map((data) => (
-                    <AnnotationCoordinator
-                      key={data.annotationId}
-                      annotationData={data}
-                      removeAnnotation={removeAnnotation}
-                    />
-                  ))}
-                </div>
+                {annotationHandlerState.annotationData.map((data) => (
+                  <AnnotationCoordinator
+                    key={data.annotationId}
+                    annotationData={data}
+                    removeAnnotation={removeAnnotation}
+                  />
+                ))}
               </div>
-
-              <ChatbotWidget />
-
-              <ToolSelection show={showToolsSidebar} closeToolSelection={() => setShowToolsSidebar(false)}>
-                <ComponentTabs
-                  activeTab={selectedToolbarTool}
-                  onChange={onToolbarTabChange}
-                  tabs={[
-                    {
-                      value: ToolbarTool.Filter,
-                      content: (
-                        <>
-                          <h5 className="text-center">Filter</h5>
-                          {landscapeData ? (
-                            <EntityFiltering ref={entityFilteringRef} landscapeData={landscapeData} />
-                          ) : (
-                            <p className="text-muted text-center mb-0">Load a landscape to use filters.</p>
-                          )}
-                        </>
-                      ),
-                    },
-                    {
-                      value: ToolbarTool.Search,
-                      content: <Search />,
-                    },
-                    {
-                      value: ToolbarTool.TracePlayer,
-                      content: <TracePlayer />,
-                    },
-                    {
-                      value: ToolbarTool.RepositoryAnalysis,
-                      content: (
-                        <>
-                          <h5 className="text-center">Git Repository Analysis</h5>
-                          <CodeAnalysisSection landscapeToken={landscapeToken?.value} />
-                        </>
-                      ),
-                    },
-                    {
-                      value: ToolbarTool.KubernetesDiagrams,
-                      content: (
-                        <>
-                          <h5 className="text-center">K8s Diagrams</h5>
-                          <KubernetesDiagrams />
-                        </>
-                      ),
-                    },
-                  ]}
-                />
-              </ToolSelection>
-
-              {showSettingsSidebar && (
-                <div className="sidebar right" id="settingsSidebar">
-                  <div className="sidebar-layout d-flex flex-row w-100" style={{ zIndex: 90 }}>
-                    <SettingsSidebar closeSettingsSidebar={() => setShowSettingsSidebar(false)}>
-                      <ComponentTabs
-                        activeTab={selectedSettingsSidebarTab}
-                        onChange={onSettingsTabChange}
-                        tabs={[
-                          {
-                            value: SettingsSidebarTab.EntityConfig,
-                            content: <EntityConfig />,
-                          },
-                          {
-                            value: SettingsSidebarTab.Collaboration,
-                            content: <CollaborationControls />,
-                          },
-                          {
-                            value: SettingsSidebarTab.VsCodeExtension,
-                            content: <VscodeExtensionSettings />,
-                          },
-                          {
-                            value: SettingsSidebarTab.Snapshot,
-                            content: (
-                              <Snapshot
-                                landscapeData={landscapeData}
-                                annotationData={annotationHandlerState.annotationData}
-                                minimizedAnnotations={annotationHandlerState.minimizedAnnotations}
-                                landscapeToken={landscapeToken}
-                              />
-                            ),
-                          },
-                          {
-                            value: SettingsSidebarTab.Settings,
-                            content: (
-                              <Settings enterFullscreen={enterFullscreen} setGamepadSupport={setGamepadSupport} />
-                            ),
-                          },
-                        ]}
-                      />
-                    </SettingsSidebar>
-                  </div>
-                </div>
-              )}
             </div>
-          </SettingsSidebarContext>
-        </ToolbarContext>
+
+            <ChatbotWidget />
+
+            <Panel side="left" open={leftPanel.open}>
+              <PanelContent
+                shown={leftPanel.component}
+                contents={[
+                  {
+                    value: LeftPanelComponent.Filter,
+                    content: landscapeData ? (
+                      <EntityFiltering ref={entityFilteringRef} landscapeData={landscapeData} />
+                    ) : (
+                      <p className="text-muted text-center mb-0">Load a landscape to use filters.</p>
+                    ),
+                  },
+                  {
+                    value: LeftPanelComponent.Search,
+                    content: <Search />,
+                  },
+                  {
+                    value: LeftPanelComponent.TracePlayer,
+                    content: <TracePlayer />,
+                  },
+                  {
+                    value: LeftPanelComponent.RepositoryAnalysis,
+                    title: 'Git Repository Analysis',
+                    content: <CodeAnalysisSection landscapeToken={landscapeToken?.value} />,
+                  },
+                  {
+                    value: LeftPanelComponent.KubernetesDiagrams,
+                    content: <KubernetesDiagrams />,
+                  },
+                ]}
+              />
+            </Panel>
+
+            <Panel side="right" open={rightPanel.open}>
+              <PanelContent
+                shown={rightPanel.component}
+                contents={[
+                  {
+                    value: RightPanelComponent.EntityConfig,
+                    content: <EntityConfig />,
+                  },
+                  {
+                    value: RightPanelComponent.Collaboration,
+                    // Its heading holds the toggles of its sections
+                    title: null,
+                    content: <CollaborationControls />,
+                  },
+                  {
+                    value: RightPanelComponent.VsCodeExtension,
+                    title: 'VS Code Extension',
+                    content: <VscodeExtensionSettings />,
+                  },
+                  {
+                    value: RightPanelComponent.Snapshot,
+                    content: (
+                      <Snapshot
+                        landscapeData={landscapeData}
+                        annotationData={annotationHandlerState.annotationData}
+                        minimizedAnnotations={annotationHandlerState.minimizedAnnotations}
+                        landscapeToken={landscapeToken}
+                      />
+                    ),
+                  },
+                  {
+                    value: RightPanelComponent.Settings,
+                    content: <Settings enterFullscreen={enterFullscreen} setGamepadSupport={setGamepadSupport} />,
+                  },
+                ]}
+              />
+            </Panel>
+          </div>
+        </LeftPanelContext>
       </ChatbotProvider>
     </EditingProvider>
   );

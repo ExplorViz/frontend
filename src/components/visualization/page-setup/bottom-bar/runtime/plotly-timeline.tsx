@@ -5,11 +5,9 @@ import StarPointMenu, {
 import StarredPointsDropdown, {
   StarredPointListItem,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
-import {
-  requestOpenToolbarTool,
-  ToolbarTool,
-} from 'explorviz-frontend/src/components/visualization/page-setup/sidebar/toolbar/toolbar-context';
+import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useDebugSnapshotRepositoryStore } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
@@ -1306,7 +1304,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
               variant="outline-secondary"
               size="sm"
               style={{ width: '100%', marginTop: '5px' }}
-              onClick={() => requestOpenToolbarTool(ToolbarTool.TracePlayer)}
+              onClick={() => usePanelsStore.getState().open('left', LeftPanelComponent.TracePlayer)}
               title="Open the Trace Player with the traces of the selected Timestamp or time range"
             >
               Trace Player
