@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 import PanelResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/panels/panel-resize-handle';
-import { panelElementId, PanelSide } from 'explorviz-frontend/src/stores/panels-store';
+import { panelElementId, PanelSide } from 'explorviz-frontend/src/stores/ui/panels-store';
 
 interface PanelProps {
   side: PanelSide;

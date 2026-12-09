@@ -9,14 +9,14 @@ import {
   selectCommits,
   selectTimestamp,
 } from '../../src/components/chatbot/chart-selection';
-import { useCommitTreeStateStore } from '../../src/stores/commit-tree-state';
-import { useEvolutionDataFetchServiceStore } from '../../src/stores/evolution-data-fetch-service';
-import { useReloadHandlerStore } from '../../src/stores/reload-handler';
+import { useCommitTreeStateStore } from '../../src/stores/evolution/commit-tree-state';
+import { useEvolutionDataFetchServiceStore } from '../../src/stores/evolution/evolution-data-fetch-service';
+import { useReloadHandlerStore } from '../../src/stores/landscape/reload-handler';
 import { useRenderingServiceStore } from '../../src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from '../../src/stores/repos/evolution-data-repository';
 import { useTimestampRepositoryStore } from '../../src/stores/repos/timestamp-repository';
-import { useSocialMetricsStore } from '../../src/stores/social-metrics';
-import { useTimestampStore } from '../../src/stores/timestamp';
+import { useSocialMetricsStore } from '../../src/stores/evolution/social-metrics';
+import { useTimestampStore } from '../../src/stores/landscape/timestamp';
 import type { CommitTree } from '../../src/utils/evolution-schemes/evolution-data';
 import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';
 import TimelineDataObjectHandler from '../../src/utils/timeline/timeline-data-object-handler';

@@ -1,5 +1,5 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { CommSummary, isCommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { CommFunction, isCommFunction } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/function-call';
 import { FileDetailedDto } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';

@@ -1,4 +1,4 @@
-import type { MetricRange } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import type { MetricRange } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import {
   MetricSettingId,
   MetricSettings,

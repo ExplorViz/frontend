@@ -5,7 +5,7 @@ import FilesTab from 'explorviz-frontend/src/components/visualization/rendering/
 import { useLiveDistrict } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/use-live-flat-entity';
 import { useVisibleEntityCounts } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/use-visible-entity-counts';
 import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { collectDistrictSubtreeIds } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
 import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';

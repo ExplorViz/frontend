@@ -41,11 +41,11 @@ vi.mock('../../../src/utils/collaboration/highlights', async () => {
       useVisualizationStore((state) => select(state.highlightedEntityIds)),
   };
 });
-vi.mock('../../../src/stores/immersive-view-store', async () => {
+vi.mock('../../../src/stores/interaction/immersive-view-store', async () => {
   const { create } = await import('zustand');
   return { useImmersiveViewStore: create(() => ({ immersiveLabelBuildingId: null as string | null })) };
 });
-vi.mock('../../../src/stores/layout-store', async () => {
+vi.mock('../../../src/stores/landscape/layout-store', async () => {
   const { create } = await import('zustand');
   return { useLayoutStore: create(() => ({ buildingLayouts: new Map() })) };
 });
@@ -54,8 +54,8 @@ vi.mock('../../../src/stores/repos/model-repository', async () => {
   return { useModelStore: create(() => ({ buildings: {} })) };
 });
 
-import { useClusterStore } from '../../../src/stores/cluster-store';
-import { useImmersiveViewStore } from '../../../src/stores/immersive-view-store';
+import { useClusterStore } from '../../../src/stores/landscape/cluster-store';
+import { useImmersiveViewStore } from '../../../src/stores/interaction/immersive-view-store';
 import { useModelStore } from '../../../src/stores/repos/model-repository';
 import { useUserSettingsStore } from '../../../src/stores/user-settings';
 import { useVisualizationStore } from '../../../src/stores/visualization-store';

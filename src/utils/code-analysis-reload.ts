@@ -1,8 +1,8 @@
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { buildNewestCommitSelectionMap } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 
 /** Selects the newest analyzed commit per repository in commit-tree state. */

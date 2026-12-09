@@ -1,7 +1,7 @@
 import { act, create } from '@react-three/test-renderer';
 import { Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useClusterStore, useIsWithinCentroidDistance } from '../../src/stores/cluster-store';
+import { useClusterStore, useIsWithinCentroidDistance } from '../../src/stores/landscape/cluster-store';
 
 const rendered = vi.fn();
 

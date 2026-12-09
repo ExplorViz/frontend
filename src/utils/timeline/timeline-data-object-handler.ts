@@ -1,6 +1,6 @@
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 
 export type TimelineDataForCommit = {

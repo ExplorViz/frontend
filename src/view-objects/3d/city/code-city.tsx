@@ -1,10 +1,10 @@
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
-import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { useWebViewStore } from 'explorviz-frontend/src/stores/web-view-store';
+import { useWebViewStore } from 'explorviz-frontend/src/stores/ui/web-view-store';
 import {
   filterBuildingIdsForCity,
   filterDistrictIdsForCity,

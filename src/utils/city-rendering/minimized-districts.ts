@@ -2,7 +2,7 @@ import {
   minimizesClosedCities,
   minimizesClosedDistricts,
   useEntityFilteringStore,
-} from 'explorviz-frontend/src/stores/entity-filtering-store';
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { getDistricts, useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 
 /*

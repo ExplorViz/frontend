@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
-import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import {
   currentRoom,

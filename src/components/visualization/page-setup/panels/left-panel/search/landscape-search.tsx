@@ -2,8 +2,8 @@ import { SearchIcon } from '@primer/octicons-react';
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { FOCUS_LANDSCAPE_SEARCH_EVENT } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/landscape-search-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/interaction/landscape-search-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';

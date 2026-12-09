@@ -2,9 +2,9 @@ import {
   FOCUS_LANDSCAPE_SEARCH_EVENT,
   LeftPanelContext,
 } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

@@ -1,6 +1,6 @@
 import { InfoIcon } from '@primer/octicons-react';
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
-import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/social-metrics';
+import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';

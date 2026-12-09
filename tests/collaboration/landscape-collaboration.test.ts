@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { useLandscapeTokenStore, type LandscapeToken } from '../../src/stores/landscape-token';
+import { useLandscapeTokenStore, type LandscapeToken } from '../../src/stores/auth/landscape-token';
 import { useVisualizationStore } from '../../src/stores/visualization-store';
 import '../../src/utils/collaboration/capabilities';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';

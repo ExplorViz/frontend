@@ -1,5 +1,5 @@
-import { useClusterStore } from 'explorviz-frontend/src/stores/cluster-store';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { useClusterStore } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { isDistrictClosed, isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';

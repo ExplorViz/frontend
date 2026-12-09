@@ -1,9 +1,9 @@
 import { SearchIcon } from '@primer/octicons-react';
 import AttributesTable from 'explorviz-frontend/src/components/attributes-table';
 import SpanKindBadge from 'explorviz-frontend/src/components/badges/span-kind-badge';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

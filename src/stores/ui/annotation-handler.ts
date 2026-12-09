@@ -4,8 +4,8 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 
 import { create } from 'zustand';
-import { Building, City, District } from '../utils/landscape-schemes/flat-landscape';
-import { useAuthStore } from './auth';
+import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 
 interface AnnotationHandlerState {

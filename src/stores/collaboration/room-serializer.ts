@@ -1,9 +1,9 @@
 import { getAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
 import { getPopups } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import {
   SerializedAnnotation,

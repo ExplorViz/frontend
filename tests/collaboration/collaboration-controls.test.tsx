@@ -2,9 +2,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import { useAuthStore } from '../../src/stores/auth';
-import { useLandscapeTokenStore } from '../../src/stores/landscape-token';
-import { useSnapshotTokenStore } from '../../src/stores/snapshot-token';
+import { useAuthStore } from '../../src/stores/auth/auth';
+import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
+import { useSnapshotTokenStore } from '../../src/stores/auth/snapshot-token';
 import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
 import { CONTRACT_VERSION, JoinRefusal } from '../../src/utils/collaboration/room-contract.generated';

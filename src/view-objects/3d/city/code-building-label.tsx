@@ -1,7 +1,7 @@
 import { Text } from '@react-three/drei';
-import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/cluster-store';
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
-import { useBuildingLayout } from 'explorviz-frontend/src/stores/layout-store';
+import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { useBuildingLayout } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

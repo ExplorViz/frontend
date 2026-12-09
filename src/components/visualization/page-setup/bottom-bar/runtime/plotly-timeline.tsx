@@ -7,12 +7,12 @@ import StarredPointsDropdown, {
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
 import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useDebugSnapshotRepositoryStore } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import {
   findTimestampForStar,
   findTimestampStar,
@@ -21,7 +21,7 @@ import {
   StarredTimestamp,
   useLandscapeStars,
   useStarredPointsStore,
-} from 'explorviz-frontend/src/stores/starred-points';
+} from 'explorviz-frontend/src/stores/evolution/starred-points';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { nanosecondsToMilliseconds } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';

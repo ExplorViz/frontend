@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 
 import { InfoIcon } from '@primer/octicons-react';
 import CopyButton from 'explorviz-frontend/src/components/copy-button.tsx';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { LandscapeToken } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { Popover, Tooltip } from 'react-bootstrap';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { panelElementId } from 'explorviz-frontend/src/stores/panels-store';
+import { panelElementId } from 'explorviz-frontend/src/stores/ui/panels-store';
 import * as THREE from 'three';
 
 export type FloatingPanelPosition = { left: number; top: number };

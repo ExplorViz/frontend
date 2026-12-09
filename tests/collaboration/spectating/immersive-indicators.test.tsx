@@ -3,8 +3,8 @@ import { act, create } from '@react-three/test-renderer';
 import { Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import RemoteImmersiveIndicators from '../../../src/components/visualization/rendering/remote-immersive-indicators';
-import { useImmersiveViewStore } from '../../../src/stores/immersive-view-store';
-import { useLayoutStore } from '../../../src/stores/layout-store';
+import { useImmersiveViewStore } from '../../../src/stores/interaction/immersive-view-store';
+import { useLayoutStore } from '../../../src/stores/landscape/layout-store';
 import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
 import { fakeCollaborationService, type FakeClientRoom, type FakeServerRoom } from '../fake-collaboration-service';
 

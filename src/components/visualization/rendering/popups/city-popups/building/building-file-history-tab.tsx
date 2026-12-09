@@ -1,6 +1,6 @@
 import { GitMergeIcon } from '@primer/octicons-react';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { FileHistory } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
 

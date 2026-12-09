@@ -4,7 +4,7 @@ import BuildingMetricFiltering, {
   BuildingMetricFilteringHandle,
 } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/building-metric-filtering';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { MetricRange, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import { MetricRange, useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {

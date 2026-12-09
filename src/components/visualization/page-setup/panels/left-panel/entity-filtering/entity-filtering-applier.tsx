@@ -5,12 +5,15 @@ import {
   getLanguageFileExtensionStatsFromBuildings,
   MetricRange,
   useEntityFilteringStore,
-} from 'explorviz-frontend/src/stores/entity-filtering-store';
-import { beginLandscapeRenderTask, waitForNextPaint } from 'explorviz-frontend/src/stores/landscape-render-progress';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import {
+  beginLandscapeRenderTask,
+  waitForNextPaint,
+} from 'explorviz-frontend/src/stores/landscape/landscape-render-progress';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {
   collectFilteredBuildings,

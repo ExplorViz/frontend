@@ -1,6 +1,6 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useIdeWebsocketFacadeStore } from 'explorviz-frontend/src/stores/ide-websocket-facade';
-import { LandscapeToken } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useIdeWebsocketFacadeStore } from 'explorviz-frontend/src/stores/ide/ide-websocket-facade';
+import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { Socket, io } from 'socket.io-client';
 import { create } from 'zustand';
 

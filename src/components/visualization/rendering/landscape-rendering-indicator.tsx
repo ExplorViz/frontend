@@ -1,4 +1,4 @@
-import { useIsLandscapeRendering } from 'explorviz-frontend/src/stores/landscape-render-progress';
+import { useIsLandscapeRendering } from 'explorviz-frontend/src/stores/landscape/landscape-render-progress';
 import { Spinner } from 'react-bootstrap';
 
 /**

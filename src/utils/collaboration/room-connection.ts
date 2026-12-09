@@ -1,7 +1,7 @@
 import { useRoomState as useColyseusRoomState } from '@colyseus/react';
 import { Client, type Room } from '@colyseus/sdk';
-import { freshAccessToken } from 'explorviz-frontend/src/stores/auth';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { freshAccessToken } from 'explorviz-frontend/src/stores/auth/auth';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 import { COLLABORATION_SERVICE_PATH } from 'explorviz-frontend/src/utils/collaboration/collaboration-service';
 import {

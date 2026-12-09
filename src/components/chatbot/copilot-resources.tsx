@@ -1,10 +1,10 @@
 import { useAgentContext } from '@copilotkit/react-core/v2';
 import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';

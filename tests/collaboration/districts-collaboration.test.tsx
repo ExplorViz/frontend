@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAnnotationHandlerStore } from '../../src/stores/annotation-handler';
+import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
 import { useModelStore } from '../../src/stores/repos/model-repository';
-import { usePopupHandlerStore } from '../../src/stores/popup-handler';
+import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
 import { useVisualizationStore } from '../../src/stores/visualization-store';
 import { highlightById } from '../../src/utils/city-rendering/highlighting';
 import '../../src/utils/collaboration/capabilities';

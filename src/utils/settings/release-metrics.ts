@@ -1,4 +1,7 @@
-import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import {
+  UNBOUNDED_METRIC_RANGE,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { BUILDING_DIMENSION_SETTINGS } from 'explorviz-frontend/src/utils/settings/building-config-settings';

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ClusterCentroid } from '../../stores/cluster-store';
+import { ClusterCentroid } from '../../stores/landscape/cluster-store';
 import { getWorldPositionsForEntities } from '../layout-helper';
 
 export interface ClusteringResult {

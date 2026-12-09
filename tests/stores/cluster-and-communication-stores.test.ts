@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useClusterStore } from '../../src/stores/cluster-store';
-import { useCommunicationStore } from '../../src/stores/communication-store';
+import { useClusterStore } from '../../src/stores/landscape/cluster-store';
+import { useCommunicationStore } from '../../src/stores/landscape/communication-store';
 import { communication } from '../fixtures/landscape';
 
 beforeEach(() => {

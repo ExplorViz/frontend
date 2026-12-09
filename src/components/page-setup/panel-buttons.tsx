@@ -14,7 +14,7 @@ import {
 } from '@primer/octicons-react';
 import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
 import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
-import { PanelSide, usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
+import { PanelSide, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { Dropdown } from 'react-bootstrap';
 import { createPortal } from 'react-dom';
 

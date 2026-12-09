@@ -1,8 +1,8 @@
 import BuildingComparisonFilterDropdown from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/building-comparison-filter-dropdown';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import {
   branchHasAnalyzedCommits,

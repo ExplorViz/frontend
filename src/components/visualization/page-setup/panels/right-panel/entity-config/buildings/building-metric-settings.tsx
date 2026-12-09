@@ -2,8 +2,8 @@ import { LinkIcon, UnlinkIcon } from '@primer/octicons-react';
 import RangeSetting from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/range-setting';
 import SelectSetting from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/select-setting';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import {
   BUILDING_CONFIG_METRIC_OPTIONS,

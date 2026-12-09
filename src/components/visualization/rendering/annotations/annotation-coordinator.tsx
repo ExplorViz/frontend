@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { LocationIcon, TrashIcon } from '@primer/octicons-react';
 import AnnotationData from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-data';
-import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/annotation-handler';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { saveAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

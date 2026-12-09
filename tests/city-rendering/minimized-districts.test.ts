@@ -4,7 +4,7 @@ import {
   minimizesClosedCities,
   minimizesClosedDistricts,
   useEntityFilteringStore,
-} from '../../src/stores/entity-filtering-store';
+} from '../../src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from '../../src/stores/user-settings';
 import { useVisualizationStore } from '../../src/stores/visualization-store';
 import { getMinimizedDistrictIds, getMinimizedEntityIds } from '../../src/utils/city-rendering/minimized-districts';

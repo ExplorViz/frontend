@@ -51,9 +51,9 @@ vi.mock('../../../src/stores/user-settings', async () => {
     })),
   };
 });
-vi.mock('../../../src/stores/cluster-store', () => ({ useIsWithinCentroidDistance: () => true }));
+vi.mock('../../../src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => true }));
 
-import { useLayoutStore } from '../../../src/stores/layout-store';
+import { useLayoutStore } from '../../../src/stores/landscape/layout-store';
 import BoxLayout from '../../../src/utils/layout/box-layout';
 import CodeBuildingLabel from '../../../src/view-objects/3d/city/code-building-label';
 

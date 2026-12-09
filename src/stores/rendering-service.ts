@@ -1,11 +1,11 @@
-import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/reload-handler';
+import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
-import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/social-metrics';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
+import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { animatePlayPauseIcon } from 'explorviz-frontend/src/utils/animate';
 import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import { filterFlatLandscapeByBuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';

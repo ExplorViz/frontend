@@ -6,10 +6,10 @@ import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import useLogFetch, { LogSearchParams } from 'explorviz-frontend/src/hooks/fetch/useLogFetch';
 import useLogSeverityFetch from 'explorviz-frontend/src/hooks/fetch/useLogSeverityFetch';
 import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   datetimeLocalToUnixNano,
   unixNanosecondsToDatetimeLocal,

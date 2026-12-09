@@ -1,9 +1,9 @@
-import { SelectedCommit } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { SelectedCommit } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import {
   ContributorDto,
   SocialMetricDto,
   useEvolutionDataFetchServiceStore,
-} from 'explorviz-frontend/src/stores/evolution-data-fetch-service';
+} from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import {
   sortSelectedCommitsForComparison,

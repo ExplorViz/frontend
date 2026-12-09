@@ -1,8 +1,12 @@
 import { CodeIcon, HomeIcon, SyncIcon, XIcon } from '@primer/octicons-react';
 import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { DEFAULT_WEB_VIEW_SIZE, useWebViewStore, type WebViewSize } from 'explorviz-frontend/src/stores/web-view-store';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import {
+  DEFAULT_WEB_VIEW_SIZE,
+  useWebViewStore,
+  type WebViewSize,
+} from 'explorviz-frontend/src/stores/ui/web-view-store';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import HtmlVisualizer from 'explorviz-frontend/src/view-objects/3d/city/html-visualizer';

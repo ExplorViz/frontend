@@ -2,7 +2,7 @@ import ContributorSelection from 'explorviz-frontend/src/components/visualizatio
 import MetricNotes from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/social-metrics/metric-notes';
 import MetricShortcuts from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/social-metrics/metric-shortcuts';
 import TimeRangeSelection from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/social-metrics/timeframe-selection';
-import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/social-metrics';
+import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 

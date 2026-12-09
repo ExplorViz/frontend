@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import debug from 'debug';
-import { beginLandscapeRenderTask, waitForNextPaint } from 'explorviz-frontend/src/stores/landscape-render-progress';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import {
+  beginLandscapeRenderTask,
+  waitForNextPaint,
+} from 'explorviz-frontend/src/stores/landscape/landscape-render-progress';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

@@ -1,4 +1,4 @@
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { Building, MetricValue } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import * as THREE from 'three';

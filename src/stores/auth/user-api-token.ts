@@ -1,5 +1,5 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { create } from 'zustand';
 

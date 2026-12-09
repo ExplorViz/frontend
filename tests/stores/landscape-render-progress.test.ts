@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { beginLandscapeRenderTask, useLandscapeRenderProgressStore } from '../../src/stores/landscape-render-progress';
+import {
+  beginLandscapeRenderTask,
+  useLandscapeRenderProgressStore,
+} from '../../src/stores/landscape/landscape-render-progress';
 
 const isRendering = () => useLandscapeRenderProgressStore.getState().pendingTasks > 0;
 

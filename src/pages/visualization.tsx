@@ -7,12 +7,12 @@ import PlayPauseButton from 'explorviz-frontend/src/components/visualization/ren
 import XrRendering from 'explorviz-frontend/src/components/visualization/rendering/xr-rendering';
 import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
-import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/annotation-handler';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import {
   EvolutionModeRenderingConfiguration,
   useRenderingServiceStore,
@@ -20,14 +20,14 @@ import {
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import {
   TIMESTAMP_POLLING_START_EVENT,
   useTimestampPollingStore,
-} from 'explorviz-frontend/src/stores/timestamp-polling';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
+} from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import {
@@ -52,8 +52,8 @@ import {
   BottomBarContext,
   BottomBarState,
 } from '../components/visualization/page-setup/bottom-bar/bottom-bar-context';
-import { useImmersiveViewStore } from '../stores/immersive-view-store';
-import { usePopupHandlerStore } from '../stores/popup-handler';
+import { useImmersiveViewStore } from '../stores/interaction/immersive-view-store';
+import { usePopupHandlerStore } from '../stores/ui/popup-handler';
 
 const RUNTIME_VISUALIZATION_DEFAULTS: EvolutionModeRenderingConfiguration = {
   renderDynamic: true,

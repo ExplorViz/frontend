@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAnnotationHandlerStore } from '../../src/stores/annotation-handler';
-import { useAuthStore } from '../../src/stores/auth';
-import { useLandscapeTokenStore } from '../../src/stores/landscape-token';
+import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
+import { useAuthStore } from '../../src/stores/auth/auth';
+import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
 import {
   addAnnotation,
   getAnnotations,

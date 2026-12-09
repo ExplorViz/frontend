@@ -11,11 +11,11 @@ import {
 import PanelButtons from 'explorviz-frontend/src/components/page-setup/panel-buttons';
 import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
 import { useIdeWebsocketStore } from 'explorviz-frontend/src/ide/ide-websocket';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useIdeWebsocketFacadeStore } from 'explorviz-frontend/src/stores/ide-websocket-facade';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useIdeWebsocketFacadeStore } from 'explorviz-frontend/src/stores/ide/ide-websocket-facade';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { useCameraControlsStore } from '../../src/stores/camera-controls-store';
+import { useCameraControlsStore } from '../../src/stores/interaction/camera-controls-store';
 import { useModelStore } from '../../src/stores/repos/model-repository';
 import { ChatEntryKind, ChatRefusal } from '../../src/utils/collaboration/room-contract.generated';
 import PingMesh from '../../src/utils/extended-reality/view-objects/vr/ping-mesh';

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useEntityFilteringStore, UNBOUNDED_METRIC_RANGE } from '../../src/stores/entity-filtering-store';
+import { useEntityFilteringStore, UNBOUNDED_METRIC_RANGE } from '../../src/stores/interaction/entity-filtering-store';
 import {
   BuildingMetricIds,
   ORDERED_BUILDING_METRIC_IDS,

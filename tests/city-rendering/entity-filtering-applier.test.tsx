@@ -2,7 +2,7 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import EntityFilteringApplier from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering-applier';
-import { useEntityFilteringStore } from '../../src/stores/entity-filtering-store';
+import { useEntityFilteringStore } from '../../src/stores/interaction/entity-filtering-store';
 import { useRenderingServiceStore } from '../../src/stores/rendering-service';
 import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
 import { building, city, district } from '../fixtures/landscape';

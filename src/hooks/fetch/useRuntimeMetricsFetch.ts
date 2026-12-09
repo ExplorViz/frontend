@@ -1,4 +1,4 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isMetricOverview, MetricsPointKind } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
 import { useCallback } from 'react';

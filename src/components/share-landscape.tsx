@@ -1,7 +1,7 @@
 import { DashIcon, PlusIcon, RepoForkedIcon, ShareAndroidIcon, TrashIcon } from '@primer/octicons-react';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { LandscapeToken } from 'explorviz-frontend/src/stores/landscape-token';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import React, { useState } from 'react';
 import { OverlayTrigger, Popover, Tooltip } from 'react-bootstrap';

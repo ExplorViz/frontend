@@ -1,4 +1,4 @@
-import { freshAccessToken } from 'explorviz-frontend/src/stores/auth';
+import { freshAccessToken } from 'explorviz-frontend/src/stores/auth/auth';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 import type { RoomListing } from './room-contract.generated';
 

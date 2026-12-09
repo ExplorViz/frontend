@@ -1,7 +1,7 @@
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import { create } from 'zustand';
-import { CROSS_COMMIT_IDENTIFIER } from '../utils/evolution-schemes/evolution-data';
-import { Timestamp } from '../utils/landscape-schemes/timestamp';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 
 const NEW_SELECTED_TIMESTAMP_EVENT = 'new_selected_timestamp';
 

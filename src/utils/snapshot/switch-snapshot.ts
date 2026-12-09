@@ -1,4 +1,4 @@
-import { TinySnapshot } from 'explorviz-frontend/src/stores/snapshot-token';
+import { TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { leaveRoomToOpenSnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
 
 /** Which Snapshot to show instead of the current view; null shows the Landscape's live data. */

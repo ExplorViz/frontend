@@ -1,6 +1,6 @@
 import { ShareAndroidIcon } from '@primer/octicons-react';
 import { format } from 'date-fns';
-import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import convertDate from 'explorviz-frontend/src/utils/helpers/time-convter';
 import { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';

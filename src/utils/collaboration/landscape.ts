@@ -1,5 +1,5 @@
-import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/landscape-token';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   registerHandOver,
   useRoomConnectionStore,

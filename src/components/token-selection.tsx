@@ -12,9 +12,9 @@ import {
 } from '@primer/octicons-react';
 import AdditionalTokenInfo, { TokenDetails } from 'explorviz-frontend/src/components/additional-token-info';
 import ShareLandscape, { ManageAccess } from 'explorviz-frontend/src/components/share-landscape';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   CommitTree,
   collectUniqueCommitHashes,

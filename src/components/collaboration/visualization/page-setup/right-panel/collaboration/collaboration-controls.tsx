@@ -17,7 +17,7 @@ import {
   XIcon,
 } from '@primer/octicons-react';
 import ChatBox from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/chat/chat-box';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 // Every capability's collaboration module registers its hand-over before a Room is entered from here.
 import 'explorviz-frontend/src/utils/collaboration/capabilities';

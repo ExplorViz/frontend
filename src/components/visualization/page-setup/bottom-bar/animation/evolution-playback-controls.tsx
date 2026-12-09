@@ -3,7 +3,7 @@ import {
   applyAnimationFrameLayout,
   exitEvolutionAnimation,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-rendering-setup';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state.ts';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state.ts';
 import { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';

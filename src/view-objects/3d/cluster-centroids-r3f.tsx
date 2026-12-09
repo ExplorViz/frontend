@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { ClusterCentroid, useClusterStore } from 'explorviz-frontend/src/stores/cluster-store';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { ClusterCentroid, useClusterStore } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { clusterEntitiesAsync } from 'explorviz-frontend/src/utils/clustering/k-means';

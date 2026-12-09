@@ -3,10 +3,10 @@ import SnapshotSelection from 'explorviz-frontend/src/components/snapshot-select
 import TokenCreationModal, { LandscapeTokenCreateParams } from 'explorviz-frontend/src/components/token-creation-modal';
 import TokenSelection from 'explorviz-frontend/src/components/token-selection';
 import LandscapeLoader from 'explorviz-frontend/src/pages/landscapes-loading';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { SnapshotInfo, TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { SnapshotInfo, TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { requestLandscapeHasData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { leaveRoomToOpenSnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';

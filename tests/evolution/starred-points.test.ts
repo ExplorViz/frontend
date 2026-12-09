@@ -6,7 +6,7 @@ import {
   findTimestampForStar,
   findTimestampStar,
   useStarredPointsStore,
-} from '../../src/stores/starred-points';
+} from '../../src/stores/evolution/starred-points';
 import { buildBranchChartSeries } from '../../src/utils/evolution-data-helpers';
 import { normalizeCommitNode, type Branch, type CommitNode } from '../../src/utils/evolution-schemes/evolution-data';
 import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';

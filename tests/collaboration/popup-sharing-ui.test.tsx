@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Popups from '../../src/components/visualization/rendering/popups/popups';
-import { usePopupHandlerStore } from '../../src/stores/popup-handler';
+import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
 import { useModelStore } from '../../src/stores/repos/model-repository';
 import '../../src/utils/collaboration/capabilities';
 import { addPopup } from '../../src/utils/collaboration/popups';

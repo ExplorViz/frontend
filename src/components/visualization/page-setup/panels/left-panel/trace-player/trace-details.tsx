@@ -3,12 +3,12 @@ import AttributesTable from 'explorviz-frontend/src/components/attributes-table'
 import SpanKindBadge from 'explorviz-frontend/src/components/badges/span-kind-badge';
 import useCommunicationFetch from 'explorviz-frontend/src/hooks/fetch/useCommunicationFetch';
 import useSpanFetch from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useCommunicationStore } from 'explorviz-frontend/src/stores/communication-store';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';

@@ -14,9 +14,9 @@ import StarredPointsDropdown, {
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/starred-points-dropdown';
 import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import useFilteredCommitMetrics from 'explorviz-frontend/src/hooks/useFilteredCommitMetrics';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import {
@@ -26,7 +26,7 @@ import {
   StarredCommit,
   useLandscapeStars,
   useStarredPointsStore,
-} from 'explorviz-frontend/src/stores/starred-points';
+} from 'explorviz-frontend/src/stores/evolution/starred-points';
 import {
   addCommitToSelection,
   BranchChartSeries,

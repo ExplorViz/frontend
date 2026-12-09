@@ -1,4 +1,4 @@
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import {
   ChatEntryKind,

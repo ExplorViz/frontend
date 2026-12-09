@@ -1,7 +1,7 @@
 import { SyncIcon } from '@primer/octicons-react';
 import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import type { WebViewSize } from 'explorviz-frontend/src/stores/web-view-store';
+import type { WebViewSize } from 'explorviz-frontend/src/stores/ui/web-view-store';
 import { assignStackIndices } from 'explorviz-frontend/src/utils/dom-box-stacking';
 import HtmlDomBox from 'explorviz-frontend/src/view-objects/3d/city/html-dom-box';
 import * as htmlToImage from 'html-to-image';

@@ -2,7 +2,10 @@ import { Text } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
-import { minimizesClosedCities, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import {
+  minimizesClosedCities,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';

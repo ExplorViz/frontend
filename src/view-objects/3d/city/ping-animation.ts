@@ -1,5 +1,5 @@
-import { useHighlightingStore } from 'explorviz-frontend/src/stores/highlighting';
-import { usePingStore } from 'explorviz-frontend/src/stores/ping-store';
+import { useHighlightingStore } from 'explorviz-frontend/src/stores/interaction/highlighting';
+import { usePingStore } from 'explorviz-frontend/src/stores/interaction/ping-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

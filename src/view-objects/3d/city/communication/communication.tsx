@@ -1,6 +1,6 @@
 import { ThreeEvent } from '@react-three/fiber';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/visibility-service';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { highlighterColor, useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';

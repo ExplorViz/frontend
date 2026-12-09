@@ -1,13 +1,13 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import {
   DebugSnapshot,
   useDebugSnapshotRepositoryStore,
 } from 'explorviz-frontend/src/stores/repos/debug-snapshot-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import {
   applyNewestCommitSelectionToState,
   markNewestCommitAutoSelectedForCurrentLandscape,

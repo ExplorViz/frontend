@@ -2,15 +2,15 @@ import { FileAddedIcon, ShareAndroidIcon } from '@primer/octicons-react';
 import AdditionalSnapshotInfo from 'explorviz-frontend/src/components/additional-snapshot-info';
 import DeleteSnapshot from 'explorviz-frontend/src/components/delete-snapshot';
 import ShareSnapshot from 'explorviz-frontend/src/components/share-snapshot';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import {
   SnapshotInfo,
   SnapshotToken,
   TinySnapshot,
   useSnapshotTokenStore,
-} from 'explorviz-frontend/src/stores/snapshot-token';
+} from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { parseSnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import React, { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
 

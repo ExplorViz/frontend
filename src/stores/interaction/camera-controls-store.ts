@@ -1,5 +1,5 @@
 import { CameraControls } from '@react-three/drei';
-import { SnapshotCamera } from 'explorviz-frontend/src/stores/snapshot-token';
+import { SnapshotCamera } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/layout-helper';
 import { useEffect } from 'react';
 import * as THREE from 'three';

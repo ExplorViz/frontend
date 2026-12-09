@@ -1,8 +1,8 @@
-import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import {
   SocialMetricDto,
   useEvolutionDataFetchServiceStore,
-} from 'explorviz-frontend/src/stores/evolution-data-fetch-service';
+} from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
 import { getCommitXPosition } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import {
   CommitTree,

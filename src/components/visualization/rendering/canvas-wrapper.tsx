@@ -10,10 +10,13 @@ import {
   CLICK_PREVENTION_DEFAULTS,
   isContextMenuClick,
 } from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
-import { INITIAL_CAMERA_POSITION, useCameraControls } from 'explorviz-frontend/src/stores/camera-controls-store';
+import {
+  INITIAL_CAMERA_POSITION,
+  useCameraControls,
+} from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

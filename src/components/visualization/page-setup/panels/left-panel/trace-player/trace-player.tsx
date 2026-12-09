@@ -1,9 +1,9 @@
 import { SortAscIcon, SortDescIcon } from '@primer/octicons-react';
 import useTraceCatalogFetch from 'explorviz-frontend/src/hooks/fetch/useTraceCatalogFetch';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';

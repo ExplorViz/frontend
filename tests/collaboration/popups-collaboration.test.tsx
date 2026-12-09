@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePopupHandlerStore } from '../../src/stores/popup-handler';
+import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
 import { useModelStore } from '../../src/stores/repos/model-repository';
 import '../../src/utils/collaboration/capabilities';
 import {

@@ -1,9 +1,9 @@
 import { Text } from '@react-three/drei';
-import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/cluster-store';
+import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/landscape/cluster-store';
 import {
   minimizesClosedDistricts,
   useEntityFilteringStore,
-} from 'explorviz-frontend/src/stores/entity-filtering-store';
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getEntityDisplayName } from 'explorviz-frontend/src/utils/annotation-utils';

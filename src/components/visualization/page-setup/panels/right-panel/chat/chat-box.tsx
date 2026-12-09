@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { DownloadIcon, PaperAirplaneIcon, SyncIcon, TrashIcon } from '@primer/octicons-react';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { isMessage, useChat, type ChatEntry } from 'explorviz-frontend/src/utils/collaboration/chat';
 import { ChatEntryKind } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 import { getEntityName, replayPing } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

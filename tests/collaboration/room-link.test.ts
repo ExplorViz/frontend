@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../../src/stores/auth';
-import { useLandscapeTokenStore } from '../../src/stores/landscape-token';
+import { useAuthStore } from '../../src/stores/auth/auth';
+import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
 import { rememberDisplayName } from '../../src/utils/collaboration/display-name';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
 import { joinRoomFromLink, roomLink } from '../../src/utils/collaboration/room-link';

@@ -1,5 +1,5 @@
-import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
-import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution-data-fetch-service';
+import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
 import { withFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import {
   FilteredCommitMetrics,

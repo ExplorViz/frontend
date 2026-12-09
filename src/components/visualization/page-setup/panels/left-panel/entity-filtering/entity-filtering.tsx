@@ -5,7 +5,10 @@ import FqnFiltering from 'explorviz-frontend/src/components/visualization/page-s
 import RuntimeFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/runtime-filtering/runtime-filtering';
 import LanguageFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/language-filtering/language-filtering';
 import StructureFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
-import { EntityFilterMode, useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import {
+  EntityFilterMode,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';

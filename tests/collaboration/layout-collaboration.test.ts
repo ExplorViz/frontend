@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useLayoutStore } from '../../src/stores/layout-store';
+import { useLayoutStore } from '../../src/stores/landscape/layout-store';
 import { useUserSettingsStore } from '../../src/stores/user-settings';
 import '../../src/utils/collaboration/capabilities';
 import { requestLayoutRecompute } from '../../src/utils/collaboration/layout';

@@ -1,4 +1,4 @@
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/layout-helper';
 import * as THREE from 'three';

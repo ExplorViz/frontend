@@ -1,4 +1,4 @@
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import { useEffect } from 'react';
 

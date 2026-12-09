@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import AnnotationCoordinator from '../../src/components/visualization/rendering/annotations/annotation-coordinator';
-import { useAnnotationHandlerStore } from '../../src/stores/annotation-handler';
+import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
 import { removeAnnotation, useAnnotations } from '../../src/utils/collaboration/annotations';
 import '../../src/utils/collaboration/capabilities';
 import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';

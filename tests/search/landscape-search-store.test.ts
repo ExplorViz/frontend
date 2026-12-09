@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SELECT_ALL_LIMIT, useLandscapeSearchStore } from '../../src/stores/landscape-search-store';
+import { SELECT_ALL_LIMIT, useLandscapeSearchStore } from '../../src/stores/interaction/landscape-search-store';
 import { useModelStore } from '../../src/stores/repos/model-repository';
 import { Building } from '../../src/utils/landscape-schemes/flat-landscape';
 

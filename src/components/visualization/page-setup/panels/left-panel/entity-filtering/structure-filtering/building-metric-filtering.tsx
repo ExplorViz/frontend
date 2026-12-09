@@ -2,7 +2,7 @@ import React, { useEffect, useImperativeHandle, useState } from 'react';
 
 import DualRangeSlider from 'explorviz-frontend/src/components/dual-range-slider';
 import { formatWithUpToTwoDecimals } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import { MetricRange, UNBOUNDED_METRIC_RANGE } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import { MetricRange, UNBOUNDED_METRIC_RANGE } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import {
   FRACTIONAL_CODE_METRICS,
   sortBuildingMetricNames,

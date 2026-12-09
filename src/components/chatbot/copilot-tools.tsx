@@ -1,8 +1,8 @@
 import { useFrontendTool } from '@copilotkit/react-core/v2';
 import { ToolCallCard } from 'explorviz-frontend/src/components/chatbot/tool-call-card';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/landscape-search-store';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/interaction/landscape-search-store';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';

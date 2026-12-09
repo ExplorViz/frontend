@@ -1,5 +1,5 @@
 import { addAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import {
   pinPopup,
   removePopup,

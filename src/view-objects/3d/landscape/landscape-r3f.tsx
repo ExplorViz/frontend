@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
-import { usePingStore } from 'explorviz-frontend/src/stores/ping-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
+import { usePingStore } from 'explorviz-frontend/src/stores/interaction/ping-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getLandscapeCenterPosition } from 'explorviz-frontend/src/utils/layout-helper';
 import { pingPosition } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

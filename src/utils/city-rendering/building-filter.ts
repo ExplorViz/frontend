@@ -1,5 +1,8 @@
 import { coerceMetricNumber } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import { type EntityFilterMode, type MetricRange } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import {
+  type EntityFilterMode,
+  type MetricRange,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { type CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import {
   ModelType,

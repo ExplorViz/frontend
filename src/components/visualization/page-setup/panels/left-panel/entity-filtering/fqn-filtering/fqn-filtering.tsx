@@ -1,5 +1,5 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
-import { FqnFilterOption } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import { FqnFilterOption } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import Form from 'react-bootstrap/Form';
 import CreatableSelect from 'react-select/creatable';
 

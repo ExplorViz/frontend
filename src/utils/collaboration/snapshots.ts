@@ -1,5 +1,5 @@
 import { useRoomSerializerStore } from 'explorviz-frontend/src/stores/collaboration/room-serializer';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { registerHandOver, useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import { create } from 'zustand';
 

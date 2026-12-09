@@ -3,13 +3,16 @@ import { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
 import { useImmersiveBuildingGrow } from 'explorviz-frontend/src/hooks/use-immersive-building-grow';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { HeatmapValueMapping, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import { buildFallbackImmersiveInfo, useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import {
+  buildFallbackImmersiveInfo,
+  useImmersiveViewStore,
+} from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { addPopup, getPopup, updatePopup } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';

@@ -1,5 +1,5 @@
 import { CameraControls } from '@react-three/drei';
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 

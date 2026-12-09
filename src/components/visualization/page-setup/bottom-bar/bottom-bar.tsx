@@ -1,8 +1,8 @@
 import { ChevronUpIcon, SyncIcon } from '@primer/octicons-react';
 import useBottomBarHeight from 'explorviz-frontend/src/hooks/useBottomBarHeight';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { lazy, Suspense, use, useRef, useState, type CSSProperties } from 'react';
 import { Button } from 'react-bootstrap';

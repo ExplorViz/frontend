@@ -1,10 +1,10 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import NestedDropdownButton from 'explorviz-frontend/src/components/nested-dropdown-button';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { isCity } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { isMetricValues, MetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';

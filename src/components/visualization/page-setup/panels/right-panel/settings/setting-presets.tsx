@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { PlusIcon, TrashIcon, UploadIcon } from '@primer/octicons-react';
 
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useShallow } from 'zustand/react/shallow';
 

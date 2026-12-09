@@ -1,6 +1,6 @@
 import { PlusIcon, TrashIcon } from '@primer/octicons-react';
 import { format } from 'date-fns';
-import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/user-api-token';
+import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/auth/user-api-token';
 import convertDate from 'explorviz-frontend/src/utils/helpers/time-convter';
 import React, { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';

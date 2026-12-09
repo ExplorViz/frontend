@@ -6,7 +6,7 @@ import BuildingMetricSettings from '../../src/components/visualization/page-setu
 import Settings from '../../src/components/visualization/page-setup/panels/right-panel/settings/settings';
 import StructureFiltering from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
 import AggregatedBuildingMetricsTable from '../../src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
-import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/entity-filtering-store';
+import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/interaction/entity-filtering-store';
 import { BuildingMetricIds, useHeatmapStore } from '../../src/stores/heatmap/heatmap-store';
 import { useModelStore } from '../../src/stores/repos/model-repository';
 import { useUserSettingsStore } from '../../src/stores/user-settings';

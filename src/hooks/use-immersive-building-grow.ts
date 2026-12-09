@@ -1,5 +1,5 @@
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import {
   animateInstanceBuildingHeight,
   getImmersiveAnimationDuration,

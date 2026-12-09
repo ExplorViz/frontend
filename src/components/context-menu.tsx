@@ -3,15 +3,15 @@ import { Button, Form, Modal } from 'react-bootstrap';
 
 import useLongPress, { type LongPressPosition } from 'explorviz-frontend/src/hooks/useLongPress';
 import { getAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { useWebViewStore } from 'explorviz-frontend/src/stores/web-view-store';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { useWebViewStore } from 'explorviz-frontend/src/stores/ui/web-view-store';
 import { isOwnHighlight } from 'explorviz-frontend/src/utils/collaboration/highlights';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import {

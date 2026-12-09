@@ -1,9 +1,9 @@
 import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { addCommitToSelection } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import { Commit } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';

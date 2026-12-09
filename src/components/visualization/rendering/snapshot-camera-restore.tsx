@@ -1,7 +1,7 @@
 import { CameraControls } from '@react-three/drei';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { SnapshotCamera } from 'explorviz-frontend/src/stores/snapshot-token';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { SnapshotCamera } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';

@@ -1,4 +1,4 @@
-import { useLayoutStore } from 'explorviz-frontend/src/stores/layout-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import {
   currentRoom,

@@ -1,6 +1,6 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
-import { ContributorDto } from 'explorviz-frontend/src/stores/evolution-data-fetch-service';
-import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/social-metrics';
+import { ContributorDto } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';

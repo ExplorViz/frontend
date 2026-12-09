@@ -1,6 +1,6 @@
 import { useAgent } from '@copilotkit/react-core/v2';
 import { DownloadIcon } from '@primer/octicons-react';
-import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
+import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getCircularReplacer } from 'explorviz-frontend/src/utils/circular-replacer';

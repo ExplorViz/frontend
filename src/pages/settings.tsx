@@ -1,5 +1,5 @@
 import ApiTokenSelection from 'explorviz-frontend/src/components/api-token-selection';
-import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/user-api-token';
+import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/auth/user-api-token';
 import { useEffect, useState } from 'react';
 
 export default function Settings() {

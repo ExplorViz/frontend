@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import ResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/resize-handle';
-import { panelElementId, PanelSide } from 'explorviz-frontend/src/stores/panels-store';
+import { panelElementId, PanelSide } from 'explorviz-frontend/src/stores/ui/panels-store';
 import * as THREE from 'three';
 
 const MIN_WIDTH_IN_PERCENT = 20;

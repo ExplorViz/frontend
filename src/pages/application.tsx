@@ -2,9 +2,9 @@ import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/collab
 import LoginPage from 'explorviz-frontend/src/components/page-setup/login-page';
 import Navbar from 'explorviz-frontend/src/components/page-setup/navbar';
 import ToastMessage from 'explorviz-frontend/src/components/page-setup/toast-message';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/snapshot-token';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useInitNavigation } from 'explorviz-frontend/src/stores/store-router';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 import { ROOM_PARAM } from 'explorviz-frontend/src/utils/collaboration/room-link';

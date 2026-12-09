@@ -1,5 +1,5 @@
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import {
   BuildingMetricIds,
   ORDERED_BUILDING_METRIC_IDS,

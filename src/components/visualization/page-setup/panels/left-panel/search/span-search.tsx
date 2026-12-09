@@ -5,9 +5,9 @@ import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import SpanDetailsCard from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/span-details-card';
 import useSpanFetch, { SpanSearchParams } from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
 import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   datetimeLocalToUnixNano,
   unixNanosecondsToDatetimeLocal,

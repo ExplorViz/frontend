@@ -14,7 +14,7 @@ import {
   useFloatingPanel,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/floating-panel.ts';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tree-state';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getSelectableMetrics } from 'explorviz-frontend/src/utils/settings/metric-settings';
 import {

@@ -1,4 +1,4 @@
-import { useCommunicationStore } from 'explorviz-frontend/src/stores/communication-store';
+import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import { requestData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
@@ -6,7 +6,7 @@ import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/fl
 import { mergeTelemetryMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { create } from 'zustand';
-import { useTimestampPollingStore } from './timestamp-polling';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 
 interface ReloadHandlerState {
   loadLandscapeByTimestamp: (

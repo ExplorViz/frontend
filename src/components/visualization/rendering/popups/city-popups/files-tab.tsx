@@ -1,7 +1,7 @@
 import { DeviceCameraVideoIcon, LocationIcon, PaintbrushIcon } from '@primer/octicons-react';
 import { useLiveBuildings } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/use-live-flat-entity';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { getFileExtensionGroupsFromBuildings } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { getFileExtensionGroupsFromBuildings } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { isOwnHighlight, useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

@@ -1,5 +1,5 @@
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
-import { usePingStore } from 'explorviz-frontend/src/stores/ping-store';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { usePingStore } from 'explorviz-frontend/src/stores/interaction/ping-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { removeAllHighlighting, toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';

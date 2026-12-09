@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useLayoutStore } from '../../src/stores/layout-store';
+import { useLayoutStore } from '../../src/stores/landscape/layout-store';
 import { useUserSettingsStore } from '../../src/stores/user-settings';
 import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
 import {

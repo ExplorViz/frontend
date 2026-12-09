@@ -1,4 +1,4 @@
-import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/entity-filtering-store';
+import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import Form from 'react-bootstrap/Form';
 
 export default function RuntimeFiltering() {

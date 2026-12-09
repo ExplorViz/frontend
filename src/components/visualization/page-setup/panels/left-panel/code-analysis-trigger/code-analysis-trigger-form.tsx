@@ -1,5 +1,5 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analyzer-url';
 import generateUuidv4 from 'explorviz-frontend/src/utils/helpers/uuid4-generator';
 import React, { useEffect, useMemo, useState } from 'react';

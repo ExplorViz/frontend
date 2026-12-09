@@ -1,6 +1,6 @@
 import { Text } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/immersive-view-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getImmersiveContentRadius } from 'explorviz-frontend/src/utils/city-rendering/immersive-target-position';
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';

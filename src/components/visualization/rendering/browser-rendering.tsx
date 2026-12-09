@@ -24,15 +24,15 @@ import {
 import CanvasWrapper from 'explorviz-frontend/src/components/visualization/rendering/canvas-wrapper';
 import ScreenWallTileMode from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-tile-mode';
 import { useIdeWebsocketStore } from 'explorviz-frontend/src/ide/ide-websocket';
-import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/annotation-handler';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import {
   removeAnnotation as removeShownAnnotation,
   useAnnotations,
 } from 'explorviz-frontend/src/utils/collaboration/annotations';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
-import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/panels-store';
-import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';

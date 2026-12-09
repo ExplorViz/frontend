@@ -1,21 +1,21 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth';
-import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/annotation-handler';
-import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useRoomSerializerStore } from 'explorviz-frontend/src/stores/collaboration/room-serializer';
-import { useCommunicationStore } from 'explorviz-frontend/src/stores/communication-store';
-import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
-import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/popup-handler';
-import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/reload-handler';
+import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
+import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
+import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import {
   SnapshotStructureData,
   SnapshotToken,
   useSnapshotTokenStore,
-} from 'explorviz-frontend/src/stores/snapshot-token';
-import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
-import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
-import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/timestamp-polling';
+} from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { closeCity, closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
