@@ -4,6 +4,7 @@ import SpanKindBadge from 'explorviz-frontend/src/components/badges/span-kind-ba
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/camera-controls-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { use } from 'react';
@@ -31,9 +32,7 @@ export default function SpanDetailsCard({ span, onParentSpanIdClick }: SpanDetai
 
   const parentSpanId = span.parentSpanId;
 
-  const duration = span.endUnixNano - span.startUnixNano;
-  const durationMs = duration / BigInt(1_000_000);
-  const durationString = durationMs > 0n ? `${durationMs}ms` : `${duration}ns`;
+  const durationString = formatDuration(span.endUnixNano - span.startUnixNano);
 
   const handleServiceClick = () => {
     if (!city) {

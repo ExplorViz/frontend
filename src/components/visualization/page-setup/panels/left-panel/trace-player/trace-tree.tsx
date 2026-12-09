@@ -8,6 +8,7 @@ import {
   QuestionIcon,
 } from '@primer/octicons-react';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { Building, City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import React from 'react';
 import { Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
@@ -143,6 +144,10 @@ function SpanTreeItem({ spanTree, selectedSpanId, depth = 0, onClick, onSelectPr
           {spanTree.data.serviceName}{' '}
           <small className={`${isSelected ? undefined : 'text-muted'}`}>{spanTree.data.name}</small>
         </div>
+
+        <small className={`ms-1 ${isSelected ? '' : 'text-muted'}`}>
+          {formatDuration(spanTree.data.endUnixNano - spanTree.data.startUnixNano)}
+        </small>
 
         {invalidParent && (
           <OverlayTrigger

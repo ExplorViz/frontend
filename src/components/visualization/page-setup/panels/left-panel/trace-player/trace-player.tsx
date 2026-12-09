@@ -4,6 +4,7 @@ import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/commit-tr
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/landscape-token';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/timestamp';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
+import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
@@ -112,7 +113,9 @@ export default function TracePlayer() {
   );
 }
 
-type TraceSorting = 'name' | 'service' | 'spancount';
+type TraceSorting = 'name' | 'service' | 'spancount' | 'duration';
+
+const traceDuration = (trace: TraceOverview) => trace.endUnixNano - trace.startUnixNano;
 
 interface TraceSelectionProps {
   traces: TraceOverview[];
@@ -138,6 +141,12 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
         break;
       case 'spancount':
         res = a.spanCount - b.spanCount;
+        break;
+      case 'duration': {
+        const durationA = traceDuration(a);
+        const durationB = traceDuration(b);
+        res = durationA < durationB ? -1 : durationA > durationB ? 1 : 0;
+      }
     }
     return sortAscending ? res : -res;
   });
@@ -170,6 +179,10 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
               Spans
               <div className={`inline ms-2 ${sorting === 'spancount' ? '' : 'invisible'}`}>{sortIcon}</div>
             </th>
+            <th role="button" onClick={() => changeSorting('duration')} className="clickable user-select-none">
+              Duration
+              <div className={`inline ms-2 ${sorting === 'duration' ? '' : 'invisible'}`}>{sortIcon}</div>
+            </th>
           </tr>
         </thead>
 
@@ -184,6 +197,7 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
               <td>{trace.entrypointService}</td>
               <td>{trace.name}</td>
               <td>{trace.spanCount}</td>
+              <td className="text-nowrap">{formatDuration(traceDuration(trace))}</td>
             </tr>
           ))}
         </tbody>

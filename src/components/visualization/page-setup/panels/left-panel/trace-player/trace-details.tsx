@@ -11,6 +11,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/toast-handler';
 import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
+import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { Span, TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
@@ -404,7 +405,10 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
           &larr;
         </Button>
         <h6 className="mt-1 mb-1">
-          Trace: <code>{traceOverview.name}</code>
+          Trace: <code>{traceOverview.name}</code>{' '}
+          <small className="text-muted text-nowrap">
+            {formatDuration(traceOverview.endUnixNano - traceOverview.startUnixNano)}
+          </small>
         </h6>
       </div>
 
@@ -454,6 +458,9 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
                     {selectedSpan.serviceName}: {selectedSpan.name} <SpanKindBadge kind={selectedSpan.kind} />
                   </b>
                 </h6>
+                <small className="text-muted">
+                  Duration: {formatDuration(selectedSpan.endUnixNano - selectedSpan.startUnixNano)}
+                </small>
 
                 <Accordion defaultActiveKey="span-attributes" alwaysOpen>
                   <Accordion.Item eventKey="span-attributes" className="border-0 py-1">
