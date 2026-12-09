@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import 'explorviz-frontend/src/utils/prototype-extensions/instancedmesh2.js';
 
 import BrowserRendering from 'explorviz-frontend/src/components/visualization/rendering/browser-rendering';
+import PausedIndicator from 'explorviz-frontend/src/components/visualization/rendering/paused-indicator';
 import PlayPauseButton from 'explorviz-frontend/src/components/visualization/rendering/play-pause-button';
 import XrRendering from 'explorviz-frontend/src/components/visualization/rendering/xr-rendering';
 import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
@@ -556,6 +557,7 @@ export default function Visualization() {
       {shouldDisplayBottomBar && <BottomBar timelineDataObjectHandler={timelineDataObjectHandler} />}
 
       <PlayPauseButton />
+      <PausedIndicator />
     </BottomBarContext>
   );
 

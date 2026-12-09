@@ -53,3 +53,39 @@
   border-radius: 100%;
   opacity: 0;
 }
+
+// Stays above the landscape while the visualization is paused, see paused-indicator.tsx
+.paused-indicator {
+  position: fixed;
+  top: calc(var(--ev-navbar-height) + var(--ev-canvas-inset));
+  left: 50%;
+  transform: translateX(-50%);
+  // Above the landscape and its popups, below the panels and menus
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: var(--bs-danger, #dc3545);
+  box-shadow: var(--ev-shadow-floating);
+  color: var(--bs-white, #fff);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+}
+
+// On a narrow window, the button alone says enough
+@media (max-width: 40rem) {
+  .paused-indicator-text {
+    display: none;
+  }
+}
