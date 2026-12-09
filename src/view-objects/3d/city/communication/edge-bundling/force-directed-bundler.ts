@@ -1,22 +1,33 @@
 import * as THREE from 'three';
 
-export interface PaperEdge {
+type Edge = {
   id: string;
   P0: THREE.Vector3;
   P1: THREE.Vector3;
   originalLength: number;
   subdivisionPoints: THREE.Vector3[];
-}
+};
 
 type CompatibilityEntry = { idx: number; c: number };
 
-export class ForceDirectedBundlerPaper {
-  private edges: PaperEdge[] = [];
+/**
+ * Force-directed edge bundling (Holten & van Wijk, 2009): edges are subdivided
+ * and their subdivision points attract those of compatible edges, cycle by
+ * cycle with more points and smaller steps. Run it with `start` and `update`.
+ */
+export class ForceDirectedBundler {
+  private edges: Edge[] = [];
 
+  /** Subdivision points in the first cycle; doubled every cycle */
   private readonly P0 = 1;
+  /** Step size in the first cycle; halved every cycle */
   private readonly S0 = 0.04;
-  private readonly C = 6;
+  private readonly CYCLES = 6;
+  /** Strength of the attraction between compatible edges */
+  private readonly ATTRACTION = 6;
+  /** Iterations per cycle */
   private readonly I = [50, 33, 22, 15, 9, 7];
+  /** Spring constant keeping an edge's points together */
   private readonly K = 0.1;
 
   private currentCycle = 0;
@@ -144,7 +155,7 @@ export class ForceDirectedBundlerPaper {
           const dir = q.clone().sub(p);
           if (dir.lengthSq() === 0) continue;
 
-          dir.normalize().multiplyScalar(this.C * C);
+          dir.normalize().multiplyScalar(this.ATTRACTION * C);
           F.add(dir);
         }
 
@@ -161,7 +172,7 @@ export class ForceDirectedBundlerPaper {
     this.currentCycle++;
     this.currentIteration = 0;
 
-    if (this.currentCycle >= this.C) {
+    if (this.currentCycle >= this.CYCLES) {
       this.active = false;
       return;
     }
@@ -183,8 +194,6 @@ export class ForceDirectedBundlerPaper {
 
       edge.subdivisionPoints = newPoints.slice(1, -1);
     });
-
-    // this.precomputeCompatibility();
   }
 
   private precomputeCompatibility(): void {
@@ -206,7 +215,7 @@ export class ForceDirectedBundlerPaper {
     this.compatibility.forEach((list) => list.sort((a, b) => b.c - a.c));
   }
 
-  private edgeCompatibility(P: PaperEdge, Q: PaperEdge): number {
+  private edgeCompatibility(P: Edge, Q: Edge): number {
     const p = P.P1.clone().sub(P.P0);
     const q = Q.P1.clone().sub(Q.P0);
 
@@ -226,13 +235,13 @@ export class ForceDirectedBundlerPaper {
     return Ca * Cs * Cp * Cv;
   }
 
-  private visibilityCompatibility(P: PaperEdge, Q: PaperEdge): number {
+  private visibilityCompatibility(P: Edge, Q: Edge): number {
     const vPQ = this.visibility(P, Q);
     const vQP = this.visibility(Q, P);
     return Math.min(vPQ, vQP);
   }
 
-  private visibility(P: PaperEdge, Q: PaperEdge): number {
+  private visibility(P: Edge, Q: Edge): number {
     const u = P.P1.clone().sub(P.P0);
     const lenU = u.length();
     const lenUSq = lenU * lenU;
@@ -244,7 +253,7 @@ export class ForceDirectedBundlerPaper {
     return projLen / lenU;
   }
 
-  private clampedT(P: PaperEdge, x: THREE.Vector3, u: THREE.Vector3, lenUSq: number): number {
+  private clampedT(P: Edge, x: THREE.Vector3, u: THREE.Vector3, lenUSq: number): number {
     const ux = x.clone().sub(P.P0);
     const t = ux.dot(u) / lenUSq;
     return THREE.MathUtils.clamp(t, 0, 1);

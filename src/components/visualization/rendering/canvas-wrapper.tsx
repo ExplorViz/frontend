@@ -23,20 +23,16 @@ import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-m
 import { contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu-world-pick';
 import ControllerMenu from 'explorviz-frontend/src/utils/extended-reality/vr-menus-r3f/controller-menu';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
-import {
-  getAllIdsOfFlatLandscape,
-  isBuilding,
-  isCity,
-  isDistrict,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { useRoomLayout } from 'explorviz-frontend/src/utils/collaboration/layout';
 import AutoDistrictOpenerR3F from 'explorviz-frontend/src/view-objects/3d/auto-district-opener-r3f';
 import { AnimatedPing } from 'explorviz-frontend/src/view-objects/3d/city/animated-ping-r3f';
 import CodeCity from 'explorviz-frontend/src/view-objects/3d/city/code-city';
-import CommunicationR3F from 'explorviz-frontend/src/view-objects/3d/city/communication-r3f';
-import globalBundlingService from 'explorviz-frontend/src/view-objects/3d/city/global-bundling-service';
-import { HAPSystemManager } from 'explorviz-frontend/src/view-objects/3d/city/hap-system-manager';
+import Communication from 'explorviz-frontend/src/view-objects/3d/city/communication/communication';
+import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
+import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
+import HAPTreeView from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-view';
 import ImmersiveSphere from 'explorviz-frontend/src/view-objects/3d/city/immersive-sphere';
 import ImmersiveInterface from 'explorviz-frontend/src/view-objects/3d/city/ImmersiveInterface';
 import ClusterCentroidsR3F from 'explorviz-frontend/src/view-objects/3d/cluster-centroids-r3f';
@@ -110,7 +106,6 @@ function CanvasWrapper({
     return texture;
   }, [loadedFloorTexture]);
 
-  const hapSystemManager = HAPSystemManager.getInstance();
   const lastFlatLandscapeIdsRef = useRef<string[]>([]);
 
   const [directionalLight, setDirectionalLight] = useState<THREE.DirectionalLight | null>(null);
@@ -212,80 +207,12 @@ function CanvasWrapper({
   );
 
   const removedDistrictIds = useVisualizationStore((state) => state.removedDistrictIds);
+  const showHAPTree = useUserSettingsStore(
+    ({ visualizationSettings: settings }) =>
+      settings.showHAPTree.value && settings.edgeBundlingAlgorithm.value === '3D-HAP'
+  );
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
   const closedCityIds = useDistricts((districts) => districts.closedCityIds);
-
-  const allApplications = useMemo(() => {
-    return useModelStore
-      .getState()
-      .getAllCities()
-      .filter((city) => !removedDistrictIds.has(city.id));
-  }, [removedDistrictIds]);
-
-  const getHAPPosition = useCallback(
-    (element: any): THREE.Vector3 => {
-      if (!layoutMap || !layoutMap.has(element.id)) {
-        return new THREE.Vector3(0, 0, 0);
-      }
-
-      const layout = layoutMap.get(element.id)!;
-      const level = isCity(element) ? 2 : isDistrict(element) ? 1 : 0;
-
-      // Following the pattern from layout-helper.ts:getLandscapePositionOfModel
-      // but without landscapeScalar since we're rendering inside the scaled landscape group
-
-      if (isCity(element)) {
-        // For cities: use position + (width/2, 0, depth/2) as center
-        const modelPosition = new THREE.Vector3(
-          layout.position.x + layout.width / 2,
-          layout.position.y + level * 20,
-          layout.position.z + layout.depth / 2
-        );
-        return modelPosition;
-      }
-
-      // For districts/buildings: use parent city as base offset
-      const parentCityId = element.parentCityId;
-      if (!parentCityId || !layoutMap.has(parentCityId)) {
-        // Fallback: use layout center
-        return new THREE.Vector3(layout.center.x, layout.position.y + level * 20, layout.center.z);
-      }
-      const cityLayout = layoutMap.get(parentCityId)!;
-
-      // For districts/buildings: cityPosition + modelCenter
-      const cityPosition = cityLayout.position.clone();
-      const modelPosition = layout.center.clone();
-
-      return new THREE.Vector3(
-        cityPosition.x + modelPosition.x,
-        modelPosition.y + level * 20,
-        cityPosition.z + modelPosition.z
-      );
-    },
-    [layoutMap]
-  );
-
-  const getLevel = useCallback((element: any): number => {
-    if (isCity(element)) return 2;
-    if (isDistrict(element)) return 1;
-    if (isBuilding(element)) return 0;
-    return 0;
-  }, []);
-
-  // Build HAP tree with optimized debouncing
-  useEffect(() => {
-    if (!layoutMap || allApplications.length === 0) {
-      return;
-    }
-
-    // Use requestAnimationFrame to defer HAP tree building
-    // This prevents blocking the main thread during initial render
-    const handle = requestAnimationFrame(() => {
-      hapSystemManager.buildLandscapeHAPTree(allApplications, getHAPPosition, getLevel);
-    });
-
-    return () => cancelAnimationFrame(handle);
-  }, [layoutMap, allApplications, getHAPPosition, getLevel, hapSystemManager]);
 
   const cameraControlsRef = useRef<CameraControls>(null!);
   // Rotate-in-place controls for exactly as long as a building is inspected.
@@ -365,10 +292,10 @@ function CanvasWrapper({
 
     // Reset edge bundling state when the landscape changes so stale edges
     // from a previous session do not prevent new edges from being registered.
-    globalBundlingService.reset();
+    forceDirectedBundling.reset();
 
     // Clear all HAP systems so they are rebuilt fresh for the new landscape.
-    hapSystemManager.clearAllHAPSystems();
+    clearHAPTreeCache();
 
     // The cities count too: they can be closed and highlighted
     const cityIds = new Set(
@@ -397,7 +324,7 @@ function CanvasWrapper({
 
     // Remove all ids that are no longer part of the landscape
     useVisualizationStore.getState().actions.filterEntityIds(entityIds);
-  }, [landscapeData, buildingCommunications, removedDistrictIds, hapSystemManager]);
+  }, [landscapeData, buildingCommunications, removedDistrictIds]);
 
   // The landscape data watcher lays the landscape out when its data changes; this covers everything
   // else the layout depends on.
@@ -581,13 +508,11 @@ function CanvasWrapper({
               {isCommRendered &&
                 layoutMap &&
                 allAggregatedCommunications.map((communication) => (
-                  <CommunicationR3F
-                    key={communication.id}
-                    communicationModel={communication}
-                    applicationElement={useModelStore.getState().getCityForModel(communication.sourceEntity.id)}
-                    layoutMap={layoutMap}
-                  />
+                  <Communication key={communication.id} communication={communication} layoutMap={layoutMap} />
                 ))}
+              {isCommRendered && layoutMap && showHAPTree && (
+                <HAPTreeView communications={allAggregatedCommunications} layoutMap={layoutMap} />
+              )}
             </LandscapeR3F>
           </EntityVisibilityProvider>
           <RemoteImmersiveIndicators />

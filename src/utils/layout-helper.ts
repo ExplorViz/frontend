@@ -148,7 +148,7 @@ function getLandscapePositionOfCommunication(communicationId: string): THREE.Vec
     return new THREE.Vector3();
   }
 
-  // Calculate midpoint between source and target (same as communication-r3f.tsx)
+  // Calculate midpoint between source and target (same as communication/use-communication-route.ts)
   const midpoint = sourcePos.clone().add(targetPos).multiplyScalar(0.5);
 
   // Calculate height based on distance and settings
@@ -276,7 +276,7 @@ function getWorldPositionOfCommunication(communicationId: string): THREE.Vector3
     return new THREE.Vector3();
   }
 
-  // Calculate midpoint between source and target (same as communication-r3f.tsx)
+  // Calculate midpoint between source and target (same as communication/use-communication-route.ts)
   const midpoint = sourcePos.clone().add(targetPos).multiplyScalar(0.5);
 
   // Calculate height based on distance and settings

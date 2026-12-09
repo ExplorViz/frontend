@@ -14,7 +14,7 @@ import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highl
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { Span, TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
-import { mountedCommunicationMeshes } from 'explorviz-frontend/src/view-objects/3d/city/clazz-communication-mesh';
+import { getMountedCommunication } from 'explorviz-frontend/src/view-objects/3d/city/communication/mounted-communications';
 import gsap from 'gsap';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Accordion, Button, Card, Spinner } from 'react-bootstrap';
@@ -66,14 +66,14 @@ function flattenSpanTree(spanTree: SpanTree): Span[] {
 
 function animateAlongCommunication(communicationId: string, reverse: boolean) {
   const camera = useCameraControlsStore.getState().cameraControlsRef?.current;
-  const mesh = mountedCommunicationMeshes.get(communicationId);
-  const curve = mesh?.getCommunicationCurve();
-  if (!camera || !mesh?.visible || !curve || curve.getLength() === 0) {
+  const communication = getMountedCommunication(communicationId);
+  if (!camera || !communication?.object.visible || communication.curve.getLength() === 0) {
     return;
   }
+  const { object, curve } = communication;
 
-  mesh.updateWorldMatrix(true, false);
-  const worldMatrix = mesh.matrixWorld.clone();
+  object.updateWorldMatrix(true, false);
+  const worldMatrix = object.matrixWorld.clone();
   const start = curve.getPointAt(reverse ? 1 : 0).applyMatrix4(worldMatrix);
   const initialPosition = camera.getPosition(new Vector3(), false);
   const initialTarget = camera.getTarget(new Vector3(), false);

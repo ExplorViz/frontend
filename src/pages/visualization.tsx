@@ -41,8 +41,8 @@ import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-fron
 import { restoreSnapshotFromToken } from 'explorviz-frontend/src/utils/snapshot/snapshot-helpers';
 import { onSnapshotSwitch, SnapshotSwitch } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
-import globalBundlingService from 'explorviz-frontend/src/view-objects/3d/city/global-bundling-service';
-import { HAPSystemManager } from 'explorviz-frontend/src/view-objects/3d/city/hap-system-manager';
+import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
+import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
 import { Button } from 'react-bootstrap';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BottomBar from '../components/visualization/page-setup/bottom-bar/bottom-bar';
@@ -88,8 +88,8 @@ function resetVisualizationSessionState(options?: { clearModels?: boolean }) {
     useModelStore.getState().clearAll();
   }
 
-  HAPSystemManager.getInstance().clearAllHAPSystems();
-  globalBundlingService.reset();
+  clearHAPTreeCache();
+  forceDirectedBundling.reset();
 }
 
 export default function Visualization() {
