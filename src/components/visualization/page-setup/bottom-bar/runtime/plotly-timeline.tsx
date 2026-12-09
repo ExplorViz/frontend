@@ -64,6 +64,8 @@ const DEFAULT_MARKER_SYMBOL = 'circle';
 const STARRED_MARKER_SYMBOL = 'star';
 /** Same distance from which on Plotly treats a mouse movement as a drag instead of a click. */
 const MIN_DRAG_SELECTION_PX = 8;
+/** Bucket size that is applied if the entered one is not a number greater than 0. */
+const DEFAULT_BUCKET_SIZE_MS = 10000;
 
 type TimestampStarMenuState = StarPointMenuTarget & { commitId: string; timestamp: Timestamp };
 
@@ -158,7 +160,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   const setBucketSize = useTimestampPollingStore((state) => state.setBucketSize);
   const restartPolling = useTimestampPollingStore((state) => state.restartPolling);
 
-  const [localBucketSize, setLocalBucketSize] = useState(bucketSize);
+  const [localBucketSize, setLocalBucketSize] = useState(String(bucketSize));
 
   const landscapeStars = useLandscapeStars();
   const [showStarredOnly, setShowStarredOnly] = useState(false);
@@ -747,7 +749,15 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
   };
 
   const applyBucketSize = () => {
-    setBucketSize(localBucketSize);
+    // The input is free text while typing, so that it is only validated here
+    const parsedBucketSize = Number(localBucketSize.trim());
+    // Whole milliseconds, as the bucket size is converted to a BigInt when reloading
+    const newBucketSize =
+      Number.isFinite(parsedBucketSize) && parsedBucketSize > 0
+        ? Math.max(1, Math.round(parsedBucketSize))
+        : DEFAULT_BUCKET_SIZE_MS;
+    setLocalBucketSize(String(newBucketSize));
+    setBucketSize(newBucketSize);
     // The Timestamps of the old bucket size are discarded, and with them the selection
     discardsSlidingWindow.current = true;
     restartPolling();
@@ -1289,8 +1299,8 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
               id="bucketSize"
               value={localBucketSize}
               className="form-control input-lg"
-              placeholder="10000"
-              onChange={(e) => setLocalBucketSize(Number(e.target.value) || 10000)}
+              placeholder={String(DEFAULT_BUCKET_SIZE_MS)}
+              onChange={(e) => setLocalBucketSize(e.target.value)}
             />
             <Button
               variant="primary"
