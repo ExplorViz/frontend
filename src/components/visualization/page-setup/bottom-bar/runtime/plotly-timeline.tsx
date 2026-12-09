@@ -1,3 +1,17 @@
+import {
+  buildAxisTicks,
+  buildDrawing,
+  buildFigure,
+  Drawing,
+  findDrawnPoint,
+  getFullDrawnRange,
+  getLatestRange,
+  PositionRange,
+  readTheme,
+  TimeRange,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/timeline-drawing';
+import TimelineToolbar from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/timeline-toolbar';
+import useShiftDragSelection from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/use-shift-drag-selection';
 import { isSecondaryClick } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/starred/is-secondary-click';
 import StarPointMenu, {
   StarPointMenuTarget,
@@ -23,49 +37,33 @@ import {
   useStarredPointsStore,
 } from 'explorviz-frontend/src/stores/evolution/starred-points';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { nanosecondsToMilliseconds } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import {
   DEFAULT_TIMELINE_METRIC,
-  formatTimelineMetricValue,
   getSelectableTimelineMetrics,
   getTimelineMetric,
   TimelineMetricId,
 } from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
+import { REAL_TIME_SCALE } from 'explorviz-frontend/src/utils/timeline/timeline-scale';
 import {
-  getCategoryIndices,
-  getMarkerPointIndices,
-  getPointIndicesInRange,
-} from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
+  createTimeRangeSelection,
+  DEFAULT_VISIBLE_WINDOWS,
+  formatTime,
+  getTimeWindow,
+  nanosToEpochMillis,
+  TimelinePoint,
+} from 'explorviz-frontend/src/utils/timeline/timeline-traces';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { create } from 'zustand';
-import * as THREE from 'three';
-// const Plotly = require('plotly.js-dist');
 
-export interface IMarkerStates {
-  [timestampId: string]: {
-    color: string;
-    size: number;
-    text: string;
-    symbol: string;
-    /** Hover line describing the star on this Timestamp, if it has one. */
-    starText: string;
-    emberModel: Timestamp;
-  };
-}
-
-const MAX_TIMESTAMP_SELECTION = 1;
-const STARRED_MARKER_COLOR = '#e0a800';
-const STARRED_MIN_SIZE = 15;
-const DEFAULT_MARKER_SYMBOL = 'circle';
-const STARRED_MARKER_SYMBOL = 'star';
-/** Same distance from which on Plotly treats a mouse movement as a drag instead of a click. */
-const MIN_DRAG_SELECTION_PX = 8;
-/** Bucket size that is applied if the entered one is not a number greater than 0. */
-const DEFAULT_BUCKET_SIZE_MS = 10000;
+const PLOTLY_OPTIONS = {
+  displayModeBar: false,
+  doubleClick: false,
+  responsive: true,
+  scrollZoom: true,
+};
 
 type TimestampStarMenuState = StarPointMenuTarget & { commitId: string; timestamp: Timestamp };
 
@@ -73,31 +71,27 @@ function getStarredTimestampKey(star: Pick<StarredTimestamp, 'commitId' | 'fromU
   return `${star.commitId}\u0000${star.fromUnixNano}`;
 }
 
-/** Category label of a Timestamp on the x-axis, e.g. "2026-12-01<br>10:20:30". */
-function getTimestampTickLabel(timestampEpochNanos: bigint) {
-  // Convert nanoseconds to milliseconds for Date object
-  const timestampEpochMillis = nanosecondsToMilliseconds(timestampEpochNanos);
-
-  if (isNaN(timestampEpochMillis)) {
-    return '';
-  }
-
-  const timestampDate = new Date(timestampEpochMillis);
-
-  if (isNaN(timestampDate.getTime())) {
-    return '';
-  }
-
-  return timestampDate.toISOString().replace('T', '<br>').replace('.000Z', '');
+/** Local time at which a Timestamp starts, e.g. "2026-12-01 10:20:30". */
+function formatTimestampStart(fromUnixNano: bigint): string {
+  return formatTime(nanosToEpochMillis(fromUnixNano));
 }
 
-/** Plotly renders hover text as HTML, so user-provided values must be escaped. */
-function escapeHoverHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Bound of the value filter, undefined while there is no number in its input. */
+function parseBound(text: string): number | undefined {
+  const value = Number.parseFloat(text.trim());
+  return Number.isFinite(value) ? value : undefined;
 }
 
-const useTimelineMetricStore = create<{ selectedMetricId: TimelineMetricId }>(() => ({
+// Kept across switching between the charts of the bottom bar
+const useTimelineViewStore = create<{
+  selectedMetricId: TimelineMetricId;
+  comparedMetricId: TimelineMetricId | null;
+  /** Whether time ranges without Timestamps are drawn at a short fixed width instead of to scale. */
+  collapsesGaps: boolean;
+}>(() => ({
   selectedMetricId: DEFAULT_TIMELINE_METRIC,
+  comparedMetricId: null,
+  collapsesGaps: false,
 }));
 
 interface PlotlyTimelineArgs {
@@ -105,1032 +99,342 @@ interface PlotlyTimelineArgs {
   clicked(selectedTimestamps: Map<string, Timestamp[]>): void;
 }
 
+/**
+ * The runtime chart: a metric of the Timestamps of each commit over time.
+ *
+ * This component holds the state of the chart, hands what `timeline-drawing.ts` builds to Plotly and handles
+ * the interaction. Where a time is on the time axis is up to the TimeScale of the drawing: the component keeps
+ * time ranges as times and turns them into positions on the axis only where it talks to Plotly.
+ */
 export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTimelineArgs) {
-  //#region Store picks
+  //#region Stores and state
 
   const landscapeToken = useLandscapeTokenStore((state) => state.token);
   const landscapeTokenToDebugSnapshotMap = useDebugSnapshotRepositoryStore(
     (state) => state.landscapeTokenToDebugSnapshotMap
   );
-
-  const debugSnapshots = Array.from(landscapeTokenToDebugSnapshotMap.get(landscapeToken?.value ?? '')?.values() ?? []);
+  const debugSnapshots = landscapeTokenToDebugSnapshotMap.get(landscapeToken?.value ?? '');
 
   const timelineUpdateVersion = useRenderingServiceStore((state) => state.timelineUpdateVersion);
-
-  //#endregion
-
-  //#region Refs and Effects
-
-  const markerStateMap = useRef<Map<string, IMarkerStates>>(new Map());
+  const isVisualizationPaused = useRenderingServiceStore((state) => state._visualizationPaused);
   const setSelectedTimestamps = useTimestampStore((state) => state.setSelectedTimestamps);
   const resetSelectedTimestamps = useTimestampStore((state) => state.resetSelectedTimestamps);
 
-  const oldPlotlySlidingWindow = useRef({ min: 0, max: 0 });
-  const userSlidingWindow = useRef<any>(null);
-  // Set when the Timestamps are replaced, as the visible part then refers to positions that no longer exist
-  const discardsSlidingWindow = useRef(false);
-
-  const timelineDiv = useRef<any>(null);
-  const plotlyDivRef = useRef<HTMLDivElement>(null);
-  const plotlyDivDummyRef = useRef<HTMLDivElement>(null);
-
-  const plotlyTimestampsWithoutNullValues = useRef<any>(null);
-
-  // One line trace per commit with all its Timestamps, as last given to Plotly
-  const lineTraces = useRef<any[]>([]);
-  const drawnMarkerWindow = useRef<string>('');
-
-  // Bounds (inclusive) for the values of the selected metric
-  const minValueFilter = useRef<number>(0);
-  const maxValueFilter = useRef<number>(Number.MAX_SAFE_INTEGER);
-
-  // Kept across switching between the charts of the bottom bar
-  const selectedMetricId = useTimelineMetricStore((state) => state.selectedMetricId);
-  // Read by the Plotly listeners, which are set up during an earlier render
-  const selectedMetricRef = useRef(getTimelineMetric(selectedMetricId));
-  const disabledMetrics = useDisabledMetrics();
-
-  const defaultMarkerColor = useRef<string>('#1f77b4');
-  const debugSnapshotMarkerColor = useRef<string>('#000000');
-  const defaultMarkerSize = useRef<number>(8);
-  const highlightedMarkerSize = useRef<number>(15);
-
-  const renderingServiceVisualizationPaused = useRenderingServiceStore((state) => state._visualizationPaused);
   const bucketSize = useTimestampPollingStore((state) => state.bucketSize);
   const setBucketSize = useTimestampPollingStore((state) => state.setBucketSize);
   const restartPolling = useTimestampPollingStore((state) => state.restartPolling);
 
-  const [localBucketSize, setLocalBucketSize] = useState(String(bucketSize));
+  const selectedMetricId = useTimelineViewStore((state) => state.selectedMetricId);
+  const comparedMetricId = useTimelineViewStore((state) => state.comparedMetricId);
+  const collapsesGaps = useTimelineViewStore((state) => state.collapsesGaps);
+  const disabledMetrics = useDisabledMetrics();
+
+  // Bounds (inclusive) for the values of the selected metric, as entered
+  const [minValue, setMinValue] = useState('');
+  const [maxValue, setMaxValue] = useState('');
 
   const landscapeStars = useLandscapeStars();
   const [showStarredOnly, setShowStarredOnly] = useState(false);
-  const showStarredOnlyRef = useRef(false);
   const [starMenu, setStarMenu] = useState<TimestampStarMenuState | null>(null);
 
-  // Set right after a drag selection, as Plotly reports the end of that drag as a click
-  const hasJustDragSelected = useRef(false);
-
-  const showDummyTimeline = (() => {
-    if (!timelineDataObject || timelineDataObject.size === 0) {
-      return true;
-    }
-
-    for (const [, data] of timelineDataObject) {
-      if (data.timestamps.length > 0) {
-        return false;
-      }
-    }
-    return true;
-  })();
-
-  // #endregion
-
-  const getHighlightedMarkerColorForCommitId = (commitId: string) => {
-    const timelineDataForCommit = timelineDataObject.get(commitId);
-    return timelineDataForCommit?.highlightedMarkerColor || 'red';
-  };
-
-  const getSelectedTimestampsForCommitId = (commitId: string) => {
-    const timelineDataForCommit = timelineDataObject.get(commitId);
-    return timelineDataForCommit?.selectedTimestamps;
-  };
-
-  const getTimestampsForCommitIndex = (index: number) => {
-    return getTimestampsForCommitId(getCommitIdBasedForMapIndex(index));
-  };
-
-  const getTimestampsForCommitId = (commitId: string) => {
-    const timelineDataForCommit = timelineDataObject.get(commitId);
-    return timelineDataForCommit?.timestamps;
-  };
-
-  const getCommitIdBasedForMapIndex = (index: number) => {
-    return Array.from(timelineDataObject.keys())[index];
-  };
-
-  // #endregion
-
-  // #region Div Events
-  const handleMouseEnter = () => {
-    // if user hovers over plotly, save his
-    // sliding window, so that updating the
-    // plot won't modify his current viewport
-    const plotlyDiv = timelineDiv.current;
-    if (plotlyDiv && plotlyDiv.layout) {
-      userSlidingWindow.current = plotlyDiv.layout;
-    }
-  };
-
-  const handleMouseLeave = () => {
-    //userSlidingWindow = null;
-  };
-
-  const setupPlotlyTimelineChart = (plotlyDiv: any) => {
-    timelineDiv.current = plotlyDiv;
-    discardSlidingWindowIfOutdated();
-
-    updateMarkerStates();
-
-    if (timelineDataObject.size === 1 && getTimestampsForCommitIndex(0)?.length === 0) {
-      createDummyTimeline();
-      return;
-    }
-
-    const data: any[] = [];
-    let shapes: any[] = [];
-    let plotlyTimestampsWithoutNullValuesTemp: number = 0;
-
-    for (const [gitCommitId, timelineDataForCommit] of timelineDataObject.entries()) {
-      // init inner representation of selected timestamps
-      // timestamps might be selected upon first rendering
-
-      setSelectedTimestamps(timelineDataForCommit.selectedTimestamps, gitCommitId);
-
-      const trace = buildPlotlyDataObjectForCommit(
-        timelineDataForCommit.timestamps,
-        markerStateMap.current.get(gitCommitId) || {},
-        gitCommitId
-      );
-
-      data.push(trace);
-
-      plotlyTimestampsWithoutNullValuesTemp += trace.x.filter((x: any) => !!x).length;
-
-      shapes = [...shapes, ...trace.shapes];
-    }
-
-    plotlyTimestampsWithoutNullValues.current = plotlyTimestampsWithoutNullValuesTemp;
-
-    let layout = userSlidingWindow.current
-      ? userSlidingWindow.current
-      : getPlotlyLayoutObject(
-          plotlyTimestampsWithoutNullValues.current - 30,
-          plotlyTimestampsWithoutNullValues.current
-        );
-
-    oldPlotlySlidingWindow.current = {
-      min: plotlyTimestampsWithoutNullValues.current - 30,
-      max: plotlyTimestampsWithoutNullValues.current,
-    };
-
-    layout = { ...layout, shapes: [...shapes, ...getSelectedRangeShapes(data)] };
-
-    plotTimeline(Plotly.newPlot, data, layout);
-
-    setupPlotlyListener();
-  };
-
-  const setupPlotlyListener = () => {
-    const dragLayer: any = document.getElementsByClassName('nsewdrag')[0];
-    const plotlyDiv: any = timelineDiv.current;
-
-    if (!plotlyDiv || !plotlyDiv.layout) return;
-
-    // single click
-    plotlyDiv.on('plotly_click', (data: any) => {
-      // https://plot.ly/javascript/reference/#scatter-marker
-      const pn = data.points[0].pointNumber;
-
-      const selectedTimeline = data.points[0].curveNumber;
-      const commitId = getCommitIdBasedForMapIndex(selectedTimeline);
-
-      const timestampId = data.points[0].data.timestampId[pn];
-
-      if (hasJustDragSelected.current) {
-        return;
-      }
-
-      if (isSecondaryClick(data.event)) {
-        const timestamp = markerStateMap.current.get(commitId)?.[timestampId?.toString()]?.emberModel;
-        if (timestamp) {
-          openStarMenu(commitId, timestamp, data.event);
-        }
-        return;
-      }
-
-      const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
-
-      let selectedTimestampsForCommit = [...(commitToSelectedTimestamps.get(commitId) || [])];
-
-      const isAlreadySelected = selectedTimestampsForCommit.some((ts) => ts.fromUnixNano === timestampId);
-
-      if (isAlreadySelected) {
-        selectedTimestampsForCommit = selectedTimestampsForCommit.filter((ts) => ts.fromUnixNano !== timestampId);
-      } else {
-        // A time range selected by dragging has two Timestamps
-        while (selectedTimestampsForCommit.length >= MAX_TIMESTAMP_SELECTION) {
-          selectedTimestampsForCommit.shift();
-        }
-        const markerStatesForCommit = markerStateMap.current.get(commitId) || {};
-        selectedTimestampsForCommit.push(markerStatesForCommit[timestampId].emberModel);
-      }
-
-      setSelectedTimestamps(selectedTimestampsForCommit, commitId);
-
-      clicked(new Map(commitToSelectedTimestamps).set(commitId, selectedTimestampsForCommit));
-    });
-
-    // The visible part of the timeline has changed, e.g. by dragging or zooming
-    plotlyDiv.on('plotly_relayout', updateMarkersToVisibleRange);
-
-    // double click
-    plotlyDiv.on('plotly_doubleclick', () => {
-      userSlidingWindow.current = null;
-      const min = plotlyTimestampsWithoutNullValues.current - 30;
-      const max = plotlyTimestampsWithoutNullValues.current;
-      const update = getPlotlyAxisXObject(min, max);
-      Plotly.relayout(plotlyDiv, update);
-    });
-
-    // Show cursor when hovering data point
-    if (dragLayer) {
-      plotlyDiv.on('plotly_hover', () => {
-        dragLayer.style.cursor = 'pointer';
-      });
-
-      plotlyDiv.on('plotly_unhover', () => {
-        dragLayer.style.cursor = '';
-      });
-
-      plotlyDiv.on('plotly_relayouting', () => {
-        // if user drags the plot, save his
-        // sliding window, so that updating the
-        // plot won't modify his current viewport
-        if (plotlyDiv && plotlyDiv.layout) {
-          userSlidingWindow.current = plotlyDiv.layout;
-        }
-      });
-    }
-  };
-
-  const discardSlidingWindowIfOutdated = () => {
-    const hasTimestamps = Array.from(timelineDataObject.values()).some((data) => data.timestamps.length > 0);
-    if (discardsSlidingWindow.current && hasTimestamps) {
-      discardsSlidingWindow.current = false;
-      userSlidingWindow.current = null;
-      markerStateMap.current = new Map();
-    }
-  };
-
-  const updateMarkerStates = () => {
-    if (timelineDataObject.size === 0) return;
-
-    // Read from the store, as this also runs in Plotly listeners set up during an earlier render
-    const landscapeStarsForMarkers = getCurrentLandscapeStars();
-
-    for (const [commitId, timelineDataForCommit] of timelineDataObject.entries()) {
-      let markerStates = markerStateMap.current.get(commitId) || {};
-
-      // 1. Create markers for all timestamps
-      for (const timestamp of timelineDataForCommit.timestamps) {
-        const tsId = timestamp.fromUnixNano.toString();
-
-        if (!markerStates[tsId]) {
-          const isDebugTs = debugSnapshots?.some((ds) => ds.timestamp.fromUnixNano === timestamp.fromUnixNano);
-          const defaultColor = isDebugTs ? debugSnapshotMarkerColor.current : defaultMarkerColor.current;
-
-          markerStates[tsId] = {
-            color: defaultColor,
-            size: defaultMarkerSize.current,
-            text: '',
-            symbol: DEFAULT_MARKER_SYMBOL,
-            starText: '',
-            emberModel: timestamp,
-          };
-        } else {
-          const isDebugTs = debugSnapshots?.some((ds) => ds.timestamp.fromUnixNano === timestamp.fromUnixNano);
-          const defaultColor = isDebugTs ? debugSnapshotMarkerColor.current : defaultMarkerColor.current;
-
-          markerStates[tsId].color = defaultColor;
-          markerStates[tsId].size = defaultMarkerSize.current;
-          markerStates[tsId].text = '';
-          markerStates[tsId].symbol = DEFAULT_MARKER_SYMBOL;
-          markerStates[tsId].starText = '';
-          markerStates[tsId].emberModel = timestamp;
-        }
-
-        // Starred Timestamps are drawn as stars
-        const star = findTimestampStar(landscapeStarsForMarkers, commitId, timestamp);
-        if (star) {
-          const state = markerStates[tsId];
-          state.color = STARRED_MARKER_COLOR;
-          state.size = Math.max(state.size, STARRED_MIN_SIZE);
-          state.symbol = STARRED_MARKER_SYMBOL;
-          state.starText = star.note ? `★ Starred: ${escapeHoverHtml(star.note)}` : '★ Starred';
-        }
-      }
-
-      // 2. highlight selected timestamps
-      timelineDataForCommit.selectedTimestamps.forEach((selectedTimestamp, index) => {
-        const tsId = selectedTimestamp.fromUnixNano.toString();
-        const state = markerStates[tsId];
-        if (state) {
-          state.color = timelineDataForCommit.highlightedMarkerColor;
-          state.text = (index + 1).toString();
-          state.size = highlightedMarkerSize.current;
-        }
-      });
-
-      // 3. If NO selection, show newest as default
-      if (timelineDataForCommit.selectedTimestamps.length === 0) {
-        const newestTimestamp = timelineDataForCommit.timestamps[timelineDataForCommit.timestamps.length - 1];
-        if (newestTimestamp) {
-          const state = markerStates[newestTimestamp.fromUnixNano.toString()];
-          if (state) {
-            state.color = state.symbol === STARRED_MARKER_SYMBOL ? STARRED_MARKER_COLOR : defaultMarkerColor.current;
-            state.text = '';
-            state.size = highlightedMarkerSize.current;
-          }
-        }
-      }
-      markerStateMap.current.set(commitId, markerStates);
-    }
-  };
-
-  // #endregion
-
-  // #region Plot Logic
-
-  const updatePlotlyTimelineChart = () => {
-    if (!timelineDataObject || timelineDataObject.size == 0) {
-      return;
-    }
-
-    // If chart hasn't been initialized yet, initialize it first
-    if (!timelineDiv.current && plotlyDivRef.current) {
-      setupPlotlyTimelineChart(plotlyDivRef.current);
-      return;
-    }
-
-    if (!timelineDiv.current) {
-      return;
-    }
-
-    discardSlidingWindowIfOutdated();
-
-    const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
-
-    for (const [commitId, timelineDataForCommit] of timelineDataObject.entries()) {
-      const hasNewTimestamp = timelineDataForCommit.selectedTimestamps.some(
-        (ts) => !(commitToSelectedTimestamps.get(commitId) ?? []).some((ts2) => ts2.fromUnixNano === ts.fromUnixNano)
-      );
-
-      if (!renderingServiceVisualizationPaused && hasNewTimestamp) {
-        // mark new incoming timestamp from polling as the only one selected
-        resetSelectedTimestamps();
-        markerStateMap.current = new Map();
-        setSelectedTimestamps(timelineDataForCommit.selectedTimestamps, commitId);
-      }
-    }
-
-    updateMarkerStates();
-
-    const data: any[] = [];
-    const shapez: any[] = [];
-    let plotlyTimestampsWithoutNullValuesTemp: number = 0;
-
-    for (const [commitId, timelineDataForCommit] of timelineDataObject.entries()) {
-      data.push(
-        buildPlotlyDataObjectForCommit(
-          timelineDataForCommit.timestamps,
-          markerStateMap.current.get(commitId) || {},
-          commitId
-        )
-      );
-
-      const { shapes } = data[data.length - 1];
-      shapez.push(...shapes);
-      plotlyTimestampsWithoutNullValuesTemp += data.at(-1).x.filter((x: any) => !!x).length;
-    }
-
-    if (data.length === 0) {
-      return;
-    }
-
-    plotlyTimestampsWithoutNullValues.current = plotlyTimestampsWithoutNullValuesTemp;
-
-    let layout = userSlidingWindow.current
-      ? userSlidingWindow.current
-      : getPlotlyLayoutObject(
-          plotlyTimestampsWithoutNullValues.current - 30,
-          plotlyTimestampsWithoutNullValues.current
-        );
-
-    oldPlotlySlidingWindow.current = {
-      min: plotlyTimestampsWithoutNullValues.current - 30,
-      max: plotlyTimestampsWithoutNullValues.current,
-    };
-
-    layout = { ...layout, ...{ shapes: [...shapez, ...getSelectedRangeShapes(data)] } };
-
-    plotTimeline(Plotly.react, data, layout);
-  };
-
-  /** Shades the time range between the two selected Timestamps of each commit, see selectTimestampsInRange. */
-  const getSelectedRangeShapes = (newLineTraces: any[]) => {
-    return newLineTraces.flatMap((lineTrace) => {
-      const timelineDataForCommit = timelineDataObject.get(lineTrace.commit);
-      const selectedTimestamps = timelineDataForCommit?.selectedTimestamps ?? [];
-      if (selectedTimestamps.length < 2) {
-        return [];
-      }
-
-      const from = getTimestampTickLabel(selectedTimestamps[0].fromUnixNano);
-      const to = getTimestampTickLabel(selectedTimestamps.at(-1)!.fromUnixNano);
-      // Both may be hidden by a filter and are then not on the axis
-      if (!lineTrace.x.includes(from) || !lineTrace.x.includes(to)) {
-        return [];
-      }
-
-      return [
-        {
-          layer: 'below',
-          type: 'rect',
-          xref: 'x',
-          yref: 'paper',
-          x0: from,
-          x1: to,
-          y0: 0,
-          y1: 1,
-          fillcolor: timelineDataForCommit!.highlightedMarkerColor,
-          opacity: 0.1,
-          line: { width: 0 },
-        },
-      ];
-    });
-  };
-
-  /**
-   * Selects the time range that covers the Timestamps between two positions on the x-axis, for every commit
-   * that has Timestamps there. A time range is selected as its first and its last Timestamp.
-   */
-  const selectTimestampsInRange = (fromCategoryIndex: number, toCategoryIndex: number) => {
-    const categoryIndices = getCategoryIndices(lineTraces.current.map((lineTrace) => lineTrace.x));
-    const commitToSelectedTimestamps = new Map(useTimestampStore.getState().commitToSelectedTimestamps);
-    let hasNewSelection = false;
-
-    lineTraces.current.forEach((lineTrace, traceIndex) => {
-      const commitId: string = lineTrace.commit;
-      const markerStates = markerStateMap.current.get(commitId) ?? {};
-      const timestampsInRange = getPointIndicesInRange(categoryIndices[traceIndex], fromCategoryIndex, toCategoryIndex)
-        .map((pointIndex) => markerStates[lineTrace.timestampId[pointIndex]?.toString()]?.emberModel)
-        .filter((timestamp): timestamp is Timestamp => timestamp !== undefined);
-      if (timestampsInRange.length === 0) {
-        return;
-      }
-
-      const selectedTimestamps =
-        timestampsInRange.length === 1 ? timestampsInRange : [timestampsInRange[0], timestampsInRange.at(-1)!];
-      setSelectedTimestamps(selectedTimestamps, commitId);
-      commitToSelectedTimestamps.set(commitId, selectedTimestamps);
-      hasNewSelection = true;
-    });
-
-    if (hasNewSelection) {
-      clicked(commitToSelectedTimestamps);
-    }
-  };
-
-  /**
-   * Markers are drawn only for the Timestamps near the visible part of the timeline (and the emphasized ones),
-   * in a trace of their own on top of each line trace. Hovering and clicking act on the line traces.
-   */
-  const buildMarkerTraces = (visibleRange: [number, number]) => {
-    const categoryIndices = getCategoryIndices(lineTraces.current.map((lineTrace) => lineTrace.x));
-    const markerWindow: string[] = [];
-
-    const markerTraces = lineTraces.current.map((lineTrace, traceIndex) => {
-      const { colors, sizes, texts, symbols, isEmphasized } = lineTrace.markerStates;
-      const pointIndices = getMarkerPointIndices(categoryIndices[traceIndex], isEmphasized, visibleRange);
-      markerWindow.push(`${pointIndices.length}:${pointIndices[0]}:${pointIndices.at(-1)}`);
-
-      return {
-        hoverinfo: 'skip',
-        showlegend: false,
-        marker: {
-          color: pointIndices.map((i) => colors[i]),
-          size: pointIndices.map((i) => sizes[i]),
-          symbol: pointIndices.map((i) => symbols[i]),
-        },
-        mode: 'markers+text',
-        text: pointIndices.map((i) => texts[i]),
-        texttemplate: '%{text}',
-        cliponaxis: false,
-        textposition: 'middle center',
-        textfont: {
-          color: 'white',
-          size: 10,
-          family: 'Arial, sans-serif',
-        },
-        x: pointIndices.map((i) => lineTrace.x[i]),
-        y: pointIndices.map((i) => lineTrace.y[i]),
-      };
-    });
-
-    return { markerTraces, markerWindow: markerWindow.join('|') };
-  };
-
-  const getVisibleRange = (xaxis: any): [number, number] => {
-    if (!xaxis?.range || xaxis.autorange === true) {
-      return [-Infinity, Infinity];
-    }
-    return [Number(xaxis.range[0]), Number(xaxis.range[1])];
-  };
-
-  const plotTimeline = (plot: typeof Plotly.react, newLineTraces: any[], layout: any) => {
-    lineTraces.current = newLineTraces;
-    const { markerTraces, markerWindow } = buildMarkerTraces(getVisibleRange(layout.xaxis));
-    drawnMarkerWindow.current = markerWindow;
-
-    // As before the markers had traces of their own, a legend is shown only for several commits.
-    // The layout may be the one that was drawn for another metric.
-    const layoutWithLegend = {
-      ...layout,
-      showlegend: newLineTraces.length > 1,
-      yaxis: { ...layout.yaxis, title: { ...layout.yaxis?.title, text: selectedMetricRef.current.label } },
-    };
-
-    // Plotly may have chosen the visible range itself (autorange), which is known only after drawing
-    void plot(
-      timelineDiv.current,
-      [...newLineTraces, ...markerTraces],
-      layoutWithLegend,
-      getPlotlyOptionsObject()
-    ).then(updateMarkersToVisibleRange);
-  };
-
-  /** Redraws the markers if the visible part of the timeline has moved away from the ones that are drawn. */
-  const updateMarkersToVisibleRange = () => {
-    const plotlyDiv = timelineDiv.current;
-    if (!plotlyDiv?._fullLayout?.xaxis || lineTraces.current.length === 0) {
-      return;
-    }
-
-    const { markerTraces, markerWindow } = buildMarkerTraces(
-      getVisibleRange({ range: plotlyDiv._fullLayout.xaxis.range })
-    );
-    if (markerWindow === drawnMarkerWindow.current) {
-      return;
-    }
-    drawnMarkerWindow.current = markerWindow;
-
-    void Plotly.react(plotlyDiv, [...lineTraces.current, ...markerTraces], plotlyDiv.layout, getPlotlyOptionsObject());
-  };
-
-  const createDummyTimeline = () => {
-    const minRange = 0;
-    const maxRange = 90;
-    Plotly.newPlot(timelineDiv.current, null, getPlotlyLayoutObject(minRange, maxRange), getPlotlyOptionsObject());
-  };
-
-  // #endregion Plot Logic
-
-  // #region Helper functions
-
-  const getPlotlyAxisXObject = (minRange: number, maxRange: number) => {
-    return {
-      xaxis: {
-        type: 'category',
-        tickmode: 'auto',
-        nticks: 5,
-        tickangle: 0,
-        range: [minRange, maxRange],
-        title: {
-          font: {
-            color: '#7f7f7f',
-            size: 16,
-          },
-          text: 'Time',
-        },
-      },
-      xaxis2: {
-        type: 'category',
-        tickmode: 'auto',
-        nticks: 5,
-        tickangle: 0,
-        range: [minRange, maxRange],
-        tickfont: {
-          font: {
-            size: 6,
-          },
-        },
-        title: {
-          font: {
-            color: '#7f7f7f',
-            size: 16,
-          },
-          text: 'Time',
-        },
-        overlaying: 'x',
-        side: 'top',
-      },
-    };
-  };
-
-  const autoScale = () => {
-    Plotly.relayout(timelineDiv.current, {
-      'xaxis.autorange': true,
-      'yaxis.autorange': true,
-    });
-  };
-
-  const setMinValueFilter = (event: any) => {
-    minValueFilter.current = Number.parseFloat(event.target.value) || 0;
-    updatePlotlyTimelineChart();
-    autoScale();
-  };
-
-  const selectMetric = (metricId: TimelineMetricId) => {
-    useTimelineMetricStore.setState({ selectedMetricId: metricId });
-    selectedMetricRef.current = getTimelineMetric(metricId);
-    updatePlotlyTimelineChart();
-    // The visible time range is kept, while the values of the new metric have a range of their own
-    void Plotly.relayout(timelineDiv.current, { 'yaxis.autorange': true });
-  };
-
-  const applyBucketSize = () => {
-    // The input is free text while typing, so that it is only validated here
-    const parsedBucketSize = Number(localBucketSize.trim());
-    // Whole milliseconds, as the bucket size is converted to a BigInt when reloading
-    const newBucketSize =
-      Number.isFinite(parsedBucketSize) && parsedBucketSize > 0
-        ? Math.max(1, Math.round(parsedBucketSize))
-        : DEFAULT_BUCKET_SIZE_MS;
-    setLocalBucketSize(String(newBucketSize));
-    setBucketSize(newBucketSize);
-    // The Timestamps of the old bucket size are discarded, and with them the selection
-    discardsSlidingWindow.current = true;
-    restartPolling();
-  };
-
-  const setMaxValueFilter = (event: any) => {
-    maxValueFilter.current = Number.parseFloat(event.target.value) || Number.MAX_SAFE_INTEGER;
-    updatePlotlyTimelineChart();
-    autoScale();
-  };
-
-  const hoverText = (x: (string | null)[], y: (number | null)[], commit: string, starTexts: string[]) => {
-    return x.map(
-      (xi, i) =>
-        `<b>Commit</b>: ${commit}<br><b>Time</b>: ${xi}<br><b>${selectedMetricRef.current.label}</b>: ${formatTimelineMetricValue(y[i])}<br>${starTexts[i] ? `${starTexts[i]}<br>` : ''}`
-    );
-  };
-
-  const getPlotlyLayoutObject = (minRange: number, maxRange: number) => {
-    // Regarding minRange and maxRange for category type
-    // https://plotly.com/javascript/reference/layout/xaxis/#layout-xaxis-range
-    return {
-      ...{
-        // Dragging moves the visible part, dragging with Shift selects a time range (see the drag selection effect)
-        dragmode: 'pan',
-        hoverdistance: 3,
-        hovermode: 'closest',
-        margin: {
-          b: 50,
-          pad: 0,
-          t: 0,
-          r: 20,
-        },
-        yaxis: {
-          fixedrange: true,
-          title: {
-            font: {
-              color: '#7f7f7f',
-              size: 16,
-            },
-            text: selectedMetricRef.current.label,
-          },
-        },
-      },
-      ...getPlotlyAxisXObject(minRange, maxRange),
-    };
-  };
-
-  const buildPlotlyDataObjectForCommit = (
-    unfilteredTimestampsOfOneCommit: Timestamp[],
-    markerStatesOfOneCommit: IMarkerStates,
-    commitId: string
-  ) => {
-    function getDashedLine() {
-      return {
-        layer: 'below',
-        type: 'line',
-        xref: 'x',
-        yref: 'y',
-        x0: '0',
-        y0: 0.1,
-        x1: '0',
-        y1: 1,
-        fillcolor: '#d3d3d3',
-        opacity: 0.4,
-        line: {
-          width: 1,
-          dash: 'dot',
-        },
-      };
-    }
-
-    function styleNewDayIndicator(gapIndicator: any) {
-      gapIndicator.type = 'rect';
-      gapIndicator.yref = 'paper';
-      gapIndicator.y0 = 0.05;
-      gapIndicator.y1 = 1;
-      gapIndicator.fillcolor = '#ff0000';
-    }
-
-    const getValue = selectedMetricRef.current.getValue;
-
-    const timestampsOfOneCommit = unfilteredTimestampsOfOneCommit.filter(
-      (timestamp) =>
-        getValue(timestamp) >= minValueFilter.current &&
-        getValue(timestamp) <= maxValueFilter.current &&
-        (!showStarredOnlyRef.current ||
-          markerStatesOfOneCommit[timestamp.fromUnixNano.toString()]?.symbol === STARRED_MARKER_SYMBOL)
-    );
-
-    const colors: string[] = [];
-    const sizes: number[] = [];
-    const texts: string[] = [];
-    const symbols: string[] = [];
-    const starTexts: string[] = [];
-    const isEmphasized: boolean[] = [];
-
-    const x: (string | null)[] = [];
-    const y: (number | null)[] = [];
-
-    const timestampIds: bigint[] = [];
-
-    const shapes = [];
-
-    let tempGapIndicator = null;
-
-    let nextExpectedTimestamp = 0n;
-    let i = 0;
-
-    // 10 seconds in nanoseconds = 10_000_000_000 nanoseconds
-    const TIMESTAMP_INTERVAL = 10_000_000_000n;
-
-    while (i < timestampsOfOneCommit.length) {
-      const timestamp = timestampsOfOneCommit[i];
-      const timestampId = timestamp.fromUnixNano;
-
-      // Only add real timestamps and shapes in the data arrays
-      let addCurrentTimestampToDataObject = false;
-
-      if (nextExpectedTimestamp === 0n) {
-        // First timestamp, must exist do to while loop condition
-        x.push(getTimestampTickLabel(timestampId));
-        y.push(getValue(timestamp));
-        nextExpectedTimestamp = timestampId + TIMESTAMP_INTERVAL;
-        i++;
-        addCurrentTimestampToDataObject = true;
-      } else if (nextExpectedTimestamp >= timestampId) {
-        // Next timestamp is within expected time frame
-        x.push(getTimestampTickLabel(timestampId));
-        y.push(getValue(timestamp));
-        i++;
-        // Add missing coordinates to gap indicator
-        if (tempGapIndicator) {
-          tempGapIndicator.x1 = getTimestampTickLabel(timestampId);
-          tempGapIndicator.y1 = getValue(timestamp);
-          const END_OF_ISO_DATE = 10;
-          if (tempGapIndicator.x0.substring(0, END_OF_ISO_DATE) != tempGapIndicator.x1.substring(0, END_OF_ISO_DATE)) {
-            styleNewDayIndicator(tempGapIndicator);
-          }
-
-          shapes.push(tempGapIndicator);
-          tempGapIndicator = null;
-        }
-        addCurrentTimestampToDataObject = true;
-        nextExpectedTimestamp = timestampId + TIMESTAMP_INTERVAL;
-      } else if (timestamp.fromUnixNano === null || timestamp.fromUnixNano === undefined) {
-        // Edge case if API will return null values in the future
-        x.push(null);
-        y.push(null);
-        i++;
-      } else {
-        // Gap fills for missing timestamps (outside of expected timestamp interval)
-        if (!tempGapIndicator) {
-          addCurrentTimestampToDataObject = true;
-          x.push(null);
-          y.push(null);
-          tempGapIndicator = getDashedLine();
-          const lastNonNullTimestamp = nextExpectedTimestamp - TIMESTAMP_INTERVAL;
-          tempGapIndicator.x0 = getTimestampTickLabel(lastNonNullTimestamp);
-          // Get last non-null value
-          tempGapIndicator.y0 = y.filter((y) => y != null).at(-1)!;
-        }
-        nextExpectedTimestamp = timestampsOfOneCommit[i].fromUnixNano || timestampId + TIMESTAMP_INTERVAL;
-      }
-
-      const markerState = markerStatesOfOneCommit[timestampId.toString()];
-
-      if (addCurrentTimestampToDataObject) {
-        if (!markerState) {
-          console.warn('Missing markerState for timestamp', commitId, timestampId);
-          continue;
-        }
-        colors.push(markerState.color);
-        sizes.push(markerState.size);
-        texts.push(markerState.text);
-        symbols.push(markerState.symbol);
-        starTexts.push(markerState.starText);
-        isEmphasized.push(
-          markerState.color !== defaultMarkerColor.current ||
-            markerState.size !== defaultMarkerSize.current ||
-            markerState.symbol !== DEFAULT_MARKER_SYMBOL ||
-            markerState.text !== ''
-        );
-        timestampIds.push(timestampId);
-      }
-    }
-    const updatedPlotlyDataObject = {
-      ...getPlotlyDataObject(x, y, starTexts, timestampIds, commitId),
-      ...{ shapes: shapes },
-      markerStates: { colors, sizes, texts, symbols, isEmphasized },
-    };
-
-    return updatedPlotlyDataObject;
-  };
-
-  const getPlotlyDataObject = (
-    dates: (string | null)[],
-    values: (number | null)[],
-    starTexts: string[],
-    timestampIds: bigint[],
-    commit: string
-  ) => {
-    return {
-      hoverinfo: 'text',
-      hoverlabel: {
-        align: 'left',
-      },
-      // The markers of the Timestamps are drawn by a trace of their own, see buildMarkerTraces
-      mode: 'lines',
-      connectgaps: false,
-      hovertext: hoverText(dates, values, commit, starTexts),
-      timestampId: timestampIds,
-      x: dates,
-      y: values,
-      commit: commit,
-    };
-  };
-
-  const getPlotlyOptionsObject = () => {
-    return {
-      displayModeBar: false,
-      doubleClick: false,
-      responsive: true,
-      scrollZoom: true,
-    };
-  };
-
-  // #endregion
-
-  useEffect(() => {
-    // Initialize chart when div is available
-
-    const targetDiv = showDummyTimeline ? plotlyDivDummyRef.current : plotlyDivRef.current;
-
-    if (!targetDiv) return;
-
-    if (!timelineDiv.current || timelineDiv.current !== targetDiv) {
-      setupPlotlyTimelineChart(targetDiv);
-    }
-  }, [showDummyTimeline]);
-
-  useEffect(() => {
-    // Update chart when data changes, but only if chart is already initialized
-    if (
-      plotlyDivRef.current &&
-      timelineDiv.current &&
-      !showDummyTimeline &&
-      timelineDataObject &&
-      timelineDataObject.size > 0
-    ) {
-      updatePlotlyTimelineChart();
-    }
-  }, [timelineDataObject, timelineUpdateVersion, showDummyTimeline]);
-
-  // Redraw the markers when stars change
-  useEffect(() => {
-    if (plotlyDivRef.current && timelineDiv.current && !showDummyTimeline && timelineDataObject.size > 0) {
-      updatePlotlyTimelineChart();
-    }
-  }, [landscapeStars]);
-
-  // #region Drag selection
-
-  const selectTimestampsInRangeRef = useRef(selectTimestampsInRange);
-  useEffect(() => {
-    selectTimestampsInRangeRef.current = selectTimestampsInRange;
+  const plotDivRef = useRef<any>(null);
+  const drawing = useRef<Drawing | null>(null);
+  // What was last given to Plotly: the visible part of the time axis, and the key of the figure
+  const drawnView = useRef<{ positions: PositionRange; key: string } | null>(null);
+  const hasListeners = useRef(false);
+  const hasSyncedSelection = useRef(false);
+
+  // The visible time range that the user has chosen. Without one, the chart follows the newest Timestamp.
+  const userRange = useRef<TimeRange | null>(null);
+  const [isFollowingLatest, setIsFollowingLatest] = useState(true);
+  // Set when all Timestamps are to be shown, but which ones there are is known only after the next drawing
+  const showsAllAfterDrawing = useRef(false);
+
+  // The functions of the latest render, for the Plotly listeners and promises that are set up during an earlier one
+  const latest = useRef({
+    draw: () => {},
+    render: (_visibleRange: TimeRange, _isNewDrawing: boolean) => {},
+    handlePlotlyClick: (_data: any) => {},
   });
 
-  // Dragging in the chart pans it, dragging with Shift selects the time range that is dragged over
-  useEffect(() => {
-    const plotDiv: any = plotlyDivRef.current;
-    if (showDummyTimeline || !plotDiv) {
+  const hasTimestamps = Array.from(timelineDataObject.values()).some((data) => data.timestamps.length > 0);
+
+  //#endregion
+
+  //#region View
+
+  const getPlotWidth = (): number => plotDivRef.current?._fullLayout?._size?.w ?? plotDivRef.current?.clientWidth ?? 0;
+
+  /** The visible part of the time axis as Plotly has it, which the user may have changed. */
+  const getVisiblePositions = (): PositionRange | null => {
+    const range = plotDivRef.current?._fullLayout?.xaxis?.range;
+    const positions: PositionRange = [Number(range?.[0]), Number(range?.[1])];
+    return positions.every(Number.isFinite) ? positions : null;
+  };
+
+  const getVisibleRange = (): TimeRange | null => {
+    const positions = getVisiblePositions();
+    const scale = drawing.current?.scale;
+    return positions && scale ? [scale.toTime(positions[0]), scale.toTime(positions[1])] : null;
+  };
+
+  /** The time at a position on the screen, NaN if the chart is not drawn. */
+  const clientXToTime = (clientX: number): number => {
+    const plotArea = plotDivRef.current?.querySelector('.nsewdrag')?.getBoundingClientRect();
+    const positions = getVisiblePositions();
+    const scale = drawing.current?.scale;
+    if (!plotArea || plotArea.width === 0 || !positions || !scale) {
+      return NaN;
+    }
+    return scale.toTime(positions[0] + ((clientX - plotArea.left) / plotArea.width) * (positions[1] - positions[0]));
+  };
+
+  /** Shows a time range, or follows the newest Timestamp if there is none. */
+  const showRange = (range: TimeRange | null) => {
+    userRange.current = range;
+    setIsFollowingLatest(range === null);
+    latest.current.draw();
+  };
+
+  const showLatest = () => showRange(null);
+
+  const showAll = () => {
+    const fullRange = drawing.current && getFullDrawnRange(drawing.current);
+    if (fullRange) {
+      showRange(fullRange);
+    }
+  };
+
+  /** Moves the visible part of the time axis to a Timestamp, at the same zoom. */
+  const panToTimestamp = (timestamp: Timestamp) => {
+    const scale = drawing.current?.scale ?? REAL_TIME_SCALE;
+    const { from, to } = getTimeWindow(timestamp, bucketSize);
+    const positions = getVisiblePositions();
+    const width = positions ? positions[1] - positions[0] : DEFAULT_VISIBLE_WINDOWS * bucketSize;
+    const center = scale.toPosition((from + to) / 2);
+    showRange([scale.toTime(center - width / 2), scale.toTime(center + width / 2)]);
+  };
+
+  //#endregion
+
+  //#region Drawing
+
+  /** Plotly reports events only once it has drawn the chart, so the listeners are set up after the first drawing. */
+  const setupPlotlyListeners = () => {
+    const plotDiv = plotDivRef.current;
+    if (hasListeners.current || !plotDiv?.on) {
+      return;
+    }
+    hasListeners.current = true;
+
+    plotDiv.on('plotly_click', (data: any) => latest.current.handlePlotlyClick(data));
+
+    // The visible part of the timeline has changed, e.g. by dragging or by zooming
+    plotDiv.on('plotly_relayout', () => {
+      const visibleRange = getVisibleRange();
+      const positions = getVisiblePositions();
+      if (!visibleRange || !positions) {
+        return;
+      }
+      const drawn = drawnView.current?.positions;
+      const isChangedByUser = !drawn || Math.abs(drawn[0] - positions[0]) > 1 || Math.abs(drawn[1] - positions[1]) > 1;
+      if (isChangedByUser) {
+        // Updating the chart then keeps the part that the user looks at
+        userRange.current = visibleRange;
+        setIsFollowingLatest(false);
+        if (drawnView.current) {
+          drawnView.current.positions = positions;
+        }
+      }
+      latest.current.render(visibleRange, false);
+    });
+
+    // While the view is dragged or zoomed, Plotly keeps drawing the labels that it was last given: after zooming
+    // out they would overlap, and there would be none for the parts that come into view. Plotly reads the labels
+    // from the axis whenever it redraws it during the gesture, so they are replaced there.
+    plotDiv.on('plotly_relayouting', (update: any) => {
+      const axis = plotDiv._fullLayout?.xaxis;
+      const from = Number(update?.['xaxis.range[0]']);
+      const to = Number(update?.['xaxis.range[1]']);
+      if (!axis || !drawing.current || !Number.isFinite(from) || !Number.isFinite(to)) {
+        return;
+      }
+      const ticks = buildAxisTicks(drawing.current, [from, to], getPlotWidth());
+      axis.tickvals = ticks.positions;
+      axis.ticktext = ticks.labels;
+    });
+
+    plotDiv.on('plotly_doubleclick', showLatest);
+
+    // Shows that a hovered Timestamp can be clicked. Only on this chart, as other charts have drag layers too.
+    const setCursor = (cursor: string) => {
+      plotDiv.querySelectorAll('.nsewdrag').forEach((dragLayer: HTMLElement) => {
+        dragLayer.style.cursor = cursor;
+      });
+    };
+    plotDiv.on('plotly_hover', () => setCursor('pointer'));
+    plotDiv.on('plotly_unhover', () => setCursor(''));
+  };
+
+  /** Draws the last drawing for a visible time range, unless it is drawn for that range already. */
+  const render = (visibleRange: TimeRange, isNewDrawing: boolean) => {
+    const plotDiv = plotDivRef.current;
+    if (!plotDiv || !drawing.current) {
       return;
     }
 
-    let stopDragging: (() => void) | null = null;
+    const figure = buildFigure(drawing.current, visibleRange, getPlotWidth());
+    if (!isNewDrawing && figure.key === drawnView.current?.key) {
+      return;
+    }
+    drawnView.current = { positions: figure.positions, key: figure.key };
 
-    const handleMouseDown = (event: MouseEvent) => {
-      const dragLayer = event.target as Element;
-      if (event.button !== 0 || event.ctrlKey || !dragLayer.classList?.contains('nsewdrag') || !plotDiv._fullLayout) {
-        return;
+    void Plotly.react(plotDiv, figure.data, figure.layout, PLOTLY_OPTIONS).then(() => {
+      setupPlotlyListeners();
+      // The width of the plot, which the figure depends on, is known only after drawing
+      if (isNewDrawing) {
+        latest.current.render(visibleRange, false);
+      }
+    });
+  };
+
+  const draw = () => {
+    const plotDiv = plotDivRef.current;
+    if (!plotDiv) {
+      return;
+    }
+
+    const newDrawing = buildDrawing({
+      timelines: timelineDataObject,
+      // Read from the store, as this is also called by listeners that are set up during an earlier render
+      stars: getCurrentLandscapeStars(),
+      debugTimestampIds: new Set(
+        Array.from(debugSnapshots?.values() ?? []).map((snapshot) => snapshot.timestamp.fromUnixNano)
+      ),
+      metric: getTimelineMetric(selectedMetricId),
+      comparedMetric:
+        comparedMetricId && comparedMetricId !== selectedMetricId ? getTimelineMetric(comparedMetricId) : undefined,
+      bucketSizeMs: bucketSize,
+      minValue: parseBound(minValue),
+      maxValue: parseBound(maxValue),
+      showStarredOnly,
+      collapsesGaps,
+      theme: readTheme(plotDiv),
+    });
+    drawing.current = newDrawing;
+
+    if (showsAllAfterDrawing.current) {
+      showsAllAfterDrawing.current = false;
+      userRange.current = getFullDrawnRange(newDrawing) ?? null;
+    }
+
+    const now = Date.now();
+    render(
+      userRange.current ??
+        getLatestRange(newDrawing) ??
+          // Without Timestamps that would give a time range
+          [now - DEFAULT_VISIBLE_WINDOWS * bucketSize, now],
+      true
+    );
+  };
+
+  /** The selection that the chart was opened with, and the one that polling makes while it is not paused. */
+  const syncSelectedTimestamps = () => {
+    const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
+
+    for (const [commitId, timelineData] of timelineDataObject.entries()) {
+      if (!hasSyncedSelection.current) {
+        // Timestamps might be selected upon first rendering
+        setSelectedTimestamps(timelineData.selectedTimestamps, commitId);
+        continue;
       }
 
-      // Plotly reads the drag mode when a drag starts, which is right after this listener.
-      // Without a drag mode it leaves the drag to this listener, as Shift would turn its panning into zooming.
-      plotDiv._fullLayout.dragmode = event.shiftKey ? false : 'pan';
-      if (!event.shiftKey) {
-        return;
+      const hasNewTimestamp = timelineData.selectedTimestamps.some(
+        (timestamp) =>
+          !(commitToSelectedTimestamps.get(commitId) ?? []).some(
+            (selected) => selected.fromUnixNano === timestamp.fromUnixNano
+          )
+      );
+      if (!isVisualizationPaused && hasNewTimestamp) {
+        // Mark new incoming timestamp from polling as the only one selected
+        resetSelectedTimestamps();
+        setSelectedTimestamps(timelineData.selectedTimestamps, commitId);
       }
+    }
+    hasSyncedSelection.current = timelineDataObject.size > 0;
+  };
 
-      // Otherwise dragging selects the text of the axis labels
-      event.preventDefault();
+  useEffect(() => {
+    syncSelectedTimestamps();
+    draw();
+  }, [
+    timelineDataObject,
+    timelineUpdateVersion,
+    landscapeStars,
+    debugSnapshots,
+    isVisualizationPaused,
+    selectedMetricId,
+    comparedMetricId,
+    minValue,
+    maxValue,
+    showStarredOnly,
+    bucketSize,
+    collapsesGaps,
+  ]);
 
-      const plotArea = dragLayer.getBoundingClientRect();
-      const clampToPlotArea = (clientX: number) => THREE.MathUtils.clamp(clientX, plotArea.left, plotArea.right);
-      const startX = clampToPlotArea(event.clientX);
-      let selectionBox: HTMLDivElement | null = null;
-
-      const handleMouseMove = (moveEvent: MouseEvent) => {
-        const currentX = clampToPlotArea(moveEvent.clientX);
-        if (!selectionBox) {
-          if (Math.abs(currentX - startX) < MIN_DRAG_SELECTION_PX) {
-            return;
-          }
-          selectionBox = document.createElement('div');
-          selectionBox.className = 'runtime-timeline-drag-selection';
-          selectionBox.style.top = `${plotArea.top}px`;
-          selectionBox.style.height = `${plotArea.height}px`;
-          document.body.appendChild(selectionBox);
-        }
-        selectionBox.style.left = `${Math.min(startX, currentX)}px`;
-        selectionBox.style.width = `${Math.abs(currentX - startX)}px`;
-      };
-
-      const handleMouseUp = (upEvent: MouseEvent) => {
-        const hasDragged = selectionBox !== null;
-        stopDragging?.();
-        if (!hasDragged) {
-          return;
-        }
-
-        hasJustDragSelected.current = true;
-        window.setTimeout(() => {
-          hasJustDragSelected.current = false;
-        }, 0);
-
-        const range = plotDiv._fullLayout?.xaxis?.range;
-        if (!range || plotArea.width === 0) {
-          return;
-        }
-        const rangeStart = Number(range[0]);
-        const rangeWidth = Number(range[1]) - rangeStart;
-        const toCategoryIndex = (clientX: number) =>
-          rangeStart + ((clientX - plotArea.left) / plotArea.width) * rangeWidth;
-        const endX = clampToPlotArea(upEvent.clientX);
-        selectTimestampsInRangeRef.current(
-          toCategoryIndex(Math.min(startX, endX)),
-          toCategoryIndex(Math.max(startX, endX))
-        );
-      };
-
-      stopDragging = () => {
-        document.removeEventListener('mousemove', handleMouseMove, true);
-        document.removeEventListener('mouseup', handleMouseUp, true);
-        selectionBox?.remove();
-        selectionBox = null;
-        stopDragging = null;
-      };
-
-      // In the capture phase, to mark the drag as a selection before Plotly reports its end as a click
-      document.addEventListener('mousemove', handleMouseMove, true);
-      document.addEventListener('mouseup', handleMouseUp, true);
-    };
-
-    plotDiv.addEventListener('mousedown', handleMouseDown, true);
-
+  useEffect(() => {
+    const plotDiv = plotDivRef.current;
     return () => {
-      plotDiv.removeEventListener('mousedown', handleMouseDown, true);
-      stopDragging?.();
+      if (plotDiv) {
+        Plotly.purge(plotDiv);
+      }
     };
-  }, [showDummyTimeline]);
+  }, []);
 
-  // #endregion
+  // Chart fills the resizable bottom bar, but Plotly's responsive option only
+  // reacts to window resizes, so redraw whenever the plot's own size changes
+  useEffect(() => {
+    const plotDiv = plotDivRef.current;
+    if (!plotDiv) {
+      return;
+    }
 
-  // #region Stars
+    const resizeObserver = new ResizeObserver(() => {
+      if (!plotDiv.layout) {
+        return;
+      }
+      void Promise.resolve(Plotly.Plots.resize(plotDiv)).then(() => {
+        // The labels of the time axis and the hover distance depend on the width of the plot
+        const visibleRange = getVisibleRange();
+        if (visibleRange) {
+          latest.current.render(visibleRange, false);
+        }
+      });
+    });
+    resizeObserver.observe(plotDiv);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  // Once the visualization is resumed, here or elsewhere, the chart follows the newest Timestamp again
+  const wasPaused = useRef(isVisualizationPaused);
+  useEffect(() => {
+    if (wasPaused.current && !isVisualizationPaused) {
+      showLatest();
+    }
+    wasPaused.current = isVisualizationPaused;
+  }, [isVisualizationPaused]);
+
+  //#endregion
+
+  //#region Selection
 
   const openStarMenu = (commitId: string, timestamp: Timestamp, event: MouseEvent) => {
     const star = findTimestampStar(getCurrentLandscapeStars(), commitId, timestamp);
-    const time = getTimestampTickLabel(timestamp.fromUnixNano).replace('<br>', ' ');
     setStarMenu({
       x: event.clientX,
       y: event.clientY,
-      title: `Timestamp ${time}`,
+      title: `Timestamp ${formatTimestampStart(timestamp.fromUnixNano)}`,
       isStarred: star !== undefined,
       note: star?.note ?? '',
       commitId,
@@ -1138,13 +442,134 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     });
   };
 
-  const applyShowStarredOnly = (value: boolean) => {
-    showStarredOnlyRef.current = value;
-    setShowStarredOnly(value);
-    userSlidingWindow.current = null;
-    updatePlotlyTimelineChart();
-    autoScale();
+  /** The Timestamp that a click is on: of those that Plotly hovers, one per commit, the closest in time. */
+  const findClickedPoint = (data: any): { commitId: string; point: TimelinePoint } | undefined => {
+    if (!drawing.current) {
+      return undefined;
+    }
+    const clickedTime = clientXToTime(data.event?.clientX);
+    let closest: { commitId: string; point: TimelinePoint } | undefined;
+
+    for (const hovered of data.points ?? []) {
+      const drawn = findDrawnPoint(drawing.current, hovered.curveNumber, hovered.pointNumber);
+      if (
+        drawn &&
+        (!closest || Math.abs(drawn.point.center - clickedTime) < Math.abs(closest.point.center - clickedTime))
+      ) {
+        closest = drawn;
+      }
+    }
+    return closest;
   };
+
+  /**
+   * Selects a time range, for every commit that has Timestamps in it. The range starts and ends where it was
+   * dragged to, which may be within a Time Window.
+   */
+  const selectTimeRange = (from: number, to: number) => {
+    if (!Number.isFinite(from) || !Number.isFinite(to)) {
+      return;
+    }
+    const commitToSelectedTimestamps = new Map(useTimestampStore.getState().commitToSelectedTimestamps);
+    let hasNewSelection = false;
+
+    for (const { commitId, series } of drawing.current?.commits ?? []) {
+      if (!series.points.some((point) => point.to > from && point.from < to)) {
+        continue;
+      }
+      const selectedTimestamps = createTimeRangeSelection(from, to);
+      setSelectedTimestamps(selectedTimestamps, commitId);
+      commitToSelectedTimestamps.set(commitId, selectedTimestamps);
+      hasNewSelection = true;
+    }
+
+    if (hasNewSelection) {
+      clicked(commitToSelectedTimestamps);
+    }
+  };
+
+  // Dragging in the chart pans it, dragging with Shift selects the time range that is dragged over
+  // Whether that has just been done is to be known, as Plotly reports the end of the drag as a click.
+  const hasJustDragSelected = useShiftDragSelection(plotDivRef, (fromClientX, toClientX) =>
+    selectTimeRange(clientXToTime(fromClientX), clientXToTime(toClientX))
+  );
+
+  /** Selects the clicked Timestamp instead of the selection so far, or deselects it if it is selected. */
+  const handlePlotlyClick = (data: any) => {
+    if (hasJustDragSelected.current) {
+      return;
+    }
+    const clickedPoint = findClickedPoint(data);
+    if (!clickedPoint) {
+      return;
+    }
+    const { commitId } = clickedPoint;
+    const timestamp = clickedPoint.point.timestamp;
+
+    if (isSecondaryClick(data.event)) {
+      openStarMenu(commitId, timestamp, data.event);
+      return;
+    }
+
+    const commitToSelectedTimestamps = useTimestampStore.getState().commitToSelectedTimestamps;
+    const selectedSoFar = commitToSelectedTimestamps.get(commitId) ?? [];
+    const isSelected = (selected: Timestamp) => selected.fromUnixNano === timestamp.fromUnixNano;
+    const selectedTimestamps = selectedSoFar.some(isSelected)
+      ? selectedSoFar.filter((selected) => !isSelected(selected))
+      : [timestamp];
+
+    setSelectedTimestamps(selectedTimestamps, commitId);
+    clicked(new Map(commitToSelectedTimestamps).set(commitId, selectedTimestamps));
+  };
+
+  useEffect(() => {
+    latest.current = { draw, render, handlePlotlyClick };
+  });
+
+  //#endregion
+
+  //#region Controls
+
+  const loadedTimestamps = Array.from(timelineDataObject.values()).flatMap((data) => data.timestamps);
+  const selectableMetrics = getSelectableTimelineMetrics(loadedTimestamps, disabledMetrics, selectedMetricId);
+
+  const selectMetric = (metricId: TimelineMetricId) => {
+    useTimelineViewStore.setState((state) => ({
+      selectedMetricId: metricId,
+      comparedMetricId: state.comparedMetricId === metricId ? null : state.comparedMetricId,
+    }));
+    // The bounds were entered for the values of the previous metric
+    setMinValue('');
+    setMaxValue('');
+  };
+
+  const applyBucketSize = (newBucketSize: number) => {
+    setBucketSize(newBucketSize);
+    // The Timestamps of the old bucket size are discarded, and with them the selection and the part that is shown
+    userRange.current = null;
+    setIsFollowingLatest(true);
+    restartPolling();
+  };
+
+  /** Pauses the visualization, or resumes it with the newest Timestamp of every commit. */
+  const setPaused = (isPaused: boolean) => {
+    if (isPaused) {
+      useRenderingServiceStore.getState().pauseVisualizationUpdating();
+    } else {
+      useRenderingServiceStore.getState().resumeVisualizationAtNewestTimestamps();
+    }
+  };
+
+  const applyShowStarredOnly = (value: boolean) => {
+    // The starred Timestamps may be anywhere, so the chart shows all that is left
+    showsAllAfterDrawing.current = true;
+    setIsFollowingLatest(false);
+    setShowStarredOnly(value);
+  };
+
+  //#endregion
+
+  //#region Stars
 
   const starredTimestampItems = useMemo<StarredPointListItem[]>(() => {
     const hasSeveralCommits = new Set(landscapeStars.timestamps.map((star) => star.commitId)).size > 1;
@@ -1156,31 +581,13 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
           hasSeveralCommits || star.commitId !== CROSS_COMMIT_IDENTIFIER ? `Commit ${star.commitId}` : undefined;
         return {
           key: getStarredTimestampKey(star),
-          label: getTimestampTickLabel(BigInt(star.fromUnixNano)).replace('<br>', ' '),
+          label: formatTimestampStart(BigInt(star.fromUnixNano)),
           ...(detail ? { detail } : {}),
           note: star.note,
           ...(loadedTimestamp ? {} : { unavailableReason: 'Not in the loaded runtime data' }),
         };
       });
   }, [landscapeStars.timestamps, timelineDataObject, timelineUpdateVersion]);
-
-  const panToTimestamp = (timestamp: Timestamp) => {
-    const plotlyDiv = timelineDiv.current;
-    const categories: string[] | undefined = plotlyDiv?._fullLayout?.xaxis?._categories;
-    const range = plotlyDiv?.layout?.xaxis?.range;
-    if (!categories || !range) {
-      return;
-    }
-    const index = categories.indexOf(getTimestampTickLabel(timestamp.fromUnixNano));
-    if (index === -1) {
-      return;
-    }
-    const span = Number(range[1]) - Number(range[0]) || 30;
-    const newRange = [index - span / 2, index + span / 2];
-    void Plotly.relayout(plotlyDiv, { 'xaxis.range': newRange, 'xaxis2.range': newRange }).then(() => {
-      userSlidingWindow.current = plotlyDiv.layout;
-    });
-  };
 
   const handleSelectStarredTimestamp = (key: string) => {
     const star = landscapeStars.timestamps.find((candidate) => getStarredTimestampKey(candidate) === key);
@@ -1212,116 +619,52 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     }
   };
 
-  // #endregion
-
-  // Chart fills the resizable bottom bar, but Plotly's responsive option only
-  // reacts to window resizes, so redraw whenever the plot's own size changes
-  useEffect(() => {
-    const plotDiv = showDummyTimeline ? plotlyDivDummyRef.current : plotlyDivRef.current;
-    if (!plotDiv) {
-      return;
-    }
-
-    const resizeObserver = new ResizeObserver(() => {
-      if (timelineDiv.current === plotDiv && timelineDiv.current.layout) {
-        void Plotly.Plots.resize(plotDiv);
-      }
-    });
-    resizeObserver.observe(plotDiv);
-
-    return () => resizeObserver.disconnect();
-  }, [showDummyTimeline]);
-
-  const loadedTimestamps = Array.from(timelineDataObject.values()).flatMap((data) => data.timestamps);
-  const selectableMetrics = getSelectableTimelineMetrics(loadedTimestamps, disabledMetrics, selectedMetricId);
+  //#endregion
 
   return (
-    <>
-      {showDummyTimeline ? (
-        <>
+    <div className="runtime-timeline">
+      <TimelineToolbar
+        metrics={selectableMetrics}
+        selectedMetricId={selectedMetricId}
+        onSelectMetric={selectMetric}
+        comparedMetricId={comparedMetricId}
+        onSelectComparedMetric={(metricId) => useTimelineViewStore.setState({ comparedMetricId: metricId })}
+        minValue={minValue}
+        maxValue={maxValue}
+        onMinValueChange={setMinValue}
+        onMaxValueChange={setMaxValue}
+        bucketSize={bucketSize}
+        onApplyBucketSize={applyBucketSize}
+        collapsesGaps={collapsesGaps}
+        onCollapsesGapsChange={(value) => useTimelineViewStore.setState({ collapsesGaps: value })}
+        isPaused={isVisualizationPaused}
+        onPausedChange={setPaused}
+        isFollowingLatest={isFollowingLatest}
+        onShowLatest={showLatest}
+        onShowAll={showAll}
+        onOpenTracePlayer={() => usePanelsStore.getState().open('left', LeftPanelComponent.TracePlayer)}
+      >
+        <StarredPointsDropdown
+          pointName="timestamps"
+          items={starredTimestampItems}
+          showStarredOnly={showStarredOnly}
+          onShowStarredOnlyChange={applyShowStarredOnly}
+          onSelect={handleSelectStarredTimestamp}
+          onUnstar={handleUnstarTimestamp}
+        />
+      </TimelineToolbar>
+      <div className="runtime-timeline-chart">
+        {!hasTimestamps && (
           <div className="timeline-no-timestamps-outer">
             <div className="timeline-no-timestamps-inner">No timestamps available!</div>
           </div>
-          <div className="runtime-timeline-plot timeline-blur-effect" ref={plotlyDivDummyRef}></div>
-        </>
-      ) : (
-        <div className="runtime-timeline">
-          <div style={{ width: '130px', marginLeft: '5px' }}>
-            <div style={{ fontWeight: 'bold' }}>Metric</div>
-            <select
-              className="form-select"
-              aria-label="Select metric of the runtime chart"
-              title="Telemetry metrics are enabled in the settings (Metrics)"
-              value={selectedMetricId}
-              onChange={(event) => selectMetric(event.target.value as TimelineMetricId)}
-            >
-              {selectableMetrics.map((metric) => (
-                <option key={metric.id} value={metric.id}>
-                  {metric.label}
-                </option>
-              ))}
-            </select>
-            <div style={{ fontWeight: 'bold', marginTop: '5px' }}>Filter</div>
-            <div>Max:</div>
-            <input
-              id="maxRequestFilter"
-              className="form-control input-lg"
-              placeholder="∞"
-              onInput={setMaxValueFilter}
-            />
-            <div>Min:</div>
-            <input
-              id="minRequestFilter"
-              className="form-control input-lg"
-              placeholder="0"
-              onInput={setMinValueFilter}
-            />
-          </div>
-          <div
-            className="runtime-timeline-plot"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            onContextMenu={(event) => event.preventDefault()}
-            ref={plotlyDivRef}
-          ></div>
-          <div style={{ width: '110px', marginRight: '5px' }}>
-            <StarredPointsDropdown
-              pointName="timestamps"
-              items={starredTimestampItems}
-              showStarredOnly={showStarredOnly}
-              onShowStarredOnlyChange={applyShowStarredOnly}
-              onSelect={handleSelectStarredTimestamp}
-              onUnstar={handleUnstarTimestamp}
-            />
-            <div style={{ fontWeight: 'bold' }}>Bucket Size</div>
-            <div>in ms</div>
-            <input
-              id="bucketSize"
-              value={localBucketSize}
-              className="form-control input-lg"
-              placeholder={String(DEFAULT_BUCKET_SIZE_MS)}
-              onChange={(e) => setLocalBucketSize(e.target.value)}
-            />
-            <Button
-              variant="primary"
-              style={{ width: '100%', marginTop: '5px' }}
-              className="align-self-center pt-2 px-3"
-              onClick={() => applyBucketSize()}
-            >
-              Apply
-            </Button>
-            <Button
-              variant="outline-secondary"
-              size="sm"
-              style={{ width: '100%', marginTop: '5px' }}
-              onClick={() => usePanelsStore.getState().open('left', LeftPanelComponent.TracePlayer)}
-              title="Open the Trace Player with the traces of the selected Timestamp or time range"
-            >
-              Trace Player
-            </Button>
-          </div>
-        </div>
-      )}
+        )}
+        <div
+          className={`runtime-timeline-plot${hasTimestamps ? '' : ' timeline-blur-effect'}`}
+          onContextMenu={(event) => event.preventDefault()}
+          ref={plotDivRef}
+        ></div>
+      </div>
       {starMenu && (
         <StarPointMenu
           target={starMenu}
@@ -1351,6 +694,6 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
           }
         />
       )}
-    </>
+    </div>
   );
 }

@@ -73,6 +73,8 @@ interface RenderingServiceState {
   _handleError: (e: any) => void;
   toggleVisualizationUpdating: () => void;
   resumeVisualizationUpdating: () => void;
+  /** Resumes updating and shows the newest Timestamp of every commit right away. */
+  resumeVisualizationAtNewestTimestamps: () => void;
   pauseVisualizationUpdating: (forceTimelineUpdate?: boolean) => void;
   resetAllRenderingStates: () => void;
   setLandscapeData: (data: LandscapeData | null) => void;
@@ -551,6 +553,23 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
 
       get()._timelineDataObjectHandler?.updateHighlightedMarkerColorForSelectedCommits(false);
       animatePlayPauseIcon(false);
+    }
+  },
+
+  resumeVisualizationAtNewestTimestamps: () => {
+    get().resumeVisualizationUpdating();
+
+    // Polling would continue with the Timestamp after the selected one, and only when the next one arrives
+    const newestTimestamps = new Map<string, Timestamp[]>();
+    for (const [commitId, timelineData] of get()._timelineDataObjectHandler?.timelineDataObject ?? []) {
+      const newest = timelineData.timestamps.at(-1);
+      if (newest) {
+        newestTimestamps.set(commitId, [newest]);
+      }
+    }
+    if (newestTimestamps.size > 0) {
+      // Selects them in the runtime chart as well, once they are loaded
+      void get().triggerRenderingForGivenTimestamps(newestTimestamps);
     }
   },
 

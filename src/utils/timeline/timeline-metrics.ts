@@ -7,10 +7,11 @@ import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timest
 export type TimelineMetric = {
   id: TimelineMetricId;
   label: string;
-  /** Undefined if the Timestamp was loaded without the metric, e.g. from an older Snapshot. */
+  /**
+   * Undefined if the Timestamp was loaded without the metric, e.g. from an older Snapshot.
+   * The runtime chart then draws no value, as zero would read as a measurement.
+   */
   read(timestamp: Timestamp): number | undefined;
-  /** Value to draw, which is zero for a Timestamp without the metric. */
-  getValue(timestamp: Timestamp): number;
 };
 
 export type TimelineMetricId =
@@ -27,7 +28,7 @@ export type TimelineMetricId =
 export const DEFAULT_TIMELINE_METRIC: TimelineMetricId = 'spanCount';
 
 function metric(id: TimelineMetricId, label: string, read: TimelineMetric['read']): TimelineMetric {
-  return { id, label, read, getValue: (timestamp) => read(timestamp) ?? 0 };
+  return { id, label, read };
 }
 
 const TIMELINE_METRICS: readonly TimelineMetric[] = [

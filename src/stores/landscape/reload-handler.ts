@@ -46,7 +46,8 @@ export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
 
       const tenSecondBucketEpochNano = timestampIndex1 === -1 ? 0n : listOfAllTimestamps[timestampIndex1].fromUnixNano;
 
-      start = tenSecondBucketEpochNano;
+      // A selected time range may start within a Time Window, and is then loaded from where it starts
+      start = timestampTo === undefined ? tenSecondBucketEpochNano : timestampFrom;
 
       listOfAllTimestamps = useTimestampRepositoryStore.getState().getTimestampsForCommitId('cross-commit', true);
 

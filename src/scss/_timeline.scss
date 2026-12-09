@@ -13,6 +13,91 @@
 // Runtime chart fills whatever height the resizable bottom bar leaves below the dropdown
 .runtime-timeline {
   display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// The controls of the runtime chart, in one row that wraps on a narrow bottom bar
+.runtime-timeline-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  padding: 0 0.75rem 0.25rem;
+  font-size: 0.8125rem;
+
+  .form-select,
+  .form-control {
+    font-size: 0.8125rem;
+  }
+}
+
+.runtime-timeline-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  label {
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color, #6c757d);
+    white-space: nowrap;
+  }
+
+  .form-select {
+    width: auto;
+    min-width: 7rem;
+  }
+}
+
+.runtime-timeline-value-filter,
+.runtime-timeline-bucket-size,
+.runtime-timeline-toolbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.runtime-timeline-value-filter .form-control {
+  width: 4.5rem;
+}
+
+.runtime-timeline-bucket-size .form-control {
+  width: 5.5rem;
+}
+
+// As wide for either of its labels, so that the buttons after it stay in place
+.runtime-timeline-pause-button {
+  min-width: 5.5rem;
+  white-space: nowrap;
+}
+
+// Sits on the line of the inputs, which have labels above them
+.runtime-timeline-switch {
+  margin-bottom: 0;
+  padding-bottom: 0.2rem;
+  white-space: nowrap;
+}
+
+// Takes the space that the controls leave, and is cut off rather than wrapped
+.runtime-timeline-hint {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding-bottom: 0.3rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Positions the message that there are no Timestamps over the plot
+.runtime-timeline-chart {
+  position: relative;
+  display: flex;
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -29,9 +114,9 @@
   // Above the bottom bar
   z-index: 10000001;
   pointer-events: none;
-  background-color: rgba(31, 119, 180, 0.2);
-  border-left: 1px solid rgba(31, 119, 180, 0.8);
-  border-right: 1px solid rgba(31, 119, 180, 0.8);
+  background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.2);
+  border-left: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.8);
+  border-right: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.8);
 }
 
 .plotlyCommitDiv {

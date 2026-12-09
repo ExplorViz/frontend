@@ -22,14 +22,14 @@ const ids = (timestamps: Timestamp[], disabled: string[] = [], selected = 'spanC
 
 describe('metrics of the runtime chart', () => {
   it('read their value from a Timestamp', () => {
-    expect(getTimelineMetric('spanCount').getValue(timestamp)).toBe(5);
-    expect(getTimelineMetric('traceCount').getValue(timestamp)).toBe(2);
-    expect(getTimelineMetric('logCount').getValue(timestamp)).toBe(7);
-    expect(getTimelineMetric('averageSpanDuration').getValue(timestamp)).toBe(12.3456);
+    expect(getTimelineMetric('spanCount').read(timestamp)).toBe(5);
+    expect(getTimelineMetric('traceCount').read(timestamp)).toBe(2);
+    expect(getTimelineMetric('logCount').read(timestamp)).toBe(7);
+    expect(getTimelineMetric('averageSpanDuration').read(timestamp)).toBe(12.3456);
   });
 
-  it('are zero for a Timestamp that was loaded without them', () => {
-    expect(getTimelineMetric('logCount').getValue(oldTimestamp)).toBe(0);
+  it('have no value for a Timestamp that was loaded without them', () => {
+    expect(getTimelineMetric('logCount').read(oldTimestamp)).toBeUndefined();
   });
 
   it('can be chosen if the loaded Timestamps have them', () => {

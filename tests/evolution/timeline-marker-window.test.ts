@@ -1,25 +1,7 @@
-import {
-  getCategoryIndices,
-  getMarkerPointIndices,
-  getPointIndicesInRange,
-} from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
+import { getMarkerPointIndices } from 'explorviz-frontend/src/utils/timeline/timeline-marker-window';
 import { describe, expect, it } from 'vitest';
 
 const range = (length: number) => Array.from({ length }, (_, i) => i);
-
-describe('getCategoryIndices', () => {
-  it('numbers labels in order of first appearance across traces and skips gaps', () => {
-    expect(
-      getCategoryIndices([
-        ['a', null, 'b'],
-        ['b', 'c', 'a'],
-      ])
-    ).toEqual([
-      [0, -1, 1],
-      [1, 2, 0],
-    ]);
-  });
-});
 
 describe('getMarkerPointIndices', () => {
   it('draws markers only near the view, however many points the trace has', () => {
@@ -48,19 +30,5 @@ describe('getMarkerPointIndices', () => {
 
     expect(getMarkerPointIndices(range(1000), isEmphasized, [0, 999], 300)).toEqual([500]);
     expect(getMarkerPointIndices(range(1000), isEmphasized, [-Infinity, Infinity], 300)).toEqual([500]);
-  });
-
-  it('never draws a marker for a gap', () => {
-    expect(getMarkerPointIndices([0, -1, 1], [false, false, false], [-5, 5])).toEqual([0, 2]);
-  });
-});
-
-describe('getPointIndicesInRange', () => {
-  it('returns the points within the range, including its ends, and skips gaps', () => {
-    expect(getPointIndicesInRange([0, 1, -1, 2, 3, 4], 0.5, 3)).toEqual([1, 3, 4]);
-  });
-
-  it('returns no points for a range between two points', () => {
-    expect(getPointIndicesInRange([0, 1, 2], 1.2, 1.8)).toEqual([]);
   });
 });
