@@ -215,6 +215,14 @@
   min-height: 31px;
 }
 
+.commit-metrics-chart-controls .starred-points-dropdown {
+  align-self: flex-end;
+
+  .dropdown-toggle {
+    min-height: 31px;
+  }
+}
+
 .commit-metrics-chart-filters-toggle {
   display: inline-flex;
   align-items: center;
