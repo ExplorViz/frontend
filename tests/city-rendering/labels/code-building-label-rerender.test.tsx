@@ -8,7 +8,9 @@ const labelRendered = vi.hoisted(() => vi.fn());
 vi.mock('@react-three/drei', () => ({ Text: () => null }));
 vi.mock('explorviz-frontend/src/utils/city-rendering/immersive-building-animation', () => ({}));
 vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({}));
-vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
+vi.mock('explorviz-frontend/src/utils/city-rendering/entity-display-name', () => ({
+  getTruncatedDisplayName: (name: string) => name,
+}));
 vi.mock('explorviz-frontend/src/stores/repos/model-repository', () => ({
   useModelStore: {
     getState: () => ({

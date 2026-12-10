@@ -1,4 +1,4 @@
-import { defaultRaycastFilter } from 'explorviz-frontend/src/utils/raycaster';
+import { defaultRaycastFilter } from 'explorviz-frontend/src/utils/city-rendering/raycaster';
 import * as THREE from 'three';
 
 export type ContextMenuHitEntity =

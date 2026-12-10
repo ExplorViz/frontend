@@ -25,9 +25,12 @@ import {
   removeAllHighlighting,
   unhighlightById,
 } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { subscribeContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
-import { type ContextMenuHitEntity, contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu-world-pick';
-import { requestRenameCity } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { subscribeContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
+import {
+  type ContextMenuHitEntity,
+  contextMenuPickAt,
+} from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
+import { requestRenameCity } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/utils/collaboration/layout';

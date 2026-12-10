@@ -7,7 +7,7 @@ import {
   findTimestampStar,
   useStarredPointsStore,
 } from 'explorviz-frontend/src/stores/evolution/starred-points';
-import { buildBranchChartSeries } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { buildBranchChartSeries } from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   normalizeCommitNode,
   type Branch,

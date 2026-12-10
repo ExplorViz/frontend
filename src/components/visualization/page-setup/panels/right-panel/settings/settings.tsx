@@ -12,7 +12,7 @@ import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/l
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/utils/collaboration/layout';
-import { deleteTraceData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { deleteTraceData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { isLayoutSetting } from 'explorviz-frontend/src/utils/settings/layout-settings';
 import { ColorSchemeId } from 'explorviz-frontend/src/utils/settings/color-schemes';
 import { changeMetricSettings } from 'explorviz-frontend/src/utils/settings/release-metrics';

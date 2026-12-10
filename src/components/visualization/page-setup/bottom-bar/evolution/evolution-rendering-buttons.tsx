@@ -7,7 +7,7 @@ import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-
 import {
   branchHasAnalyzedCommits,
   buildNewestCommitSelectionMap,
-} from 'explorviz-frontend/src/utils/evolution-data-helpers';
+} from 'explorviz-frontend/src/utils/evolution/commits';
 import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';
 

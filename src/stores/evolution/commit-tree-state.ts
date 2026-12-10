@@ -1,10 +1,7 @@
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
-import {
-  findRepoNameAndBranchNameForCommit,
-  getCommitXPosition,
-} from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { findRepoNameAndBranchNameForCommit, getCommitXPosition } from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   Commit,
   CommitTreeFilters,

@@ -12,13 +12,13 @@ import PopupData from 'explorviz-frontend/src/components/visualization/rendering
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { getPopup, updatePopup } from 'explorviz-frontend/src/utils/collaboration/popups';
-import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution/commits';
 import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import {
   FileHistory,
   requestFileDetailedData,
   requestFileHistory,
-} from 'explorviz-frontend/src/utils/landscape-http-request-util';
+} from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import {
   ClazzDto,
   FileDetailedDto,
@@ -26,7 +26,7 @@ import {
 } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';
 import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { applyCommitHashToRepositoryFileUrl } from 'explorviz-frontend/src/utils/repository-file-url';
+import { applyCommitHashToRepositoryFileUrl } from 'explorviz-frontend/src/utils/landscape/repository-file-url';
 import { getOrderedBuildingMetricEntries } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { useEffect, useMemo, useState } from 'react';
 import { Accordion, Tab, Tabs } from 'react-bootstrap';

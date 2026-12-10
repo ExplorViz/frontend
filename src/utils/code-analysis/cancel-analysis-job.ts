@@ -1,4 +1,4 @@
-import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analyzer-url';
+import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analysis/code-analyzer-url';
 
 const codeAnalyzerUrl = getCodeAnalyzerUrl();
 

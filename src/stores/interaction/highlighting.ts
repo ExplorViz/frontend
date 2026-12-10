@@ -1,6 +1,6 @@
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/layout-helper';
+import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/city-rendering/world-positions';
 import * as THREE from 'three';
 import { create } from 'zustand';
 

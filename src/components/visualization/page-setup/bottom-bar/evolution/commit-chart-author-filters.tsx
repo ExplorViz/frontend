@@ -1,5 +1,5 @@
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
-import { getCommitAuthorOptionsFromCommitTree } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getCommitAuthorOptionsFromCommitTree } from 'explorviz-frontend/src/utils/evolution/commits';
 import { CommitTree, hasActiveAuthorFilter } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { useEffect, useMemo, useState } from 'react';
 import Button from 'react-bootstrap/Button';

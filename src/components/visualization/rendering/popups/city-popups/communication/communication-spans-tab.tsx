@@ -1,4 +1,4 @@
-import { requestCommunicationSpans } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestCommunicationSpans } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { CommSpans, SpanPair } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 import { useEffect, useRef, useState } from 'react';

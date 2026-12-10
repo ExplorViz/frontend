@@ -6,11 +6,11 @@ import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/s
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
-import { animatePlayPauseIcon } from 'explorviz-frontend/src/utils/animate';
+import { animatePlayPauseIcon } from 'explorviz-frontend/src/utils/play-pause-icon';
 import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import { filterFlatLandscapeByBuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
-import { combineDynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-dynamic-helpers';
+import { combineDynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape/dynamic-data';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';

@@ -37,7 +37,7 @@ import {
 import type { RoomVisibility } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 import { useShowParticipantsStore } from 'explorviz-frontend/src/utils/collaboration/presence';
 import { roomLink } from 'explorviz-frontend/src/utils/collaboration/room-link';
-import { saveSnapshotOfView } from 'explorviz-frontend/src/utils/snapshot/snapshot-helpers';
+import { saveSnapshotOfView } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';

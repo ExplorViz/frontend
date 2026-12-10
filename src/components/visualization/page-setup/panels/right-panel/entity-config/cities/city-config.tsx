@@ -1,5 +1,5 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
+import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/landscape/model-types';
 import CityModelConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/cities/city-model-config';
 
 export default function CityConfig() {

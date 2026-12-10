@@ -15,7 +15,7 @@ import {
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
-vi.mock('explorviz-frontend/src/utils/layout-helper', () => ({
+vi.mock('explorviz-frontend/src/utils/city-rendering/world-positions', () => ({
   getWorldPositionOfModel: (id: string) => (id === 'class-42' ? new Vector3(4, 1, 6) : undefined),
 }));
 

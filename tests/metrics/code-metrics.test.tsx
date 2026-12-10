@@ -32,8 +32,8 @@ import {
   getMetricLabel,
   getMetricValue,
   hasAverageMetric,
-} from 'explorviz-frontend/src/utils/evolution-data-helpers';
-import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap-helper';
+} from 'explorviz-frontend/src/utils/evolution/commits';
+import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap';
 import type { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/utils/settings/building-config-settings';
 import { getColorGradient, getNoValueColor } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';

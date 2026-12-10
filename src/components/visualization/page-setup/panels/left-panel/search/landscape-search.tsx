@@ -7,7 +7,11 @@ import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/interacti
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
-import { createEntitySearch, EntitySearchEntry, highlightEntry } from 'explorviz-frontend/src/utils/search-logic';
+import {
+  createEntitySearch,
+  EntitySearchEntry,
+  highlightEntry,
+} from 'explorviz-frontend/src/utils/search/search-logic';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import Select, {
   components as selectComponents,

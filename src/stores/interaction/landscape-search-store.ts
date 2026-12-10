@@ -1,4 +1,4 @@
-import { createEntitySearch, EntitySearchEntry } from 'explorviz-frontend/src/utils/search-logic';
+import { createEntitySearch, EntitySearchEntry } from 'explorviz-frontend/src/utils/search/search-logic';
 import { create } from 'zustand';
 
 /**

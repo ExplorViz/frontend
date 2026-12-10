@@ -3,7 +3,7 @@ import {
   insertBuildingsToFlatLandscape,
   insertCityToFlatLandscape,
   removeEntityFromFlatLandscape,
-} from 'explorviz-frontend/src/utils/flat-landscape-editing';
+} from 'explorviz-frontend/src/utils/landscape/flat-landscape-editing';
 import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 function emptyLandscape(): FlatLandscape {

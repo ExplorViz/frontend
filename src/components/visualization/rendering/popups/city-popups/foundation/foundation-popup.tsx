@@ -8,11 +8,11 @@ import PopupData from 'explorviz-frontend/src/components/visualization/rendering
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution/commits';
 import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { buildRepositoryTreeUrl } from 'explorviz-frontend/src/utils/repository-file-url';
+import { buildRepositoryTreeUrl } from 'explorviz-frontend/src/utils/landscape/repository-file-url';
 import { useMemo } from 'react';
 import { Tab, Table, Tabs } from 'react-bootstrap';
 

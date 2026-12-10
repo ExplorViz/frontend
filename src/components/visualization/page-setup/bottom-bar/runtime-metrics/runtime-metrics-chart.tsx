@@ -5,7 +5,7 @@ import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interactio
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { isCity } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { isMetricValues, MetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';

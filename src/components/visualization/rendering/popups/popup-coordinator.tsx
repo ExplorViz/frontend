@@ -27,7 +27,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
-import { isEntityAnnotated } from 'explorviz-frontend/src/utils/annotation-utils';
+import { isEntityAnnotated } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { isAggregatedCommunication } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ClusterCentroid } from 'explorviz-frontend/src/stores/landscape/cluster-store';
-import { getWorldPositionsForEntities } from 'explorviz-frontend/src/utils/layout-helper';
+import { getWorldPositionsForEntities } from 'explorviz-frontend/src/utils/city-rendering/world-positions';
 
 export interface ClusteringResult {
   entityToCluster: Map<string, number>;

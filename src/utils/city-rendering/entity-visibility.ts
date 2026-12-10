@@ -13,7 +13,7 @@ import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/dist
 import { isBuildingHiddenByClosedDistricts } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
 import { Building, Language, ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
+import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { getDistricts, useDistrictState } from 'explorviz-frontend/src/utils/collaboration/districts';

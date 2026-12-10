@@ -11,7 +11,7 @@ import {
 } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { formatMetricValue } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap-helper';
+import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap';
 import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import {
   haveSameTelemetryMetrics,

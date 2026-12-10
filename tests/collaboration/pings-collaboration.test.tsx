@@ -24,7 +24,7 @@ vi.mock('@colyseus/sdk', async () =>
 
 // Where entities are in this browser's layout.
 const layout = vi.hoisted(() => new Map<string, [number, number, number]>());
-vi.mock('explorviz-frontend/src/utils/layout-helper', async (original) => {
+vi.mock('explorviz-frontend/src/utils/city-rendering/world-positions', async (original) => {
   const { Vector3 } = await import('three');
   return {
     ...(await original<object>()),

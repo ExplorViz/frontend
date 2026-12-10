@@ -22,8 +22,8 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { calculateAggregatedCommunications } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
 import { EntityVisibilityProvider } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider';
-import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
-import { contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu-world-pick';
+import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
+import { contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
 import ControllerMenu from 'explorviz-frontend/src/utils/extended-reality/vr-menus-r3f/controller-menu';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';

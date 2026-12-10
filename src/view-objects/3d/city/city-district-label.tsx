@@ -6,7 +6,7 @@ import {
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { getEntityDisplayName } from 'explorviz-frontend/src/utils/annotation-utils';
+import { getEntityDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import { District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';

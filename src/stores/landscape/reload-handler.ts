@@ -1,6 +1,6 @@
 import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
-import { requestData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { mergeTelemetryMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';

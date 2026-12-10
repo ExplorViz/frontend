@@ -1,7 +1,7 @@
 import { DownloadIcon, XIcon } from '@primer/octicons-react';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { buildCommitStatisticsPlotlyFigure } from 'explorviz-frontend/src/utils/commit-statistics-chart';
+import { buildCommitStatisticsPlotlyFigure } from 'explorviz-frontend/src/utils/evolution/commit-statistics-chart';
 import {
   aggregateCommitStatistics,
   COMMIT_STATISTICS_VIEW_OPTIONS,
@@ -11,7 +11,7 @@ import {
   filterCommitStatisticsByAuthors,
   getBranchesWithCommits,
   getCommitsForReposAndBranchNames,
-} from 'explorviz-frontend/src/utils/commit-statistics-helpers';
+} from 'explorviz-frontend/src/utils/evolution/commit-statistics';
 import { RepoNameCommitTreeMap } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';

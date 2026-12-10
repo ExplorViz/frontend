@@ -21,19 +21,19 @@ import { resolveBuildingForVisibility } from 'explorviz-frontend/src/utils/city-
 import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider-store';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { getImmersiveTargetWorldPosition } from 'explorviz-frontend/src/utils/city-rendering/immersive-target-position';
-import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
-import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
-import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap-helper';
+import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
+import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution/commits';
+import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap';
 import {
   getColorGradient,
   getNoValueColor,
   getSimpleHeatmapColor,
 } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
-import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { type Building, type City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
+import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import {
   computeMappedBuildingHeight,
   getCachedBuildingMetricBounds,

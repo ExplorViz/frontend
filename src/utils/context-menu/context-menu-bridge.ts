@@ -1,4 +1,4 @@
-import type { ContextMenuHitEntity } from 'explorviz-frontend/src/utils/context-menu-world-pick';
+import type { ContextMenuHitEntity } from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
 
 /** DOM pointer fields needed to position the HTML context menu overlay. */
 type NativePointerSubset = Pick<MouseEvent, 'clientX' | 'clientY' | 'pageX' | 'pageY' | 'preventDefault'>;

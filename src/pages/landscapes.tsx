@@ -7,7 +7,7 @@ import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { SnapshotInfo, TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { requestLandscapeHasData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestLandscapeHasData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { leaveRoomToOpenSnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { useEffect, useRef, useState } from 'react';

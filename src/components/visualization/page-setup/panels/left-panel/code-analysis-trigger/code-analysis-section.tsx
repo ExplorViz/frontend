@@ -1,8 +1,8 @@
 import { RepoAnalysisProgress } from 'explorviz-frontend/src/components/repo-analysis-progress';
 import { useWatchAnalysisState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/cancel-analysis-job';
-import { reloadLandscapeAfterCodeAnalysis } from 'explorviz-frontend/src/utils/code-analysis-reload';
+import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/code-analysis/cancel-analysis-job';
+import { reloadLandscapeAfterCodeAnalysis } from 'explorviz-frontend/src/utils/code-analysis/code-analysis-reload';
 import { useRef, useState } from 'react';
 import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/code-analysis-trigger/code-analysis-trigger-form';
 

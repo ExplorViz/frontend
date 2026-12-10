@@ -1,6 +1,6 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { getLabelForLanguage } from 'explorviz-frontend/src/utils/language-utils';
+import { getLabelForLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { CSSProperties } from 'react';
 import { Badge } from 'react-bootstrap';
 

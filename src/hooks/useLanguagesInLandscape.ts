@@ -1,6 +1,6 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
+import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { useShallow } from 'zustand/react/shallow';
 
 /** Returns every distinct programming language across all buildings in the current landscape. */

@@ -1,5 +1,5 @@
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
-import { CommitSearchResult, searchCommitsInRepository } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { CommitSearchResult, searchCommitsInRepository } from 'explorviz-frontend/src/utils/evolution/commits';
 import { Commit, CommitTree } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { useMemo, useState } from 'react';
 import Select from 'react-select';

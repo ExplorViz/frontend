@@ -1,7 +1,7 @@
 import { GitMergeIcon } from '@primer/octicons-react';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { FileHistory } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { FileHistory } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const ACTION_STYLES: Record<string, { letter: string; label: string; backgroundColor: string }> = {

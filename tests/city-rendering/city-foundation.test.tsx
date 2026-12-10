@@ -44,10 +44,10 @@ vi.mock('explorviz-frontend/src/utils/collaboration/highlights', async () => {
       useVisualizationStore((state: any) => select(state.highlightedEntityIds)),
   };
 });
-vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({
+vi.mock('explorviz-frontend/src/utils/city-rendering/entity-display-name', () => ({
   getEntityDisplayName: (name: string) => name,
 }));
-vi.mock('explorviz-frontend/src/utils/context-menu-bridge', () => ({
+vi.mock('explorviz-frontend/src/utils/context-menu/context-menu-bridge', () => ({
   emitContextMenuFromWorld: vi.fn(),
 }));
 
@@ -55,7 +55,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { closeCity, openCity } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
-import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
+import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 const layout = () =>

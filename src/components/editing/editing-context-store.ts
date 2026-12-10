@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { SimpleClass } from 'explorviz-frontend/src/utils/flat-landscape-editing';
+import { SimpleClass } from 'explorviz-frontend/src/utils/landscape/flat-landscape-editing';
 
 export interface EditingContextData {
   canGoBack: boolean;

@@ -1,7 +1,7 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
+import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/landscape/model-types';
 import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
 import ColorSwatch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/color-swatch';

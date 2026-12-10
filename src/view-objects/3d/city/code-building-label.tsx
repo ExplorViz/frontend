@@ -6,7 +6,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
-import { getTruncatedDisplayName } from 'explorviz-frontend/src/utils/annotation-utils';
+import { getTruncatedDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { getBuildingLabelDistanceThreshold } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
 import {
   animateNumericProps,

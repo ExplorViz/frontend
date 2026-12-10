@@ -18,7 +18,7 @@ import {
   isSelectSetting,
   VisualizationSettings,
 } from 'explorviz-frontend/src/utils/settings/settings-schemas';
-import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import * as htmlToImage from 'html-to-image';
 import { use } from 'react';

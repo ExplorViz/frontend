@@ -4,7 +4,7 @@ import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/renderin
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
-import { addCommitToSelection } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { addCommitToSelection } from 'explorviz-frontend/src/utils/evolution/commits';
 import { Commit } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import {

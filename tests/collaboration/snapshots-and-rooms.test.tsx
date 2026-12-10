@@ -14,7 +14,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import { closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { addAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
-import { applySerializedRoomState } from 'explorviz-frontend/src/utils/snapshot/snapshot-helpers';
+import { applySerializedRoomState } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import 'explorviz-frontend/src/utils/collaboration/capabilities';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';

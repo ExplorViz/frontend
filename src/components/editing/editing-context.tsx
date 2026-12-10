@@ -7,8 +7,8 @@ import {
   insertBuildingsToFlatLandscape,
   insertCityToFlatLandscape,
   removeEntityFromFlatLandscape,
-} from 'explorviz-frontend/src/utils/flat-landscape-editing';
-import { SimpleClass } from 'explorviz-frontend/src/utils/flat-landscape-editing';
+} from 'explorviz-frontend/src/utils/landscape/flat-landscape-editing';
+import { SimpleClass } from 'explorviz-frontend/src/utils/landscape/flat-landscape-editing';
 import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
 
 export function EditingProvider({ children }: PropsWithChildren) {

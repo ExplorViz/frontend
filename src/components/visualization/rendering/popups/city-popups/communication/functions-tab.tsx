@@ -1,4 +1,4 @@
-import { requestCommunicationFunctions } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { requestCommunicationFunctions } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { CommFunction } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/function-call';
 import React, { useEffect, useState } from 'react';

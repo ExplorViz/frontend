@@ -10,11 +10,11 @@ import {
   type FlatLandscape,
   type Language,
 } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { normalizeLanguage } from 'explorviz-frontend/src/utils/language-utils';
+import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import {
   compileSearchExpressions,
   matchesAnyCompiledExpression,
-} from 'explorviz-frontend/src/utils/search-expression-matcher';
+} from 'explorviz-frontend/src/utils/search/search-expression-matcher';
 import { isActiveMetricRange } from 'explorviz-frontend/src/utils/settings/metric-settings';
 import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 

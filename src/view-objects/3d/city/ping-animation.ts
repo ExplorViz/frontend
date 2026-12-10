@@ -11,7 +11,7 @@ import {
 } from 'explorviz-frontend/src/utils/collaboration/pings';
 import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
 import { isAggregatedCommunication } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/layout-helper';
+import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/city-rendering/world-positions';
 import * as THREE from 'three';
 import { AnimationMixer } from 'three';
 

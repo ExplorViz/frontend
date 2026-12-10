@@ -15,7 +15,9 @@ vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({
   computeMappedBuildingHeight: () => 1,
   getCachedBuildingMetricBounds: () => undefined,
 }));
-vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
+vi.mock('explorviz-frontend/src/utils/city-rendering/entity-display-name', () => ({
+  getTruncatedDisplayName: (name: string) => name,
+}));
 vi.mock('explorviz-frontend/src/stores/repos/model-repository', async () => {
   const { create } = await import('zustand');
   const building = { id: 'a', name: 'a', parentCityId: 'city', parentDistrictId: 'district' };

@@ -1,4 +1,4 @@
-import { getMetricValue, withFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getMetricValue, withFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution/commits';
 import { CommitTree } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { describe, expect, it } from 'vitest';
 

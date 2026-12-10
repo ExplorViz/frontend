@@ -2,8 +2,12 @@ import BuildingMetricSettings from 'explorviz-frontend/src/components/visualizat
 import useLanguagesInLandscape from 'explorviz-frontend/src/hooks/useLanguagesInLandscape';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { SUPPORTED_LANGUAGES } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { getLabelForLanguage, normalizeLanguage, sortLanguages } from 'explorviz-frontend/src/utils/language-utils';
-import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
+import {
+  getLabelForLanguage,
+  normalizeLanguage,
+  sortLanguages,
+} from 'explorviz-frontend/src/utils/landscape/languages';
+import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/landscape/model-types';
 import { useMemo, useState } from 'react';
 import Form from 'react-bootstrap/Form';
 import BuildingModelConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-model-config';

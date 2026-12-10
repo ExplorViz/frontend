@@ -34,12 +34,12 @@ import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/c
 import {
   applyNewestCommitSelectionToState,
   markNewestCommitAutoSelectedForCurrentLandscape,
-} from 'explorviz-frontend/src/utils/code-analysis-reload';
+} from 'explorviz-frontend/src/utils/code-analysis/code-analysis-reload';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import { currentRoom, useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import { joinRoomFromLink, ROOM_PARAM } from 'explorviz-frontend/src/utils/collaboration/room-link';
 import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/utils/collaboration/snapshots';
-import { restoreSnapshotFromToken } from 'explorviz-frontend/src/utils/snapshot/snapshot-helpers';
+import { restoreSnapshotFromToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { onSnapshotSwitch, SnapshotSwitch } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';

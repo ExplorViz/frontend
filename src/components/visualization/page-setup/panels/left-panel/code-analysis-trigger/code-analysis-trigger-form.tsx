@@ -1,6 +1,6 @@
 import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analyzer-url';
+import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analysis/code-analyzer-url';
 import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Form, Spinner } from 'react-bootstrap';

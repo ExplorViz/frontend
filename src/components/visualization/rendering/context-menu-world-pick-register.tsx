@@ -3,7 +3,7 @@ import {
   pickContextMenuWorldHit,
   registerContextMenuPick,
   unregisterContextMenuPick,
-} from 'explorviz-frontend/src/utils/context-menu-world-pick';
+} from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
 import { useEffect } from 'react';
 
 /**

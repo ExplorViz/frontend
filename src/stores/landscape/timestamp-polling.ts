@@ -11,10 +11,10 @@ import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapsh
 import {
   applyNewestCommitSelectionToState,
   markNewestCommitAutoSelectedForCurrentLandscape,
-} from 'explorviz-frontend/src/utils/code-analysis-reload';
+} from 'explorviz-frontend/src/utils/code-analysis/code-analysis-reload';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape-http-request-util';
+import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { isTimestamp, Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { create } from 'zustand';
 

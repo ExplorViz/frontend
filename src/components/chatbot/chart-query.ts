@@ -4,7 +4,7 @@ import {
   getCommitDateMs,
   getMetricValue,
   isCommitVisibleWithAuthorFilter,
-} from 'explorviz-frontend/src/utils/evolution-data-helpers';
+} from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   Branch,
   Commit,

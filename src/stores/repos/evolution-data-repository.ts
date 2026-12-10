@@ -3,14 +3,14 @@ import {
   SocialMetricDto,
   useEvolutionDataFetchServiceStore,
 } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
-import { getCommitXPosition } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getCommitXPosition } from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   CommitTree,
   CommitTreeFilterOptions,
   RepoNameCommitTreeMap,
 } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { mergeSocialMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/social-metrics-helpers';
+import { mergeSocialMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape/social-metrics';
 import { create } from 'zustand';
 
 /** Older commit first, newer second — matches landscape-service comparison semantics. */

@@ -3,7 +3,7 @@ import {
   getCommitAuthorKey,
   getCommitAuthorLabel,
   getCommitDateMs,
-} from 'explorviz-frontend/src/utils/evolution-data-helpers';
+} from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   Branch,
   CommitNode,

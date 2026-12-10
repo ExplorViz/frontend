@@ -1,7 +1,7 @@
 import {
   CommitStatisticsChartData,
   CommitStatisticsYearGroup,
-} from 'explorviz-frontend/src/utils/commit-statistics-helpers';
+} from 'explorviz-frontend/src/utils/evolution/commit-statistics';
 import Plotly from 'plotly.js-dist';
 
 const MIN_PIXELS_PER_MONTH_LABEL = 25;

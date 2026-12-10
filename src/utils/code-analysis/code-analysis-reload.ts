@@ -3,7 +3,7 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/lands
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
-import { buildNewestCommitSelectionMap } from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { buildNewestCommitSelectionMap } from 'explorviz-frontend/src/utils/evolution/commits';
 
 /** Selects the newest analyzed commit per repository in commit-tree state. */
 export function applyNewestCommitSelectionToState(): boolean {

@@ -1,4 +1,4 @@
-import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analyzer-url';
+import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analysis/code-analyzer-url';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 

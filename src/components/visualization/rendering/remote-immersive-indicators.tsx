@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
-import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/layout-helper';
+import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/city-rendering/world-positions';
 import {
   useRemoteImmersiveViews,
   useShareImmersiveView,

@@ -1,7 +1,7 @@
 import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/code-analysis-trigger/code-analysis-trigger-form';
 import { useWatchAnalysisState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/cancel-analysis-job';
+import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/code-analysis/cancel-analysis-job';
 import { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { createSearchParams, useNavigate } from 'react-router-dom';
