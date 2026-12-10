@@ -1,4 +1,4 @@
-import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store.ts';
+import { useEvolutionAnimationStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-store.ts';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import {
   Building,

@@ -2,7 +2,7 @@
 import { act, create } from '@react-three/test-renderer';
 import { type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import ScreenWallOutline from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-outline';
+import ScreenWallOutline from 'explorviz-frontend/src/components/canvas/screen-wall/screen-wall-outline';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService,

@@ -1,6 +1,22 @@
-import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
-import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 import { create } from 'zustand';
+
+/** The components that the left panel can show. */
+export enum LeftPanelComponent {
+  Filter = 'Filter',
+  Search = 'Search',
+  TracePlayer = 'Trace Player',
+  RepositoryAnalysis = 'Repo Analysis',
+  KubernetesDiagrams = 'K8s Diagrams',
+}
+
+/** The components that the right panel can show. */
+export enum RightPanelComponent {
+  EntityConfig = 'Entity Config',
+  Collaboration = 'Collaboration',
+  VsCodeExtension = 'Extension',
+  Snapshot = 'Snapshot',
+  Settings = 'Settings',
+}
 
 /** The components that the left and the right panel beside the canvas can show, one at a time. */
 type PanelComponents = {

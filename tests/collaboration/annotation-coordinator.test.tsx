@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import AnnotationCoordinator from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-coordinator';
+import AnnotationCoordinator from 'explorviz-frontend/src/components/canvas/annotation-coordinator';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import { removeAnnotation, useAnnotations } from 'explorviz-frontend/src/collaboration/annotations';
 import 'explorviz-frontend/src/collaboration/capabilities';

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { describeFile, MAX_FILES, queryFiles } from 'explorviz-frontend/src/components/chatbot/file-query';
+import { describeFile, MAX_FILES, queryFiles } from 'explorviz-frontend/src/utils/chatbot/file-query';
 import type { ClazzDto, FileDetailedDto } from 'explorviz-frontend/src/schemes/file-detailed-data';
 import type { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';

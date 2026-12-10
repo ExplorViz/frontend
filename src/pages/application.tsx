@@ -1,7 +1,7 @@
-import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/collaboration/leave-room-for-snapshot-notice';
-import LoginPage from 'explorviz-frontend/src/components/page-setup/login-page';
-import Navbar from 'explorviz-frontend/src/components/page-setup/navbar';
-import ToastMessage from 'explorviz-frontend/src/components/page-setup/toast-message';
+import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/app-shell/leave-room-for-snapshot-notice';
+import LoginPage from 'explorviz-frontend/src/components/app-shell/login-page';
+import Navbar from 'explorviz-frontend/src/components/app-shell/navbar';
+import ToastMessage from 'explorviz-frontend/src/components/app-shell/toast-message';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';

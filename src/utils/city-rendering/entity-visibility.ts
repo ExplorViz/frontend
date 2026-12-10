@@ -1,5 +1,5 @@
-import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
-import { EvolutionBuildingVisualState } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-frame-visuals';
+import { useEvolutionAnimationStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-store';
+import { EvolutionBuildingVisualState } from 'explorviz-frontend/src/utils/evolution/evolution-frame-visuals';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import {
   type EntityFilterMode,

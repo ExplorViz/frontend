@@ -1,4 +1,4 @@
-import { coerceMetricNumber } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
+import { coerceMetricNumber } from 'explorviz-frontend/src/utils/city-rendering/building-metrics-utils';
 import {
   type EntityFilterMode,
   type MetricRange,

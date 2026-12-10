@@ -1,5 +1,4 @@
-import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
-import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
+import { RightPanelComponent, LeftPanelComponent } from 'explorviz-frontend/src/stores/ui/panels-store';
 
 /** Copilot ids -> component of the left panel (see open-close-left-panel-component). */
 const copilotIdToLeftPanelComponent: Record<string, LeftPanelComponent> = {

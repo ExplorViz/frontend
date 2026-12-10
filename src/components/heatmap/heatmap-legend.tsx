@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { ShareAndroidIcon } from '@primer/octicons-react';
-import { formatMetricValue } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
+import { formatMetricValue } from 'explorviz-frontend/src/utils/city-rendering/building-metrics-utils';
+import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
 import {
   HeatmapAnchor,
   HeatmapGradient,

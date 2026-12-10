@@ -5,7 +5,7 @@ import {
   summarizeCities,
   type ConversationMessage,
   type LandscapeModels,
-} from 'explorviz-frontend/src/components/chatbot/landscape-query';
+} from 'explorviz-frontend/src/utils/chatbot/landscape-query';
 import type { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 function landscapeOf(buildingCount: number): LandscapeModels {

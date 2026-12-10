@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
-import { queryCommitChart, queryRuntimeChart } from 'explorviz-frontend/src/components/chatbot/chart-query';
+import { useEvolutionAnimationStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-store';
+import { queryCommitChart, queryRuntimeChart } from 'explorviz-frontend/src/utils/chatbot/chart-query';
 import {
   assertRequestedByUser,
   getCommitChart,
   getRuntimeChart,
   selectCommits,
   selectTimestamp,
-} from 'explorviz-frontend/src/components/chatbot/chart-selection';
+} from 'explorviz-frontend/src/utils/chatbot/chart-selection';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
 import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';

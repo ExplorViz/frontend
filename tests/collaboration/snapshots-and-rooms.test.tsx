@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/collaboration/leave-room-for-snapshot-notice';
+import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/app-shell/leave-room-for-snapshot-notice';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';

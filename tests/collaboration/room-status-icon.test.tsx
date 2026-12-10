@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
+import StatusIcons from 'explorviz-frontend/src/components/app-shell/status-icons';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService as service,

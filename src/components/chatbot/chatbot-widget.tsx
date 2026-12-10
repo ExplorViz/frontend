@@ -5,8 +5,8 @@ import { ModelDropdown } from 'explorviz-frontend/src/components/chatbot/model-d
 import { ProviderDropdown } from 'explorviz-frontend/src/components/chatbot/provider-dropdown';
 import { EditingBackButton } from 'explorviz-frontend/src/components/editing/editing-back-button';
 import { EditingForwardButton } from 'explorviz-frontend/src/components/editing/editing-forward-button';
-import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
-import ResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/resize-handle';
+import { BottomBarContext } from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
+import ResizeHandle from 'explorviz-frontend/src/components/ui/resize-handle';
 import { type CSSProperties, type PropsWithChildren, use, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';

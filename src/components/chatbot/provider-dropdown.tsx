@@ -1,5 +1,5 @@
 import { ChatbotContext, EMPTY_MODEL } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
-import { Dropdown } from 'explorviz-frontend/src/components/visualization/page-setup/dropdown';
+import { Dropdown } from 'explorviz-frontend/src/components/ui/dropdown';
 import { use } from 'react';
 
 export function ProviderDropdown() {

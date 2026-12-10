@@ -3,8 +3,8 @@ import { useThree } from '@react-three/fiber';
 import { act, create } from '@react-three/test-renderer';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import HostTileProjection from 'explorviz-frontend/src/components/visualization/rendering/host-tile-projection';
-import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
+import HostTileProjection from 'explorviz-frontend/src/components/canvas/screen-wall/host-tile-projection';
+import SpectateCameraController from 'explorviz-frontend/src/components/canvas/camera/spectate-camera-controller';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import { fovOf } from 'explorviz-frontend/src/collaboration/screen-wall-projection';
 import {

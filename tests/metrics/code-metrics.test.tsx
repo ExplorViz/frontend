@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
+import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/canvas/popups/aggregated-building-metrics-table';
 import {
   accumulateBuildingMetrics,
   formatAggregatedMetric,
   formatMetricDifference,
   formatMetricValue,
-} from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import BuildingMetricFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/building-metric-filtering';
+} from 'explorviz-frontend/src/utils/city-rendering/building-metrics-utils';
+import BuildingMetricFiltering from 'explorviz-frontend/src/components/left-panel/filter/building-metric-filtering';
 import {
   UNBOUNDED_METRIC_RANGE,
   useEntityFilteringStore,

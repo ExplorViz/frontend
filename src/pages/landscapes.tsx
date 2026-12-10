@@ -1,7 +1,9 @@
-import RoomSelection from 'explorviz-frontend/src/components/room-selection';
-import SnapshotSelection from 'explorviz-frontend/src/components/snapshot-selection';
-import TokenCreationModal, { LandscapeTokenCreateParams } from 'explorviz-frontend/src/components/token-creation-modal';
-import TokenSelection from 'explorviz-frontend/src/components/token-selection';
+import RoomSelection from 'explorviz-frontend/src/components/landscapes/room-selection';
+import SnapshotSelection from 'explorviz-frontend/src/components/landscapes/snapshot-selection';
+import TokenCreationModal, {
+  LandscapeTokenCreateParams,
+} from 'explorviz-frontend/src/components/landscapes/token-creation-modal';
+import TokenSelection from 'explorviz-frontend/src/components/landscapes/token-selection';
 import LandscapeLoader from 'explorviz-frontend/src/pages/landscapes-loading';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
@@ -13,7 +15,7 @@ import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-e
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Tab, Tabs } from 'react-bootstrap';
 import { createSearchParams, Link, useNavigate } from 'react-router-dom';
-import { RepoAnalysisModal } from 'explorviz-frontend/src/components/repo-analysis-modal';
+import { RepoAnalysisModal } from 'explorviz-frontend/src/components/repo-analysis/repo-analysis-modal';
 
 const USER_SERVICE_RETRY_INTERVAL_MS = 3000;
 

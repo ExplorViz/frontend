@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import 'explorviz-frontend/src/utils/prototype-extensions/instancedmesh2.js';
 
-import BrowserRendering from 'explorviz-frontend/src/components/visualization/rendering/browser-rendering';
-import PausedIndicator from 'explorviz-frontend/src/components/visualization/rendering/paused-indicator';
-import PlayPauseButton from 'explorviz-frontend/src/components/visualization/rendering/play-pause-button';
-import XrRendering from 'explorviz-frontend/src/components/visualization/rendering/xr-rendering';
+import BrowserRendering from 'explorviz-frontend/src/components/canvas/browser-rendering';
+import PausedIndicator from 'explorviz-frontend/src/components/canvas/overlays/paused-indicator';
+import PlayPauseButton from 'explorviz-frontend/src/components/canvas/overlays/play-pause-button';
+import XrRendering from 'explorviz-frontend/src/components/canvas/xr-rendering';
 import { useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
@@ -46,13 +46,13 @@ import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/ci
 import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
 import { Button } from 'react-bootstrap';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import BottomBar from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar';
+import BottomBar from 'explorviz-frontend/src/components/bottom-bar/bottom-bar';
 import {
   BottomBarActions,
   BottomBarChartView,
   BottomBarContext,
   BottomBarState,
-} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+} from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 

@@ -2,7 +2,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import ScreenWallTileMode from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-tile-mode';
+import ScreenWallTileMode from 'explorviz-frontend/src/components/canvas/screen-wall/screen-wall-tile-mode';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService as service,

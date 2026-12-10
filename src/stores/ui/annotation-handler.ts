@@ -1,4 +1,4 @@
-import AnnotationData from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-data';
+import AnnotationData from 'explorviz-frontend/src/stores/ui/annotation-data';
 import { SerializedAnnotation } from 'explorviz-frontend/src/collaboration/serialized-room';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';

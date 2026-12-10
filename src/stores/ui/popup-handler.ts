@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
+import PopupData from 'explorviz-frontend/src/stores/ui/popup-data';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';

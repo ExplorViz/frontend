@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import AttributesTable from 'explorviz-frontend/src/components/attributes-table';
+import AttributesTable from 'explorviz-frontend/src/components/ui/attributes-table';
 import 'explorviz-frontend/tests/setup-dom';
 
 it('shows telemetry attributes while hiding internal ExplorViz metadata', () => {

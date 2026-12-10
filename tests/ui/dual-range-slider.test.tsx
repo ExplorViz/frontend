@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import DualRangeSlider from 'explorviz-frontend/src/components/dual-range-slider';
+import DualRangeSlider from 'explorviz-frontend/src/components/ui/dual-range-slider';
 import 'explorviz-frontend/tests/setup-dom';
 
 it('sorts initial bounds numerically and submits the selected range', () => {

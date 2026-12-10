@@ -2,10 +2,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MetricSelector from 'explorviz-frontend/src/components/heatmap/heatmap-metric-selector';
-import BuildingMetricSettings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-metric-settings';
-import Settings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/settings';
-import StructureFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
-import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
+import BuildingMetricSettings from 'explorviz-frontend/src/components/right-panel/entity-config/building-metric-settings';
+import Settings from 'explorviz-frontend/src/components/right-panel/settings/settings';
+import StructureFiltering from 'explorviz-frontend/src/components/left-panel/filter/structure-filtering';
+import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/canvas/popups/aggregated-building-metrics-table';
 import {
   UNBOUNDED_METRIC_RANGE,
   useEntityFilteringStore,

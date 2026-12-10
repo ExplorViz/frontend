@@ -1,4 +1,4 @@
-import ApiTokenSelection from 'explorviz-frontend/src/components/api-token-selection';
+import ApiTokenSelection from 'explorviz-frontend/src/components/landscapes/api-token-selection';
 import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/auth/user-api-token';
 import { useEffect, useState } from 'react';
 

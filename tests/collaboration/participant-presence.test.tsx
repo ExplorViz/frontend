@@ -6,10 +6,10 @@ import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import CollaborationControls from 'explorviz-frontend/src/components/right-panel/collaboration/collaboration-controls';
 import ParticipantPresenceIndicators, {
   PresenceSender,
-} from 'explorviz-frontend/src/components/visualization/rendering/participant-presence';
+} from 'explorviz-frontend/src/components/canvas/collaboration/participant-presence';
 import { PRESENCE_SMOOTHING_DELAY_MS, useShowParticipantsStore } from 'explorviz-frontend/src/collaboration/presence';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {

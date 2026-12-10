@@ -2,7 +2,7 @@ import { useFrontendTool } from '@copilotkit/react-core/v2';
 import { ToolCallCard } from 'explorviz-frontend/src/components/chatbot/tool-call-card';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useLandscapeSearchStore } from 'explorviz-frontend/src/stores/interaction/landscape-search-store';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
+import { usePanelsStore, RightPanelComponent, LeftPanelComponent } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
@@ -24,21 +24,14 @@ import * as htmlToImage from 'html-to-image';
 import { use } from 'react';
 import { z } from 'zod';
 import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
-import {
-  BottomBarChartView,
-  BottomBarContext,
-} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
-import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
-import {
-  LeftPanelContext,
-  LeftPanelComponent,
-} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
+import { BottomBarChartView, BottomBarContext } from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
+import { LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
 import {
   DEFAULT_MAX_COMMITS,
   DEFAULT_MAX_TIMESTAMPS,
   queryCommitChart,
   queryRuntimeChart,
-} from 'explorviz-frontend/src/components/chatbot/chart-query';
+} from 'explorviz-frontend/src/utils/chatbot/chart-query';
 import {
   assertRequestedByUser,
   getCommitChart,
@@ -46,7 +39,7 @@ import {
   isComparingCommits,
   selectCommits,
   selectTimestamp,
-} from 'explorviz-frontend/src/components/chatbot/chart-selection';
+} from 'explorviz-frontend/src/utils/chatbot/chart-selection';
 import { CHATBOT_WIDGET_CLASS, ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import {
   copilotLeftPanelComponentIds,
@@ -59,7 +52,7 @@ import {
   FILE_SECTIONS,
   MAX_FILES,
   queryFiles,
-} from 'explorviz-frontend/src/components/chatbot/file-query';
+} from 'explorviz-frontend/src/utils/chatbot/file-query';
 import {
   DEFAULT_MAX_BUILDINGS,
   DEFAULT_MAX_DISTRICTS,
@@ -67,7 +60,7 @@ import {
   LANDSCAPE_DETAIL_LEVELS,
   queryLandscape,
   referenceEarlierResult,
-} from 'explorviz-frontend/src/components/chatbot/landscape-query';
+} from 'explorviz-frontend/src/utils/chatbot/landscape-query';
 import { getErrorMessage, reportErrors } from 'explorviz-frontend/src/components/chatbot/tool-errors';
 import * as THREE from 'three';
 

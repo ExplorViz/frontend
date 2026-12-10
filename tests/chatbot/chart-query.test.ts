@@ -7,7 +7,7 @@ import {
   resolveTimestamp,
   type CommitChart,
   type RuntimeChart,
-} from 'explorviz-frontend/src/components/chatbot/chart-query';
+} from 'explorviz-frontend/src/utils/chatbot/chart-query';
 import type { CommitNode } from 'explorviz-frontend/src/schemes/evolution-data';
 import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 

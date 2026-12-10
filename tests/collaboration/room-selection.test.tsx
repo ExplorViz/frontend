@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
-import RoomSelection from 'explorviz-frontend/src/components/room-selection';
+import RoomSelection from 'explorviz-frontend/src/components/landscapes/room-selection';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';

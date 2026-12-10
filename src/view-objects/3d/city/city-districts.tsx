@@ -13,7 +13,7 @@ import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { isDistrictVisible } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/components/visualization/rendering/entity-visibility-context';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';

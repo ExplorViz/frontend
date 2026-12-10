@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
-import { LeftPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
-import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
+import {
+  RightPanelComponent,
+  LeftPanelComponent,
+  shownComponent,
+  usePanelsStore,
+} from 'explorviz-frontend/src/stores/ui/panels-store';
 
 const panels = () => usePanelsStore.getState();
 

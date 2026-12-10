@@ -2,8 +2,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
+import CollaborationControls from 'explorviz-frontend/src/components/right-panel/collaboration/collaboration-controls';
+import StatusIcons from 'explorviz-frontend/src/components/app-shell/status-icons';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { changeDistricts, getDistricts } from 'explorviz-frontend/src/collaboration/districts';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';

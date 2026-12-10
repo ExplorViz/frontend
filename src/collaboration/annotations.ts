@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import AnnotationData from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-data';
+import AnnotationData from 'explorviz-frontend/src/stores/ui/annotation-data';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import EntityFilteringApplier from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering-applier';
+import EntityFilteringApplier from 'explorviz-frontend/src/components/left-panel/filter/entity-filtering-applier';
 import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import type { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
