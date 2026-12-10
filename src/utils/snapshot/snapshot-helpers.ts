@@ -21,7 +21,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import { closeCity, closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { canApplySnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
-import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/serialized-room';
+import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';

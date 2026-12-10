@@ -4,7 +4,7 @@ import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evoluti
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { highlighterColor, useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
 import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/helpers/threejs-helpers';
+import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useEffect, useMemo, useRef } from 'react';

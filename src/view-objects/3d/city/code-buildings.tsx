@@ -29,7 +29,7 @@ import {
   getNoValueColor,
   getSimpleHeatmapColor,
 } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/helpers/threejs-helpers';
+import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape-http-request-util';
 import { type Building, type City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';

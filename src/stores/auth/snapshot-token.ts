@@ -1,7 +1,7 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/serialized-room';
+import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';

@@ -10,7 +10,7 @@ import {
   SerializedLandscape,
   SerializedPopup,
   SerializedRoom,
-} from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/serialized-room';
+} from 'explorviz-frontend/src/utils/collaboration/serialized-room';
 import { create } from 'zustand';
 import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 import { getHighlightedEntityIds } from 'explorviz-frontend/src/utils/collaboration/highlights';

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { gamepadMappings } from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-mappings';
+import { gamepadMappings } from 'explorviz-frontend/src/utils/gamepad/gamepad-mappings';
 import { defaultRaycastFilter } from 'explorviz-frontend/src/utils/raycaster';
 import CrosshairMesh from 'explorviz-frontend/src/view-objects/3d/crosshair-mesh.ts';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';

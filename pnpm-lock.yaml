@@ -209,9 +209,6 @@ importers:
       '@malte-hansen/magnify-r3f':
         specifier: ^2.0.2
         version: 2.0.2(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1)
-      '@noble/hashes':
-        specifier: 2.4.0
-        version: 2.4.0
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -5986,7 +5983,8 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@noble/hashes@2.4.0': {}
+  '@noble/hashes@2.4.0':
+    optional: true
 
   '@opentelemetry/api@1.10.0': {}
 

@@ -2,7 +2,7 @@ import { SelectedCommit } from 'explorviz-frontend/src/stores/evolution/commit-t
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
-import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
+import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { create } from 'zustand';

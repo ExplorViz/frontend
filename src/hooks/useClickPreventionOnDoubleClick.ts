@@ -4,7 +4,7 @@
 import { ThreeEvent } from '@react-three/fiber';
 import useCancelablePromises from 'explorviz-frontend/src/hooks/useCancelablePromises';
 import { contextMenuPressDrift } from 'explorviz-frontend/src/utils/context-menu-gesture';
-import { cancelablePromise } from 'explorviz-frontend/src/utils/helpers/promise-helpers';
+import { cancelablePromise } from 'explorviz-frontend/src/utils/cancelable-promise';
 
 const delay = (n: number) => new Promise((resolve) => setTimeout(resolve, n));
 

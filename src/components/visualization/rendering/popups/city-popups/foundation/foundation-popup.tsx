@@ -9,7 +9,7 @@ import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
-import generateUuidv4 from 'explorviz-frontend/src/utils/helpers/uuid4-generator';
+import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { buildRepositoryTreeUrl } from 'explorviz-frontend/src/utils/repository-file-url';

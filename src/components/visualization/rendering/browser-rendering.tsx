@@ -36,7 +36,7 @@ import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-han
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';
-import GamepadControls from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-controls';
+import GamepadControls from 'explorviz-frontend/src/utils/gamepad/gamepad-controls';
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ChatbotProvider } from 'explorviz-frontend/src/components/chatbot/chatbot-context';

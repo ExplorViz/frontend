@@ -1,5 +1,5 @@
 import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import isObject from 'explorviz-frontend/src/utils/object-helpers';
+import isObject from 'explorviz-frontend/src/utils/objects';
 import { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 
 /**

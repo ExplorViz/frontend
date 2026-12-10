@@ -13,7 +13,7 @@ import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics'
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { getPopup, updatePopup } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { getSourceReferenceCommitHash } from 'explorviz-frontend/src/utils/evolution-data-helpers';
-import generateUuidv4 from 'explorviz-frontend/src/utils/helpers/uuid4-generator';
+import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import {
   FileHistory,
   requestFileDetailedData,

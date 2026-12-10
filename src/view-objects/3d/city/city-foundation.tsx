@@ -13,15 +13,15 @@ import { getEntityDisplayName } from 'explorviz-frontend/src/utils/annotation-ut
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/helpers/threejs-helpers';
+import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getCityLabelFontSize,
+  getLabelRotation,
   getMinimizedCityLabelFontSize,
   MIN_CITY_LABEL_MARGIN,
 } from 'explorviz-frontend/src/utils/layout/label-utils';
-import { getLabelRotation } from 'explorviz-frontend/src/view-objects/utils/label-utils';
 import { gsap } from 'gsap';
 import { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';

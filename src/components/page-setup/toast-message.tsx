@@ -1,5 +1,5 @@
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
-import generateUuidv4 from 'explorviz-frontend/src/utils/helpers/uuid4-generator';
+import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import { useEffect, useState } from 'react';
 import { Toast, ToastContainer } from 'react-bootstrap';
 

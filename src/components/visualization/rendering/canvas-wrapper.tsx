@@ -25,7 +25,7 @@ import { EntityVisibilityProvider } from 'explorviz-frontend/src/utils/city-rend
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
 import { contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu-world-pick';
 import ControllerMenu from 'explorviz-frontend/src/utils/extended-reality/vr-menus-r3f/controller-menu';
-import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
+import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { useRoomLayout } from 'explorviz-frontend/src/utils/collaboration/layout';

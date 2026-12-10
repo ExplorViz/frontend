@@ -15,7 +15,7 @@ import {
 } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
 import { reconcileDistrictStatesWithTree } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { getMinimizedEntityIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
-import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
+import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import {
   FlatLandscape,

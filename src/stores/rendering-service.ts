@@ -9,7 +9,7 @@ import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evoluti
 import { animatePlayPauseIcon } from 'explorviz-frontend/src/utils/animate';
 import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import { filterFlatLandscapeByBuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
-import { areArraysEqual } from 'explorviz-frontend/src/utils/helpers/array-helpers';
+import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { combineDynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-dynamic-helpers';
 import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';

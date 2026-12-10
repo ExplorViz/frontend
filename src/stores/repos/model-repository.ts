@@ -1,7 +1,7 @@
 import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
 import { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { EntityType } from 'explorviz-frontend/src/utils/collaboration/web-socket-messages/types/entity-type';
+import { EntityType } from 'explorviz-frontend/src/utils/collaboration/entity-type';
 import { create } from 'zustand';
 
 interface ModelRepositoryState {
