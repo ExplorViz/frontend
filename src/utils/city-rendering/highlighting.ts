@@ -1,10 +1,10 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { changeHighlights, highlighterColor } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { changeHighlights, highlighterColor } from 'explorviz-frontend/src/collaboration/highlights';
 import * as THREE from 'three';
 
 /*
  * Highlighting as the rest of the frontend asks for it. Each function is one
- * user action of the highlights module (`utils/collaboration/highlights`),
+ * user action of the highlights module (`collaboration/highlights`),
  * which also says what is highlighted and by whom.
  */
 

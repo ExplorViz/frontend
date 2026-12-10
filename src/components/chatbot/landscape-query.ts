@@ -1,10 +1,5 @@
 import { coerceMetricNumber } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import {
-  Building,
-  City,
-  CommitComparison,
-  District,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, CommitComparison, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 /**
  * How much the chatbot gets per entity. Every level costs more tokens than the

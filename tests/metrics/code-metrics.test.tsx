@@ -26,7 +26,7 @@ import {
   normalizeCommitNode,
   type Branch,
   type CommitNode,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/schemes/evolution-data';
 import {
   buildBranchChartSeries,
   getMetricLabel,
@@ -34,8 +34,8 @@ import {
   hasAverageMetric,
 } from 'explorviz-frontend/src/utils/evolution/commits';
 import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap';
-import type { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/utils/settings/building-config-settings';
+import type { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/settings/building-config-settings';
 import { getColorGradient, getNoValueColor } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
 import {
   applyMetricMapping,
@@ -43,8 +43,8 @@ import {
   getMetricBoundsForBuildings,
   getMetricMappingMultiplier,
   getMetricValueForSizing,
-} from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/building-metrics';
+import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/settings/settings-schemas';
 import { building } from 'explorviz-frontend/tests/fixtures/landscape';
 import 'explorviz-frontend/tests/setup-dom';
 

@@ -1,4 +1,4 @@
-import { ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { ModelType } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 const MODEL_TYPE_TO_LABEL = new Map<ModelType, string>([
   ['service', 'Service'],

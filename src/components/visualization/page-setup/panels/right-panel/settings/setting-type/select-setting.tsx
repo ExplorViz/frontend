@@ -1,11 +1,11 @@
 import ResetButton from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/reset-button.tsx';
 import SettingLabel from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/setting-label';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   SelectSetting as SelectSettingData,
   VisualizationSettingId,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 
 export default function SelectSetting({
   onChange,

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import {
   collapseDistrictsWithoutBuildings,
   pruneFlatLandscapeByRemainingBuildings,
@@ -12,7 +12,7 @@ import type BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import layoutLandscapeWithMaxRects, {
   resetMaxRectsLayout,
 } from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   createLandscape,
   type DistrictSpec,

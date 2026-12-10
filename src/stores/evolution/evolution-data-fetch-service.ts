@@ -5,8 +5,8 @@ import {
   CommitTreeFilterOptions,
   FilteredCommitMetrics,
   normalizeCommitTree,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/schemes/evolution-data';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { create } from 'zustand';
 
 export type EvolutionStructureBatchRequestBody = {

@@ -1,5 +1,5 @@
 import { getUnfilteredLandscape } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
-import { City, District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { City, District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   addMinimizedDistrictContents,
@@ -16,8 +16,8 @@ import {
   usesCustomBuildingLayout,
 } from 'explorviz-frontend/src/utils/layout/layout-dimensions';
 import { LANDSCAPE_ID, type LayoutNode, toBoxLayouts } from 'explorviz-frontend/src/utils/layout/layout-tree';
-import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/settings/building-metrics';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 import * as THREE from 'three';
 
 /**

@@ -9,10 +9,10 @@ import {
   openAllDistrictsInLandscape,
   openDistrict,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
 vi.mock('@colyseus/sdk', async () =>

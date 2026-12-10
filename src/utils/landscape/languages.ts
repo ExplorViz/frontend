@@ -1,4 +1,4 @@
-import { Language, SUPPORTED_LANGUAGES } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Language, SUPPORTED_LANGUAGES } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 const LANGUAGE_TO_LABEL = new Map<Language, string>([
   ['LANGUAGE_UNSPECIFIED', 'Other'],

@@ -27,11 +27,8 @@ import {
   pruneFlatLandscapeByRemainingBuildings,
   removeCitiesWithoutBuildings,
 } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
-import {
-  FlatLandscape,
-  getFlatLandscapeEntityType,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { FlatLandscape, getFlatLandscapeEntityType } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useShallow } from 'zustand/react/shallow';
 

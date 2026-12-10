@@ -6,7 +6,7 @@ import { isDistrictClosed, isDistrictOpen } from 'explorviz-frontend/src/utils/c
 import { closeDistrict, openDistrict } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 /**
  * Returns the nesting depth (level) of a district (0 for top-level districts).

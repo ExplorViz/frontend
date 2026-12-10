@@ -11,12 +11,12 @@ import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evoluti
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
 import { isBuildingHiddenByClosedDistricts } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
-import { Building, Language, ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, Language, ModelType } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { getDistricts, useDistrictState } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { getDistricts, useDistrictState } from 'explorviz-frontend/src/collaboration/districts';
 
 export type EntityVisibilityContext = {
   closedDistrictIds: Set<string>;

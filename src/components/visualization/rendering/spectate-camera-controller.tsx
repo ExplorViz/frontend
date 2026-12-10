@@ -2,21 +2,21 @@ import { useFrame, useThree } from '@react-three/fiber';
 import {
   CAMERA_UPDATES_PER_SECOND,
   SCREEN_WALL_CAMERA_UPDATES_PER_SECOND,
-} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import {
   applyTileProjection,
   fovOf,
   projectionForSpectators,
   restoreOwnProjection,
   useOwnTileView,
-} from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
-import { useDrivesScreenWall } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
+} from 'explorviz-frontend/src/collaboration/screen-wall-projection';
+import { useDrivesScreenWall } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 import {
   latestCameraOf,
   sendCamera,
   smoothCameraOf,
   useSpectating,
-} from 'explorviz-frontend/src/utils/collaboration/spectating';
+} from 'explorviz-frontend/src/collaboration/spectating';
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';

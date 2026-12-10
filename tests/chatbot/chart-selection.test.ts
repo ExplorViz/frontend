@@ -17,8 +17,8 @@ import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/r
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
-import type { CommitTree } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import type { CommitTree } from 'explorviz-frontend/src/schemes/evolution-data';
+import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 
 const hashOf = (digit: string) => digit.repeat(40);

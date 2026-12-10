@@ -5,9 +5,9 @@ import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { changeDistricts, getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { LeaveCode } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+import { changeDistricts, getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import { LeaveCode } from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import {
   fakeCollaborationService as service,

@@ -3,8 +3,8 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import {
   fakeCollaborationService as service,

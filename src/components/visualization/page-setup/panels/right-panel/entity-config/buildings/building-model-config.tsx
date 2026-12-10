@@ -1,10 +1,10 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   AppearanceOverrideGroupKey,
   BUILDING_GEOMETRY_OPTIONS,
   BuildingGeometryType,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import { Accordion, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import ColorPicker from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/color-picker';
 

@@ -20,23 +20,23 @@ import ChatBox from 'explorviz-frontend/src/components/visualization/page-setup/
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 // Every capability's collaboration module registers its hand-over before a Room is entered from here.
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { setParticipantMuted, useChat } from 'explorviz-frontend/src/utils/collaboration/chat';
-import { isCollaborationServiceReachable } from 'explorviz-frontend/src/utils/collaboration/collaboration-service';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { setParticipantMuted, useChat } from 'explorviz-frontend/src/collaboration/chat';
+import { isCollaborationServiceReachable } from 'explorviz-frontend/src/collaboration/collaboration-service';
 import {
   MAX_DISPLAY_NAME_LENGTH,
   readDisplayName,
   rememberDisplayName,
-} from 'explorviz-frontend/src/utils/collaboration/display-name';
-import { setDistrictSharing, useDistrictSharing } from 'explorviz-frontend/src/utils/collaboration/districts';
+} from 'explorviz-frontend/src/collaboration/display-name';
+import { setDistrictSharing, useDistrictSharing } from 'explorviz-frontend/src/collaboration/districts';
 import {
   normalizeRoomCode,
   useRoomConnectionStore,
   useRoomState,
-} from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { RoomVisibility } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
-import { useShowParticipantsStore } from 'explorviz-frontend/src/utils/collaboration/presence';
-import { roomLink } from 'explorviz-frontend/src/utils/collaboration/room-link';
+} from 'explorviz-frontend/src/collaboration/room-connection';
+import type { RoomVisibility } from 'explorviz-frontend/src/collaboration/room-contract.generated';
+import { useShowParticipantsStore } from 'explorviz-frontend/src/collaboration/presence';
+import { roomLink } from 'explorviz-frontend/src/collaboration/room-link';
 import { saveSnapshotOfView } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Form from 'react-bootstrap/Form';

@@ -1,7 +1,7 @@
 import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { ModelType } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import CommunicationSpansTab from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/communication/communication-spans-tab';

@@ -3,7 +3,7 @@ import {
   minimizesClosedDistricts,
   useEntityFilteringStore,
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
-import { getDistricts, useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { getDistricts, useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 /*
  * Minimized Districts and Cities: closed ones that only get the room their

@@ -9,7 +9,7 @@ import {
   pruneFlatLandscapeByRemainingBuildings,
   removeCitiesWithoutBuildings,
 } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
-import type { City, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { City, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const emptyCity: City = {

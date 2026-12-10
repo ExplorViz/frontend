@@ -1,10 +1,6 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import {
-  AnimationDeltaWindow,
-  AnimationSkeleton,
-  AnimationWindow,
-} from 'explorviz-frontend/src/utils/landscape-schemes/animation';
+import { AnimationDeltaWindow, AnimationSkeleton, AnimationWindow } from 'explorviz-frontend/src/schemes/animation';
 import { create } from 'zustand';
 
 interface EvolutionAnimationFetchState {

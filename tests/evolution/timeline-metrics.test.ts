@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import {
   formatTimelineMetricValue,
   getSelectableTimelineMetrics,

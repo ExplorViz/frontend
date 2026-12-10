@@ -1,10 +1,7 @@
 import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
 import { withFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution/commits';
-import {
-  FilteredCommitMetrics,
-  RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { FilteredCommitMetrics, RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 

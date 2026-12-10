@@ -1,4 +1,4 @@
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';

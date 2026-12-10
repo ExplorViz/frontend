@@ -14,7 +14,7 @@ import {
   datetimeLocalToUnixNano,
   unixNanosecondsToDatetimeLocal,
 } from 'explorviz-frontend/src/utils/datetime/datetime-local-convert';
-import { Log } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/logs';
+import { Log } from 'explorviz-frontend/src/schemes/telemetry/logs';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Badge, Button, Card, Form, OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';

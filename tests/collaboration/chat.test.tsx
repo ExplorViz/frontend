@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { ChatEntryKind, ChatRefusal } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
-import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
+import { ChatEntryKind, ChatRefusal } from 'explorviz-frontend/src/collaboration/room-contract.generated';
+import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
 import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import {

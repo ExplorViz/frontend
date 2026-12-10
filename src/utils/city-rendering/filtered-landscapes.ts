@@ -1,4 +1,4 @@
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 /*
  * Remembers which landscape a filtered copy was made from, so that a filter

@@ -5,8 +5,8 @@ import {
   useReconnecting,
   useRoomConnectionStore,
   useRoomState,
-} from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { useSpectating } from 'explorviz-frontend/src/utils/collaboration/spectating';
+} from 'explorviz-frontend/src/collaboration/room-connection';
+import { useSpectating } from 'explorviz-frontend/src/collaboration/spectating';
 
 export default function StatusIcons() {
   const isCommRendered = useConfigurationStore((state) => state.isCommRendered);

@@ -1,13 +1,8 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { Comm, CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import {
-  FlatLandscape,
-  isBuilding,
-  isCity,
-  isDistrict,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { Comm, CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { FlatLandscape, isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 export function computeBuildingCommunication(flatLandscape: FlatLandscape, aggregatedFileCommunication?: CommSummary) {
   if (

@@ -1,4 +1,4 @@
-import { Commit, CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { Commit, CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
 
 const HOST_FILE_URL_COMMIT_PATTERN = /(\/(?:-\/blob|blob|src)\/)([^/]+)(\/)/;
 

@@ -3,8 +3,8 @@ import { act } from '@testing-library/react';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
 import {
   pingByModelId,
   pingPosition,

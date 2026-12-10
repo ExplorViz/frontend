@@ -8,7 +8,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getEntityDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
-import { District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getLabelRotation,
@@ -19,7 +19,7 @@ import gsap from 'gsap';
 import { memo, Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 function computeDistrictLabelPosition(
   placement: string,

@@ -12,17 +12,17 @@ import {
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { formatMetricValue } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
 import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap';
-import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import {
   haveSameTelemetryMetrics,
   isEntityMetricsSummary,
   mergeTelemetryMetricsIntoFlatLandscape,
   TELEMETRY_METRICS,
-} from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
-import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/utils/settings/building-config-settings';
-import { getMetricMappingMultiplier } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { TOGGLEABLE_METRICS } from 'explorviz-frontend/src/utils/settings/metric-settings';
-import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/schemes/telemetry/entity-metrics';
+import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/settings/building-config-settings';
+import { getMetricMappingMultiplier } from 'explorviz-frontend/src/settings/building-metrics';
+import { TOGGLEABLE_METRICS } from 'explorviz-frontend/src/settings/metric-settings';
+import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/settings/settings-schemas';
 import { building } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const landscape: FlatLandscape = {

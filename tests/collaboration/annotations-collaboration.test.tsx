@@ -10,9 +10,9 @@ import {
   removeAnnotation,
   saveAnnotation,
   useAnnotations,
-} from 'explorviz-frontend/src/utils/collaboration/annotations';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+} from 'explorviz-frontend/src/collaboration/annotations';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService as service,
   type FakeServerRoom,

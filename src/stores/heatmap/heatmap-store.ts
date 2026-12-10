@@ -1,5 +1,5 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { getMetricBoundsForHeatmap, HeatmapMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { getMetricBoundsForHeatmap, HeatmapMetricBounds } from 'explorviz-frontend/src/settings/building-metrics';
 import { create } from 'zustand';
 
 function getMetricBounds(metricName: BuildingMetricIds, anchor: HeatmapAnchor): HeatmapMetricBounds {

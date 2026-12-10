@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import AnnotationCoordinator from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-coordinator';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
-import { removeAnnotation, useAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { removeAnnotation, useAnnotations } from 'explorviz-frontend/src/collaboration/annotations';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 

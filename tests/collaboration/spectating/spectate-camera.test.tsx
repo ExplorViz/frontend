@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Matrix4, OrthographicCamera, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService,
   type FakeClientRoom,

@@ -13,12 +13,12 @@ import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapsh
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { addAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
+import { addAnnotation } from 'explorviz-frontend/src/collaboration/annotations';
 import { applySerializedRoomState } from 'explorviz-frontend/src/utils/snapshot/snapshots';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/utils/collaboration/snapshots';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/collaboration/snapshots';
 import {
   fakeCollaborationService as service,
   type FakeServerRoom,

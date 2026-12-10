@@ -7,8 +7,8 @@ import {
   openDistrict,
   reconcileDistrictStatesWithTree,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
-import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import type { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import type { City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 // Full tree:      city ─ org ─ app(b1) ─ util ─ core(b2)
 // Collapsed tree: city ─ app(b1) ─ core(b2)   (org and util have no buildings)

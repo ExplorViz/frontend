@@ -6,7 +6,7 @@ import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { buildSnapshotToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { switchSnapshot } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import { useShallow } from 'zustand/react/shallow';

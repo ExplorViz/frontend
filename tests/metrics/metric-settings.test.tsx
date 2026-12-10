@@ -13,14 +13,14 @@ import {
 import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { getDefaultMetricName } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { getDefaultMetricName } from 'explorviz-frontend/src/schemes/evolution-data';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   getDisabledMetrics,
   getMetricSettingId,
   TOGGLEABLE_METRICS,
-} from 'explorviz-frontend/src/utils/settings/metric-settings';
-import { BUILDING_METRIC_NAMES, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/metric-settings';
+import { BUILDING_METRIC_NAMES, SelectedBuildingMetric } from 'explorviz-frontend/src/settings/settings-schemas';
 import { building } from 'explorviz-frontend/tests/fixtures/landscape';
 import 'explorviz-frontend/tests/setup-dom';
 

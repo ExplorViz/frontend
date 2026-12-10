@@ -1,5 +1,5 @@
 import { findTimestampStar, type LandscapeStars } from 'explorviz-frontend/src/stores/evolution/starred-points';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
 import type {
   TimelineDataForCommit,
   TimelineDataObject,

@@ -3,7 +3,7 @@ import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/renderin
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { create } from 'zustand';
 

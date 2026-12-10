@@ -1,4 +1,4 @@
-import { FileDetailedDto } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';
+import { FileDetailedDto } from 'explorviz-frontend/src/schemes/file-detailed-data';
 import * as THREE from 'three';
 import { create } from 'zustand';
 

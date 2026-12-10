@@ -1,5 +1,5 @@
-import { Building, City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { MetricOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { MetricOverview } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { createContext } from 'react';
 
 export type BottomBarChartView = 'commit-chart' | 'runtime-chart' | 'runtime-metrics' | 'social-metrics';

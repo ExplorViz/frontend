@@ -1,4 +1,4 @@
-import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
+import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
 import { isCommunicationArrow } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-geometry';
 import CrosshairMesh from 'explorviz-frontend/src/view-objects/3d/crosshair-mesh.ts';
 import * as THREE from 'three';

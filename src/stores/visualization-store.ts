@@ -1,17 +1,17 @@
-import { Language, ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Language, ModelType } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { create } from 'zustand';
 
 interface VisualizationStoreState {
   // State for all entities
-  // The own highlighted entities. Read and change them only through `utils/collaboration/highlights`,
+  // The own highlighted entities. Read and change them only through `collaboration/highlights`,
   // which also knows the Room's.
   highlightedEntityIds: Set<string>;
   hoveredEntityId: string | null;
   // The own closed and hidden Districts (ids of Districts that are not in their default state).
-  // Read and change them only through `utils/collaboration/districts`, which also knows the Room's.
+  // Read and change them only through `collaboration/districts`, which also knows the Room's.
   closedDistrictIds: Set<string>;
   hiddenDistrictIds: Set<string>; // Usually districts inside closed districts
-  // The own closed Cities. Like the Districts, read and change them only through `utils/collaboration/districts`.
+  // The own closed Cities. Like the Districts, read and change them only through `collaboration/districts`.
   closedCityIds: Set<string>;
   // State for buildings
   hiddenBuildingIds: Set<string>; // Buildings hidden by entity filters (Hide mode)

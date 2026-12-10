@@ -11,13 +11,13 @@ import {
   getMinimizedDistrictIds,
   getMinimizedEntityIds,
 } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
-import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getMinimizedCitySize, getMinimizedDistrictSize } from 'explorviz-frontend/src/utils/layout/layout-dimensions';
 import layoutLandscapeWithMaxRects, {
   resetMaxRectsLayout,
 } from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
 import layoutLandscapeWithTreemap from 'explorviz-frontend/src/utils/layout/treemap-layouter';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import { createLandscape, expectValidNesting, snapshot, SPEC } from 'explorviz-frontend/tests/fixtures/layout';
 
 const NONE = new Set<string>();

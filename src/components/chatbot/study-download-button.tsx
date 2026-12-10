@@ -4,14 +4,14 @@ import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getCircularReplacer } from 'explorviz-frontend/src/utils/circular-replacer';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
-import { VisualizationSettingId, VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
+import { VisualizationSettingId, VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 import { use } from 'react';
 import Button from 'react-bootstrap/Button';
 import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
 import { ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 
 function flattenSettings(settings: VisualizationSettings) {
   const flattened: Record<VisualizationSettingId, unknown> = {} as Record<VisualizationSettingId, unknown>;

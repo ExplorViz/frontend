@@ -6,8 +6,8 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/lands
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isCity } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { isMetricValues, MetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { isCity } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { isMetricValues, MetricValues } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import pluralize from 'pluralize';
 import { use, useEffect, useState } from 'react';

@@ -11,7 +11,7 @@ import {
   groupBuildingsByCluster,
   groupBuildingsByParent,
 } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
 import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
 import LabelChunkGroup from 'explorviz-frontend/src/view-objects/3d/city/label-chunk-group';

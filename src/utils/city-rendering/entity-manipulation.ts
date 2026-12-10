@@ -4,12 +4,8 @@ import {
   collectDistrictSubtreeIds,
   filterDistrictIdsForCity,
 } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
-import { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import {
-  changeDistricts,
-  getDistricts,
-  type DistrictAction,
-} from 'explorviz-frontend/src/utils/collaboration/districts';
+import { City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { changeDistricts, getDistricts, type DistrictAction } from 'explorviz-frontend/src/collaboration/districts';
 
 /*
  * The District actions behind each user action. Each function works out which

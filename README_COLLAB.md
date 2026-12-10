@@ -15,7 +15,7 @@ The terms used here are defined in `GLOSSARY.md`: Room, room code, Participant, 
 - Leaving, for any reason (button, kick, lost connection), makes the Room's last state the person's own; they carry on alone from what they last saw.
 - Switching District sharing off or on (see below).
 
-**The Room contract** (state schema, message types, join options and refusal codes, contract version) lives in `collaboration-service/src/contract/`. The frontend uses the generated copy `src/utils/collaboration/room-contract.generated.ts` (see "Room contract" below). Rules that the browser needs too, such as how District and highlight actions apply, are contract functions that run in both places.
+**The Room contract** (state schema, message types, join options and refusal codes, contract version) lives in `collaboration-service/src/contract/`. The frontend uses the generated copy `src/collaboration/room-contract.generated.ts` (see "Room contract" below). Rules that the browser needs too, such as how District and highlight actions apply, are contract functions that run in both places.
 
 ## What a Room offers
 
@@ -55,10 +55,10 @@ The terms used here are defined in `GLOSSARY.md`: Room, room code, Participant, 
 
 All paths are relative to `src/`.
 
-- `utils/collaboration/room-connection.ts`: `useRoomConnectionStore` holds the joined SDK `Room` (`room`, `connecting`, `reconnecting`, `createRoom`, `joinRoom`, `leaveRoom`, `kick`, `handOverHost`) and shows refusals and leave notices as toasts. `useRoomState()` and `useRoomStatePart(key)` read the Room's state as immutable snapshots (via `@colyseus/react`); both are undefined while alone and until the Room's first state has arrived. `registerHandOver` is where capability modules plug in; `currentRoom`, `useInRoom`, `decodedStateCache` and `sameIds` are the helpers they share for reading the Room. `useReconnecting()` tells the rest of the frontend whether the connection is being retried.
-- `utils/collaboration/collaboration-service.ts`: the `/collaboration` path and the reachability check.
-- `utils/collaboration/capabilities.ts`: imports every capability module, so all hand-overs are registered before anyone can create or join.
-- Capability modules in `utils/collaboration/`: `districts.ts`, `highlights.ts`, `annotations.ts`, `popups.ts`, `landscape.ts`, `chat.ts`, `pings.ts`, `spectating.ts`, `presence.ts` (also the "Show other Participants" choice), `immersive-view-sharing.ts`, `snapshots.ts`, `screen-wall-tile.ts` (your own Tile, Identify, `useXrAllowed`), `screen-wall-projection.ts` (a Tile's part of the frustum) and `screen-wall-arrangement.ts` (edge snapping in the editor). Existing entry points keep their names and call these modules, for example `utils/city-rendering/entity-manipulation.ts` (Districts), `utils/city-rendering/highlighting.ts` (highlights) and `view-objects/3d/city/ping-animation.ts` (pings).
+- `collaboration/room-connection.ts`: `useRoomConnectionStore` holds the joined SDK `Room` (`room`, `connecting`, `reconnecting`, `createRoom`, `joinRoom`, `leaveRoom`, `kick`, `handOverHost`) and shows refusals and leave notices as toasts. `useRoomState()` and `useRoomStatePart(key)` read the Room's state as immutable snapshots (via `@colyseus/react`); both are undefined while alone and until the Room's first state has arrived. `registerHandOver` is where capability modules plug in; `currentRoom`, `useInRoom`, `decodedStateCache` and `sameIds` are the helpers they share for reading the Room. `useReconnecting()` tells the rest of the frontend whether the connection is being retried.
+- `collaboration/collaboration-service.ts`: the `/collaboration` path and the reachability check.
+- `collaboration/capabilities.ts`: imports every capability module, so all hand-overs are registered before anyone can create or join.
+- Capability modules in `collaboration/`: `districts.ts`, `highlights.ts`, `annotations.ts`, `popups.ts`, `landscape.ts`, `chat.ts`, `pings.ts`, `spectating.ts`, `presence.ts` (also the "Show other Participants" choice), `immersive-view-sharing.ts`, `snapshots.ts`, `screen-wall-tile.ts` (your own Tile, Identify, `useXrAllowed`), `screen-wall-projection.ts` (a Tile's part of the frustum) and `screen-wall-arrangement.ts` (edge snapping in the editor). Existing entry points keep their names and call these modules, for example `utils/city-rendering/entity-manipulation.ts` (Districts), `utils/city-rendering/highlighting.ts` (highlights) and `view-objects/3d/city/ping-animation.ts` (pings).
 - `components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls.tsx`: the Collaboration section (entry form, join notice, Room panel); `spectating-status.tsx`, `screen-wall-editor.tsx` (the Host's Screen Wall editor) and `screen-wall-arrangement.tsx` (its arrangement canvas) next to it.
 - `components/visualization/page-setup/panels/right-panel/chat/chat-box.tsx`: the chat.
 - `components/visualization/rendering/spectate-camera-controller.tsx`, `participant-presence.tsx` (sends your Presence, marks the others), `remote-immersive-indicators.tsx`, `host-tile-projection.tsx` (the Host's own Tile in fullscreen) and `screen-wall-outline.tsx` (the wall's outline in the Host's normal view): mounted in the Canvas (`canvas-wrapper.tsx`). `screen-wall-tile-mode.tsx` (fullscreen, the click-to-fullscreen overlay, "Show my Tile", the Identify number) is mounted in `browser-rendering.tsx`; `utils/canvas-fullscreen.ts` shows the canvas alone fullscreen.
@@ -95,7 +95,7 @@ and reset `fakeCollaborationService` before each test. Its state schema mirrors 
 
 ## Room contract
 
-Do not edit `src/utils/collaboration/room-contract.generated.ts` by hand. After a contract change, regenerate it from a `collaboration-service` checkout next to this one and commit the result:
+Do not edit `src/collaboration/room-contract.generated.ts` by hand. After a contract change, regenerate it from a `collaboration-service` checkout next to this one and commit the result:
 
 ```
 cd ../collaboration-service

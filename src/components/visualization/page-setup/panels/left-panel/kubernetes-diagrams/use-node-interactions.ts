@@ -2,7 +2,7 @@ import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interactio
 import { usePingStore } from 'explorviz-frontend/src/stores/interaction/ping-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { removeAllHighlighting, toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { useCallback, useMemo, useState } from 'react';
 
@@ -13,7 +13,7 @@ const PING_DURATION_MS = 3000;
  *
  * Highlighting merges two sources:
  * - localHighlightedNodeNames: nodes highlighted directly in the diagram in the left panel
- * - the highlighted entities (utils/collaboration/highlights): nodes highlighted on the 3D canvas
+ * - the highlighted entities (collaboration/highlights): nodes highlighted on the 3D canvas
  *
  * A click on a node that has a matching canvas city toggles the highlight of that city.
  * A click on a node with no canvas match toggles the local (diagram-only) highlight.

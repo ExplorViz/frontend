@@ -1,8 +1,5 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import {
-  FlatLandscape,
-  getFlatLandscapeEntityType,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscape, getFlatLandscapeEntityType } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useRef } from 'react';
 import { create } from 'zustand';

@@ -9,12 +9,12 @@ import {
   UploadIcon,
 } from '@primer/octicons-react';
 import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fullscreen';
-import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   tileRectangle,
   type ClientMessages,
   type ScreenWallTileConfig,
-} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import { useState } from 'react';
 import { ScreenWallArrangement } from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/screen-wall-arrangement';
 

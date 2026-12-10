@@ -5,7 +5,7 @@ import {
 } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
 import { useLiveBuildings } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/use-live-flat-entity';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
-import { getOrderedBuildingMetricEntries } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { getOrderedBuildingMetricEntries } from 'explorviz-frontend/src/settings/settings-schemas';
 import { useMemo } from 'react';
 
 interface AggregatedBuildingMetricsTableProps {

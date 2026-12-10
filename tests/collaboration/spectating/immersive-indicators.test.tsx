@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import RemoteImmersiveIndicators from 'explorviz-frontend/src/components/visualization/rendering/remote-immersive-indicators';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService,
   type FakeClientRoom,

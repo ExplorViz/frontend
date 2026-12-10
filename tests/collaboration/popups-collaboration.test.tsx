@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import 'explorviz-frontend/src/collaboration/capabilities';
 import {
   addPopup,
   getPopup,
@@ -12,8 +12,8 @@ import {
   sharePopup,
   updatePopup,
   usePopups,
-} from 'explorviz-frontend/src/utils/collaboration/popups';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+} from 'explorviz-frontend/src/collaboration/popups';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService as service,
   type FakeServerRoom,

@@ -19,11 +19,11 @@ import {
   isCityVisible,
   isDistrictVisible,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import type { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { Comm } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import type { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
 vi.mock('@colyseus/sdk', async () =>

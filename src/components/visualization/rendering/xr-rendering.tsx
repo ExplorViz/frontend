@@ -2,7 +2,7 @@ import { createXRStore, XRStore } from '@react-three/xr';
 import CanvasWrapper from 'explorviz-frontend/src/components/visualization/rendering/canvas-wrapper';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 

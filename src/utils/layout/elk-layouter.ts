@@ -6,7 +6,7 @@ import {
   District,
   FlatLandscape,
   getFlatLandscapeStructureSignature,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { applyCircleLayoutToClasses as applyCircleLayoutToBuildings } from 'explorviz-frontend/src/utils/layout/circle-layouter';
 import getElk from 'explorviz-frontend/src/utils/layout/elk-instance';
@@ -22,8 +22,8 @@ import {
   hasVisibleBuildingsRecursively,
 } from 'explorviz-frontend/src/utils/layout/layout-dimensions';
 import { applySpiralLayoutToClasses as applySpiralLayoutToBuildings } from 'explorviz-frontend/src/utils/layout/spiral-layouter';
-import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/settings/building-metrics';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 
 // Prefixes with leading non-number characters are temporarily added
 // since ELK cannot handle IDs with leading numbers

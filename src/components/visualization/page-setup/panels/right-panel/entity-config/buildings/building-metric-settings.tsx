@@ -11,15 +11,15 @@ import {
   BUILDING_FOOTPRINT_SETTING_ID,
   BUILDING_METRIC_MAPPING_SETTING_ID,
   BuildingDimension,
-} from 'explorviz-frontend/src/utils/settings/building-config-settings';
-import { formatBuildingMetricDisplayName } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { getSelectableMetrics } from 'explorviz-frontend/src/utils/settings/metric-settings';
+} from 'explorviz-frontend/src/settings/building-config-settings';
+import { formatBuildingMetricDisplayName } from 'explorviz-frontend/src/settings/building-metrics';
+import { getSelectableMetrics } from 'explorviz-frontend/src/settings/metric-settings';
 import {
   SelectedBuildingMetric,
   isSettingDependencyMet,
   VisualizationSettingId,
   VisualizationSettings,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 

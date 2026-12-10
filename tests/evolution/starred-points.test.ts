@@ -8,12 +8,8 @@ import {
   useStarredPointsStore,
 } from 'explorviz-frontend/src/stores/evolution/starred-points';
 import { buildBranchChartSeries } from 'explorviz-frontend/src/utils/evolution/commits';
-import {
-  normalizeCommitNode,
-  type Branch,
-  type CommitNode,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { normalizeCommitNode, type Branch, type CommitNode } from 'explorviz-frontend/src/schemes/evolution-data';
+import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 
 const LANDSCAPE = 'landscape-a';
 const OTHER_LANDSCAPE = 'landscape-b';

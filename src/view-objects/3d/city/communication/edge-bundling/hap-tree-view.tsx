@@ -1,7 +1,7 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';

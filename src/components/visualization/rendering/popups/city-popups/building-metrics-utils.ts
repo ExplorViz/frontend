@@ -1,8 +1,8 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { MetricValue } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { MetricValue } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { SOCIAL_METRICS } from 'explorviz-frontend/src/utils/landscape/social-metrics';
-import { FRACTIONAL_TELEMETRY_METRICS } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
-import { FRACTIONAL_CODE_METRICS } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { FRACTIONAL_TELEMETRY_METRICS } from 'explorviz-frontend/src/schemes/telemetry/entity-metrics';
+import { FRACTIONAL_CODE_METRICS } from 'explorviz-frontend/src/settings/settings-schemas';
 
 const NULL_METRIC_DISPLAY = '—';
 

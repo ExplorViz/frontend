@@ -4,12 +4,7 @@ import {
   getCommitAuthorLabel,
   getCommitDateMs,
 } from 'explorviz-frontend/src/utils/evolution/commits';
-import {
-  Branch,
-  CommitNode,
-  CommitTree,
-  RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { Branch, CommitNode, CommitTree, RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
 
 export type CommitStatisticsView = 'year' | 'month' | 'day' | 'weekday' | 'timeOfDay';
 

@@ -34,7 +34,7 @@ vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
     useVisualizationStore: create(() => ({ hoveredEntityId: null, highlightedEntityIds: new Set<string>() })),
   };
 });
-vi.mock('explorviz-frontend/src/utils/collaboration/highlights', async () => {
+vi.mock('explorviz-frontend/src/collaboration/highlights', async () => {
   const { useVisualizationStore } = await import('explorviz-frontend/src/stores/visualization-store');
   return {
     useHighlights: (select: (ids: Set<string>) => unknown) =>

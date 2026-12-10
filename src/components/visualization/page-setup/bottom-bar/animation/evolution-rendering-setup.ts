@@ -5,7 +5,7 @@ import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/r
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { invalidateLayoutCache } from 'explorviz-frontend/src/utils/layout/elk-layouter';
 
 const EVOLUTION_ANIMATION_RENDER_CONFIG = {

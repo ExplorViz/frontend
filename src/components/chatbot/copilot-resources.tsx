@@ -7,12 +7,12 @@ import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/times
 import { shownComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
+import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 import { use } from 'react';
 import { toIsoTime } from 'explorviz-frontend/src/components/chatbot/chart-query';
 import { summarizeCities } from 'explorviz-frontend/src/components/chatbot/landscape-query';

@@ -1,6 +1,6 @@
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { ARRANGEMENT_SETTING_IDS } from 'explorviz-frontend/src/utils/settings/layout-settings';
+import { ARRANGEMENT_SETTING_IDS } from 'explorviz-frontend/src/settings/layout-settings';
 
 /**
  * The places the stable (maxrects) layout remembers, kept apart from the

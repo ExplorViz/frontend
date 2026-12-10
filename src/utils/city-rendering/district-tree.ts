@@ -1,6 +1,6 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { isDistrictClosed } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 function isBuildingHiddenByClosedDistrictAncestor(building: Building, closedDistrictIds: Set<string>): boolean {
   let parentDistrictId = building.parentDistrictId;

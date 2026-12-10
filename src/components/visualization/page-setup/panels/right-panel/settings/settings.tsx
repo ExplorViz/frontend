@@ -11,11 +11,11 @@ import SelectSetting from 'explorviz-frontend/src/components/visualization/page-
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/utils/collaboration/layout';
+import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/collaboration/layout';
 import { deleteTraceData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isLayoutSetting } from 'explorviz-frontend/src/utils/settings/layout-settings';
-import { ColorSchemeId } from 'explorviz-frontend/src/utils/settings/color-schemes';
-import { changeMetricSettings } from 'explorviz-frontend/src/utils/settings/release-metrics';
+import { isLayoutSetting } from 'explorviz-frontend/src/settings/layout-settings';
+import { ColorSchemeId } from 'explorviz-frontend/src/settings/color-schemes';
+import { changeMetricSettings } from 'explorviz-frontend/src/settings/release-metrics';
 import {
   isButtonSetting,
   isColorSetting,
@@ -28,7 +28,7 @@ import {
   SettingLevel,
   VisualizationSettingId,
   VisualizationSettings,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import { useShallow } from 'zustand/react/shallow';
 
 interface SettingsProps {

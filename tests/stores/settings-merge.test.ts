@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 
 describe('loading saved settings', () => {
   beforeEach(() => {

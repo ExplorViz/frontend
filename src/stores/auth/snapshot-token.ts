@@ -1,11 +1,11 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
-import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { SerializedRoom } from 'explorviz-frontend/src/collaboration/serialized-room';
+import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { DynamicLandscapeData } from 'explorviz-frontend/src/schemes/telemetry/traces';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { parseSnapshotJson, stringifySnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { create } from 'zustand';

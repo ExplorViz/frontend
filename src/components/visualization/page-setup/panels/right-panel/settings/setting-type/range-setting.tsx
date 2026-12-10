@@ -1,11 +1,11 @@
 import ResetButton from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/reset-button.tsx';
 import SettingLabel from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/setting-label';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   RangeSetting as RangeSettingSchema,
   VisualizationSettingId,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import * as THREE from 'three';
 
 export default function RangeSetting({

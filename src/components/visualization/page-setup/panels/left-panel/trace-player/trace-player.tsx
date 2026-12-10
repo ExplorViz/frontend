@@ -5,9 +5,9 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/lands
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
+import { TraceOverview } from 'explorviz-frontend/src/schemes/telemetry/traces';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { use, useEffect, useState } from 'react';
 import { Spinner, Table } from 'react-bootstrap';
 import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';

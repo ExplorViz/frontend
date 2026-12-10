@@ -2,12 +2,12 @@ import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-s
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { isCityClosed, isDistrictClosed } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { isBuilding, isCity, isDistrict } from 'explorviz-frontend/src/schemes/flat-landscape';
 import * as THREE from 'three';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import CommunicationLayout from 'explorviz-frontend/src/utils/layout/communication-layout';
-import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 /** How much higher than its foundation a closed city is: as high as a closed district on it would be. */
 function getClosedCityExtraHeight() {

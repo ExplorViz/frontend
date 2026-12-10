@@ -12,9 +12,9 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-han
 import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { Span, TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
+import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { Span, TraceOverview } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { getMountedCommunication } from 'explorviz-frontend/src/view-objects/3d/city/communication/mounted-communications';
 import gsap from 'gsap';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';

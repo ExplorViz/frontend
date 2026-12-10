@@ -1,9 +1,9 @@
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { applyCircleLayoutToClasses as applyCircleLayoutToBuildings } from 'explorviz-frontend/src/utils/layout/circle-layouter';
 import { usesCustomBuildingLayout } from 'explorviz-frontend/src/utils/layout/layout-dimensions';
 import { applySpiralLayoutToClasses as applySpiralLayoutToBuildings } from 'explorviz-frontend/src/utils/layout/spiral-layouter';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 
 export const LANDSCAPE_ID = 'landscape';
 

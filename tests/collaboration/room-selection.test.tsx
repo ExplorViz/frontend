@@ -5,8 +5,8 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import RoomSelection from 'explorviz-frontend/src/components/room-selection';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { RoomListing } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { RoomListing } from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 

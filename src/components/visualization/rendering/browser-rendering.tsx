@@ -28,7 +28,7 @@ import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/anno
 import {
   removeAnnotation as removeShownAnnotation,
   useAnnotations,
-} from 'explorviz-frontend/src/utils/collaboration/annotations';
+} from 'explorviz-frontend/src/collaboration/annotations';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';

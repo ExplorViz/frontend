@@ -5,8 +5,8 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import HostTileProjection from 'explorviz-frontend/src/components/visualization/rendering/host-tile-projection';
 import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { fovOf } from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import { fovOf } from 'explorviz-frontend/src/collaboration/screen-wall-projection';
 import {
   fakeCollaborationService,
   type FakeClientRoom,

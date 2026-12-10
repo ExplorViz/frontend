@@ -19,7 +19,7 @@ import {
   CommitTree,
   collectUniqueCommitHashes,
   normalizeCommitTree,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/schemes/evolution-data';
 import JSZip from 'jszip';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

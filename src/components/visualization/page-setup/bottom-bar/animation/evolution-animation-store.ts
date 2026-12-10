@@ -1,9 +1,5 @@
-import {
-  AnimationDeltaFrame,
-  AnimationFrame,
-  AnimationSkeleton,
-} from 'explorviz-frontend/src/utils/landscape-schemes/animation';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { AnimationDeltaFrame, AnimationFrame, AnimationSkeleton } from 'explorviz-frontend/src/schemes/animation';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { create } from 'zustand';
 import {
   computeEvolutionFrameVisuals,

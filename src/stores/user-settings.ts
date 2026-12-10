@@ -5,14 +5,14 @@ import {
   darkColors,
   defaultColors,
   desertCity,
-} from 'explorviz-frontend/src/utils/settings/color-schemes';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+} from 'explorviz-frontend/src/settings/color-schemes';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   ColorSettingId,
   isColorSetting,
   VisualizationSettingId,
   VisualizationSettings,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import * as THREE from 'three';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

@@ -5,7 +5,7 @@ import { useBuildingLayout } from 'explorviz-frontend/src/stores/landscape/layou
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { getTruncatedDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { getBuildingLabelDistanceThreshold } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
 import {
@@ -13,13 +13,13 @@ import {
   createBuildingLabelPosition,
   getImmersiveAnimationDuration,
 } from 'explorviz-frontend/src/utils/city-rendering/immersive-building-animation';
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { getBuildingLabelFontSize } from 'explorviz-frontend/src/utils/layout/label-utils';
 import {
   computeMappedBuildingHeight,
   getCachedBuildingMetricBounds,
-} from 'explorviz-frontend/src/utils/settings/building-metrics';
+} from 'explorviz-frontend/src/settings/building-metrics';
 import { memo, Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';

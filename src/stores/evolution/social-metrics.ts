@@ -9,7 +9,7 @@ import {
   sortSelectedCommitsForComparison,
   useEvolutionDataRepositoryStore,
 } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
-import { invalidateBuildingMetricBoundsCache } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { invalidateBuildingMetricBoundsCache } from 'explorviz-frontend/src/settings/building-metrics';
 import { create } from 'zustand';
 
 interface SocialMetricsState {

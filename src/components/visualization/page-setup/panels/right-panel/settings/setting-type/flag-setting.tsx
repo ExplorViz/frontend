@@ -2,8 +2,8 @@ import ResetButton from 'explorviz-frontend/src/components/visualization/page-se
 import SettingLabel from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/setting-label';
 import WideCheckbox from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/wide-checkbox.tsx';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
-import { VisualizationSettingId } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
+import { VisualizationSettingId } from 'explorviz-frontend/src/settings/settings-schemas';
 
 export default function FlagSetting({
   settingId,

@@ -1,5 +1,5 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Language } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { useShallow } from 'zustand/react/shallow';
 

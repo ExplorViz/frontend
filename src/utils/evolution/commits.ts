@@ -9,7 +9,7 @@ import {
   MetricAggregation,
   NONE_METRIC,
   RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/schemes/evolution-data';
 
 export type CommitSearchResult = {
   commitId: string;

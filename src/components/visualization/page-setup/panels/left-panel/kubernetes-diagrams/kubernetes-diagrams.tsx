@@ -1,6 +1,6 @@
 import { type DiagramType, useDiagramGenerator } from 'explorviz-frontend/src/hooks/useDiagramGenerator';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { defaultColors } from 'explorviz-frontend/src/utils/settings/color-schemes';
+import { defaultColors } from 'explorviz-frontend/src/settings/color-schemes';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ColorPicker from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/color-picker';
 import { KubeDiagramContextMenu } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/context-menu';

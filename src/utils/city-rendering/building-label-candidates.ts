@@ -1,4 +1,4 @@
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 /*

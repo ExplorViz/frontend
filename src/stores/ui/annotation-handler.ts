@@ -1,10 +1,10 @@
 import AnnotationData from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-data';
-import { SerializedAnnotation } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
+import { SerializedAnnotation } from 'explorviz-frontend/src/collaboration/serialized-room';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 
 import { create } from 'zustand';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 

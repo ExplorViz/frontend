@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
-import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { ScreenWallTileConfig } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
-import { boundingBox, tileView } from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
+import { useRoomConnectionStore, useRoomState } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { ScreenWallTileConfig } from 'explorviz-frontend/src/collaboration/room-contract.generated';
+import { boundingBox, tileView } from 'explorviz-frontend/src/collaboration/screen-wall-projection';
 import { useMemo, useRef } from 'react';
 import { BufferGeometry, Float32BufferAttribute, type LineSegments, MathUtils, PerspectiveCamera } from 'three';
 

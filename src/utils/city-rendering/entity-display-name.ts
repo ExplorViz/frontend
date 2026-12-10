@@ -1,4 +1,4 @@
-import { getAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
+import { getAnnotations } from 'explorviz-frontend/src/collaboration/annotations';
 
 /**
  * Checks if an entity is annotated

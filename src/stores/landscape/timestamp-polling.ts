@@ -13,9 +13,9 @@ import {
   markNewestCommitAutoSelectedForCurrentLandscape,
 } from 'explorviz-frontend/src/utils/code-analysis/code-analysis-reload';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isTimestamp, Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { isTimestamp, Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { create } from 'zustand';
 
 const telemetryService = getTelemetryServiceUrl();

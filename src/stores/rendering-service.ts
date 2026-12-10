@@ -11,12 +11,12 @@ import { BuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-
 import { filterFlatLandscapeByBuildingComparisonVisibility } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { combineDynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape/dynamic-data';
-import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
-import { haveSameTelemetryMetrics } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
-import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { FlatLandscape, getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
+import { haveSameTelemetryMetrics } from 'explorviz-frontend/src/schemes/telemetry/entity-metrics';
+import { DynamicLandscapeData } from 'explorviz-frontend/src/schemes/telemetry/traces';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { create } from 'zustand';
 

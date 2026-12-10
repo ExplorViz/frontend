@@ -16,13 +16,10 @@ import {
 import { reconcileDistrictStatesWithTree } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { getMinimizedEntityIds } from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
-import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import {
-  FlatLandscape,
-  getFlatLandscapeStructureSignature,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
-import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { FlatLandscape, getFlatLandscapeStructureSignature } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
+import { DynamicLandscapeData } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import layoutLandscape from 'explorviz-frontend/src/utils/layout/landscape-layouter';
 import { tryApplyPendingSerializedRoom } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 

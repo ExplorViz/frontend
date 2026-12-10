@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collapseDistrictsWithoutBuildings } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
-import type { District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const d = (id: string, overrides: Partial<District>): District => ({

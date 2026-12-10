@@ -5,7 +5,7 @@ import LocalUserMarker, {
 } from 'explorviz-frontend/src/components/visualization/rendering/minimap-user-marker';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 

@@ -4,7 +4,7 @@ import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/city-rende
 import {
   useRemoteImmersiveViews,
   useShareImmersiveView,
-} from 'explorviz-frontend/src/utils/collaboration/immersive-view-sharing';
+} from 'explorviz-frontend/src/collaboration/immersive-view-sharing';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useRef } from 'react';
 import * as THREE from 'three';

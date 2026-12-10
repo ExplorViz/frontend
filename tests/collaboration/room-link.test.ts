@@ -3,9 +3,9 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { rememberDisplayName } from 'explorviz-frontend/src/utils/collaboration/display-name';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { joinRoomFromLink, roomLink } from 'explorviz-frontend/src/utils/collaboration/room-link';
+import { rememberDisplayName } from 'explorviz-frontend/src/collaboration/display-name';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import { joinRoomFromLink, roomLink } from 'explorviz-frontend/src/collaboration/room-link';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 

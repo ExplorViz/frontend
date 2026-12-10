@@ -8,8 +8,8 @@ import {
   type CommitChart,
   type RuntimeChart,
 } from 'explorviz-frontend/src/components/chatbot/chart-query';
-import type { CommitNode } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import type { CommitNode } from 'explorviz-frontend/src/schemes/evolution-data';
+import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 
 const hashOf = (digit: string) => digit.repeat(40);
 

@@ -1,5 +1,5 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { City, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { City, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 let CITY_LABEL_MARGIN: number;

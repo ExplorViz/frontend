@@ -6,10 +6,10 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { highlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { changeDistricts, getDistricts, useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { changeDistricts, getDistricts, useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 

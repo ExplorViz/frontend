@@ -1,7 +1,7 @@
 import BuildingMetricSettings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-metric-settings';
 import useLanguagesInLandscape from 'explorviz-frontend/src/hooks/useLanguagesInLandscape';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { SUPPORTED_LANGUAGES } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { SUPPORTED_LANGUAGES } from 'explorviz-frontend/src/schemes/flat-landscape';
 import {
   getLabelForLanguage,
   normalizeLanguage,

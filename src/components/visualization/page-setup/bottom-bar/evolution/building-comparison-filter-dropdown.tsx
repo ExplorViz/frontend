@@ -6,7 +6,7 @@ import {
   isBuildingComparisonFilterActive,
   setBuildingComparisonVisibility,
 } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
-import { CommitComparison } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { CommitComparison } from 'explorviz-frontend/src/schemes/flat-landscape';
 import Form from 'react-bootstrap/Form';
 
 interface BuildingComparisonFilterDropdownProps {

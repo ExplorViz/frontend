@@ -1,10 +1,10 @@
-import { SNAP_DISTANCE_PX, snapPosition } from 'explorviz-frontend/src/utils/collaboration/screen-wall-arrangement';
-import { boundingBox } from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
+import { SNAP_DISTANCE_PX, snapPosition } from 'explorviz-frontend/src/collaboration/screen-wall-arrangement';
+import { boundingBox } from 'explorviz-frontend/src/collaboration/screen-wall-projection';
 import {
   tileRectangle,
   type ScreenWallTileConfig,
   type TileRectangle,
-} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import { useRef, useState, type PointerEvent } from 'react';
 
 type Drag = {

@@ -15,8 +15,8 @@ import {
   getAvailableMetricNames,
   hasActiveAuthorFilter,
   RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+} from 'explorviz-frontend/src/schemes/evolution-data';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import type { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 
 /*

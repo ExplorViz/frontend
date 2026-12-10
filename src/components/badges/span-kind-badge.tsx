@@ -1,4 +1,4 @@
-import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { Span } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { CSSProperties } from 'react';
 import { Badge } from 'react-bootstrap';
 

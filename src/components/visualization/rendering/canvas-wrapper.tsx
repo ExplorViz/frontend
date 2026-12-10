@@ -21,14 +21,14 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { calculateAggregatedCommunications } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
-import { EntityVisibilityProvider } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider';
+import { EntityVisibilityProvider } from 'explorviz-frontend/src/components/visualization/rendering/entity-visibility-provider';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import { contextMenuPickAt } from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
-import ControllerMenu from 'explorviz-frontend/src/utils/extended-reality/vr-menus-r3f/controller-menu';
+import ControllerMenu from 'explorviz-frontend/src/components/visualization/rendering/controller-menu';
 import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
-import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
-import { useRoomLayout } from 'explorviz-frontend/src/utils/collaboration/layout';
+import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
+import { useRoomLayout } from 'explorviz-frontend/src/collaboration/layout';
 import AutoDistrictOpenerR3F from 'explorviz-frontend/src/view-objects/3d/auto-district-opener-r3f';
 import { AnimatedPing } from 'explorviz-frontend/src/view-objects/3d/city/animated-ping-r3f';
 import CodeCity from 'explorviz-frontend/src/view-objects/3d/city/code-city';
@@ -64,7 +64,7 @@ import ScreenWallOutline from 'explorviz-frontend/src/components/visualization/r
 import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
 import ImmersiveCameraHandler from 'explorviz-frontend/src/components/visualization/rendering/immersive-view-camrea-handler';
 import MinimapView from 'explorviz-frontend/src/components/visualization/rendering/minimap-view';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 /**
  * Helper component to configure the main camera's layers.

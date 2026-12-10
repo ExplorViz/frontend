@@ -20,14 +20,14 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { closeCity, closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { canApplySnapshot } from 'explorviz-frontend/src/utils/collaboration/snapshots';
-import { SerializedRoom } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
-import { DynamicLandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { canApplySnapshot } from 'explorviz-frontend/src/collaboration/snapshots';
+import { SerializedRoom } from 'explorviz-frontend/src/collaboration/serialized-room';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
+import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
+import { DynamicLandscapeData } from 'explorviz-frontend/src/schemes/telemetry/traces';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 
 function buildSnapshotStructureData(landscapeData: LandscapeData | null): SnapshotStructureData {
   return {

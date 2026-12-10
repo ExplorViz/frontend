@@ -1,4 +1,4 @@
-import { GaugeMetricValues, SumMetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { GaugeMetricValues, SumMetricValues } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { MetricsWindow } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime-metrics/runtime-metrics-chart';
 

@@ -3,8 +3,8 @@ import {
   calculateLineThickness,
   computeCommunicationLayout,
 } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useMemo } from 'react';
 import * as THREE from 'three';

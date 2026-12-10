@@ -5,7 +5,7 @@ import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interactio
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
-import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { Span } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { use } from 'react';
 import { Button, Card, OverlayTrigger, Tooltip } from 'react-bootstrap';

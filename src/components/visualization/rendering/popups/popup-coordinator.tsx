@@ -22,20 +22,15 @@ import PopupData from 'explorviz-frontend/src/components/visualization/rendering
 import { LogSearchParams } from 'explorviz-frontend/src/hooks/fetch/useLogFetch';
 import { MetricsSearchParams } from 'explorviz-frontend/src/hooks/fetch/useRuntimeMetricsFetch';
 import { SpanSearchParams } from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
-import { getPopup, useCanSharePopups } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { getPopup, useCanSharePopups } from 'explorviz-frontend/src/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import { isEntityAnnotated } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import { toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { isAggregatedCommunication } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import {
-  isBuilding,
-  isCity,
-  isDistrict,
-  isFlatBaseModel,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { isAggregatedCommunication } from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { isBuilding, isCity, isDistrict, isFlatBaseModel } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';

@@ -3,7 +3,7 @@ import {
   isBuildingComparisonFilterActive,
 } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import { markFilteredFrom } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
-import { District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 function districtSubtreeHasRemainingBuildings(
   districtId: string,

@@ -3,20 +3,20 @@ import {
   type EntityFilterMode,
   type MetricRange,
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
-import { type CommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
+import { type CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
 import {
   ModelType,
   type Building,
   type FlatLandscape,
   type Language,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import {
   compileSearchExpressions,
   matchesAnyCompiledExpression,
 } from 'explorviz-frontend/src/utils/search/search-expression-matcher';
-import { isActiveMetricRange } from 'explorviz-frontend/src/utils/settings/metric-settings';
-import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { isActiveMetricRange } from 'explorviz-frontend/src/settings/metric-settings';
+import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/settings/settings-schemas';
 
 export type BuildingFilterCriteria = {
   filterMode: EntityFilterMode;

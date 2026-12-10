@@ -1,7 +1,7 @@
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { EntityType } from 'explorviz-frontend/src/utils/collaboration/entity-type';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { Comm } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { EntityType } from 'explorviz-frontend/src/collaboration/entity-type';
 import { create } from 'zustand';
 
 interface ModelRepositoryState {

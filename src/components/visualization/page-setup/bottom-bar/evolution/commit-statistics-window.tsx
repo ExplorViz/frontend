@@ -12,7 +12,7 @@ import {
   getBranchesWithCommits,
   getCommitsForReposAndBranchNames,
 } from 'explorviz-frontend/src/utils/evolution/commit-statistics';
-import { RepoNameCommitTreeMap } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';

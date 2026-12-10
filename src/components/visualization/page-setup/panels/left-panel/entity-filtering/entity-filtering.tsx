@@ -9,7 +9,7 @@ import {
   EntityFilterMode,
   useEntityFilteringStore,
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';
 import ModelTypeFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/model-type-filtering/model-type-filtering';

@@ -1,5 +1,5 @@
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 

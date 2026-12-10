@@ -1,6 +1,6 @@
 import { BuildingMetric, BuildingMetricIds } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { getBuildingMetricValueForHeatmap } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { getBuildingMetricValueForHeatmap } from 'explorviz-frontend/src/settings/building-metrics';
 
 export function getMetricValues(
   building: Building,

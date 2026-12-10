@@ -1,10 +1,4 @@
-import {
-  Building,
-  City,
-  District,
-  FlatLandscape,
-  TypeOfAnalysis,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, District, FlatLandscape, TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 /*
  * Edits of a flat landscape made in editing mode (e.g. by the chatbot). Each edit returns a new

@@ -5,7 +5,7 @@ import {
   District,
   FlatBaseModel,
   SUPPORTED_LANGUAGES,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/schemes/flat-landscape';
 
 const ENTITY_KINDS = ['city', 'district', 'building'] as const;
 

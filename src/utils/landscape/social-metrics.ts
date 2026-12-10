@@ -1,5 +1,5 @@
 import { SocialMetricDto } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
-import { Building, FlatLandscape, MetricValue } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, FlatLandscape, MetricValue } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 export const SOCIAL_METRICS: ReadonlySet<string> = new Set([
   'commitCount',

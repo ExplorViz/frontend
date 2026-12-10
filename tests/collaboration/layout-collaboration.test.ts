@@ -3,20 +3,15 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
-import { requestLayoutRecompute } from 'explorviz-frontend/src/utils/collaboration/layout';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type {
-  Building,
-  City,
-  District,
-  FlatLandscape,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import 'explorviz-frontend/src/collaboration/capabilities';
+import { requestLayoutRecompute } from 'explorviz-frontend/src/collaboration/layout';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { Building, City, District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import layoutLandscapeWithMaxRects, {
   resetMaxRectsLayout,
 } from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
 import { peekOwnArrangements } from 'explorviz-frontend/src/utils/layout/stable-arrangement';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   fakeCollaborationService as service,
   type FakeServerRoom,

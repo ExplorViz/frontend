@@ -1,6 +1,6 @@
 import { requestCommunicationSpans } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { CommSpans, SpanPair } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { CommSpans, SpanPair } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { useEffect, useRef, useState } from 'react';
 import { Accordion, Spinner } from 'react-bootstrap';
 import SpanDetailsCard from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/span-details-card';

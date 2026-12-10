@@ -1,5 +1,5 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { FlatLandscapeEntityType, ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscapeEntityType, ModelType } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getLabelForModelType } from 'explorviz-frontend/src/utils/landscape/model-types';
 import { CSSProperties } from 'react';
 import { Badge } from 'react-bootstrap';

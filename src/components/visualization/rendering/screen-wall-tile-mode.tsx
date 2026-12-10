@@ -3,7 +3,7 @@ import {
   exitCanvasFullscreen,
   useCanvasFullscreen,
 } from 'explorviz-frontend/src/utils/canvas-fullscreen';
-import { useOnScreenWallIdentify, useOwnTile } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
+import { useOnScreenWallIdentify, useOwnTile } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 import { useCallback, useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 

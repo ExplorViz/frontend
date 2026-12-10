@@ -14,7 +14,7 @@ import {
   filterVisibleDistrictIds,
   isCityVisible,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider-store';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/components/visualization/rendering/entity-visibility-context';
 import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
 import CityDistricts from 'explorviz-frontend/src/view-objects/3d/city/city-districts';
 import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';

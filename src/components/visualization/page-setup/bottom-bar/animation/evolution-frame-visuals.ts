@@ -1,10 +1,6 @@
 import { decodeDeltaFrame } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-delta-decoder';
-import { AnimationDeltaFrame, AnimationFrame } from 'explorviz-frontend/src/utils/landscape-schemes/animation';
-import {
-  Building,
-  CommitComparison,
-  FlatLandscape,
-} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { AnimationDeltaFrame, AnimationFrame } from 'explorviz-frontend/src/schemes/animation';
+import { Building, CommitComparison, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import * as THREE from 'three';
 
 export type EvolutionBuildingVisualState = {

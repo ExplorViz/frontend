@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import {
-  applyTileProjection,
-  fovOf,
-  tileView,
-} from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
+import { applyTileProjection, fovOf, tileView } from 'explorviz-frontend/src/collaboration/screen-wall-projection';
 
 // A 4:3 Tile with a diagonal of 50 cm is 40 cm wide and 30 cm high.
 const tile = (name: string, x: number, y: number) => ({ name, width: 4, height: 3, diagonal: 50 / 2.54, x, y });

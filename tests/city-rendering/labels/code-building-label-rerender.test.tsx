@@ -7,7 +7,7 @@ const labelRendered = vi.hoisted(() => vi.fn());
 
 vi.mock('@react-three/drei', () => ({ Text: () => null }));
 vi.mock('explorviz-frontend/src/utils/city-rendering/immersive-building-animation', () => ({}));
-vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({}));
+vi.mock('explorviz-frontend/src/settings/building-metrics', () => ({}));
 vi.mock('explorviz-frontend/src/utils/city-rendering/entity-display-name', () => ({
   getTruncatedDisplayName: (name: string) => name,
 }));
@@ -28,7 +28,7 @@ vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
     },
   };
 });
-vi.mock('explorviz-frontend/src/utils/collaboration/highlights', () => ({
+vi.mock('explorviz-frontend/src/collaboration/highlights', () => ({
   useHighlights: (select: (ids: Set<string>) => unknown) => select(new Set()),
 }));
 vi.mock('explorviz-frontend/src/stores/user-settings', async () => {

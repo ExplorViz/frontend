@@ -1,20 +1,20 @@
 import { Text } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
-import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import {
   minimizesClosedCities,
   useEntityFilteringStore,
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { getEntityDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
-import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getCityLabelFontSize,

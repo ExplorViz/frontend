@@ -1,7 +1,7 @@
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { FlatLandscape, Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { FlatLandscape, Language } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage, sortLanguages } from 'explorviz-frontend/src/utils/landscape/languages';
-import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/settings/settings-schemas';
 import { create } from 'zustand';
 
 export type EntityFilterMode = 'Hide' | 'Remove';

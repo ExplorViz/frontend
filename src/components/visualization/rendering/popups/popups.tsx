@@ -1,13 +1,7 @@
-import { addAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
+import { addAnnotation } from 'explorviz-frontend/src/collaboration/annotations';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
-import {
-  pinPopup,
-  removePopup,
-  sharePopup,
-  updatePopup,
-  usePopups,
-} from 'explorviz-frontend/src/utils/collaboration/popups';
-import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { pinPopup, removePopup, sharePopup, updatePopup, usePopups } from 'explorviz-frontend/src/collaboration/popups';
+import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useShallow } from 'zustand/react/shallow';
 import PopupCoordinator from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-coordinator';
 import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';

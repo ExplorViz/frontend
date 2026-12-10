@@ -6,7 +6,7 @@ import {
   DEFAULT_COMMIT_TREE_FILTERS,
   hasActiveCommitTreeFilters,
   NONE_METRIC,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/schemes/evolution-data';
 import { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';

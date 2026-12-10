@@ -2,17 +2,17 @@ import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'rea
 import { Button, Form, Modal } from 'react-bootstrap';
 
 import useLongPress, { type LongPressPosition } from 'explorviz-frontend/src/hooks/useLongPress';
-import { getAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
+import { getAnnotations } from 'explorviz-frontend/src/collaboration/annotations';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useWebViewStore } from 'explorviz-frontend/src/stores/ui/web-view-store';
-import { isOwnHighlight } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { isOwnHighlight } from 'explorviz-frontend/src/collaboration/highlights';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import {
   cityHasClosedDistricts,
@@ -32,9 +32,9 @@ import {
 } from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
 import { requestRenameCity } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
-import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/utils/collaboration/layout';
-import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
+import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/collaboration/layout';
+import { useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 
 type ContextMenuItem = {
   id: string;

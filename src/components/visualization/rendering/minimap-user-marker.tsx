@@ -1,7 +1,7 @@
 import { CameraControls } from '@react-three/drei';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { useOwnColor } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useOwnColor } from 'explorviz-frontend/src/collaboration/room-connection';
 import { RefObject, useRef } from 'react';
 import * as THREE from 'three';
 

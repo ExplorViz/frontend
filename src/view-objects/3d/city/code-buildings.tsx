@@ -10,15 +10,15 @@ import {
   useImmersiveViewStore,
 } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
-import { addPopup, getPopup, updatePopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { addPopup, getPopup, updatePopup } from 'explorviz-frontend/src/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { buildingTransformMatches } from 'explorviz-frontend/src/utils/city-rendering/building-transform';
 import { resolveBuildingForVisibility } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility-provider-store';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/components/visualization/rendering/entity-visibility-context';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { getImmersiveTargetWorldPosition } from 'explorviz-frontend/src/utils/city-rendering/immersive-target-position';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
@@ -31,14 +31,14 @@ import {
 } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { type Building, type City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { type Building, type City } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import {
   computeMappedBuildingHeight,
   getCachedBuildingMetricBounds,
-} from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { AppearanceOverride, BuildingGeometryType } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/building-metrics';
+import { AppearanceOverride, BuildingGeometryType } from 'explorviz-frontend/src/settings/settings-schemas';
 import gsap from 'gsap';
 import { useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';

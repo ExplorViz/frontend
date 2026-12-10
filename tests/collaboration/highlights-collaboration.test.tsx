@@ -12,13 +12,13 @@ import {
   toggleHighlightById,
   unhighlightById,
 } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import 'explorviz-frontend/src/collaboration/capabilities';
 import {
   getHighlightedEntityIds,
   isOwnHighlight,
   useHighlights,
-} from 'explorviz-frontend/src/utils/collaboration/highlights';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+} from 'explorviz-frontend/src/collaboration/highlights';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService as service,
   type FakeServerRoom,

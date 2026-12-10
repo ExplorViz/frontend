@@ -8,7 +8,7 @@ import {
   groupBuildingsByParent,
 } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
 import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 function layoutWithArea(width: number, depth: number) {

@@ -1,6 +1,6 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isLog } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/logs';
+import { isLog } from 'explorviz-frontend/src/schemes/telemetry/logs';
 import { useCallback } from 'react';
 
 export interface LogSearchParams {

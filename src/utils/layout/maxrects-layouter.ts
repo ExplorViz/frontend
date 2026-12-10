@@ -1,5 +1,5 @@
-import { getSharedArrangements, layoutArrangementChanged } from 'explorviz-frontend/src/utils/collaboration/layout';
-import { City, District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { getSharedArrangements, layoutArrangementChanged } from 'explorviz-frontend/src/collaboration/layout';
+import { City, District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getUnfilteredLandscape } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
@@ -23,8 +23,8 @@ import {
   resetMaxRectsLayout,
   type Slot,
 } from 'explorviz-frontend/src/utils/layout/stable-arrangement';
-import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { getCachedBuildingMetricBounds } from 'explorviz-frontend/src/settings/building-metrics';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 import { IRectangleInput, MaxRectsBin, PACKING_LOGIC, Rectangle } from 'maxrects-packer';
 import * as THREE from 'three';
 

@@ -1,6 +1,6 @@
 import { DeviceCameraVideoIcon } from '@primer/octicons-react';
-import type { Participant } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
-import { spectate, stopSpectating, useSpectating } from 'explorviz-frontend/src/utils/collaboration/spectating';
+import type { Participant } from 'explorviz-frontend/src/collaboration/room-contract.generated';
+import { spectate, stopSpectating, useSpectating } from 'explorviz-frontend/src/collaboration/spectating';
 
 /** Whom a Participant spectates and whether they are in an immersive view, as small notes in their row. */
 export function SpectatingStatus({

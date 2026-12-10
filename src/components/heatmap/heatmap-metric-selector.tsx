@@ -6,8 +6,8 @@ import {
   useHeatmapStore,
 } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { formatBuildingMetricDisplayName } from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { getSelectableMetrics } from 'explorviz-frontend/src/utils/settings/metric-settings';
+import { formatBuildingMetricDisplayName } from 'explorviz-frontend/src/settings/building-metrics';
+import { getSelectableMetrics } from 'explorviz-frontend/src/settings/metric-settings';
 import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 

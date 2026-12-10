@@ -1,4 +1,4 @@
-import { HistogramMetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { HistogramMetricValues } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 interface HistogramMetricChartProps {

@@ -1,5 +1,5 @@
 import { InfoIcon, SearchIcon, ToolsIcon } from '@primer/octicons-react';
-import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { useEffect, useState } from 'react';

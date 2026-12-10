@@ -12,8 +12,8 @@ import {
   countRemainingBuildings,
   getMetricFilterBounds,
 } from 'explorviz-frontend/src/utils/city-rendering/building-filter';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { isActiveMetricRange } from 'explorviz-frontend/src/utils/settings/metric-settings';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { isActiveMetricRange } from 'explorviz-frontend/src/settings/metric-settings';
 import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
 

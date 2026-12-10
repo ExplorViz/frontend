@@ -4,10 +4,10 @@ import PopupData from 'explorviz-frontend/src/components/visualization/rendering
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { SerializedPopup } from 'explorviz-frontend/src/utils/collaboration/serialized-room';
+import { SerializedPopup } from 'explorviz-frontend/src/collaboration/serialized-room';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 
 interface PopupHandlerState {

@@ -1,5 +1,5 @@
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { Building, City, District, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, District, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
   getCityLabelFontSize,
@@ -15,8 +15,8 @@ import {
   getMetricMappingMultiplier,
   MetricBounds,
   MetricKey,
-} from 'explorviz-frontend/src/utils/settings/building-metrics';
-import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/building-metrics';
+import { VisualizationSettings } from 'explorviz-frontend/src/settings/settings-schemas';
 
 /**
  * Sizing rules shared by all layouters, so that a City, District or Building

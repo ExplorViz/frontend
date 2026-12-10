@@ -6,8 +6,8 @@ import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestReques
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import { Building, City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { MetricOverview, MetricsPointKind } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { MetricOverview, MetricsPointKind } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Badge, Button, Card, Form, OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';

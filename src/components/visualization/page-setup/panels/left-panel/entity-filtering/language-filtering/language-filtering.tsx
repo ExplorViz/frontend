@@ -2,7 +2,7 @@ import { InfoIcon } from '@primer/octicons-react';
 import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { Language } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Language } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getLabelForLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';

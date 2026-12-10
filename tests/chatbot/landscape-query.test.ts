@@ -6,7 +6,7 @@ import {
   type ConversationMessage,
   type LandscapeModels,
 } from 'explorviz-frontend/src/components/chatbot/landscape-query';
-import type { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 function landscapeOf(buildingCount: number): LandscapeModels {
   const buildings: Building[] = Array.from({ length: buildingCount }, (_, index) => ({

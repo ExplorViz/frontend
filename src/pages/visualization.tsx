@@ -6,7 +6,7 @@ import BrowserRendering from 'explorviz-frontend/src/components/visualization/re
 import PausedIndicator from 'explorviz-frontend/src/components/visualization/rendering/paused-indicator';
 import PlayPauseButton from 'explorviz-frontend/src/components/visualization/rendering/play-pause-button';
 import XrRendering from 'explorviz-frontend/src/components/visualization/rendering/xr-rendering';
-import { useXrAllowed } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
+import { useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
@@ -36,9 +36,9 @@ import {
   markNewestCommitAutoSelectedForCurrentLandscape,
 } from 'explorviz-frontend/src/utils/code-analysis/code-analysis-reload';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
-import { currentRoom, useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import { joinRoomFromLink, ROOM_PARAM } from 'explorviz-frontend/src/utils/collaboration/room-link';
-import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/utils/collaboration/snapshots';
+import { currentRoom, useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import { joinRoomFromLink, ROOM_PARAM } from 'explorviz-frontend/src/collaboration/room-link';
+import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/collaboration/snapshots';
 import { restoreSnapshotFromToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { onSnapshotSwitch, SnapshotSwitch } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';

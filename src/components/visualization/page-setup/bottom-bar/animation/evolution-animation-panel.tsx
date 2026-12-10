@@ -16,11 +16,11 @@ import {
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { getSelectableMetrics } from 'explorviz-frontend/src/utils/settings/metric-settings';
+import { getSelectableMetrics } from 'explorviz-frontend/src/settings/metric-settings';
 import {
   BuildingMetricMapping,
   SELECTED_BUILDING_METRIC_OPTIONS,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import { useCallback, useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';

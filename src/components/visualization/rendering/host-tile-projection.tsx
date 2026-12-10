@@ -4,8 +4,8 @@ import {
   applyTileProjection,
   restoreOwnProjection,
   useOwnTileView,
-} from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
-import { useOwnTile } from 'explorviz-frontend/src/utils/collaboration/screen-wall-tile';
+} from 'explorviz-frontend/src/collaboration/screen-wall-projection';
+import { useOwnTile } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 

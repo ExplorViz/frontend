@@ -1,4 +1,4 @@
-import { CommitComparison } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { CommitComparison } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 export type BuildingComparisonVisibility = Record<CommitComparison, boolean>;
 

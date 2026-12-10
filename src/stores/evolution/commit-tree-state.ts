@@ -8,7 +8,7 @@ import {
   CommitXAxisPlacement,
   DEFAULT_COMMIT_TREE_FILTERS,
   RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/schemes/evolution-data';
 import { create } from 'zustand';
 
 export type SelectedCommit = Commit;

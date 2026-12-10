@@ -6,11 +6,11 @@ import {
   useParticipantsKey,
   useSharesPresence,
   useShownPresences,
-} from 'explorviz-frontend/src/utils/collaboration/presence';
+} from 'explorviz-frontend/src/collaboration/presence';
 import {
   PRESENCE_KEEPALIVE_SECONDS,
   PRESENCE_UPDATES_PER_SECOND,
-} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 

@@ -8,8 +8,8 @@ import {
   CommitTree,
   CommitTreeFilterOptions,
   RepoNameCommitTreeMap,
-} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/schemes/evolution-data';
+import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { mergeSocialMetricsIntoFlatLandscape } from 'explorviz-frontend/src/utils/landscape/social-metrics';
 import { create } from 'zustand';
 

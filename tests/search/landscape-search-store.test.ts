@@ -4,7 +4,7 @@ import {
   useLandscapeSearchStore,
 } from 'explorviz-frontend/src/stores/interaction/landscape-search-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 function building(id: string, name: string): Building {
   return { id, name, fqn: `org.${name}`, type: 'unknown', parentCityId: 'c1' };

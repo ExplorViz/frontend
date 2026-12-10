@@ -1,4 +1,4 @@
-import { type LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
+import { type LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { PropsWithChildren, RefObject, useEffect, useState } from 'react';
 import {
   EMPTY_MODEL,

@@ -1,5 +1,5 @@
-import { getAnnotations } from 'explorviz-frontend/src/utils/collaboration/annotations';
-import { getPopups } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { getAnnotations } from 'explorviz-frontend/src/collaboration/annotations';
+import { getPopups } from 'explorviz-frontend/src/collaboration/popups';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 
@@ -10,10 +10,10 @@ import {
   SerializedLandscape,
   SerializedPopup,
   SerializedRoom,
-} from 'explorviz-frontend/src/utils/collaboration/serialized-room';
+} from 'explorviz-frontend/src/collaboration/serialized-room';
 import { create } from 'zustand';
-import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
-import { getHighlightedEntityIds } from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { getHighlightedEntityIds } from 'explorviz-frontend/src/collaboration/highlights';
 
 interface RoomSerializerState {
   serializedRoom?: SerializedRoom;

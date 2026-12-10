@@ -11,7 +11,7 @@ Spec: `../spec.md` (section "Projection").
 
 ## Comments
 
-Built in `src/utils/collaboration/screen-wall-projection.ts`, wired into `spectate-camera-controller.tsx`. No contract change: the Host's FOV is read from the forwarded projection (`elements[5] = 1/tan(fov/2)`).
+Built in `src/collaboration/screen-wall-projection.ts`, wired into `spectate-camera-controller.tsx`. No contract change: the Host's FOV is read from the forwarded projection (`elements[5] = 1/tan(fov/2)`).
 
 Reusable API (for 04: the Host's own Tile in fullscreen; 05: interpolated poses):
 

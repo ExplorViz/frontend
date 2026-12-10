@@ -6,7 +6,7 @@ import {
   clearLandscapeState,
   replaceDistricts,
   type ScreenWallTileConfig,
-} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/room-contract.generated';
 
 /*
  * A stand-in for the collaboration service, at the boundary of `@colyseus/sdk`.

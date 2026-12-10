@@ -1,5 +1,5 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { Building, City, District, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, District, isDistrict } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import * as THREE from 'three';
 import { HAPNode, HAPTree } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree';

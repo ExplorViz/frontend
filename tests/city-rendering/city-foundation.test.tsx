@@ -28,7 +28,7 @@ vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
   }));
   return { useVisualizationStore: store };
 });
-vi.mock('explorviz-frontend/src/utils/collaboration/popups', () => ({ addPopup: vi.fn() }));
+vi.mock('explorviz-frontend/src/collaboration/popups', () => ({ addPopup: vi.fn() }));
 vi.mock('explorviz-frontend/src/utils/city-rendering/entity-manipulation', () => ({
   closeCity: vi.fn(),
   openCity: vi.fn(),
@@ -37,7 +37,7 @@ vi.mock('explorviz-frontend/src/utils/city-rendering/highlighting', () => ({
   getHighlightingColorForEntity: () => new Color('#ff0000'),
 }));
 // Alone, the highlights module shows the own highlights of the visualization store.
-vi.mock('explorviz-frontend/src/utils/collaboration/highlights', async () => {
+vi.mock('explorviz-frontend/src/collaboration/highlights', async () => {
   const { useVisualizationStore } = await import('explorviz-frontend/src/stores/visualization-store');
   return {
     useHighlights: (select: (ids: Set<string>) => unknown) =>
@@ -54,7 +54,7 @@ vi.mock('explorviz-frontend/src/utils/context-menu/context-menu-bridge', () => (
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { closeCity, openCity } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
-import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;

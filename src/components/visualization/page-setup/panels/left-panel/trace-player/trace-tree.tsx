@@ -9,7 +9,7 @@ import {
 } from '@primer/octicons-react';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
-import { Building, City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import React from 'react';
 import { Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { SpanTree } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/trace-player/trace-details';

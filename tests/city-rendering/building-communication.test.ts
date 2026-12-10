@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { computeBuildingCommunication } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
-import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { building, city, communication, district } from 'explorviz-frontend/tests/fixtures/landscape';
 import 'explorviz-frontend/tests/setup-dom';
 

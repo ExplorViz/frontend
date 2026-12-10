@@ -7,7 +7,7 @@ import {
   findDrawnPoint,
   getLatestRange,
 } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/timeline-drawing';
-import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import type { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import type { TimelineDataForCommit } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { getTimelineMetric } from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
 import { createTimeRangeSelection } from 'explorviz-frontend/src/utils/timeline/timeline-traces';

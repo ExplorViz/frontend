@@ -12,7 +12,7 @@ import {
   datetimeLocalToUnixNano,
   unixNanosecondsToDatetimeLocal,
 } from 'explorviz-frontend/src/utils/datetime/datetime-local-convert';
-import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { Span } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Button, Form, Spinner } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';

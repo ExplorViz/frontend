@@ -2,15 +2,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import 'explorviz-frontend/src/collaboration/capabilities';
 import {
   changeDistricts,
   getDistricts,
   setDistrictSharing,
   useDistricts,
   useDistrictSharing,
-} from 'explorviz-frontend/src/utils/collaboration/districts';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+} from 'explorviz-frontend/src/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 

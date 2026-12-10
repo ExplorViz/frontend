@@ -1,5 +1,5 @@
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 
 export interface AnnotationDataArgs {
   annotationId: number | undefined;

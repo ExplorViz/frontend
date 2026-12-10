@@ -12,8 +12,8 @@ import {
   filterFlatLandscapeByBuildingComparisonVisibility,
   pruneFlatLandscapeByRemainingBuildings,
 } from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
-import type { Building, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import type { Building, FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/settings/settings-schemas';
 import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const criteria = (overrides: Partial<BuildingFilterCriteria> = {}): BuildingFilterCriteria => ({

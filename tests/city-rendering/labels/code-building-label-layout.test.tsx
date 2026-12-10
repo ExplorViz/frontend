@@ -11,7 +11,7 @@ vi.mock('@react-three/drei', () => ({
     return null;
   },
 }));
-vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({
+vi.mock('explorviz-frontend/src/settings/building-metrics', () => ({
   computeMappedBuildingHeight: () => 1,
   getCachedBuildingMetricBounds: () => undefined,
 }));
@@ -24,7 +24,7 @@ vi.mock('explorviz-frontend/src/stores/repos/model-repository', async () => {
   const store = create(() => ({ buildings: { a: building }, getBuilding: () => building }));
   return { useModelStore: store };
 });
-vi.mock('explorviz-frontend/src/utils/collaboration/highlights', () => ({
+vi.mock('explorviz-frontend/src/collaboration/highlights', () => ({
   useHighlights: (select: (ids: Set<string>) => unknown) => select(new Set()),
 }));
 vi.mock('explorviz-frontend/src/stores/user-settings', async () => {

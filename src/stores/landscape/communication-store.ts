@@ -1,4 +1,4 @@
-import { Comm, CommSummary, MetricRange } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
+import { Comm, CommSummary, MetricRange } from 'explorviz-frontend/src/schemes/dynamic/communication';
 import { create } from 'zustand';
 
 interface CommunicationState {

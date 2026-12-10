@@ -1,18 +1,15 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { CommSummary, isCommSummary } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
-import { CommFunction, isCommFunction } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/function-call';
-import { FileDetailedDto } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';
-import { FlatLandscape, isFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { CommSummary, isCommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
+import { CommFunction, isCommFunction } from 'explorviz-frontend/src/schemes/dynamic/function-call';
+import { FileDetailedDto } from 'explorviz-frontend/src/schemes/file-detailed-data';
+import { FlatLandscape, isFlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
-import {
-  EntityMetricsSummary,
-  isEntityMetricsSummary,
-} from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
-import { CommSpans, isCommSpans } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { EntityMetricsSummary, isEntityMetricsSummary } from 'explorviz-frontend/src/schemes/telemetry/entity-metrics';
+import { CommSpans, isCommSpans } from 'explorviz-frontend/src/schemes/telemetry/traces';
 
 /** Base URL for landscape API. Uses the browser origin when unset (Vite dev proxy in development). */
 function getLandscapeServiceUrl(): string {

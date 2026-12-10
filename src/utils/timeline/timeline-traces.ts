@@ -1,4 +1,4 @@
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { TimelineMetric } from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
 import { REAL_TIME_SCALE, TimelineGap, TimeScale } from 'explorviz-frontend/src/utils/timeline/timeline-scale';
 

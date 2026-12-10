@@ -1,6 +1,6 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isMetricOverview, MetricsPointKind } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
+import { isMetricOverview, MetricsPointKind } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { useCallback } from 'react';
 
 export interface MetricsSearchParams {

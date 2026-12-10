@@ -7,7 +7,7 @@ import {
   useWebViewStore,
   type WebViewSize,
 } from 'explorviz-frontend/src/stores/ui/web-view-store';
-import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import HtmlVisualizer from 'explorviz-frontend/src/view-objects/3d/city/html-visualizer';
 import { type PointerEvent as ReactPointerEvent, type SyntheticEvent, useRef, useState } from 'react';

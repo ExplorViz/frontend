@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
-import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import {
   createEntitySearch,
   EntitySearchEntry,

@@ -3,7 +3,7 @@ import { act, create } from '@react-three/test-renderer';
 import { Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import LocalUserMarker from 'explorviz-frontend/src/components/visualization/rendering/minimap-user-marker';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService,
   type FakeServerRoom,

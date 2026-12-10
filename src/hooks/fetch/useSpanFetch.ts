@@ -1,6 +1,6 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { isSpan, Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
+import { isSpan, Span } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { useCallback } from 'react';
 
 export interface SpanSearchParams {

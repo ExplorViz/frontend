@@ -1,18 +1,15 @@
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
-import {
-  isCollaborationServiceReachable,
-  listRooms,
-} from 'explorviz-frontend/src/utils/collaboration/collaboration-service';
+import { isCollaborationServiceReachable, listRooms } from 'explorviz-frontend/src/collaboration/collaboration-service';
 import {
   MAX_DISPLAY_NAME_LENGTH,
   readDisplayName,
   rememberDisplayName,
-} from 'explorviz-frontend/src/utils/collaboration/display-name';
-import { enterListedRoom } from 'explorviz-frontend/src/utils/collaboration/listed-rooms';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
-import type { RoomListing } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/collaboration/display-name';
+import { enterListedRoom } from 'explorviz-frontend/src/collaboration/listed-rooms';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
+import type { RoomListing } from 'explorviz-frontend/src/collaboration/room-contract.generated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 

@@ -1,4 +1,4 @@
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 
 /**
  * A number on the telemetry of a whole Landscape within the Time Window of a Timestamp, which the runtime

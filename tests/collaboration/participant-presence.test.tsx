@@ -10,11 +10,8 @@ import CollaborationControls from 'explorviz-frontend/src/components/collaborati
 import ParticipantPresenceIndicators, {
   PresenceSender,
 } from 'explorviz-frontend/src/components/visualization/rendering/participant-presence';
-import {
-  PRESENCE_SMOOTHING_DELAY_MS,
-  useShowParticipantsStore,
-} from 'explorviz-frontend/src/utils/collaboration/presence';
-import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { PRESENCE_SMOOTHING_DELAY_MS, useShowParticipantsStore } from 'explorviz-frontend/src/collaboration/presence';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import {
   fakeCollaborationService,
   type FakeClientRoom,

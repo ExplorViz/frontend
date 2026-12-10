@@ -1,4 +1,4 @@
-import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
+import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import * as THREE from 'three';
 
 export default class CommunicationLayout {

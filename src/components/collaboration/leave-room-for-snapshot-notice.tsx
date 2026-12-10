@@ -1,4 +1,4 @@
-import { useLeaveForSnapshotStore } from 'explorviz-frontend/src/utils/collaboration/snapshots';
+import { useLeaveForSnapshotStore } from 'explorviz-frontend/src/collaboration/snapshots';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 

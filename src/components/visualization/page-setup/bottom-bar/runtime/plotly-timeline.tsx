@@ -36,8 +36,8 @@ import {
   useLandscapeStars,
   useStarredPointsStore,
 } from 'explorviz-frontend/src/stores/evolution/starred-points';
-import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
-import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
+import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
 import { TimelineDataObject } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import {
   DEFAULT_TIMELINE_METRIC,

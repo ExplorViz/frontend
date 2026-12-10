@@ -12,12 +12,12 @@ import {
   openAllDistrictsInCity,
   openDistrict,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
-import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 import {
   isRangeSetting,
   isSelectSetting,
   VisualizationSettings,
-} from 'explorviz-frontend/src/utils/settings/settings-schemas';
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import * as htmlToImage from 'html-to-image';
