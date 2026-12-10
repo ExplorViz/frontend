@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_BUILDING_COMPARISONS_VISIBLE } from '../../src/utils/city-rendering/building-comparison-visibility';
+import { ALL_BUILDING_COMPARISONS_VISIBLE } from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
 import {
   collectFilteredBuildings,
   compileBuildingFilter,
@@ -7,14 +7,14 @@ import {
   getBuildingIdsWithCommunication,
   getMetricFilterBounds,
   type BuildingFilterCriteria,
-} from '../../src/utils/city-rendering/building-filter';
+} from 'explorviz-frontend/src/utils/city-rendering/building-filter';
 import {
   filterFlatLandscapeByBuildingComparisonVisibility,
   pruneFlatLandscapeByRemainingBuildings,
-} from '../../src/utils/city-rendering/flat-landscape-filter';
-import type { Building, FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import { BUILDING_METRIC_NAMES } from '../../src/utils/settings/settings-schemas';
-import { building, city, district } from '../fixtures/landscape';
+} from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
+import type { Building, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const criteria = (overrides: Partial<BuildingFilterCriteria> = {}): BuildingFilterCriteria => ({
   filterMode: 'Remove',

@@ -1,14 +1,19 @@
 import React from 'react';
 import { parse } from 'svg-parser';
-import { KubeDiagramNode } from './kube-diagram-node';
+import { KubeDiagramNode } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/kube-diagram-node';
 import {
   computeGraphvizViewBox,
   decodeXmlEntities,
   findImagesByLabel,
   getLocalSvgPath,
   normalizeSvgProps,
-} from './svg-utils';
-import type { DiagramRenderContext, SvgElementNode, SvgNode, SvgRootNode } from './types';
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/svg-utils';
+import type {
+  DiagramRenderContext,
+  SvgElementNode,
+  SvgNode,
+  SvgRootNode,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/types';
 
 /**
  * Convert an SVG string into a React node tree, optionally adjusting the viewBox

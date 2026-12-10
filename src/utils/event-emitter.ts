@@ -8,7 +8,7 @@ export default eventEmitter;
 /*
 Emitting Events:
     import React from 'react'; // muss nicht importiert werden
-    import eventEmitter from './eventEmitter';
+    import eventEmitter from 'explorviz-frontend/src/utils/eventEmitter';
 
     const ComponentA = () => {
     const handleClick = () => {
@@ -20,7 +20,7 @@ Emitting Events:
 
 Listening for Events:
     import React, { useEffect } from 'react';
-    import eventEmitter from './eventEmitter';
+    import eventEmitter from 'explorviz-frontend/src/utils/eventEmitter';
 
     const ComponentB = () => {
     useEffect(() => {

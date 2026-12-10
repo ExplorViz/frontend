@@ -6,16 +6,25 @@ import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
 import ParticipantPresenceIndicators, {
   PresenceSender,
-} from '../../src/components/visualization/rendering/participant-presence';
-import { PRESENCE_SMOOTHING_DELAY_MS, useShowParticipantsStore } from '../../src/utils/collaboration/presence';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService, type FakeClientRoom, type FakeServerRoom } from './fake-collaboration-service';
-import '../setup-dom';
+} from 'explorviz-frontend/src/components/visualization/rendering/participant-presence';
+import {
+  PRESENCE_SMOOTHING_DELAY_MS,
+  useShowParticipantsStore,
+} from 'explorviz-frontend/src/utils/collaboration/presence';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService,
+  type FakeClientRoom,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 let server: FakeServerRoom;

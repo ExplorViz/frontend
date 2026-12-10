@@ -1,8 +1,8 @@
 import { Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useClusterStore } from '../../src/stores/landscape/cluster-store';
-import { useCommunicationStore } from '../../src/stores/landscape/communication-store';
-import { communication } from '../fixtures/landscape';
+import { useClusterStore } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
+import { communication } from 'explorviz-frontend/tests/fixtures/landscape';
 
 beforeEach(() => {
   useClusterStore.setState(useClusterStore.getInitialState(), true);

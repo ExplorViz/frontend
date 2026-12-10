@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {
   getHighlightingColorForEntity,
   highlightById,
@@ -11,14 +11,23 @@ import {
   setHighlightingByIds,
   toggleHighlightById,
   unhighlightById,
-} from '../../src/utils/city-rendering/highlighting';
-import '../../src/utils/collaboration/capabilities';
-import { getHighlightedEntityIds, isOwnHighlight, useHighlights } from '../../src/utils/collaboration/highlights';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import '../setup-dom';
+} from 'explorviz-frontend/src/utils/city-rendering/highlighting';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import {
+  getHighlightedEntityIds,
+  isOwnHighlight,
+  useHighlights,
+} from 'explorviz-frontend/src/utils/collaboration/highlights';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

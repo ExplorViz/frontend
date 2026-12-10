@@ -1,6 +1,6 @@
 import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analyzer-url';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useToastHandlerStore } from '../stores/ui/toast-handler';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 
 const codeAnalyzerUrl = getCodeAnalyzerUrl();
 

@@ -53,15 +53,17 @@ import {
 } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
-import ContextMenuWorldPickRegister from './context-menu-world-pick-register';
-import HotkeyHandler from './hotkey-handler';
-import ParticipantPresenceIndicators, { PresenceSender } from './participant-presence';
-import RemoteImmersiveIndicators from './remote-immersive-indicators';
-import HostTileProjection from './host-tile-projection';
-import ScreenWallOutline from './screen-wall-outline';
-import SpectateCameraController from './spectate-camera-controller';
-import ImmersiveCameraHandler from './immersive-view-camrea-handler';
-import MinimapView from './minimap-view';
+import ContextMenuWorldPickRegister from 'explorviz-frontend/src/components/visualization/rendering/context-menu-world-pick-register';
+import HotkeyHandler from 'explorviz-frontend/src/components/visualization/rendering/hotkey-handler';
+import ParticipantPresenceIndicators, {
+  PresenceSender,
+} from 'explorviz-frontend/src/components/visualization/rendering/participant-presence';
+import RemoteImmersiveIndicators from 'explorviz-frontend/src/components/visualization/rendering/remote-immersive-indicators';
+import HostTileProjection from 'explorviz-frontend/src/components/visualization/rendering/host-tile-projection';
+import ScreenWallOutline from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-outline';
+import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
+import ImmersiveCameraHandler from 'explorviz-frontend/src/components/visualization/rendering/immersive-view-camrea-handler';
+import MinimapView from 'explorviz-frontend/src/components/visualization/rendering/minimap-view';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 
 /**

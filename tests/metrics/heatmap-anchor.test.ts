@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { Building } from '../../src/utils/landscape-schemes/flat-landscape';
-import { getMetricBoundsForHeatmap } from '../../src/utils/settings/building-metrics';
-import { building } from '../fixtures/landscape';
+import type { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { getMetricBoundsForHeatmap } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { building } from 'explorviz-frontend/tests/fixtures/landscape';
 
 function withActivity(values: Array<number | null>): Building[] {
   return values.map((value, index) => ({

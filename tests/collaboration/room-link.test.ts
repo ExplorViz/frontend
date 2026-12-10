@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../../src/stores/auth/auth';
-import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
-import { rememberDisplayName } from '../../src/utils/collaboration/display-name';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { joinRoomFromLink, roomLink } from '../../src/utils/collaboration/room-link';
-import { fakeCollaborationService as service } from './fake-collaboration-service';
-import '../setup-dom';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { rememberDisplayName } from 'explorviz-frontend/src/utils/collaboration/display-name';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { joinRoomFromLink, roomLink } from 'explorviz-frontend/src/utils/collaboration/room-link';
+import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

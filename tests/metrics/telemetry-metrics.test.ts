@@ -1,26 +1,29 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useEntityFilteringStore, UNBOUNDED_METRIC_RANGE } from '../../src/stores/interaction/entity-filtering-store';
+import {
+  useEntityFilteringStore,
+  UNBOUNDED_METRIC_RANGE,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import {
   BuildingMetricIds,
   ORDERED_BUILDING_METRIC_IDS,
   useHeatmapStore,
-} from '../../src/stores/heatmap/heatmap-store';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { formatMetricValue } from '../../src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import { getMetricValues } from '../../src/utils/heatmap/building-heatmap-helper';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { formatMetricValue } from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
+import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap-helper';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import {
   haveSameTelemetryMetrics,
   isEntityMetricsSummary,
   mergeTelemetryMetricsIntoFlatLandscape,
   TELEMETRY_METRICS,
-} from '../../src/utils/landscape-schemes/telemetry/entity-metrics';
-import { BUILDING_CONFIG_METRIC_OPTIONS } from '../../src/utils/settings/building-config-settings';
-import { getMetricMappingMultiplier } from '../../src/utils/settings/building-metrics';
-import { TOGGLEABLE_METRICS } from '../../src/utils/settings/metric-settings';
-import { BuildingMetricMapping, SelectedBuildingMetric } from '../../src/utils/settings/settings-schemas';
-import { building } from '../fixtures/landscape';
+} from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
+import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/utils/settings/building-config-settings';
+import { getMetricMappingMultiplier } from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { TOGGLEABLE_METRICS } from 'explorviz-frontend/src/utils/settings/metric-settings';
+import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { building } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const landscape: FlatLandscape = {
   landscapeToken: 'token',

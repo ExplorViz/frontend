@@ -9,8 +9,8 @@ import {
 } from 'explorviz-frontend/src/utils/collaboration/popups';
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { useShallow } from 'zustand/react/shallow';
-import PopupCoordinator from './popup-coordinator';
-import PopupData from './popup-data';
+import PopupCoordinator from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-coordinator';
+import PopupData from 'explorviz-frontend/src/components/visualization/rendering/popups/popup-data';
 
 interface Args {
   landscapeData: LandscapeData;

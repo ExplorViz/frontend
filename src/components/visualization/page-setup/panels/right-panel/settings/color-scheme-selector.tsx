@@ -1,5 +1,5 @@
 import { ColorSchemeId } from 'explorviz-frontend/src/utils/settings/color-schemes';
-import SettingLabel from './setting-type/setting-label';
+import SettingLabel from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/setting-label';
 
 /** Applies one of the predefined color schemes; it has no current value, so it always shows its prompt. */
 export default function ColorSchemeSelector({ colorSchemes, applyColorScheme }: ColorSchemeProps) {

@@ -6,19 +6,26 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-han
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { lazy, Suspense, use, useRef, useState, type CSSProperties } from 'react';
 import { Button } from 'react-bootstrap';
-import BottomBarChartDropdown from './bottom-bar-chart-dropdown';
-import BottomBarResizeHandle from './bottom-bar-resize-handle';
-import { BottomBarContext } from './bottom-bar-context';
-import CommitTreeRepositorySelection from './evolution/commit-tree-repository-selection';
-import EvolutionRenderingButtons from './evolution/evolution-rendering-buttons';
-import SocialMetricsPanel from './social-metrics/social-metrics-panel';
+import BottomBarChartDropdown from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-chart-dropdown';
+import BottomBarResizeHandle from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-resize-handle';
+import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import CommitTreeRepositorySelection from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/commit-tree-repository-selection';
+import EvolutionRenderingButtons from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/evolution-rendering-buttons';
+import SocialMetricsPanel from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/social-metrics/social-metrics-panel';
 
 // The charts bring their chart libraries, of which Plotly alone is larger than
 // the rest of the application's code together. Loaded on their own, they do
 // not hold up opening a landscape.
-const PlotlyCommitTree = lazy(() => import('./evolution/plotly-commit-tree'));
-const PlotlyTimeline = lazy(() => import('./runtime/plotly-timeline'));
-const RuntimeMetricsChart = lazy(() => import('./runtime-metrics/runtime-metrics-chart'));
+const PlotlyCommitTree = lazy(
+  () => import('explorviz-frontend/src/components/visualization/page-setup/bottom-bar/evolution/plotly-commit-tree')
+);
+const PlotlyTimeline = lazy(
+  () => import('explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/plotly-timeline')
+);
+const RuntimeMetricsChart = lazy(
+  () =>
+    import('explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime-metrics/runtime-metrics-chart')
+);
 
 interface BottomBarProps {
   timelineDataObjectHandler: TimelineDataObjectHandler;

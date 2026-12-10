@@ -2,7 +2,7 @@ import HelpTooltip from 'explorviz-frontend/src/components/help-tooltip';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import Button from 'react-bootstrap/Button';
 import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
-import { RightPanelComponent } from '../../panels/right-panel/right-panel-component';
+import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
 
 export default function MetricShortcuts() {
   const heatmapEnabled = useHeatmapStore((s) => s.heatmapEnabled);

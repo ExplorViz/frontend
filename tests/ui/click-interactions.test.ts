@@ -4,8 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useClickPreventionOnDoubleClick, {
   maxPointerDriftDuringDelay,
-} from '../../src/hooks/useClickPreventionOnDoubleClick';
-import '../setup-dom';
+} from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
+import 'explorviz-frontend/tests/setup-dom';
 
 function pointer(delta = 0) {
   return {

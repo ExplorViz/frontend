@@ -1,5 +1,5 @@
-import type { Comm } from '../../src/utils/landscape-schemes/dynamic/communication';
-import type { Building, City, District } from '../../src/utils/landscape-schemes/flat-landscape';
+import type { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
+import type { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 export const city: City = {
   id: 'city',

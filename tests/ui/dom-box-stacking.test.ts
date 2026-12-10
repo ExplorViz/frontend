@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignStackIndices, type StackableBox } from '../../src/utils/dom-box-stacking';
+import { assignStackIndices, type StackableBox } from 'explorviz-frontend/src/utils/dom-box-stacking';
 
 function box(x: number, y: number, width: number, height: number, level = 0): StackableBox {
   return { position: [x, y], size: [width, height], level, stackIndex: -1 };

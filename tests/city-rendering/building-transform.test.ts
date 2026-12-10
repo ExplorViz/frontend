@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildingTransformMatches } from '../../src/utils/city-rendering/building-transform';
+import { buildingTransformMatches } from 'explorviz-frontend/src/utils/city-rendering/building-transform';
 
 describe('building transform comparison', () => {
   const targetPosition = new Vector3(12345.6789, 0.3, -987.6543);

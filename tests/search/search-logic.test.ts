@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { Building, City, District } from '../../src/utils/landscape-schemes/flat-landscape';
-import { createEntitySearch, EntitySearchEntry, highlightEntry } from '../../src/utils/search-logic';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { createEntitySearch, EntitySearchEntry, highlightEntry } from 'explorviz-frontend/src/utils/search-logic';
 
 function city(id: string, name: string): City {
   return {

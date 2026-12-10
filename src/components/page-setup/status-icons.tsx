@@ -1,8 +1,12 @@
 import { DeviceCameraVideoIcon, EyeClosedIcon, PeopleIcon, SyncIcon } from '@primer/octicons-react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useConfigurationStore } from '../../stores/configuration';
-import { useReconnecting, useRoomConnectionStore, useRoomState } from '../../utils/collaboration/room-connection';
-import { useSpectating } from '../../utils/collaboration/spectating';
+import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
+import {
+  useReconnecting,
+  useRoomConnectionStore,
+  useRoomState,
+} from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useSpectating } from 'explorviz-frontend/src/utils/collaboration/spectating';
 
 export default function StatusIcons() {
   const isCommRendered = useConfigurationStore((state) => state.isCommRendered);

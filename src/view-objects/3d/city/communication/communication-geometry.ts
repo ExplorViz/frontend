@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CommunicationRoute } from './use-communication-route';
+import { CommunicationRoute } from 'explorviz-frontend/src/view-objects/3d/city/communication/use-communication-route';
 
 /** A cone with its tip at the origin, pointing up (+y), one unit high and wide. */
 export const ARROW_GEOMETRY = new THREE.CylinderGeometry(0, 0.5, 1, 5, 1).translate(0, -0.5, 0);

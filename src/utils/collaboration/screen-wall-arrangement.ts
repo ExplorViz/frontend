@@ -1,4 +1,7 @@
-import { tileRectangle, type ScreenWallTileConfig } from './room-contract.generated';
+import {
+  tileRectangle,
+  type ScreenWallTileConfig,
+} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 
 /**
  * How near (in screen pixels) a dragged Tile's edge must come to another

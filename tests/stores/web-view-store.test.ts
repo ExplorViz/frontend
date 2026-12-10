@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_WEB_VIEW_SIZE, MIN_WEB_VIEW_SIZE, useWebViewStore } from '../../src/stores/ui/web-view-store';
+import { MAX_WEB_VIEW_SIZE, MIN_WEB_VIEW_SIZE, useWebViewStore } from 'explorviz-frontend/src/stores/ui/web-view-store';
 
 beforeEach(() => {
   useWebViewStore.setState(useWebViewStore.getInitialState(), true);

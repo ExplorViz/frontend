@@ -1,29 +1,34 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import LeaveRoomForSnapshotNotice from '../../src/components/collaboration/leave-room-for-snapshot-notice';
+import LeaveRoomForSnapshotNotice from 'explorviz-frontend/src/components/collaboration/leave-room-for-snapshot-notice';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
-import { useAuthStore } from '../../src/stores/auth/auth';
-import { useRoomSerializerStore } from '../../src/stores/collaboration/room-serializer';
-import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
-import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { useSnapshotTokenStore } from '../../src/stores/auth/snapshot-token';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { closeDistrictsByList } from '../../src/utils/city-rendering/entity-manipulation';
-import { highlightById } from '../../src/utils/city-rendering/highlighting';
-import { addAnnotation } from '../../src/utils/collaboration/annotations';
-import { applySerializedRoomState } from '../../src/utils/snapshot/snapshot-helpers';
-import '../../src/utils/collaboration/capabilities';
-import { addPopup } from '../../src/utils/collaboration/popups';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from '../../src/utils/collaboration/snapshots';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import { building, city, district } from '../fixtures/landscape';
-import '../setup-dom';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useRoomSerializerStore } from 'explorviz-frontend/src/stores/collaboration/room-serializer';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import { highlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
+import { addAnnotation } from 'explorviz-frontend/src/utils/collaboration/annotations';
+import { applySerializedRoomState } from 'explorviz-frontend/src/utils/snapshot/snapshot-helpers';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-frontend/src/utils/collaboration/snapshots';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

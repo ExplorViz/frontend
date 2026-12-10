@@ -6,17 +6,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const labelRendered = vi.hoisted(() => vi.fn());
 
 vi.mock('@react-three/drei', () => ({ Text: () => null }));
-vi.mock('../../../src/utils/city-rendering/immersive-building-animation', () => ({}));
-vi.mock('../../../src/utils/settings/building-metrics', () => ({}));
-vi.mock('../../../src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
-vi.mock('../../../src/stores/repos/model-repository', () => ({
+vi.mock('explorviz-frontend/src/utils/city-rendering/immersive-building-animation', () => ({}));
+vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({}));
+vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
+vi.mock('explorviz-frontend/src/stores/repos/model-repository', () => ({
   useModelStore: {
     getState: () => ({
       getBuilding: (id: string) => ({ id, name: id, parentCityId: 'city', parentDistrictId: 'district' }),
     }),
   },
 }));
-vi.mock('../../../src/stores/visualization-store', async () => {
+vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
   const { create } = await import('zustand');
   const store = create(() => ({ hoveredEntityId: null }));
   return {
@@ -26,10 +26,10 @@ vi.mock('../../../src/stores/visualization-store', async () => {
     },
   };
 });
-vi.mock('../../../src/utils/collaboration/highlights', () => ({
+vi.mock('explorviz-frontend/src/utils/collaboration/highlights', () => ({
   useHighlights: (select: (ids: Set<string>) => unknown) => select(new Set()),
 }));
-vi.mock('../../../src/stores/user-settings', async () => {
+vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
   const { create } = await import('zustand');
   return {
     useUserSettingsStore: create(() => ({
@@ -41,14 +41,14 @@ vi.mock('../../../src/stores/user-settings', async () => {
     })),
   };
 });
-vi.mock('../../../src/stores/interaction/immersive-view-store', async () => {
+vi.mock('explorviz-frontend/src/stores/interaction/immersive-view-store', async () => {
   const { create } = await import('zustand');
   return { useImmersiveViewStore: create(() => ({ immersiveLabelBuildingId: null })) };
 });
-vi.mock('../../../src/stores/landscape/layout-store', () => ({ useBuildingLayout: () => undefined }));
-vi.mock('../../../src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => false }));
+vi.mock('explorviz-frontend/src/stores/landscape/layout-store', () => ({ useBuildingLayout: () => undefined }));
+vi.mock('explorviz-frontend/src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => false }));
 
-import CodeBuildingLabel from '../../../src/view-objects/3d/city/code-building-label';
+import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
 
 const BUILDING_IDS = ['a', 'b', 'c'];
 

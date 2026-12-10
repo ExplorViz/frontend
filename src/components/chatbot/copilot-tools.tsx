@@ -23,11 +23,22 @@ import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-
 import * as htmlToImage from 'html-to-image';
 import { use } from 'react';
 import { z } from 'zod';
-import { EditingContext } from '../editing/editing-context-store';
-import { BottomBarChartView, BottomBarContext } from '../visualization/page-setup/bottom-bar/bottom-bar-context';
-import { RightPanelComponent } from '../visualization/page-setup/panels/right-panel/right-panel-component';
-import { LeftPanelContext, LeftPanelComponent } from '../visualization/page-setup/panels/left-panel/left-panel-context';
-import { DEFAULT_MAX_COMMITS, DEFAULT_MAX_TIMESTAMPS, queryCommitChart, queryRuntimeChart } from './chart-query';
+import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
+import {
+  BottomBarChartView,
+  BottomBarContext,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import { RightPanelComponent } from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/right-panel-component';
+import {
+  LeftPanelContext,
+  LeftPanelComponent,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
+import {
+  DEFAULT_MAX_COMMITS,
+  DEFAULT_MAX_TIMESTAMPS,
+  queryCommitChart,
+  queryRuntimeChart,
+} from 'explorviz-frontend/src/components/chatbot/chart-query';
 import {
   assertRequestedByUser,
   getCommitChart,
@@ -35,15 +46,20 @@ import {
   isComparingCommits,
   selectCommits,
   selectTimestamp,
-} from './chart-selection';
-import { CHATBOT_WIDGET_CLASS, ChatbotContext } from './chatbot-context-store';
+} from 'explorviz-frontend/src/components/chatbot/chart-selection';
+import { CHATBOT_WIDGET_CLASS, ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import {
   copilotLeftPanelComponentIds,
   copilotRightPanelComponentIds,
   resolveCopilotLeftPanelComponent,
   resolveCopilotRightPanelComponent,
-} from './copilot-panel-map';
-import { DEFAULT_MAX_ENTRIES, FILE_SECTIONS, MAX_FILES, queryFiles } from './file-query';
+} from 'explorviz-frontend/src/components/chatbot/copilot-panel-map';
+import {
+  DEFAULT_MAX_ENTRIES,
+  FILE_SECTIONS,
+  MAX_FILES,
+  queryFiles,
+} from 'explorviz-frontend/src/components/chatbot/file-query';
 import {
   DEFAULT_MAX_BUILDINGS,
   DEFAULT_MAX_DISTRICTS,
@@ -51,8 +67,8 @@ import {
   LANDSCAPE_DETAIL_LEVELS,
   queryLandscape,
   referenceEarlierResult,
-} from './landscape-query';
-import { getErrorMessage, reportErrors } from './tool-errors';
+} from 'explorviz-frontend/src/components/chatbot/landscape-query';
+import { getErrorMessage, reportErrors } from 'explorviz-frontend/src/components/chatbot/tool-errors';
 import * as THREE from 'three';
 
 const SCREENSHOT_MAX_WIDTH = 1280;

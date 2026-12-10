@@ -39,14 +39,14 @@ import { enterCanvasFullscreen } from 'explorviz-frontend/src/utils/canvas-fulls
 import GamepadControls from 'explorviz-frontend/src/utils/controls/gamepad/gamepad-controls';
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ChatbotProvider } from '../../chatbot/chatbot-context';
-import { EntityFilteringController } from '../../chatbot/chatbot-context-store';
-import CollaborationControls from '../../collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import ContextMenu from '../../context-menu';
-import { EditingProvider } from '../../editing/editing-context';
-import TracePlayer from '../page-setup/panels/left-panel/trace-player/trace-player';
-import AnnotationCoordinator from './annotations/annotation-coordinator';
-import Popups from './popups/popups';
+import { ChatbotProvider } from 'explorviz-frontend/src/components/chatbot/chatbot-context';
+import { EntityFilteringController } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import ContextMenu from 'explorviz-frontend/src/components/context-menu';
+import { EditingProvider } from 'explorviz-frontend/src/components/editing/editing-context';
+import TracePlayer from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/trace-player/trace-player';
+import AnnotationCoordinator from 'explorviz-frontend/src/components/visualization/rendering/annotations/annotation-coordinator';
+import Popups from 'explorviz-frontend/src/components/visualization/rendering/popups/popups';
 
 export default function BrowserRendering() {
   // MARK: Stores

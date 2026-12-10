@@ -1,10 +1,13 @@
 import { use } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { isSearchTab, LeftPanelContext } from '../left-panel-context';
-import LandscapeSearch from './landscape-search';
-import LogSearch from './log-search';
-import MetricsSearch from './metrics-search';
-import SpanSearch from './span-search';
+import {
+  isSearchTab,
+  LeftPanelContext,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
+import LandscapeSearch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/search/landscape-search';
+import LogSearch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/search/log-search';
+import MetricsSearch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/search/metrics-search';
+import SpanSearch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/search/span-search';
 
 const TAB_PROPS = { className: 'border border-top-0 p-3', tabClassName: 'text-dark' };
 

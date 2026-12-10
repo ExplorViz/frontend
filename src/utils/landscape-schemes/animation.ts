@@ -1,4 +1,4 @@
-import { CommitComparison, FlatLandscape } from './flat-landscape';
+import { CommitComparison, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 export type AnimationFrame = {
   commitHash: string;

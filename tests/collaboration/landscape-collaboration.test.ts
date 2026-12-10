@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { useLandscapeTokenStore, type LandscapeToken } from '../../src/stores/auth/landscape-token';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import '../../src/utils/collaboration/capabilities';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import eventEmitter from '../../src/utils/event-emitter';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import '../setup-dom';
+import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 const landscape = (value: string): LandscapeToken => ({
   value,

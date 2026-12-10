@@ -8,8 +8,8 @@ import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/defaul
 import { VisualizationSettingId, VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { use } from 'react';
 import Button from 'react-bootstrap/Button';
-import { EditingContext } from '../editing/editing-context-store';
-import { ChatbotContext } from './chatbot-context-store';
+import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
+import { ChatbotContext } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import { useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
 import { useHighlights } from 'explorviz-frontend/src/utils/collaboration/highlights';
 

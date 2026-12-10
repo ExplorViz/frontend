@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
-import { ForceDirectedBundler } from './force-directed-bundler';
+import { ForceDirectedBundler } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundler';
 
 /**
  * Runs force-directed bundling over all registered edges, one iteration per

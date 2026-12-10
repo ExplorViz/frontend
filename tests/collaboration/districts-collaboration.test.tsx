@@ -1,19 +1,21 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { highlightById } from '../../src/utils/city-rendering/highlighting';
-import '../../src/utils/collaboration/capabilities';
-import { changeDistricts, getDistricts, useDistricts } from '../../src/utils/collaboration/districts';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import type { District } from '../../src/utils/landscape-schemes/flat-landscape';
-import { fakeCollaborationService as service } from './fake-collaboration-service';
-import '../setup-dom';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { highlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { changeDistricts, getDistricts, useDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import type { District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

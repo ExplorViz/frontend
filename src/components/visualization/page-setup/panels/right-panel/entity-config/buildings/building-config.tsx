@@ -6,7 +6,7 @@ import { getLabelForLanguage, normalizeLanguage, sortLanguages } from 'explorviz
 import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
 import { useMemo, useState } from 'react';
 import Form from 'react-bootstrap/Form';
-import BuildingModelConfig from './building-model-config';
+import BuildingModelConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-model-config';
 
 export default function BuildingConfig() {
   const buildings = useModelStore((state) => state.buildings);

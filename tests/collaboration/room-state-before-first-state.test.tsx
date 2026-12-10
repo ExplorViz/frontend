@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import { act, render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import StatusIcons from '../../src/components/page-setup/status-icons';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService as service, type FakeClientRoom } from './fake-collaboration-service';
-import '../setup-dom';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService as service,
+  type FakeClientRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 /*
  * The SDK resolves `create` and `joinById` before the Room's first full state

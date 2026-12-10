@@ -10,8 +10,8 @@ import { TraceOverview } from 'explorviz-frontend/src/utils/landscape-schemes/te
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import { use, useEffect, useState } from 'react';
 import { Spinner, Table } from 'react-bootstrap';
-import { BottomBarContext } from '../../../bottom-bar/bottom-bar-context';
-import TraceDetails from './trace-details';
+import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import TraceDetails from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/trace-player/trace-details';
 
 export default function TracePlayer() {
   const [traceData, setTraceData] = useState<{

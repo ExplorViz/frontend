@@ -6,10 +6,10 @@ import {
   getNearClusterKey,
   groupBuildingsByCluster,
   groupBuildingsByParent,
-} from '../../../src/utils/city-rendering/building-label-candidates';
-import { chunkVisibleIds } from '../../../src/utils/city-rendering/label-chunks';
-import { Building } from '../../../src/utils/landscape-schemes/flat-landscape';
-import BoxLayout from '../../../src/utils/layout/box-layout';
+} from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
+import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
+import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 function layoutWithArea(width: number, depth: number) {
   const layout = new BoxLayout();

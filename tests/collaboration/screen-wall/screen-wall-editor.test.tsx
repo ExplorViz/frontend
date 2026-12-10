@@ -2,16 +2,18 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CollaborationControls from '../../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import {
   fakeCollaborationService as service,
   type FakeClientRoom,
   type FakeServerRoom,
-} from '../fake-collaboration-service';
-import '../../setup-dom';
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let room: FakeServerRoom;
 let me: FakeClientRoom;

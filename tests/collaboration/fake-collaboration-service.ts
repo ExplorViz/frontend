@@ -6,13 +6,13 @@ import {
   clearLandscapeState,
   replaceDistricts,
   type ScreenWallTileConfig,
-} from '../../src/utils/collaboration/room-contract.generated';
+} from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 
 /*
  * A stand-in for the collaboration service, at the boundary of `@colyseus/sdk`.
  * Install it in a test file with
  *
- *   vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+ *   vi.mock('@colyseus/sdk', async () => (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk());
  *
  * and reset `fakeCollaborationService` before each test.
  *

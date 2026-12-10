@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { computeBuildingCommunication } from '../../src/utils/city-rendering/communication-computer';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import { building, city, communication, district } from '../fixtures/landscape';
-import '../setup-dom';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { computeBuildingCommunication } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { building, city, communication, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
 const cart = { ...building, id: 'cart', name: 'Cart', telemetryKey: 'shop.checkout.Cart' };
 const landscape = {

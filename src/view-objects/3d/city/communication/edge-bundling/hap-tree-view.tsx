@@ -5,9 +5,9 @@ import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landsc
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { useCommunicationSettings } from '../communication-settings';
-import { HAPNode } from './hap-tree';
-import { getCityHAPTree } from './hap-tree-builder';
+import { useCommunicationSettings } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-settings';
+import { HAPNode } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree';
+import { getCityHAPTree } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
 
 const LEVELS = [
   { level: 0, color: new THREE.Color(0xff0000), size: 0.6 }, // Building

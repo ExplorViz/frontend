@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';
+import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
 import {
   formatTimelineMetricValue,
   getSelectableTimelineMetrics,
   getTimelineMetric,
-} from '../../src/utils/timeline/timeline-metrics';
+} from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
 
 const oldTimestamp: Timestamp = { fromUnixNano: 0n, toUnixNano: 10n, traceIds: ['a', 'b'], spanCount: 5 };
 const timestamp: Timestamp = {

@@ -9,7 +9,7 @@ import { Span } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/t
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { use } from 'react';
 import { Button, Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { LeftPanelContext } from '../../../page-setup/panels/left-panel/left-panel-context';
+import { LeftPanelContext } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 
 interface SpanDetailsCardProps {
   span: Span;

@@ -17,7 +17,7 @@ import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Button, Form, Spinner } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';
 import { useInfiniteLoader } from 'react-window-infinite-loader';
-import { LeftPanelContext } from '../left-panel-context';
+import { LeftPanelContext } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 
 const defaultSearchParams: SpanSearchParams = {
   includeAttributeValues: true,

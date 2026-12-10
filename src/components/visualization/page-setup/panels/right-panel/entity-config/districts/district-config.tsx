@@ -1,6 +1,6 @@
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
-import DistrictModelConfig from './district-model-config';
+import DistrictModelConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/districts/district-model-config';
 
 export default function DistrictConfig() {
   const districts = useModelStore((state) => state.districts);

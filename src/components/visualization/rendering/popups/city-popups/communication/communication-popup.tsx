@@ -4,9 +4,9 @@ import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-sche
 import { ModelType } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import CommunicationSpansTab from './communication-spans-tab';
-import FunctionsTab from './functions-tab';
-import GeneralTab from './general-tab';
+import CommunicationSpansTab from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/communication/communication-spans-tab';
+import FunctionsTab from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/communication/functions-tab';
+import GeneralTab from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/communication/general-tab';
 
 interface CommunicationPopupProps {
   popupData: PopupData;

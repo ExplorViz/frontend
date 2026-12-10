@@ -1,22 +1,27 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAnnotationHandlerStore } from '../../src/stores/ui/annotation-handler';
-import { useAuthStore } from '../../src/stores/auth/auth';
-import { useLandscapeTokenStore } from '../../src/stores/auth/landscape-token';
+import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import {
   addAnnotation,
   getAnnotations,
   removeAnnotation,
   saveAnnotation,
   useAnnotations,
-} from '../../src/utils/collaboration/annotations';
-import '../../src/utils/collaboration/capabilities';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import '../setup-dom';
+} from 'explorviz-frontend/src/utils/collaboration/annotations';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

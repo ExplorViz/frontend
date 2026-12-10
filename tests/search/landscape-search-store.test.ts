@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SELECT_ALL_LIMIT, useLandscapeSearchStore } from '../../src/stores/interaction/landscape-search-store';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { Building } from '../../src/utils/landscape-schemes/flat-landscape';
+import {
+  SELECT_ALL_LIMIT,
+  useLandscapeSearchStore,
+} from 'explorviz-frontend/src/stores/interaction/landscape-search-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 function building(id: string, name: string): Building {
   return { id, name, fqn: `org.${name}`, type: 'unknown', parentCityId: 'c1' };

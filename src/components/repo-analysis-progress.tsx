@@ -1,5 +1,5 @@
 import { Button, ProgressBar, Spinner } from 'react-bootstrap';
-import { ProgressState } from '../hooks/useWatchAnalysisState';
+import { ProgressState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import * as THREE from 'three';
 
 const CURRENT_FILE_AREA_HEIGHT = '3rem';

@@ -11,21 +11,21 @@ vi.mock('@react-three/drei', () => ({
     return null;
   },
 }));
-vi.mock('../../../src/utils/settings/building-metrics', () => ({
+vi.mock('explorviz-frontend/src/utils/settings/building-metrics', () => ({
   computeMappedBuildingHeight: () => 1,
   getCachedBuildingMetricBounds: () => undefined,
 }));
-vi.mock('../../../src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
-vi.mock('../../../src/stores/repos/model-repository', async () => {
+vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({ getTruncatedDisplayName: (name: string) => name }));
+vi.mock('explorviz-frontend/src/stores/repos/model-repository', async () => {
   const { create } = await import('zustand');
   const building = { id: 'a', name: 'a', parentCityId: 'city', parentDistrictId: 'district' };
   const store = create(() => ({ buildings: { a: building }, getBuilding: () => building }));
   return { useModelStore: store };
 });
-vi.mock('../../../src/utils/collaboration/highlights', () => ({
+vi.mock('explorviz-frontend/src/utils/collaboration/highlights', () => ({
   useHighlights: (select: (ids: Set<string>) => unknown) => select(new Set()),
 }));
-vi.mock('../../../src/stores/user-settings', async () => {
+vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
   const { create } = await import('zustand');
   const setting = (value: unknown) => ({ value });
   return {
@@ -51,11 +51,11 @@ vi.mock('../../../src/stores/user-settings', async () => {
     })),
   };
 });
-vi.mock('../../../src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => true }));
+vi.mock('explorviz-frontend/src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => true }));
 
-import { useLayoutStore } from '../../../src/stores/landscape/layout-store';
-import BoxLayout from '../../../src/utils/layout/box-layout';
-import CodeBuildingLabel from '../../../src/view-objects/3d/city/code-building-label';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
+import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
 
 function layoutAt(x: number, z: number) {
   const layout = new BoxLayout();

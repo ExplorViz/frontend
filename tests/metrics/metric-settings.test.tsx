@@ -1,21 +1,28 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import MetricSelector from '../../src/components/heatmap/heatmap-metric-selector';
-import BuildingMetricSettings from '../../src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-metric-settings';
-import Settings from '../../src/components/visualization/page-setup/panels/right-panel/settings/settings';
-import StructureFiltering from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
-import AggregatedBuildingMetricsTable from '../../src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
-import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/interaction/entity-filtering-store';
-import { BuildingMetricIds, useHeatmapStore } from '../../src/stores/heatmap/heatmap-store';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { getDefaultMetricName } from '../../src/utils/evolution-schemes/evolution-data';
-import { defaultVizSettings } from '../../src/utils/settings/default-settings';
-import { getDisabledMetrics, getMetricSettingId, TOGGLEABLE_METRICS } from '../../src/utils/settings/metric-settings';
-import { BUILDING_METRIC_NAMES, SelectedBuildingMetric } from '../../src/utils/settings/settings-schemas';
-import { building } from '../fixtures/landscape';
-import '../setup-dom';
+import MetricSelector from 'explorviz-frontend/src/components/heatmap/heatmap-metric-selector';
+import BuildingMetricSettings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-metric-settings';
+import Settings from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/settings';
+import StructureFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/structure-filtering';
+import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
+import {
+  UNBOUNDED_METRIC_RANGE,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { getDefaultMetricName } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import {
+  getDisabledMetrics,
+  getMetricSettingId,
+  TOGGLEABLE_METRICS,
+} from 'explorviz-frontend/src/utils/settings/metric-settings';
+import { BUILDING_METRIC_NAMES, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { building } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
 const ENABLED_BY_DEFAULT = [
   'cloc',

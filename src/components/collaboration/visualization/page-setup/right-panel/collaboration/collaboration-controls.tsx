@@ -42,8 +42,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
-import { ScreenWallEditor } from './screen-wall-editor';
-import { SpectateButton, SpectatingStatus } from './spectating-status';
+import { ScreenWallEditor } from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/screen-wall-editor';
+import {
+  SpectateButton,
+  SpectatingStatus,
+} from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/spectating-status';
 
 type Reachability = 'checking' | 'reachable' | 'unreachable';
 type Panel = 'settings' | 'screenWall';

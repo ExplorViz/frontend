@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { type EntityVisibilityContext, isDistrictVisible } from '../../src/utils/city-rendering/entity-visibility';
-import type { Building, District } from '../../src/utils/landscape-schemes/flat-landscape';
-import { building, city, district } from '../fixtures/landscape';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import {
+  type EntityVisibilityContext,
+  isDistrictVisible,
+} from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
+import type { Building, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 // outer (no buildings) -> middle (no buildings) -> inner (one building)
 const outer: District = { ...district, id: 'outer', buildingIds: [], districtIds: ['middle'] };

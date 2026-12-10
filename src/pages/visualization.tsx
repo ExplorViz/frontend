@@ -46,15 +46,15 @@ import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/ci
 import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
 import { Button } from 'react-bootstrap';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import BottomBar from '../components/visualization/page-setup/bottom-bar/bottom-bar';
+import BottomBar from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar';
 import {
   BottomBarActions,
   BottomBarChartView,
   BottomBarContext,
   BottomBarState,
-} from '../components/visualization/page-setup/bottom-bar/bottom-bar-context';
-import { useImmersiveViewStore } from '../stores/interaction/immersive-view-store';
-import { usePopupHandlerStore } from '../stores/ui/popup-handler';
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
 
 const RUNTIME_VISUALIZATION_DEFAULTS: EvolutionModeRenderingConfiguration = {
   renderDynamic: true,

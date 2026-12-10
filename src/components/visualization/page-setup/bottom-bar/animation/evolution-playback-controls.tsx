@@ -7,7 +7,10 @@ import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution
 import { useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { useEvolutionAnimationStore, WINDOW_SIZE } from './evolution-animation-store';
+import {
+  useEvolutionAnimationStore,
+  WINDOW_SIZE,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
 import Form from 'react-bootstrap/Form';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, PauseIcon, PlayIcon, XIcon } from '@primer/octicons-react';
 import {

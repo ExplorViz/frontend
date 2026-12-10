@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {
   closeDistrict,
   openDistrict,
   reconcileDistrictStatesWithTree,
-} from '../../src/utils/city-rendering/entity-manipulation';
-import { getDistricts } from '../../src/utils/collaboration/districts';
-import type { City, District } from '../../src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import type { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 // Full tree:      city ─ org ─ app(b1) ─ util ─ core(b2)
 // Collapsed tree: city ─ app(b1) ─ core(b2)   (org and util have no buildings)

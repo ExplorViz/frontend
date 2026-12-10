@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useLayoutStore } from '../../src/stores/landscape/layout-store';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import {
   collapseDistrictsWithoutBuildings,
   pruneFlatLandscapeByRemainingBuildings,
-} from '../../src/utils/city-rendering/flat-landscape-filter';
-import { markFilteredFrom } from '../../src/utils/city-rendering/filtered-landscapes';
-import type BoxLayout from '../../src/utils/layout/box-layout';
-import layoutLandscapeWithMaxRects, { resetMaxRectsLayout } from '../../src/utils/layout/maxrects-layouter';
-import { defaultVizSettings } from '../../src/utils/settings/default-settings';
+} from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
+import { markFilteredFrom } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
+import type BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import layoutLandscapeWithMaxRects, {
+  resetMaxRectsLayout,
+} from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
+import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
 import {
   createLandscape,
   type DistrictSpec,
@@ -19,7 +21,7 @@ import {
   SPEC,
   withExtraBuildings,
   withoutBuilding,
-} from '../fixtures/layout';
+} from 'explorviz-frontend/tests/fixtures/layout';
 
 function layout(landscape: FlatLandscape, removedDistrictIds = new Set<string>()) {
   return layoutLandscapeWithMaxRects(landscape, removedDistrictIds);

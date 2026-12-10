@@ -8,10 +8,13 @@ import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-sche
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { CommunicationSettings } from './communication-settings';
-import { useForceDirectedControlPoints } from './edge-bundling/force-directed-bundling';
-import { hapControlPoints, HAPNode } from './edge-bundling/hap-tree';
-import { getCityHAPTree } from './edge-bundling/hap-tree-builder';
+import { CommunicationSettings } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-settings';
+import { useForceDirectedControlPoints } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
+import {
+  hapControlPoints,
+  HAPNode,
+} from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree';
+import { getCityHAPTree } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
 
 /** The path a communication is drawn along, in landscape coordinates. */
 export type CommunicationRoute = {

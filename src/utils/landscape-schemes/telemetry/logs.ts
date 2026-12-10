@@ -1,4 +1,4 @@
-import { isStringRecord } from '../../object-helpers';
+import { isStringRecord } from 'explorviz-frontend/src/utils/object-helpers';
 
 /**
  * A detailed representation of an OpenTelemetry log.

@@ -2,8 +2,8 @@
 import { act, renderHook } from '@testing-library/react';
 import type { TouchEvent } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import useLongPress from '../../src/hooks/useLongPress';
-import '../setup-dom';
+import useLongPress from 'explorviz-frontend/src/hooks/useLongPress';
+import 'explorviz-frontend/tests/setup-dom';
 
 const touch = (x = 100, y = 200) =>
   ({

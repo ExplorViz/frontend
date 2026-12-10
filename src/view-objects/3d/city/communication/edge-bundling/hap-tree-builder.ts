@@ -2,7 +2,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { Building, City, District, isDistrict } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import * as THREE from 'three';
-import { HAPNode, HAPTree } from './hap-tree';
+import { HAPNode, HAPTree } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree';
 
 /** The settings the positions and shape of a City's HAP tree depend on. */
 export type HAPTreeSettings = {

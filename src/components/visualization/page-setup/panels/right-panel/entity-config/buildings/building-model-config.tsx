@@ -6,7 +6,7 @@ import {
   BuildingGeometryType,
 } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { Accordion, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
-import ColorPicker from '../../settings/color-picker';
+import ColorPicker from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/color-picker';
 
 interface BuildingModelConfigProps {
   overrideGroupKey: AppearanceOverrideGroupKey;

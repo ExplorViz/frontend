@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { computeAggregatedCommunication } from '../../src/utils/city-rendering/communication-computer';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { computeAggregatedCommunication } from 'explorviz-frontend/src/utils/city-rendering/communication-computer';
 import {
   closeAllCitiesInLandscape,
   closeAllDistrictsInLandscape,
@@ -12,21 +12,23 @@ import {
   openAllCitiesInLandscape,
   openAllDistrictsInLandscape,
   openCity,
-} from '../../src/utils/city-rendering/entity-manipulation';
+} from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import {
   getEntityVisibilityContext,
   isBuildingVisible,
   isCityVisible,
   isDistrictVisible,
-} from '../../src/utils/city-rendering/entity-visibility';
-import '../../src/utils/collaboration/capabilities';
-import { getDistricts } from '../../src/utils/collaboration/districts';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import type { Comm } from '../../src/utils/landscape-schemes/dynamic/communication';
-import type { Building, City, District } from '../../src/utils/landscape-schemes/flat-landscape';
-import { fakeCollaborationService as service } from '../collaboration/fake-collaboration-service';
+} from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import type { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
+import type { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../collaboration/fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 // shop ─ checkout ─ Cart, Payment        bank ─ accounts ─ Ledger
 const city = (id: string, districtId: string, buildingIds: string[]): City => ({

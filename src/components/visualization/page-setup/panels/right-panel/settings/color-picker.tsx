@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ColorResult, SketchPicker } from 'react-color';
 import { createPortal } from 'react-dom';
-import ResetButton from './setting-type/reset-button';
+import ResetButton from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/setting-type/reset-button';
 import * as THREE from 'three';
 
 const COLOR_WHEN_NULL = '#ffffff';

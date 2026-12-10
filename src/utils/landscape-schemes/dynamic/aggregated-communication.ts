@@ -1,6 +1,6 @@
 import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import isObject from 'explorviz-frontend/src/utils/object-helpers';
-import { Comm } from './communication';
+import { Comm } from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/communication';
 
 /**
  * An AggregatedCommunication bundles communication originating from potentially multiple entities into a single communication.

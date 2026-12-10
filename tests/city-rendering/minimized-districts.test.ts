@@ -4,16 +4,21 @@ import {
   minimizesClosedCities,
   minimizesClosedDistricts,
   useEntityFilteringStore,
-} from '../../src/stores/interaction/entity-filtering-store';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { getMinimizedDistrictIds, getMinimizedEntityIds } from '../../src/utils/city-rendering/minimized-districts';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import { getMinimizedCitySize, getMinimizedDistrictSize } from '../../src/utils/layout/layout-dimensions';
-import layoutLandscapeWithMaxRects, { resetMaxRectsLayout } from '../../src/utils/layout/maxrects-layouter';
-import layoutLandscapeWithTreemap from '../../src/utils/layout/treemap-layouter';
-import { defaultVizSettings } from '../../src/utils/settings/default-settings';
-import { createLandscape, expectValidNesting, snapshot, SPEC } from '../fixtures/layout';
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import {
+  getMinimizedDistrictIds,
+  getMinimizedEntityIds,
+} from 'explorviz-frontend/src/utils/city-rendering/minimized-districts';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { getMinimizedCitySize, getMinimizedDistrictSize } from 'explorviz-frontend/src/utils/layout/layout-dimensions';
+import layoutLandscapeWithMaxRects, {
+  resetMaxRectsLayout,
+} from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
+import layoutLandscapeWithTreemap from 'explorviz-frontend/src/utils/layout/treemap-layouter';
+import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { createLandscape, expectValidNesting, snapshot, SPEC } from 'explorviz-frontend/tests/fixtures/layout';
 
 const NONE = new Set<string>();
 

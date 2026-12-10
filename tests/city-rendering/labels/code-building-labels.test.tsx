@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The labels that are mounted, through a stand-in for the label itself.
 const mounted = vi.hoisted(() => new Set<string>());
 
-vi.mock('../../../src/view-objects/3d/city/code-building-label', async () => {
+vi.mock('explorviz-frontend/src/view-objects/3d/city/code-building-label', async () => {
   const { useEffect } = await import('react');
   function LabelStandIn({ buildingId }: { buildingId: string }) {
     useEffect(() => {
@@ -16,7 +16,7 @@ vi.mock('../../../src/view-objects/3d/city/code-building-label', async () => {
   }
   return { default: LabelStandIn };
 });
-vi.mock('../../../src/stores/user-settings', async () => {
+vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
   const { create } = await import('zustand');
   return {
     useUserSettingsStore: create(() => ({
@@ -28,38 +28,38 @@ vi.mock('../../../src/stores/user-settings', async () => {
     })),
   };
 });
-vi.mock('../../../src/stores/visualization-store', async () => {
+vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
   const { create } = await import('zustand');
   return {
     useVisualizationStore: create(() => ({ hoveredEntityId: null, highlightedEntityIds: new Set<string>() })),
   };
 });
-vi.mock('../../../src/utils/collaboration/highlights', async () => {
-  const { useVisualizationStore } = await import('../../../src/stores/visualization-store');
+vi.mock('explorviz-frontend/src/utils/collaboration/highlights', async () => {
+  const { useVisualizationStore } = await import('explorviz-frontend/src/stores/visualization-store');
   return {
     useHighlights: (select: (ids: Set<string>) => unknown) =>
       useVisualizationStore((state) => select(state.highlightedEntityIds)),
   };
 });
-vi.mock('../../../src/stores/interaction/immersive-view-store', async () => {
+vi.mock('explorviz-frontend/src/stores/interaction/immersive-view-store', async () => {
   const { create } = await import('zustand');
   return { useImmersiveViewStore: create(() => ({ immersiveLabelBuildingId: null as string | null })) };
 });
-vi.mock('../../../src/stores/landscape/layout-store', async () => {
+vi.mock('explorviz-frontend/src/stores/landscape/layout-store', async () => {
   const { create } = await import('zustand');
   return { useLayoutStore: create(() => ({ buildingLayouts: new Map() })) };
 });
-vi.mock('../../../src/stores/repos/model-repository', async () => {
+vi.mock('explorviz-frontend/src/stores/repos/model-repository', async () => {
   const { create } = await import('zustand');
   return { useModelStore: create(() => ({ buildings: {} })) };
 });
 
-import { useClusterStore } from '../../../src/stores/landscape/cluster-store';
-import { useImmersiveViewStore } from '../../../src/stores/interaction/immersive-view-store';
-import { useModelStore } from '../../../src/stores/repos/model-repository';
-import { useUserSettingsStore } from '../../../src/stores/user-settings';
-import { useVisualizationStore } from '../../../src/stores/visualization-store';
-import CodeBuildingLabels from '../../../src/view-objects/3d/city/code-building-labels';
+import { useClusterStore } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
 
 // near1 and near2 are in a cluster at the camera, far in one far away, hidden is not labelled at all.
 const CITY_BUILDING_IDS = ['near1', 'near2', 'far', 'hidden'];

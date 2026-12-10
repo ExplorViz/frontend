@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { snapPosition } from '../../../src/utils/collaboration/screen-wall-arrangement';
+import { snapPosition } from 'explorviz-frontend/src/utils/collaboration/screen-wall-arrangement';
 
 // 24 inch Full HD: 53.13 cm × 29.89 cm.
 const fullHd = (x: number, y: number) => ({ name: '', width: 1920, height: 1080, diagonal: 24, x, y });

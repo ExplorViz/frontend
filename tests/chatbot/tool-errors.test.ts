@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { getErrorMessage, reportErrors } from '../../src/components/chatbot/tool-errors';
+import { getErrorMessage, reportErrors } from 'explorviz-frontend/src/components/chatbot/tool-errors';
 
 it('returns the error of a tool to the chatbot instead of ending the conversation', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});

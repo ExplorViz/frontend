@@ -4,8 +4,8 @@ import {
   ALL_BUILDING_COMPARISONS_VISIBLE,
   isBuildingComparisonFilterActive,
   setBuildingComparisonVisibility,
-} from '../../src/utils/city-rendering/building-comparison-visibility';
-import BoxLayout from '../../src/utils/layout/box-layout';
+} from 'explorviz-frontend/src/utils/city-rendering/building-comparison-visibility';
+import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 
 describe('box layout coordinates', () => {
   it('computes centers, area and aspect ratio from extents', () => {

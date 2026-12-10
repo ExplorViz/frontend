@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { type EntityVisibilityContext, isCityVisible } from '../../src/utils/city-rendering/entity-visibility';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import {
+  type EntityVisibilityContext,
+  isCityVisible,
+} from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
 import {
   pruneFlatLandscapeByRemainingBuildings,
   removeCitiesWithoutBuildings,
-} from '../../src/utils/city-rendering/flat-landscape-filter';
-import type { City, FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import { building, city, district } from '../fixtures/landscape';
+} from 'explorviz-frontend/src/utils/city-rendering/flat-landscape-filter';
+import type { City, FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 const emptyCity: City = {
   ...city,

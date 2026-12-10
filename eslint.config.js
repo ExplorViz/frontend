@@ -106,5 +106,22 @@ export default tseslint.config(
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Absolute imports keep working when a file moves, which makes restructuring a find-and-replace.
+    files: ['src/**/*.{ts,tsx,js,jsx}', 'tests/**/*.{ts,tsx,js,jsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.\\.?/',
+              message: "Import via the 'explorviz-frontend/...' alias instead of a relative path.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier
 );

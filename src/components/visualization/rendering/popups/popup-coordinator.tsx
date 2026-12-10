@@ -41,7 +41,7 @@ import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
-import { LeftPanelContext } from '../../page-setup/panels/left-panel/left-panel-context';
+import { LeftPanelContext } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 
 // Height of the navbar (--ev-navbar-height), so popups never slide behind it
 const POPUP_MIN_TOP_POSITION = 64;

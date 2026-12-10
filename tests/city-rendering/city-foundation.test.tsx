@@ -1,22 +1,22 @@
 import { act, create } from '@react-three/test-renderer';
 import { Color, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import BoxLayout from '../../src/utils/layout/box-layout';
-import CityFoundation from '../../src/view-objects/3d/city/city-foundation';
-import { city } from '../fixtures/landscape';
+import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';
+import { city } from 'explorviz-frontend/tests/fixtures/landscape';
 
 // Isolate global application services; keep React, R3F, Three.js, gesture handling
 // and reactive Zustand subscriptions real. Font loading belongs in browser tests.
 vi.mock('@react-three/drei', () => ({
   Text: ({ children, ...props }: { children: string }) => <group {...props} name={children} />,
 }));
-vi.mock('../../src/stores/user-settings', async () => {
+vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
   const { create } = await import('zustand');
   return {
     useUserSettingsStore: create(() => ({ visualizationSettings: {} })),
   };
 });
-vi.mock('../../src/stores/visualization-store', async () => {
+vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
   const { create } = await import('zustand');
   const store = create((set) => ({
     sceneLayers: { Foundation: 1, Label: 2 },
@@ -28,34 +28,34 @@ vi.mock('../../src/stores/visualization-store', async () => {
   }));
   return { useVisualizationStore: store };
 });
-vi.mock('../../src/utils/collaboration/popups', () => ({ addPopup: vi.fn() }));
-vi.mock('../../src/utils/city-rendering/entity-manipulation', () => ({
+vi.mock('explorviz-frontend/src/utils/collaboration/popups', () => ({ addPopup: vi.fn() }));
+vi.mock('explorviz-frontend/src/utils/city-rendering/entity-manipulation', () => ({
   closeCity: vi.fn(),
   openCity: vi.fn(),
 }));
-vi.mock('../../src/utils/city-rendering/highlighting', () => ({
+vi.mock('explorviz-frontend/src/utils/city-rendering/highlighting', () => ({
   getHighlightingColorForEntity: () => new Color('#ff0000'),
 }));
 // Alone, the highlights module shows the own highlights of the visualization store.
-vi.mock('../../src/utils/collaboration/highlights', async () => {
-  const { useVisualizationStore } = await import('../../src/stores/visualization-store');
+vi.mock('explorviz-frontend/src/utils/collaboration/highlights', async () => {
+  const { useVisualizationStore } = await import('explorviz-frontend/src/stores/visualization-store');
   return {
     useHighlights: (select: (ids: Set<string>) => unknown) =>
       useVisualizationStore((state: any) => select(state.highlightedEntityIds)),
   };
 });
-vi.mock('../../src/utils/annotation-utils', () => ({
+vi.mock('explorviz-frontend/src/utils/annotation-utils', () => ({
   getEntityDisplayName: (name: string) => name,
 }));
-vi.mock('../../src/utils/context-menu-bridge', () => ({
+vi.mock('explorviz-frontend/src/utils/context-menu-bridge', () => ({
   emitContextMenuFromWorld: vi.fn(),
 }));
 
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { closeCity, openCity } from '../../src/utils/city-rendering/entity-manipulation';
-import { addPopup } from '../../src/utils/collaboration/popups';
-import { emitContextMenuFromWorld } from '../../src/utils/context-menu-bridge';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { closeCity, openCity } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import { addPopup } from 'explorviz-frontend/src/utils/collaboration/popups';
+import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu-bridge';
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 const layout = () =>

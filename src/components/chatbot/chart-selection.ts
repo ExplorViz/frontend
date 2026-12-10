@@ -7,8 +7,14 @@ import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscap
 import { addCommitToSelection } from 'explorviz-frontend/src/utils/evolution-data-helpers';
 import { Commit } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
-import { CommitChart, resolveCommit, resolveTimestamp, RuntimeChart, toIsoTime } from './chart-query';
-import type { ConversationMessage } from './landscape-query';
+import {
+  CommitChart,
+  resolveCommit,
+  resolveTimestamp,
+  RuntimeChart,
+  toIsoTime,
+} from 'explorviz-frontend/src/components/chatbot/chart-query';
+import type { ConversationMessage } from 'explorviz-frontend/src/components/chatbot/landscape-query';
 
 /** Same as by clicking in the commit chart: two commits of a repository are compared. */
 const MAX_SELECTED_COMMITS_PER_REPOSITORY = 2;

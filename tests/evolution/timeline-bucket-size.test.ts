@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BUCKET_SIZE_MS, parseBucketSize } from '../../src/utils/timeline/timeline-bucket-size';
+import { DEFAULT_BUCKET_SIZE_MS, parseBucketSize } from 'explorviz-frontend/src/utils/timeline/timeline-bucket-size';
 
 describe('parseBucketSize', () => {
   it('reads whole milliseconds', () => {

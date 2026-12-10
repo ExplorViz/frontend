@@ -2,27 +2,29 @@
 import { act } from '@testing-library/react';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import PingMesh from '../../src/utils/extended-reality/view-objects/vr/ping-mesh';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
 import {
   pingByModelId,
   pingPosition,
   registerPingRuntime,
   unregisterPingRuntime,
-} from '../../src/view-objects/3d/city/ping-animation';
+} from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import {
   fakeCollaborationService as service,
   type FakeClientRoom,
   type FakeServerRoom,
-} from './fake-collaboration-service';
-import '../setup-dom';
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 // Where entities are in this browser's layout.
 const layout = vi.hoisted(() => new Map<string, [number, number, number]>());
-vi.mock('../../src/utils/layout-helper', async (original) => {
+vi.mock('explorviz-frontend/src/utils/layout-helper', async (original) => {
   const { Vector3 } = await import('three');
   return {
     ...(await original<object>()),

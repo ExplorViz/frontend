@@ -1,6 +1,13 @@
 import React, { useRef } from 'react';
-import { collectTextFromAnchor, normalizeSvgProps } from './svg-utils';
-import type { DiagramRenderContext, SvgElementNode, SvgNode } from './types';
+import {
+  collectTextFromAnchor,
+  normalizeSvgProps,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/svg-utils';
+import type {
+  DiagramRenderContext,
+  SvgElementNode,
+  SvgNode,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/types';
 
 /**
  * Renders a single Kubernetes resource node (an <a> element in the graphviz SVG).

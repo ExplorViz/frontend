@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { building, city, communication, district } from '../fixtures/landscape';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { building, city, communication, district } from 'explorviz-frontend/tests/fixtures/landscape';
 
 beforeEach(() => useModelStore.setState(useModelStore.getInitialState(), true));
 const store = () => useModelStore.getState();

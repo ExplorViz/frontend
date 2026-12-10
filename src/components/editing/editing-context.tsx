@@ -1,15 +1,15 @@
 import { LandscapeData } from 'explorviz-frontend/src/utils/landscape-schemes/landscape-data';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useRenderingServiceStore } from '../../stores/rendering-service';
-import { useVisualizationStore } from '../../stores/visualization-store';
+import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {
   insertBuildingsToFlatLandscape,
   insertCityToFlatLandscape,
   removeEntityFromFlatLandscape,
-} from '../../utils/flat-landscape-editing';
-import { SimpleClass } from '../../utils/flat-landscape-editing';
-import { EditingContext } from './editing-context-store';
+} from 'explorviz-frontend/src/utils/flat-landscape-editing';
+import { SimpleClass } from 'explorviz-frontend/src/utils/flat-landscape-editing';
+import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
 
 export function EditingProvider({ children }: PropsWithChildren) {
   const [landscapeData, setLandscapeData] = useRenderingServiceStore(

@@ -12,7 +12,7 @@ import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-dur
 import { Building, City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import React from 'react';
 import { Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { SpanTree } from './trace-details';
+import { SpanTree } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/trace-player/trace-details';
 
 interface TraceTreeProps {
   spanTrees: SpanTree[];

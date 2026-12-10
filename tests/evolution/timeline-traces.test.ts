@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';
-import { getTimelineMetric } from '../../src/utils/timeline/timeline-metrics';
+import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import { getTimelineMetric } from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
 import {
   buildStepLine,
   buildTimelineSeries,
@@ -12,8 +12,8 @@ import {
   getFullRange,
   getLatestVisibleRange,
   getSelectedTimeRange,
-} from '../../src/utils/timeline/timeline-traces';
-import { createCollapsedTimeScale } from '../../src/utils/timeline/timeline-scale';
+} from 'explorviz-frontend/src/utils/timeline/timeline-traces';
+import { createCollapsedTimeScale } from 'explorviz-frontend/src/utils/timeline/timeline-scale';
 
 const SECOND = 1_000_000_000n;
 

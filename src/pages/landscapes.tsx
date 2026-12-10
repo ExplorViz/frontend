@@ -13,7 +13,7 @@ import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-e
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Tab, Tabs } from 'react-bootstrap';
 import { createSearchParams, Link, useNavigate } from 'react-router-dom';
-import { RepoAnalysisModal } from '../components/repo-analysis-modal';
+import { RepoAnalysisModal } from 'explorviz-frontend/src/components/repo-analysis-modal';
 
 const USER_SERVICE_RETRY_INTERVAL_MS = 3000;
 

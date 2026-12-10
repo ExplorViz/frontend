@@ -1,6 +1,10 @@
 import type React from 'react';
 import { parse } from 'svg-parser';
-import type { SvgElementNode, SvgNode, SvgRootNode } from './types';
+import type {
+  SvgElementNode,
+  SvgNode,
+  SvgRootNode,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/types';
 
 // Cache for loaded SVGs — null means the path was fetched but doesn't exist
 const svgCache = new Map<string, string | null>();

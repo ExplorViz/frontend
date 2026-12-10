@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import { markFilteredFrom } from '../../src/utils/city-rendering/filtered-landscapes';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import type BoxLayout from '../../src/utils/layout/box-layout';
-import layoutLandscape from '../../src/utils/layout/landscape-layouter';
-import layoutLandscapeWithTreemap from '../../src/utils/layout/treemap-layouter';
-import { defaultVizSettings } from '../../src/utils/settings/default-settings';
-import { isSettingDependencyMet, SelectedBuildingMetric } from '../../src/utils/settings/settings-schemas';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { markFilteredFrom } from 'explorviz-frontend/src/utils/city-rendering/filtered-landscapes';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import type BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import layoutLandscape from 'explorviz-frontend/src/utils/layout/landscape-layouter';
+import layoutLandscapeWithTreemap from 'explorviz-frontend/src/utils/layout/treemap-layouter';
+import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import { isSettingDependencyMet, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import {
   createLandscape,
   type DistrictSpec,
@@ -15,7 +15,7 @@ import {
   snapshot,
   SPEC,
   withoutBuilding,
-} from '../fixtures/layout';
+} from 'explorviz-frontend/tests/fixtures/layout';
 
 function layout(landscape: FlatLandscape, removedDistrictIds = new Set<string>()) {
   return layoutLandscapeWithTreemap(landscape, removedDistrictIds);

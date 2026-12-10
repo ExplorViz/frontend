@@ -16,7 +16,7 @@ import {
   type ScreenWallTileConfig,
 } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 import { useState } from 'react';
-import { ScreenWallArrangement } from './screen-wall-arrangement';
+import { ScreenWallArrangement } from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/screen-wall-arrangement';
 
 /**
  * The Host's editor for the Room's Screen Wall. The Tiles are a draft in this

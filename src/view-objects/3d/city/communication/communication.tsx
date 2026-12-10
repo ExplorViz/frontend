@@ -9,11 +9,11 @@ import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-sche
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import CommunicationArrows from './communication-arrows';
-import { createCommunicationGeometry } from './communication-geometry';
-import { useCommunicationSettings } from './communication-settings';
-import { mountCommunication } from './mounted-communications';
-import { useCommunicationRoute } from './use-communication-route';
+import CommunicationArrows from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-arrows';
+import { createCommunicationGeometry } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-geometry';
+import { useCommunicationSettings } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-settings';
+import { mountCommunication } from 'explorviz-frontend/src/view-objects/3d/city/communication/mounted-communications';
+import { useCommunicationRoute } from 'explorviz-frontend/src/view-objects/3d/city/communication/use-communication-route';
 
 /** Opacity of bundled edges, so that bundles show how many edges they hold */
 const BUNDLED_OPACITY = 0.8;

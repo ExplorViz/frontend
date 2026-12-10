@@ -2,11 +2,17 @@
 import { act, create } from '@react-three/test-renderer';
 import { type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import ScreenWallOutline from '../../../src/components/visualization/rendering/screen-wall-outline';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService, type FakeClientRoom, type FakeServerRoom } from '../fake-collaboration-service';
+import ScreenWallOutline from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-outline';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService,
+  type FakeClientRoom,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 let server: FakeServerRoom;

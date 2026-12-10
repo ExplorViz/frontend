@@ -1,5 +1,8 @@
 import { use, useEffect, useRef, useState } from 'react';
-import { BottomBarChartView, BottomBarContext } from './bottom-bar-context';
+import {
+  BottomBarChartView,
+  BottomBarContext,
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
 
 function getChartViewLabel(chartView: BottomBarChartView): string {
   switch (chartView) {

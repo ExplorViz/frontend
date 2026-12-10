@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildTimeTicks, createCollapsedTimeScale, REAL_TIME_SCALE } from '../../src/utils/timeline/timeline-scale';
+import {
+  buildTimeTicks,
+  createCollapsedTimeScale,
+  REAL_TIME_SCALE,
+} from 'explorviz-frontend/src/utils/timeline/timeline-scale';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

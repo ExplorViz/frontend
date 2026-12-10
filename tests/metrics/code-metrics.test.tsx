@@ -1,49 +1,52 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import AggregatedBuildingMetricsTable from '../../src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
+import AggregatedBuildingMetricsTable from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/aggregated-building-metrics-table';
 import {
   accumulateBuildingMetrics,
   formatAggregatedMetric,
   formatMetricDifference,
   formatMetricValue,
-} from '../../src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
-import BuildingMetricFiltering from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/building-metric-filtering';
-import { UNBOUNDED_METRIC_RANGE, useEntityFilteringStore } from '../../src/stores/interaction/entity-filtering-store';
+} from 'explorviz-frontend/src/components/visualization/rendering/popups/city-popups/building-metrics-utils';
+import BuildingMetricFiltering from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/structure-filtering/building-metric-filtering';
+import {
+  UNBOUNDED_METRIC_RANGE,
+  useEntityFilteringStore,
+} from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import {
   BuildingMetricIds,
   HeatmapGradient,
   ORDERED_BUILDING_METRIC_IDS,
   useHeatmapStore,
-} from '../../src/stores/heatmap/heatmap-store';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { compileBuildingFilter } from '../../src/utils/city-rendering/building-filter';
+} from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { compileBuildingFilter } from 'explorviz-frontend/src/utils/city-rendering/building-filter';
 import {
   getAvailableMetricNames,
   normalizeCommitNode,
   type Branch,
   type CommitNode,
-} from '../../src/utils/evolution-schemes/evolution-data';
+} from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
 import {
   buildBranchChartSeries,
   getMetricLabel,
   getMetricValue,
   hasAverageMetric,
-} from '../../src/utils/evolution-data-helpers';
-import { getMetricValues } from '../../src/utils/heatmap/building-heatmap-helper';
-import type { Building } from '../../src/utils/landscape-schemes/flat-landscape';
-import { BUILDING_CONFIG_METRIC_OPTIONS } from '../../src/utils/settings/building-config-settings';
-import { getColorGradient, getNoValueColor } from '../../src/utils/heatmap/simple-heatmap';
+} from 'explorviz-frontend/src/utils/evolution-data-helpers';
+import { getMetricValues } from 'explorviz-frontend/src/utils/heatmap/building-heatmap-helper';
+import type { Building } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { BUILDING_CONFIG_METRIC_OPTIONS } from 'explorviz-frontend/src/utils/settings/building-config-settings';
+import { getColorGradient, getNoValueColor } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
 import {
   applyMetricMapping,
   getBuildingMetricValueForSizing,
   getMetricBoundsForBuildings,
   getMetricMappingMultiplier,
   getMetricValueForSizing,
-} from '../../src/utils/settings/building-metrics';
-import { BuildingMetricMapping, SelectedBuildingMetric } from '../../src/utils/settings/settings-schemas';
-import { building } from '../fixtures/landscape';
-import '../setup-dom';
+} from 'explorviz-frontend/src/utils/settings/building-metrics';
+import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/utils/settings/settings-schemas';
+import { building } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
 /** Keys of the code analyzer, see its docs/code-metrics.md. */
 const CODE_METRICS = [

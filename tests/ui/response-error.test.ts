@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { getResponseErrorMessage } from '../../src/utils/response-error.ts';
+import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error.ts';
 
 test('shows the HTTP status and backend JSON message', async () => {
   const response = new Response(JSON.stringify({ code: 'DEMO_MODE', message: 'Changes are disabled.' }), {

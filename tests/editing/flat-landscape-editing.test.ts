@@ -3,8 +3,8 @@ import {
   insertBuildingsToFlatLandscape,
   insertCityToFlatLandscape,
   removeEntityFromFlatLandscape,
-} from '../../src/utils/flat-landscape-editing';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
+} from 'explorviz-frontend/src/utils/flat-landscape-editing';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 function emptyLandscape(): FlatLandscape {
   return { landscapeToken: 'token', cities: {}, districts: {}, buildings: {} };

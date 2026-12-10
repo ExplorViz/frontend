@@ -6,11 +6,11 @@ import {
   type DrawingInput,
   findDrawnPoint,
   getLatestRange,
-} from '../../src/components/visualization/page-setup/bottom-bar/runtime/timeline-drawing';
-import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';
-import type { TimelineDataForCommit } from '../../src/utils/timeline/timeline-data-object-handler';
-import { getTimelineMetric } from '../../src/utils/timeline/timeline-metrics';
-import { createTimeRangeSelection } from '../../src/utils/timeline/timeline-traces';
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime/timeline-drawing';
+import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import type { TimelineDataForCommit } from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
+import { getTimelineMetric } from 'explorviz-frontend/src/utils/timeline/timeline-metrics';
+import { createTimeRangeSelection } from 'explorviz-frontend/src/utils/timeline/timeline-traces';
 
 const SECOND = 1_000_000_000n;
 

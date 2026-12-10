@@ -1,7 +1,7 @@
 import { ArrowLeftIcon } from '@primer/octicons-react';
 import { use } from 'react';
 import Button from 'react-bootstrap/Button';
-import { EditingContext } from './editing-context-store';
+import { EditingContext } from 'explorviz-frontend/src/components/editing/editing-context-store';
 
 export function EditingBackButton() {
   const { canGoBack, goBack } = use(EditingContext);

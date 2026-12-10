@@ -1,20 +1,32 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useLayoutStore } from '../../src/stores/landscape/layout-store';
-import { useUserSettingsStore } from '../../src/stores/user-settings';
-import '../../src/utils/collaboration/capabilities';
-import { requestLayoutRecompute } from '../../src/utils/collaboration/layout';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import type { Building, City, District, FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import layoutLandscapeWithMaxRects, { resetMaxRectsLayout } from '../../src/utils/layout/maxrects-layouter';
-import { peekOwnArrangements } from '../../src/utils/layout/stable-arrangement';
-import { defaultVizSettings } from '../../src/utils/settings/default-settings';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import { building, city, district } from '../fixtures/landscape';
-import '../setup-dom';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
+import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { requestLayoutRecompute } from 'explorviz-frontend/src/utils/collaboration/layout';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import type {
+  Building,
+  City,
+  District,
+  FlatLandscape,
+} from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import layoutLandscapeWithMaxRects, {
+  resetMaxRectsLayout,
+} from 'explorviz-frontend/src/utils/layout/maxrects-layouter';
+import { peekOwnArrangements } from 'explorviz-frontend/src/utils/layout/stable-arrangement';
+import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 /** Two Cities with one District each, holding the given numbers of Buildings. */
 function createLandscape(shopBuildings: number, billingBuildings = 2): FlatLandscape {

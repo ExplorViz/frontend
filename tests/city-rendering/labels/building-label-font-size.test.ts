@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getBuildingLabelFontSize, getTextWidth } from '../../../src/utils/layout/label-utils';
+import { getBuildingLabelFontSize, getTextWidth } from 'explorviz-frontend/src/utils/layout/label-utils';
 
 /** Extents of the rotated text box along the x- and z-axis. */
 function getLabelExtents(text: string, fontSize: number, rotation: number) {

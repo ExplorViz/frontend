@@ -14,8 +14,8 @@ import { City } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landsc
 import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
 import { VisualizationSettings } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { use } from 'react';
-import { toIsoTime } from './chart-query';
-import { summarizeCities } from './landscape-query';
+import { toIsoTime } from 'explorviz-frontend/src/components/chatbot/chart-query';
+import { summarizeCities } from 'explorviz-frontend/src/components/chatbot/landscape-query';
 
 const ASSISTANT_INSTRUCTIONS = `You are the assistant embedded in ExplorViz, a tool that visualizes software systems from static and dynamic program analysis as a 3D landscape using the city metaphor.
 

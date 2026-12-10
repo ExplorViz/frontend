@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useEvolutionAnimationStore } from '../../src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
-import { queryCommitChart, queryRuntimeChart } from '../../src/components/chatbot/chart-query';
+import { useEvolutionAnimationStore } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
+import { queryCommitChart, queryRuntimeChart } from 'explorviz-frontend/src/components/chatbot/chart-query';
 import {
   assertRequestedByUser,
   getCommitChart,
   getRuntimeChart,
   selectCommits,
   selectTimestamp,
-} from '../../src/components/chatbot/chart-selection';
-import { useCommitTreeStateStore } from '../../src/stores/evolution/commit-tree-state';
-import { useEvolutionDataFetchServiceStore } from '../../src/stores/evolution/evolution-data-fetch-service';
-import { useReloadHandlerStore } from '../../src/stores/landscape/reload-handler';
-import { useRenderingServiceStore } from '../../src/stores/rendering-service';
-import { useEvolutionDataRepositoryStore } from '../../src/stores/repos/evolution-data-repository';
-import { useTimestampRepositoryStore } from '../../src/stores/repos/timestamp-repository';
-import { useSocialMetricsStore } from '../../src/stores/evolution/social-metrics';
-import { useTimestampStore } from '../../src/stores/landscape/timestamp';
-import type { CommitTree } from '../../src/utils/evolution-schemes/evolution-data';
-import type { Timestamp } from '../../src/utils/landscape-schemes/timestamp';
-import TimelineDataObjectHandler from '../../src/utils/timeline/timeline-data-object-handler';
+} from 'explorviz-frontend/src/components/chatbot/chart-selection';
+import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
+import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
+import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
+import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
+import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
+import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
+import type { CommitTree } from 'explorviz-frontend/src/utils/evolution-schemes/evolution-data';
+import type { Timestamp } from 'explorviz-frontend/src/utils/landscape-schemes/timestamp';
+import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 
 const hashOf = (digit: string) => digit.repeat(40);
 const emptyLandscape = { cities: {}, districts: {}, buildings: {}, functions: {} };

@@ -12,9 +12,9 @@ import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-
 import pluralize from 'pluralize';
 import { use, useEffect, useState } from 'react';
 import { Dropdown, DropdownButton, Form } from 'react-bootstrap';
-import { BottomBarContext } from '../bottom-bar-context';
-import { GaugeMetricChart } from './gauge-metric-chart';
-import HistogramMetricChart from './histogram-metric-chart';
+import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import { GaugeMetricChart } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime-metrics/gauge-metric-chart';
+import HistogramMetricChart from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime-metrics/histogram-metric-chart';
 
 export type MetricsWindow = '1h' | '4h' | '24h';
 

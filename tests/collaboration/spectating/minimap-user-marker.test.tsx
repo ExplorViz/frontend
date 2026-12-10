@@ -2,11 +2,16 @@
 import { act, create } from '@react-three/test-renderer';
 import { Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import LocalUserMarker from '../../../src/components/visualization/rendering/minimap-user-marker';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService, type FakeServerRoom } from '../fake-collaboration-service';
+import LocalUserMarker from 'explorviz-frontend/src/components/visualization/rendering/minimap-user-marker';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 let server: FakeServerRoom;

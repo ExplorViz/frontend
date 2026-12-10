@@ -3,13 +3,19 @@ import { useThree } from '@react-three/fiber';
 import { act, create } from '@react-three/test-renderer';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import HostTileProjection from '../../../src/components/visualization/rendering/host-tile-projection';
-import SpectateCameraController from '../../../src/components/visualization/rendering/spectate-camera-controller';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
-import { fovOf } from '../../../src/utils/collaboration/screen-wall-projection';
-import { fakeCollaborationService, type FakeClientRoom, type FakeServerRoom } from '../fake-collaboration-service';
+import HostTileProjection from 'explorviz-frontend/src/components/visualization/rendering/host-tile-projection';
+import SpectateCameraController from 'explorviz-frontend/src/components/visualization/rendering/spectate-camera-controller';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { fovOf } from 'explorviz-frontend/src/utils/collaboration/screen-wall-projection';
+import {
+  fakeCollaborationService,
+  type FakeClientRoom,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 let server: FakeServerRoom;

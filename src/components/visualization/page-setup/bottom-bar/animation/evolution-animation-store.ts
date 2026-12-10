@@ -9,7 +9,7 @@ import {
   computeEvolutionFrameVisuals,
   EvolutionBuildingVisualState,
   mergeEvolutionVisualStates,
-} from './evolution-frame-visuals';
+} from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-frame-visuals';
 import * as THREE from 'three';
 
 export const WINDOW_SIZE = 50;

@@ -3,23 +3,25 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { useCameraControlsStore } from '../../src/stores/interaction/camera-controls-store';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { ChatEntryKind, ChatRefusal } from '../../src/utils/collaboration/room-contract.generated';
-import PingMesh from '../../src/utils/extended-reality/view-objects/vr/ping-mesh';
-import { registerPingRuntime, unregisterPingRuntime } from '../../src/view-objects/3d/city/ping-animation';
-import eventEmitter from '../../src/utils/event-emitter';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { ChatEntryKind, ChatRefusal } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+import PingMesh from 'explorviz-frontend/src/utils/extended-reality/view-objects/vr/ping-mesh';
+import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import {
   fakeCollaborationService as service,
   type FakeClientRoom,
   type FakeServerRoom,
-} from './fake-collaboration-service';
-import { building, city, district } from '../fixtures/landscape';
-import '../setup-dom';
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

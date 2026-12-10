@@ -8,7 +8,7 @@ import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { useShallow } from 'zustand/react/shallow';
-import ColorSwatch from '../color-swatch';
+import ColorSwatch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/color-swatch';
 
 function LanguageFileExtensionInfo({ language }: { readonly language: Language }) {
   const extensionStats = useEntityFilteringStore((state) => state.baselineLanguageFileExtensionStats[language] ?? []);

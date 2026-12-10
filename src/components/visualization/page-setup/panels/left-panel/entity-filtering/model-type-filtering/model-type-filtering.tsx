@@ -4,7 +4,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/model-type-utils';
 import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
-import ColorSwatch from '../color-swatch';
+import ColorSwatch from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/color-swatch';
 
 export default function ModelTypeFiltering() {
   const { hiddenModelTypes, toggleModelTypeVisibility } = useVisualizationStore(

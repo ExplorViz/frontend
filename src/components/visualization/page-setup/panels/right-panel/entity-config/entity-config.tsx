@@ -1,7 +1,7 @@
 import { Tab, Tabs } from 'react-bootstrap';
-import BuildingConfig from './buildings/building-config';
-import CityConfig from './cities/city-config';
-import DistrictConfig from './districts/district-config';
+import BuildingConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/buildings/building-config';
+import CityConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/cities/city-config';
+import DistrictConfig from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/entity-config/districts/district-config';
 
 export default function EntityConfig() {
   return (

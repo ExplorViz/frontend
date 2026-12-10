@@ -2,16 +2,18 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import ScreenWallTileMode from '../../../src/components/visualization/rendering/screen-wall-tile-mode';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
+import ScreenWallTileMode from 'explorviz-frontend/src/components/visualization/rendering/screen-wall-tile-mode';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
 import {
   fakeCollaborationService as service,
   type FakeClientRoom,
   type FakeServerRoom,
-} from '../fake-collaboration-service';
-import '../../setup-dom';
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 let room: FakeServerRoom;
 let me: FakeClientRoom;

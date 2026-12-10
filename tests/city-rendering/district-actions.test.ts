@@ -1,21 +1,23 @@
 // @vitest-environment jsdom
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import {
   closeAllDistrictsInLandscape,
   closeDistrict,
   openAllDistrictsInLandscape,
   openDistrict,
-} from '../../src/utils/city-rendering/entity-manipulation';
-import '../../src/utils/collaboration/capabilities';
-import { getDistricts } from '../../src/utils/collaboration/districts';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import type { City, District } from '../../src/utils/landscape-schemes/flat-landscape';
-import { fakeCollaborationService as service } from '../collaboration/fake-collaboration-service';
+} from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
+import { getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import type { City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../collaboration/fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 // shop ─ checkout ─ payment
 //      └ catalog

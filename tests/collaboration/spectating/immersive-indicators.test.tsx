@@ -2,14 +2,20 @@
 import { act, create } from '@react-three/test-renderer';
 import { Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import RemoteImmersiveIndicators from '../../../src/components/visualization/rendering/remote-immersive-indicators';
-import { useImmersiveViewStore } from '../../../src/stores/interaction/immersive-view-store';
-import { useLayoutStore } from '../../../src/stores/landscape/layout-store';
-import { useRoomConnectionStore } from '../../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService, type FakeClientRoom, type FakeServerRoom } from '../fake-collaboration-service';
+import RemoteImmersiveIndicators from 'explorviz-frontend/src/components/visualization/rendering/remote-immersive-indicators';
+import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
+import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService,
+  type FakeClientRoom,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 
-vi.mock('@colyseus/sdk', async () => (await import('../fake-collaboration-service')).fakeColyseusSdk());
-vi.mock('../../../src/utils/layout-helper', () => ({
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
+vi.mock('explorviz-frontend/src/utils/layout-helper', () => ({
   getWorldPositionOfModel: (id: string) => (id === 'class-42' ? new Vector3(4, 1, 6) : undefined),
 }));
 

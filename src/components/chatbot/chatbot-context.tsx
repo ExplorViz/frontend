@@ -8,8 +8,8 @@ import {
   type Model,
   type Provider,
   ChatbotContext,
-} from './chatbot-context-store';
-import { PingIndicator } from './ping-indicator';
+} from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
+import { PingIndicator } from 'explorviz-frontend/src/components/chatbot/ping-indicator';
 
 const copilotUrl: string =
   (import.meta.env.VITE_COPILOT_SERV_URL as string | undefined) || (import.meta.env.PROD ? window.location.origin : '');

@@ -1,6 +1,6 @@
 import { freshAccessToken } from 'explorviz-frontend/src/stores/auth/auth';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
-import type { RoomListing } from './room-contract.generated';
+import type { RoomListing } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
 
 /**
  * Where the browser reaches the collaboration service: a path on the

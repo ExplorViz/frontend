@@ -1,4 +1,4 @@
-import { isStringRecord } from '../object-helpers';
+import { isStringRecord } from 'explorviz-frontend/src/utils/object-helpers';
 
 /** The kind of analysis a model was obtained from */
 export enum TypeOfAnalysis {

@@ -5,11 +5,14 @@ import { CommFunction, isCommFunction } from 'explorviz-frontend/src/utils/lands
 import { FileDetailedDto } from 'explorviz-frontend/src/utils/landscape-schemes/file-detailed-data';
 import { FlatLandscape, isFlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
-import { useModelStore } from '../stores/repos/model-repository';
-import { findFirstEntityWithOpenedParent } from './city-rendering/communication-layouter';
-import AggregatedCommunication from './landscape-schemes/dynamic/aggregated-communication';
-import { EntityMetricsSummary, isEntityMetricsSummary } from './landscape-schemes/telemetry/entity-metrics';
-import { CommSpans, isCommSpans } from './landscape-schemes/telemetry/traces';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { findFirstEntityWithOpenedParent } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
+import AggregatedCommunication from 'explorviz-frontend/src/utils/landscape-schemes/dynamic/aggregated-communication';
+import {
+  EntityMetricsSummary,
+  isEntityMetricsSummary,
+} from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/entity-metrics';
+import { CommSpans, isCommSpans } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/traces';
 
 /** Base URL for landscape API. Uses the browser origin when unset (Vite dev proxy in development). */
 function getLandscapeServiceUrl(): string {

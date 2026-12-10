@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from '../../src/utils/datetime/format-duration';
+import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 
 describe('formatDuration', () => {
   it('shows durations below a microsecond in whole nanoseconds', () => {

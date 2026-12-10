@@ -20,7 +20,7 @@ import gsap from 'gsap';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Accordion, Button, Card, Spinner } from 'react-bootstrap';
 import { Vector3 } from 'three';
-import TraceTree from './trace-tree';
+import TraceTree from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/trace-player/trace-tree';
 
 export interface SpanTree {
   data: Span;

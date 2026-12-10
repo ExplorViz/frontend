@@ -13,8 +13,8 @@ import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Badge, Button, Card, Form, OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';
 import { useInfiniteLoader } from 'react-window-infinite-loader';
-import { BottomBarContext } from '../../../bottom-bar/bottom-bar-context';
-import { LeftPanelContext } from '../left-panel-context';
+import { BottomBarContext } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/bottom-bar-context';
+import { LeftPanelContext } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/left-panel-context';
 
 const POINT_KIND_TO_LABEL = new Map<MetricsPointKind, string>([
   ['sum', 'Sum'],

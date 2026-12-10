@@ -1,6 +1,6 @@
 import { GaugeMetricValues, SumMetricValues } from 'explorviz-frontend/src/utils/landscape-schemes/telemetry/metrics';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { MetricsWindow } from './runtime-metrics-chart';
+import { MetricsWindow } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/runtime-metrics/runtime-metrics-chart';
 
 const ONE_HOUR_IN_MILLIS = 1000 * 60 * 60;
 const FOUR_HOURS_IN_MILLIS = 4 * ONE_HOUR_IN_MILLIS;

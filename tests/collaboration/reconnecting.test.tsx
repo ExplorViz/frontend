@@ -2,17 +2,22 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import CollaborationControls from '../../src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
-import StatusIcons from '../../src/components/page-setup/status-icons';
-import { useVisualizationStore } from '../../src/stores/visualization-store';
-import { changeDistricts, getDistricts } from '../../src/utils/collaboration/districts';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { LeaveCode } from '../../src/utils/collaboration/room-contract.generated';
-import eventEmitter from '../../src/utils/event-emitter';
-import { fakeCollaborationService as service, type FakeClientRoom } from './fake-collaboration-service';
-import '../setup-dom';
+import CollaborationControls from 'explorviz-frontend/src/components/collaboration/visualization/page-setup/right-panel/collaboration/collaboration-controls';
+import StatusIcons from 'explorviz-frontend/src/components/page-setup/status-icons';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { changeDistricts, getDistricts } from 'explorviz-frontend/src/utils/collaboration/districts';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import { LeaveCode } from 'explorviz-frontend/src/utils/collaboration/room-contract.generated';
+import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
+import {
+  fakeCollaborationService as service,
+  type FakeClientRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

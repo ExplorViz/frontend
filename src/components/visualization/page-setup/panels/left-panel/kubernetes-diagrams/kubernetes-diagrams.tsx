@@ -2,15 +2,21 @@ import { type DiagramType, useDiagramGenerator } from 'explorviz-frontend/src/ho
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { defaultColors } from 'explorviz-frontend/src/utils/settings/color-schemes';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import ColorPicker from '../../right-panel/settings/color-picker';
-import { KubeDiagramContextMenu } from './context-menu';
-import { DiagramGeneratorMenu } from './diagram-generator-menu';
-import { KubeDiagramHoverPopup } from './hover-popup';
-import { buildHighlightedPositions, svgToReactNode } from './svg-renderer';
-import { parseSvgElement, preloadLocalSvgs } from './svg-utils';
-import type { DiagramRenderContext } from './types';
-import { useHoverPopup } from './use-hover-popup';
-import { useNodeInteractions } from './use-node-interactions';
+import ColorPicker from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/color-picker';
+import { KubeDiagramContextMenu } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/context-menu';
+import { DiagramGeneratorMenu } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/diagram-generator-menu';
+import { KubeDiagramHoverPopup } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/hover-popup';
+import {
+  buildHighlightedPositions,
+  svgToReactNode,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/svg-renderer';
+import {
+  parseSvgElement,
+  preloadLocalSvgs,
+} from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/svg-utils';
+import type { DiagramRenderContext } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/types';
+import { useHoverPopup } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/use-hover-popup';
+import { useNodeInteractions } from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/kubernetes-diagrams/use-node-interactions';
 
 type DiagramPageProps = React.SVGProps<SVGSVGElement> & {
   onNodeClick?: (nodeName: string) => void;

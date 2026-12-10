@@ -5,7 +5,7 @@ import {
   isIncludedBySearchExpressions,
   matchesAnyCompiledExpression,
   matchesSearchExpression,
-} from '../../src/utils/search-expression-matcher';
+} from 'explorviz-frontend/src/utils/search-expression-matcher';
 
 describe('building path filters', () => {
   it.each([

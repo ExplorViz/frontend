@@ -1,8 +1,8 @@
 import { keyedItems } from 'explorviz-frontend/src/utils/keyed-items';
 import React, { useState } from 'react';
 import Select, { FormatOptionLabelMeta, SelectInstance } from 'react-select';
-import { useModelStore } from '../stores/repos/model-repository';
-import { Building, City, District } from '../utils/landscape-schemes/flat-landscape';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { Building, City, District } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
 
 type Entity = City | District | Building;
 

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import EntityFilteringApplier from '../../src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering-applier';
-import { useEntityFilteringStore } from '../../src/stores/interaction/entity-filtering-store';
-import { useRenderingServiceStore } from '../../src/stores/rendering-service';
-import type { FlatLandscape } from '../../src/utils/landscape-schemes/flat-landscape';
-import { building, city, district } from '../fixtures/landscape';
-import '../setup-dom';
+import EntityFilteringApplier from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/entity-filtering/entity-filtering-applier';
+import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
+import type { FlatLandscape } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
 function landscapeWith(...names: string[]): FlatLandscape {
   const ids = names.map((name) => `building-${name}`);

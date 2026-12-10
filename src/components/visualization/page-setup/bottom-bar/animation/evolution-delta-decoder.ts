@@ -1,6 +1,6 @@
 import { AnimationDeltaFrame } from 'explorviz-frontend/src/utils/landscape-schemes/animation';
 import { CommitComparison } from 'explorviz-frontend/src/utils/landscape-schemes/flat-landscape';
-import { WINDOW_SIZE } from './evolution-animation-store';
+import { WINDOW_SIZE } from 'explorviz-frontend/src/components/visualization/page-setup/bottom-bar/animation/evolution-animation-store';
 
 export type DecodedFileState = {
   action: CommitComparison;

@@ -5,8 +5,8 @@ import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/cancel-analysis-
 import { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { createSearchParams, useNavigate } from 'react-router-dom';
-import { useToastHandlerStore } from '../stores/ui/toast-handler';
-import { RepoAnalysisProgress } from './repo-analysis-progress';
+import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { RepoAnalysisProgress } from 'explorviz-frontend/src/components/repo-analysis-progress';
 
 type Props = {
   show: boolean;

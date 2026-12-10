@@ -4,7 +4,7 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-han
 import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/cancel-analysis-job';
 import { reloadLandscapeAfterCodeAnalysis } from 'explorviz-frontend/src/utils/code-analysis-reload';
 import { useRef, useState } from 'react';
-import CodeAnalysisTriggerForm from './code-analysis-trigger-form';
+import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/visualization/page-setup/panels/left-panel/code-analysis-trigger/code-analysis-trigger-form';
 
 type Props = {
   landscapeToken?: string;

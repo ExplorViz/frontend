@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePopupHandlerStore } from '../../src/stores/ui/popup-handler';
-import { useModelStore } from '../../src/stores/repos/model-repository';
-import '../../src/utils/collaboration/capabilities';
+import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import 'explorviz-frontend/src/utils/collaboration/capabilities';
 import {
   addPopup,
   getPopup,
@@ -12,13 +12,18 @@ import {
   sharePopup,
   updatePopup,
   usePopups,
-} from '../../src/utils/collaboration/popups';
-import { useRoomConnectionStore } from '../../src/utils/collaboration/room-connection';
-import { fakeCollaborationService as service, type FakeServerRoom } from './fake-collaboration-service';
-import { building, city, district } from '../fixtures/landscape';
-import '../setup-dom';
+} from 'explorviz-frontend/src/utils/collaboration/popups';
+import { useRoomConnectionStore } from 'explorviz-frontend/src/utils/collaboration/room-connection';
+import {
+  fakeCollaborationService as service,
+  type FakeServerRoom,
+} from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
+import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
+import 'explorviz-frontend/tests/setup-dom';
 
-vi.mock('@colyseus/sdk', async () => (await import('./fake-collaboration-service')).fakeColyseusSdk());
+vi.mock('@colyseus/sdk', async () =>
+  (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
+);
 
 beforeEach(() => {
   service.reset();

@@ -2,7 +2,7 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { defaultVizSettings } from 'explorviz-frontend/src/utils/settings/default-settings';
 import { AppearanceOverrideGroupKey } from 'explorviz-frontend/src/utils/settings/settings-schemas';
 import { Accordion } from 'react-bootstrap';
-import ColorPicker from '../../settings/color-picker';
+import ColorPicker from 'explorviz-frontend/src/components/visualization/page-setup/panels/right-panel/settings/color-picker';
 
 interface DistrictModelConfigProps {
   overrideGroupKey: AppearanceOverrideGroupKey;
