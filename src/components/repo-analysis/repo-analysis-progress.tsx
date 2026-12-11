@@ -14,7 +14,10 @@ export const RepoAnalysisProgress = ({
   onCancel?: () => void;
   isCancelling?: boolean;
 }) => {
-  if (!state || state.status === 'pending')
+  // A running analysis reports no commits until the repository is cloned and its commits are known.
+  const isPreparing = state?.status === 'running' && state.totalCommits === 0;
+
+  if (!state || state.status === 'pending' || isPreparing)
     return (
       <div className="d-flex flex-column align-items-center gap-3">
         <Spinner animation="border" role="status"></Spinner>
