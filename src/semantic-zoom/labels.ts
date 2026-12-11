@@ -149,10 +149,16 @@ function sameDeps(a: unknown[], b: unknown[]) {
 }
 
 /** The label boxes of the registered sources of the given kinds, recomputed only when what they depend on changes. */
-function getEntries(cache: Cache, kinds: LabelKind[], deps: unknown[], context: () => GeometryContext): Cache {
+function getEntries(
+  cache: Cache,
+  kinds: LabelKind[],
+  deps: unknown[],
+  context: () => GeometryContext | undefined
+): Cache {
   if (sameDeps(cache.deps, deps)) return cache;
   const geometry = context();
   const entries: LabelEntry[] = [];
+  if (!geometry) return { deps, entries };
   sources.forEach((source) => {
     if (!kinds.includes(source.kind)) return;
     for (const id of source.ids) {
@@ -206,7 +212,11 @@ export function updateLabelVisibility(frame: SemanticZoomFrame, now = performanc
   const highlighted = getHighlightedEntityIds();
   const immersive = useImmersiveViewStore.getState().immersiveLabelBuildingId;
 
-  const context = (): GeometryContext => {
+  // Semantic zoom ticks from the first frame on, the layout arrives later:
+  // until then there is nothing to put a label on.
+  const laidOut = !!layouts.landscapeLayout;
+  const context = (): GeometryContext | undefined => {
+    if (!laidOut) return undefined;
     const origin = getLandscapeCenterPosition();
     return {
       landscapeScale: frame.landscapeScale,
@@ -238,7 +248,7 @@ export function updateLabelVisibility(frame: SemanticZoomFrame, now = performanc
   };
   // Building labels do not depend on which Districts are closed, so collapsing
   // by zoom (which changes that all the time) does not work them all out again.
-  const baseDeps = [sourcesVersion, settings, layouts.fullLayoutMap, frame.landscapeScale];
+  const baseDeps = [sourcesVersion, settings, layouts.fullLayoutMap, laidOut, frame.landscapeScale];
   buildingCache = getEntries(buildingCache, ['building'], [...baseDeps, models.buildings], context);
   areaCache = getEntries(
     areaCache,

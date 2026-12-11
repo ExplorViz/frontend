@@ -41,7 +41,7 @@ import {
 } from 'explorviz-frontend/src/settings/building-metrics';
 import { AppearanceOverride, BuildingGeometryType } from 'explorviz-frontend/src/settings/settings-schemas';
 import gsap from 'gsap';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
   BoxGeometry,
@@ -102,22 +102,6 @@ function createBuildingGeometry(geometryType: BuildingGeometryType) {
   }
 }
 
-const buildingGeometryCache = new Map<
-  BuildingGeometryType,
-  BoxGeometry | ConeGeometry | CylinderGeometry | SphereGeometry
->();
-
-function getBuildingGeometry(geometryType: BuildingGeometryType) {
-  const cachedGeometry = buildingGeometryCache.get(geometryType);
-  if (cachedGeometry) {
-    return cachedGeometry;
-  }
-
-  const geometry = createBuildingGeometry(geometryType);
-  buildingGeometryCache.set(geometryType, geometry);
-  return geometry;
-}
-
 interface GeometryGroupProps {
   geometryType: BuildingGeometryType;
   buildingIds: string[];
@@ -135,7 +119,9 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
 
   const layoutMap = useLayoutStore((state) => state.buildingLayouts);
   const buildings = useModelStore((state) => state.buildings);
-  const geometry = getBuildingGeometry(geometryType);
+  // One geometry per mesh: InstancedMesh2 attaches its own instance attribute
+  // to the geometry, so a shared one would be cloned (with a warning) anyway.
+  const geometry = useMemo(() => createBuildingGeometry(geometryType), [geometryType]);
   const lastAppliedFrameVersionRef = useRef(0);
 
   const highlightedEntityIds = useHighlights((ids) => ids);
