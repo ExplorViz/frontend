@@ -4,7 +4,7 @@ import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interactio
 import { getFileExtensionGroupsFromBuildings } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { setHighlightingByIds } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { isOwnHighlight, useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { useMemo } from 'react';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';

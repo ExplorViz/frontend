@@ -8,9 +8,9 @@ import {
 } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
 import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { useLabelSource } from 'explorviz-frontend/src/semantic-zoom/labels';
-import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
+import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/city/buildings/code-building-label';
 import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
-import LabelChunkGroup from 'explorviz-frontend/src/view-objects/3d/city/label-chunk-group';
+import LabelChunkGroup from 'explorviz-frontend/src/view-objects/city/label-chunk-group';
 import { memo, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 

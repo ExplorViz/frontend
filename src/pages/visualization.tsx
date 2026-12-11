@@ -42,8 +42,8 @@ import { leaveRoomToOpenSnapshot, onSnapshotClosedForRoom } from 'explorviz-fron
 import { restoreSnapshotFromToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { onSnapshotSwitch, SnapshotSwitch } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
-import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
-import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
+import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/force-directed-bundling';
+import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/hap-tree-builder';
 import { Button } from 'react-bootstrap';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BottomBar from 'explorviz-frontend/src/components/bottom-bar/bottom-bar';

@@ -33,7 +33,7 @@ export default defineConfig({
         'src/stores/landscape/communication-store.ts',
         'src/components/ui/attributes-table.tsx',
         'src/components/ui/dual-range-slider.tsx',
-        'src/view-objects/3d/city/city-foundation.tsx',
+        'src/view-objects/city/city-foundation.tsx',
         'src/collaboration/room-connection.ts',
         'src/collaboration/districts.ts',
         'src/collaboration/highlights.ts',

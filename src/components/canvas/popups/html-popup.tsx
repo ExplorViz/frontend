@@ -1,6 +1,6 @@
 import CopyButton from 'explorviz-frontend/src/components/ui/copy-button.tsx';
 import PopupData from 'explorviz-frontend/src/stores/ui/popup-data';
-import { BoxData } from 'explorviz-frontend/src/view-objects/3d/city/html-visualizer';
+import { BoxData } from 'explorviz-frontend/src/view-objects/city/embedded-browser/html-visualizer';
 
 interface HtmlPopupProps {
   data: PopupData;

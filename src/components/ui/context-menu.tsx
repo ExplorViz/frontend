@@ -31,7 +31,7 @@ import {
   contextMenuPickAt,
 } from 'explorviz-frontend/src/utils/context-menu/context-menu-world-pick';
 import { requestRenameCity } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 import { isOnlyZoomCollapsed, zoomIntoDistrict } from 'explorviz-frontend/src/semantic-zoom/zoom-into-district';
 import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/collaboration/layout';

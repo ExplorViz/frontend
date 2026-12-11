@@ -22,7 +22,7 @@ import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/city/entity-visibility-context';
 import gsap from 'gsap';
 import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, Matrix4, MeshLambertMaterial, Quaternion, Vector3 } from 'three';

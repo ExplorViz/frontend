@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The labels that are mounted, through a stand-in for the label itself.
 const mounted = vi.hoisted(() => new Set<string>());
 
-vi.mock('explorviz-frontend/src/view-objects/3d/city/code-building-label', async () => {
+vi.mock('explorviz-frontend/src/view-objects/city/buildings/code-building-label', async () => {
   const { useEffect } = await import('react');
   function LabelStandIn({ buildingId }: { buildingId: string }) {
     useEffect(() => {
@@ -68,7 +68,7 @@ import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
+import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/city/buildings/code-building-labels';
 
 // hidden is not labelled at all (e.g. filtered out).
 const CITY_BUILDING_IDS = ['near1', 'near2', 'far', 'hidden'];

@@ -1,5 +1,5 @@
 import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { OverlayTrigger, Table, Tooltip } from 'react-bootstrap';
 
 interface GeneralTabProps {

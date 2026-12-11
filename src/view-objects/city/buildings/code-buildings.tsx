@@ -18,7 +18,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { buildingTransformMatches } from 'explorviz-frontend/src/utils/city-rendering/building-transform';
 import { resolveBuildingForVisibility } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/city/entity-visibility-context';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { getImmersiveTargetWorldPosition } from 'explorviz-frontend/src/utils/city-rendering/immersive-target-position';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';

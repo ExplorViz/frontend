@@ -14,7 +14,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { MetricOverview, MetricsPointKind } from 'explorviz-frontend/src/schemes/telemetry/metrics';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';

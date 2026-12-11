@@ -31,7 +31,7 @@ import { isEntityAnnotated } from 'explorviz-frontend/src/utils/city-rendering/e
 import { toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { isAggregatedCommunication } from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import { isBuilding, isCity, isDistrict, isFlatBaseModel } from 'explorviz-frontend/src/schemes/flat-landscape';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';

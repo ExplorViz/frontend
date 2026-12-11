@@ -19,7 +19,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import type { District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
+import CityDistrictLabel from 'explorviz-frontend/src/view-objects/city/districts/city-district-label';
 import 'explorviz-frontend/tests/setup-dom';
 
 const district = (id: string, districtIds: string[], buildingIds: string[], parentDistrictId?: string): District => ({

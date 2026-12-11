@@ -4,7 +4,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { onPingReceived, ownPingColor, sharePing, type ReceivedPing } from 'explorviz-frontend/src/collaboration/pings';
-import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
+import PingMesh from 'explorviz-frontend/src/view-objects/ping/ping-mesh';
 import { isAggregatedCommunication } from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import { getWorldPositionOfModel } from 'explorviz-frontend/src/utils/city-rendering/world-positions';
 import * as THREE from 'three';

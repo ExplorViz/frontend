@@ -14,13 +14,13 @@ import {
   filterVisibleDistrictIds,
   isCityVisible,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
-import CityDistrictLabels from 'explorviz-frontend/src/view-objects/3d/city/city-district-labels';
-import CityDistricts from 'explorviz-frontend/src/view-objects/3d/city/city-districts';
-import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';
-import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
-import CodeBuildings from 'explorviz-frontend/src/view-objects/3d/city/code-buildings';
-import EmbeddedBrowser from 'explorviz-frontend/src/view-objects/3d/city/embedded-browser';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/city/entity-visibility-context';
+import CityDistrictLabels from 'explorviz-frontend/src/view-objects/city/districts/city-district-labels';
+import CityDistricts from 'explorviz-frontend/src/view-objects/city/districts/city-districts';
+import CityFoundation from 'explorviz-frontend/src/view-objects/city/city-foundation';
+import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/city/buildings/code-building-labels';
+import CodeBuildings from 'explorviz-frontend/src/view-objects/city/buildings/code-buildings';
+import EmbeddedBrowser from 'explorviz-frontend/src/view-objects/city/embedded-browser/embedded-browser';
 import gsap from 'gsap';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';

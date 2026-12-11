@@ -5,8 +5,8 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
-import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
-import LabelChunkGroup from 'explorviz-frontend/src/view-objects/3d/city/label-chunk-group';
+import CityDistrictLabel from 'explorviz-frontend/src/view-objects/city/districts/city-district-label';
+import LabelChunkGroup from 'explorviz-frontend/src/view-objects/city/label-chunk-group';
 import { memo, useMemo } from 'react';
 
 // Memoized: a re-rendering City (e.g. while its position animates) must not

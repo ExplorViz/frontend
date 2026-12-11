@@ -3,7 +3,7 @@ import { usePingStore } from 'explorviz-frontend/src/stores/interaction/ping-sto
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { removeAllHighlighting, toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { useCallback, useMemo, useState } from 'react';
 
 const PING_DURATION_MS = 3000;

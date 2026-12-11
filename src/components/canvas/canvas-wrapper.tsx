@@ -29,16 +29,16 @@ import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useRoomLayout } from 'explorviz-frontend/src/collaboration/layout';
-import { AnimatedPing } from 'explorviz-frontend/src/view-objects/3d/city/animated-ping-r3f';
-import CodeCity from 'explorviz-frontend/src/view-objects/3d/city/code-city';
-import Communication from 'explorviz-frontend/src/view-objects/3d/city/communication/communication';
-import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
-import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
-import HAPTreeView from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-view';
-import ImmersiveSphere from 'explorviz-frontend/src/view-objects/3d/city/immersive-sphere';
-import ImmersiveInterface from 'explorviz-frontend/src/view-objects/3d/city/ImmersiveInterface';
+import { AnimatedPing } from 'explorviz-frontend/src/view-objects/ping/animated-ping';
+import CodeCity from 'explorviz-frontend/src/view-objects/city/code-city';
+import Communication from 'explorviz-frontend/src/view-objects/communication/communication';
+import { forceDirectedBundling } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/force-directed-bundling';
+import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/hap-tree-builder';
+import HAPTreeView from 'explorviz-frontend/src/view-objects/communication/edge-bundling/hap-tree-view';
+import ImmersiveSphere from 'explorviz-frontend/src/view-objects/immersive/immersive-sphere';
+import ImmersiveInterface from 'explorviz-frontend/src/view-objects/immersive/immersive-interface';
 import SemanticZoomDriver from 'explorviz-frontend/src/semantic-zoom/semantic-zoom-driver';
-import LandscapeR3F from 'explorviz-frontend/src/view-objects/3d/landscape/landscape-r3f';
+import LandscapeR3F from 'explorviz-frontend/src/view-objects/landscape';
 import {
   type CSSProperties,
   memo,

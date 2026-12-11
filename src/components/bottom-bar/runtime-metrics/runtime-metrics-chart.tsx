@@ -8,7 +8,7 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-han
 import { getTelemetryServiceUrl } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { isCity } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { isMetricValues, MetricValues } from 'explorviz-frontend/src/schemes/telemetry/metrics';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import pluralize from 'pluralize';
 import { use, useEffect, useState } from 'react';
 import { Dropdown, DropdownButton, Form } from 'react-bootstrap';

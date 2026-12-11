@@ -2,7 +2,7 @@ import { act, create } from '@react-three/test-renderer';
 import { Color, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';
+import CityFoundation from 'explorviz-frontend/src/view-objects/city/city-foundation';
 import { city } from 'explorviz-frontend/tests/fixtures/landscape';
 
 // Isolate global application services; keep React, R3F, Three.js, gesture handling

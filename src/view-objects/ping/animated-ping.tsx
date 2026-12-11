@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { AnimationMixer } from 'three';

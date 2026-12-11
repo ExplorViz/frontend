@@ -8,8 +8,8 @@ import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/roo
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { ChatEntryKind, ChatRefusal } from 'explorviz-frontend/src/collaboration/room-contract.generated';
-import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
-import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import PingMesh from 'explorviz-frontend/src/view-objects/ping/ping-mesh';
+import { registerPingRuntime, unregisterPingRuntime } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import {
   fakeCollaborationService as service,

@@ -57,7 +57,7 @@ vi.mock('explorviz-frontend/src/semantic-zoom/labels', () => ({ useLabelVisible:
 
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
+import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/city/buildings/code-building-label';
 
 function layoutAt(x: number, z: number) {
   const layout = new BoxLayout();

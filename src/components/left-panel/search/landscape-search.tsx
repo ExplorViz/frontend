@@ -12,7 +12,7 @@ import {
   EntitySearchEntry,
   highlightEntry,
 } from 'explorviz-frontend/src/utils/search/search-logic';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import Select, {
   components as selectComponents,
   ControlProps,

@@ -4,13 +4,13 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
-import PingMesh from 'explorviz-frontend/src/view-objects/3d/city/ping-mesh';
+import PingMesh from 'explorviz-frontend/src/view-objects/ping/ping-mesh';
 import {
   pingByModelId,
   pingPosition,
   registerPingRuntime,
   unregisterPingRuntime,
-} from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+} from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import {
   fakeCollaborationService as service,
   type FakeClientRoom,

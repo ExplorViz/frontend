@@ -19,7 +19,7 @@ import {
   VisualizationSettings,
 } from 'explorviz-frontend/src/settings/settings-schemas';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import * as htmlToImage from 'html-to-image';
 import { use } from 'react';
 import { z } from 'zod';

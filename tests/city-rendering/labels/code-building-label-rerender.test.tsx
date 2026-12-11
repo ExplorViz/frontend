@@ -50,7 +50,7 @@ vi.mock('explorviz-frontend/src/stores/interaction/immersive-view-store', async 
 vi.mock('explorviz-frontend/src/stores/landscape/layout-store', () => ({ useBuildingLayout: () => undefined }));
 vi.mock('explorviz-frontend/src/semantic-zoom/labels', () => ({ useLabelVisible: () => false }));
 
-import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
+import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/city/buildings/code-building-label';
 
 const BUILDING_IDS = ['a', 'b', 'c'];
 

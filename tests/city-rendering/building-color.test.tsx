@@ -4,8 +4,8 @@ import type { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import { Color } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import CodeBuildings from 'explorviz-frontend/src/view-objects/3d/city/code-buildings';
-import { EntityVisibilityReactContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
+import CodeBuildings from 'explorviz-frontend/src/view-objects/city/buildings/code-buildings';
+import { EntityVisibilityReactContext } from 'explorviz-frontend/src/view-objects/city/entity-visibility-context';
 import { building, city } from 'explorviz-frontend/tests/fixtures/landscape';
 
 // Isolate the user settings so a test can change a setting as the settings panel does.

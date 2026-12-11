@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {
   ARROW_GEOMETRY,
   ARROW_USER_DATA,
-} from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-geometry';
+} from 'explorviz-frontend/src/view-objects/communication/communication-geometry';
 
 const UP = new THREE.Vector3(0, 1, 0);
 

@@ -1,7 +1,7 @@
 import { Edges, Html, Line } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
-import { BoxData } from 'explorviz-frontend/src/view-objects/3d/city/html-visualizer';
+import { BoxData } from 'explorviz-frontend/src/view-objects/city/embedded-browser/html-visualizer';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 

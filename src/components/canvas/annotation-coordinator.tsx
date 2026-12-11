@@ -6,7 +6,7 @@ import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/anno
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { saveAnnotation } from 'explorviz-frontend/src/collaboration/annotations';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';

@@ -22,7 +22,7 @@ import {
   unixNanosecondsToDatetimeLocal,
 } from 'explorviz-frontend/src/utils/datetime/datetime-local-convert';
 import { Log } from 'explorviz-frontend/src/schemes/telemetry/logs';
-import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
+import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
 import { Accordion, Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';

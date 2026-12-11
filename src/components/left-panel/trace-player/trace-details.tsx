@@ -15,7 +15,7 @@ import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-dur
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
 import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communication';
 import { Span, TraceOverview } from 'explorviz-frontend/src/schemes/telemetry/traces';
-import { getMountedCommunication } from 'explorviz-frontend/src/view-objects/3d/city/communication/mounted-communications';
+import { getMountedCommunication } from 'explorviz-frontend/src/view-objects/communication/mounted-communications';
 import gsap from 'gsap';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Spinner } from 'react-bootstrap';

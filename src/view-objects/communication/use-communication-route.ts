@@ -9,13 +9,10 @@ import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggr
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { CommunicationSettings } from 'explorviz-frontend/src/view-objects/3d/city/communication/communication-settings';
-import { useForceDirectedControlPoints } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/force-directed-bundling';
-import {
-  hapControlPoints,
-  HAPNode,
-} from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree';
-import { getCityHAPTree } from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-builder';
+import { CommunicationSettings } from 'explorviz-frontend/src/view-objects/communication/communication-settings';
+import { useForceDirectedControlPoints } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/force-directed-bundling';
+import { hapControlPoints, HAPNode } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/hap-tree';
+import { getCityHAPTree } from 'explorviz-frontend/src/view-objects/communication/edge-bundling/hap-tree-builder';
 
 /** The path a communication is drawn along, in landscape coordinates. */
 export type CommunicationRoute = {
