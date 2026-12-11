@@ -959,8 +959,8 @@ export const defaultVizSettings: VisualizationSettings = {
   },
   districtCollapseScreenSize: {
     level: SettingLevel.DEFAULT,
-    value: 120.0,
-    range: { min: 10.0, max: 600.0, step: 5.0 },
+    value: 0.0,
+    range: { min: 0.0, max: 600.0, step: 5.0 },
     group: 'Semantic Zoom',
     displayName: 'District Collapse Size (px)',
     description:
