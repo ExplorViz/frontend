@@ -2,8 +2,9 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import {
   calculateLineThickness,
   computeCommunicationLayout,
+  findFirstEntityWithOpenedParent,
 } from 'explorviz-frontend/src/utils/city-rendering/communication-layouter';
-import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRenderedDistricts } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
 import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useMemo } from 'react';
@@ -39,13 +40,22 @@ export function useCommunicationRoute(
   layoutMap: Map<string, BoxLayout>,
   settings: CommunicationSettings
 ): CommunicationRoute | undefined {
-  // Opening or closing Districts and Cities changes which entities are shown
-  const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
-  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
+  // Opening or closing Districts and Cities, by the user or by semantic zoom,
+  // changes which entities are shown. Semantic zoom changes the closed
+  // Districts often while zooming, mostly far from this communication, so the
+  // route only follows the entities it ends at: otherwise its geometry would
+  // be built anew on every change.
+  const closedDistrictIds = useRenderedDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useRenderedDistricts((districts) => districts.closedCityIds);
+  const shownEntityIds = useMemo(
+    () =>
+      `${findFirstEntityWithOpenedParent(communication.sourceEntity.id)} ${findFirstEntityWithOpenedParent(communication.targetEntity.id)}`,
+    [communication, closedDistrictIds, closedCityIds]
+  );
   const endpoints = useMemo(() => {
     const layout = computeCommunicationLayout(communication, layoutMap);
     return layout && { start: layout.startPoint, end: layout.endPoint };
-  }, [communication, layoutMap, closedDistrictIds, closedCityIds]);
+  }, [communication, layoutMap, shownEntityIds, closedCityIds]);
 
   const algorithm = settings.edgeBundlingAlgorithm;
   const hapNodes = useHAPNodes(communication, layoutMap, settings, algorithm === '3D-HAP');

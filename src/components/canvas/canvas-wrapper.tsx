@@ -63,7 +63,7 @@ import ScreenWallOutline from 'explorviz-frontend/src/components/canvas/screen-w
 import SpectateCameraController from 'explorviz-frontend/src/components/canvas/camera/spectate-camera-controller';
 import ImmersiveCameraHandler from 'explorviz-frontend/src/components/canvas/camera/immersive-view-camrea-handler';
 import MinimapView from 'explorviz-frontend/src/components/canvas/minimap/minimap-view';
-import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useRenderedDistricts } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
 
 /**
  * Helper component to configure the main camera's layers.
@@ -76,6 +76,24 @@ function CameraLayerHandler() {
     // The main camera should be able to see all labels
     camera.layers.enableAll();
   }, [camera]);
+
+  return null;
+}
+
+/**
+ * Aggregates the communication anew whenever other entities are shown:
+ * communication in a closed District, closed by the user or collapsed by
+ * semantic zoom, merges into one line ending at that District. A component of
+ * its own so that semantic zoom does not re-render the whole canvas.
+ */
+function CommunicationAggregation() {
+  const buildingCommunications = useModelStore((state) => state.buildingCommunications);
+  const closedDistrictIds = useRenderedDistricts((districts) => districts.closedDistrictIds);
+  const closedCityIds = useRenderedDistricts((districts) => districts.closedCityIds);
+
+  useEffect(() => {
+    calculateAggregatedCommunications();
+  }, [buildingCommunications, closedDistrictIds, closedCityIds]);
 
   return null;
 }
@@ -213,8 +231,6 @@ function CanvasWrapper({
     ({ visualizationSettings: settings }) =>
       settings.showHAPTree.value && settings.edgeBundlingAlgorithm.value === '3D-HAP'
   );
-  const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
-  const closedCityIds = useDistricts((districts) => districts.closedCityIds);
 
   const cameraControlsRef = useRef<CameraControls>(null!);
   // Rotate-in-place controls for exactly as long as a building is inspected.
@@ -275,10 +291,6 @@ function CanvasWrapper({
     () => Object.values(aggregatedCommunications),
     [aggregatedCommunications]
   );
-
-  useEffect(() => {
-    calculateAggregatedCommunications();
-  }, [buildingCommunications, closedDistrictIds, closedCityIds]);
 
   useEffect(() => {
     if (!landscapeData?.flatLandscapeData) {
@@ -406,6 +418,7 @@ function CanvasWrapper({
   return (
     <>
       <HotkeyHandler />
+      <CommunicationAggregation />
       <Canvas
         id="three-js-canvas"
         className={'webgl'}

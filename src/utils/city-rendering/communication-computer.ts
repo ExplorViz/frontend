@@ -147,8 +147,37 @@ export function calculateAggregatedCommunications(buildingCommunications?: Comm[
     return sourceId && targetId && getModel(sourceId) && getModel(targetId);
   });
 
-  const aggregatedCommunications = computeAggregatedCommunication(visibleComms);
+  const previous = useModelStore.getState().aggregatedCommunications;
+  const aggregatedCommunications = computeAggregatedCommunication(visibleComms).map((communication) => {
+    const before = previous[communication.id];
+    return before && sameAggregate(before, communication) ? before : communication;
+  });
   useModelStore.getState().setAggregatedCommunications(aggregatedCommunications);
+}
+
+/**
+ * Whether two aggregates are the same communication. Closing a District,
+ * or semantic zoom collapsing one, merges only the communication in it: the
+ * rest keep their objects, so their lines are not built anew.
+ */
+function sameAggregate(a: AggregatedCommunication, b: AggregatedCommunication): boolean {
+  if (
+    a.sourceEntity !== b.sourceEntity ||
+    a.targetEntity !== b.targetEntity ||
+    a.isBidirectional !== b.isBidirectional ||
+    a.isRecursive !== b.isRecursive ||
+    a.fromUnixNano !== b.fromUnixNano ||
+    a.toUnixNano !== b.toUnixNano ||
+    a.baseCommunications.length !== b.baseCommunications.length
+  ) {
+    return false;
+  }
+  if (a.baseCommunications.some((comm, i) => comm !== b.baseCommunications[i])) return false;
+  const metricNames = Object.keys(a.metrics);
+  return (
+    metricNames.length === Object.keys(b.metrics).length &&
+    metricNames.every((name) => a.metrics[name] === b.metrics[name])
+  );
 }
 
 function computeCommunicationMetrics(classCommunications: AggregatedCommunication[]) {
