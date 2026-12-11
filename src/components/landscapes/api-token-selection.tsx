@@ -1,6 +1,6 @@
 import { PlusIcon, TrashIcon } from '@primer/octicons-react';
 import { format } from 'date-fns';
-import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/auth/user-api-token';
+import { ApiToken, createGitHostToken, deleteGitHostToken } from 'explorviz-frontend/src/utils/git-host-token-requests';
 import convertDate from 'explorviz-frontend/src/utils/datetime/convert-date';
 import React, { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
@@ -47,7 +47,7 @@ export default function ApiTokenSelection({ apiTokens, refreshRoute }: ApiTokenS
   };
 
   const deleteApiToken = async (apiToken: ApiToken) => {
-    await useUserApiTokenStore.getState().deleteApiToken(apiToken.token, apiToken.uid);
+    await deleteGitHostToken(apiToken.token, apiToken.uid);
     if (localStorage.getItem('gitAPIToken') !== null) {
       if (localStorage.getItem('gitAPIToken') === JSON.stringify(apiToken)) {
         localStorage.removeItem('gitAPIToken');
@@ -63,7 +63,7 @@ export default function ApiTokenSelection({ apiTokens, refreshRoute }: ApiTokenS
   };
 
   const createApiToken = async () => {
-    await useUserApiTokenStore.getState().createApiToken(name, token, hostUrl, expDate);
+    await createGitHostToken(name, token, hostUrl, expDate);
     reset();
     refreshRoute();
   };

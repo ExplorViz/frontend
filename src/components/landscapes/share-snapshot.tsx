@@ -1,6 +1,7 @@
 import { ShareAndroidIcon } from '@primer/octicons-react';
 import { format } from 'date-fns';
-import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { shareSnapshot as requestSnapshotSharing } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import convertDate from 'explorviz-frontend/src/utils/datetime/convert-date';
 import { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
@@ -35,7 +36,7 @@ export default function ShareSnapshot(args: ShareSnapshotArgs) {
   const shareSnapshot = async (snapshot: TinySnapshot) => {
     const localExpDate = expDate !== null ? expDate : 0;
 
-    await useSnapshotTokenStore.getState().shareSnapshot(snapshot, localExpDate);
+    await requestSnapshotSharing(snapshot, localExpDate);
     closeMenu();
     args.reload();
   };

@@ -5,13 +5,18 @@ import TokenCreationModal, {
 } from 'explorviz-frontend/src/components/landscapes/token-creation-modal';
 import TokenSelection from 'explorviz-frontend/src/components/landscapes/token-selection';
 import LandscapeLoader from 'explorviz-frontend/src/pages/landscapes-loading';
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { SnapshotInfo, TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import useRequest from 'explorviz-frontend/src/hooks/fetch/useRequest';
 import { requestLandscapeHasData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
+import {
+  createLandscapeToken,
+  deleteLandscapeToken,
+  requestLandscapeTokens,
+} from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
+import { requestSnapshots } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { leaveRoomToOpenSnapshot } from 'explorviz-frontend/src/collaboration/snapshots';
-import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Tab, Tabs } from 'react-bootstrap';
 import { createSearchParams, Link, useNavigate } from 'react-router-dom';
@@ -19,13 +24,21 @@ import { RepoAnalysisModal } from 'explorviz-frontend/src/components/repo-analys
 
 const USER_SERVICE_RETRY_INTERVAL_MS = 3000;
 
+/** Fails if the user service is not reachable; the outage is then reported by the page itself. */
+async function requestLandscapesAndSnapshots() {
+  const [landscapeTokens, snapshotInfo] = await Promise.all([
+    requestLandscapeTokens({ silent: true }),
+    requestSnapshots(),
+  ]);
+  return { landscapeTokens, snapshotInfo };
+}
+
 export default function Landscapes() {
-  const [data, setData] = useState<{
-    landscapeTokens: LandscapeToken[];
-    snapshotInfo: SnapshotInfo;
-  } | null>(null);
-  const [refreshKey, setRefreshKey] = useState<number>(0);
-  const [userServiceUnavailable, setUserServiceUnavailable] = useState<boolean>(false);
+  const {
+    data,
+    hasFailed: userServiceUnavailable,
+    reload,
+  } = useRequest(requestLandscapesAndSnapshots, { retryAfterMs: USER_SERVICE_RETRY_INTERVAL_MS });
   const [tokenCreationModalIsOpen, setTokenCreationModalIsOpen] = useState<boolean>(false);
   const [repoAnalysisModalIsOpen, setRepoAnalysisModalIsOpen] = useState<boolean>(false);
   const [selectedAnalysisToken, setSelectedAnalysisToken] = useState<LandscapeToken | undefined>(undefined);
@@ -37,57 +50,17 @@ export default function Landscapes() {
 
   const landscapeToken = useLandscapeTokenStore((state) => state.token);
   const removeLandscapeToken = useLandscapeTokenStore((state) => state.removeToken);
-  const retrieveTokenServiceTokens = useLandscapeTokenStore((state) => state.retrieveTokens);
-  const retrieveSnapshotServiceTokens = useSnapshotTokenStore((state) => state.retrieveTokens);
   const setLandscapeToken = useLandscapeTokenStore((state) => state.setToken);
   const setSnapshotToken = useSnapshotTokenStore((state) => state.setToken);
-  const user = useAuthStore((state) => state.user);
-  const accessToken = useAuthStore((state) => state.accessToken);
   const navigate = useNavigate();
 
   useEffect(() => () => availabilityCheck.current?.abort(), []);
 
   useEffect(() => {
-    let cancelled = false;
-    let retryTimeout: ReturnType<typeof setTimeout> | undefined;
-
-    const fetchData = async () => {
-      if (import.meta.env.VITE_ONLY_SHOW_TOKEN && import.meta.env.VITE_ONLY_SHOW_TOKEN !== 'change-token') {
-        navigate('/visualization');
-      }
-
-      try {
-        const [landscapeTokens, snapshotInfo] = await Promise.all([
-          retrieveTokenServiceTokens({ silent: true }),
-          retrieveSnapshotServiceTokens(),
-        ]);
-        if (cancelled) return;
-
-        setUserServiceUnavailable(false);
-        setData({
-          landscapeTokens,
-          snapshotInfo,
-        });
-      } catch {
-        if (cancelled) return;
-
-        // The user service is not reachable (yet): keep trying until it is.
-        setUserServiceUnavailable(true);
-        retryTimeout = setTimeout(fetchData, USER_SERVICE_RETRY_INTERVAL_MS);
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(retryTimeout);
-    };
-  }, [refreshKey]);
-
-  const refreshRoute = () => {
-    setRefreshKey((prev) => prev + 1);
-  };
+    if (import.meta.env.VITE_ONLY_SHOW_TOKEN && import.meta.env.VITE_ONLY_SHOW_TOKEN !== 'change-token') {
+      navigate('/visualization');
+    }
+  }, [navigate]);
 
   const closeTokenCreationModal = () => {
     setTokenCreationModalIsOpen(false);
@@ -182,10 +155,10 @@ export default function Landscapes() {
 
   const createToken = async (params: LandscapeTokenCreateParams) => {
     try {
-      const token = await sendTokenCreateRequest(params);
+      const token = await createLandscapeToken(params);
       closeTokenCreationModal();
       useToastHandlerStore.getState().showSuccessToastMessage(`Token created: ${token.value}`);
-      refreshRoute();
+      reload();
     } catch (e: unknown) {
       if (e instanceof Error) {
         useToastHandlerStore.getState().showErrorToastMessage(e.message);
@@ -195,7 +168,7 @@ export default function Landscapes() {
 
   const deleteToken = async (tokenId: string) => {
     try {
-      await sendTokenDeleteRequest(tokenId);
+      await deleteLandscapeToken(tokenId);
       useToastHandlerStore.getState().showSuccessToastMessage('Token successfully deleted');
     } catch (e: unknown) {
       if (e instanceof Error) {
@@ -205,75 +178,7 @@ export default function Landscapes() {
     if (landscapeToken?.value === tokenId) {
       removeLandscapeToken();
     }
-    refreshRoute();
-  };
-
-  const sendTokenCreateRequest = (params: LandscapeTokenCreateParams) => {
-    let uId = user?.sub;
-
-    if (!uId) {
-      return Promise.reject(new Error('User profile not set'));
-    }
-
-    uId = encodeURI(uId);
-
-    const body: Record<string, string | boolean> = {
-      alias: params.alias,
-      isRequestedFromVSCodeExtension: false,
-      projectName: '',
-      commitId: '',
-    };
-    if (params.value) {
-      body.value = params.value;
-    }
-    if (params.secret) {
-      body.secret = params.secret;
-    }
-
-    return new Promise<any>((resolve, reject) => {
-      fetch(`${import.meta.env.VITE_USER_SERV_URL}/user/${uId}/token`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        method: 'POST',
-        body: JSON.stringify(body),
-      })
-        .then(async (response: Response) => {
-          if (response.ok) {
-            const token = await response.json();
-            resolve(token);
-          } else {
-            reject(new Error(await getResponseErrorMessage(response)));
-          }
-        })
-        .catch((e) => reject(e));
-    });
-  };
-
-  const reload = () => {
-    refreshRoute();
-  };
-
-  const sendTokenDeleteRequest = (tokenId: string) => {
-    return new Promise<undefined>((resolve, reject) => {
-      fetch(`${import.meta.env.VITE_USER_SERV_URL}/token/${tokenId}`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        method: 'DELETE',
-      })
-        .then(async (response: Response) => {
-          if (response.ok) {
-            resolve(undefined);
-          } else if (response.status === 404) {
-            reject(new Error(await getResponseErrorMessage(response, 'Token not found')));
-          } else {
-            reject(new Error(await getResponseErrorMessage(response)));
-          }
-        })
-        .catch((e) => reject(e));
-    });
+    reload();
   };
 
   if (!data || !data.landscapeTokens || !data.snapshotInfo) {

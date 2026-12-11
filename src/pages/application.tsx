@@ -5,6 +5,8 @@ import ToastMessage from 'explorviz-frontend/src/components/app-shell/toast-mess
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
+import { requestSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { useInitNavigation } from 'explorviz-frontend/src/stores/store-router';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 import { ROOM_PARAM } from 'explorviz-frontend/src/collaboration/room-link';
@@ -16,11 +18,9 @@ export default function Application() {
   const [searchParams, _] = useSearchParams();
 
   const user = useAuthStore((state) => state.user);
-  const retrieveToken = useSnapshotTokenStore((state) => state.retrieveToken);
   const setSnapshotToken = useSnapshotTokenStore((state) => state.setToken);
   const landscapeToken = useLandscapeTokenStore((state) => state.token);
   const setLandscapeToken = useLandscapeTokenStore((state) => state.setToken);
-  const retrieveTokens = useLandscapeTokenStore((state) => state.retrieveTokens);
 
   const navigate = useNavigate();
 
@@ -61,7 +61,7 @@ export default function Application() {
         searchParams.get('createdAt') &&
         searchParams.get('sharedSnapshot') !== undefined
       ) {
-        const token = await retrieveToken(
+        const token = await requestSnapshot(
           searchParams.get('owner')!,
           +searchParams.get('createdAt')!,
           searchParams.get('sharedSnapshot') == 'true'
@@ -85,8 +85,7 @@ export default function Application() {
           return;
         }
         try {
-          const tokens = await retrieveTokens();
-          const selectedToken = tokens.find((token) => token.value === searchParams.get('landscapeToken'));
+          const selectedToken = await requestLandscapeToken(searchParams.get('landscapeToken')!);
 
           if (selectedToken) {
             setLandscapeToken(selectedToken);

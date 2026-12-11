@@ -3,6 +3,7 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/lands
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
+import { pollTimestampsNow } from 'explorviz-frontend/src/utils/landscape/timestamp-polling';
 import { buildNewestCommitSelectionMap } from 'explorviz-frontend/src/utils/evolution/commits';
 
 /** Selects the newest analyzed commit per repository in commit-tree state. */
@@ -39,12 +40,12 @@ export async function reloadLandscapeAfterCodeAnalysis(): Promise<void> {
   const refreshed = await useEvolutionDataRepositoryStore.getState().fetchAndStoreRepositoryCommitTrees();
 
   if (!refreshed) {
-    await useTimestampPollingStore.getState().manuallyPollTimestamps();
+    await pollTimestampsNow();
     return;
   }
 
   if (!applyNewestCommitSelectionToState()) {
-    await useTimestampPollingStore.getState().manuallyPollTimestamps();
+    await pollTimestampsNow();
     return;
   }
 

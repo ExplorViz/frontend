@@ -3,12 +3,8 @@ import AdditionalSnapshotInfo from 'explorviz-frontend/src/components/landscapes
 import DeleteSnapshot from 'explorviz-frontend/src/components/landscapes/delete-snapshot';
 import ShareSnapshot from 'explorviz-frontend/src/components/landscapes/share-snapshot';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
-import {
-  SnapshotInfo,
-  SnapshotToken,
-  TinySnapshot,
-  useSnapshotTokenStore,
-} from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { SnapshotInfo, SnapshotToken, TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { parseSnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import React, { useState } from 'react';
@@ -128,7 +124,7 @@ export default function SnapshotSelection({
       subscribedUsers: { subscriberList: [] },
       deleteAt: 0,
     };
-    if (await useSnapshotTokenStore.getState().saveSnapshot(imported, name)) {
+    if (await saveSnapshot(imported, name)) {
       reset();
       reload();
     }

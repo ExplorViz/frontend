@@ -1,5 +1,6 @@
 import { TrashIcon } from '@primer/octicons-react';
-import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { deleteSnapshot as requestSnapshotDeletion } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { Tooltip } from 'react-bootstrap';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 
@@ -11,10 +12,8 @@ interface DeleteSnapshotProps {
 }
 
 export default function DeleteSnapshot({ token, isShared, subscribed, reload }: DeleteSnapshotProps) {
-  const deleteSnapshotInStore = useSnapshotTokenStore((state) => state.deleteSnapshot);
-
   const deleteSnapshot = async (snapShot: TinySnapshot, isShared: boolean, subscribed: boolean) => {
-    await deleteSnapshotInStore(snapShot, isShared, subscribed);
+    await requestSnapshotDeletion(snapShot, isShared, subscribed);
     reload();
   };
 

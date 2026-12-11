@@ -22,11 +22,15 @@ import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/r
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
+import { requestSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import {
+  pollTimestampsNow,
   TIMESTAMP_POLLING_START_EVENT,
-  useTimestampPollingStore,
-} from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
+} from 'explorviz-frontend/src/utils/landscape/timestamp-polling';
+import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
+import useTimestampPolling from 'explorviz-frontend/src/hooks/useTimestampPolling';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
@@ -165,7 +169,6 @@ export default function Visualization() {
   const restartTimestampPollingAndVizUpdate = useTimestampRepositoryStore(
     (state) => state.restartTimestampPollingAndVizUpdate
   );
-  const manualPollTimestamps = useTimestampPollingStore((state) => state.manuallyPollTimestamps);
   const hasCommitData = useEvolutionDataRepositoryStore((state) =>
     Array.from(state._repoNameCommitTreeMap.values()).some((tree) =>
       tree.branches.some((branch) => branch.commits.length > 0)
@@ -211,6 +214,8 @@ export default function Visualization() {
   // # endregion
 
   // #region useEffects
+
+  useTimestampPolling();
 
   // Leaving the visualization leaves the Room. Declared first, so the Room's last state becomes the own state
   // before the cleanups below reset it.
@@ -349,7 +354,10 @@ export default function Visualization() {
 
       const tokenFromUrl = searchParams.get('landscapeToken');
       if (!useLandscapeTokenStore.getState().token && tokenFromUrl) {
-        await useLandscapeTokenStore.getState().setTokenByValue(tokenFromUrl);
+        const token = await requestLandscapeToken(tokenFromUrl);
+        if (token) {
+          useLandscapeTokenStore.getState().setToken(token);
+        }
       }
 
       setLandscapeDataRenderingService(null);
@@ -398,9 +406,7 @@ export default function Visualization() {
         }
 
         if (!loadedSnapshot && snapshotOwner && snapshotCreatedAt) {
-          loadedSnapshot = await useSnapshotTokenStore
-            .getState()
-            .retrieveToken(snapshotOwner, Number(snapshotCreatedAt), isSharedSnapshot);
+          loadedSnapshot = await requestSnapshot(snapshotOwner, Number(snapshotCreatedAt), isSharedSnapshot);
         }
 
         if (loadedSnapshot === null) {
@@ -465,7 +471,7 @@ export default function Visualization() {
         // Polling was already started above, so that the runtime data is requested without waiting for the
         // commit trees. Starting it again would request all Timestamps and the landscape a second time, so
         // that is done only if polling has been stopped since.
-        if (useTimestampPollingStore.getState().timer === null) {
+        if (!useTimestampPollingStore.getState().isPolling) {
           restartTimestampPollingAndVizUpdate([]);
         }
       }
@@ -542,7 +548,11 @@ export default function Visualization() {
                   <p className="loading-screen-message">Landscape data is being fetched every 10 seconds.</p>
                   <div className="loading-screen-countdown">Next fetch in: {countdown}s</div>
                   <div className="loading-screen-spinner" role="status" aria-label="Loading"></div>
-                  <Button variant="primary" onClick={manualPollTimestamps} className="loading-screen-poll-button">
+                  <Button
+                    variant="primary"
+                    onClick={() => void pollTimestampsNow()}
+                    className="loading-screen-poll-button"
+                  >
                     Fetch Now
                   </Button>
                 </>

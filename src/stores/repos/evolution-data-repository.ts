@@ -1,8 +1,10 @@
 import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import {
   SocialMetricDto,
-  useEvolutionDataFetchServiceStore,
-} from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+  fetchCommitTreeForRepoName,
+  fetchFlatLandscapeForRepositoriesAndCommits,
+  fetchRepositories,
+} from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { getCommitXPosition } from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   CommitTree,
@@ -66,7 +68,7 @@ export const useEvolutionDataRepositoryStore = create<EvolutionDataRepositorySta
         sampling: filters.sampling,
         firstParentOnly: filters.firstParentOnly,
       };
-      const repositoryNames = await useEvolutionDataFetchServiceStore.getState().fetchRepositories();
+      const repositoryNames = await fetchRepositories();
       const repoNameCommitTreeMap: RepoNameCommitTreeMap = new Map();
 
       for (const repoName of repositoryNames) {
@@ -120,9 +122,7 @@ export const useEvolutionDataRepositoryStore = create<EvolutionDataRepositorySta
         })),
       };
 
-      const fetchedFlatLandscape = await useEvolutionDataFetchServiceStore
-        .getState()
-        .fetchFlatLandscapeForRepositoriesAndCommits(body);
+      const fetchedFlatLandscape = await fetchFlatLandscapeForRepositoriesAndCommits(body);
 
       const newRepoNameToFlatLandscapeMap = new Map<string, FlatLandscape>();
       for (const [repoName] of selections) {
@@ -163,7 +163,7 @@ export const useEvolutionDataRepositoryStore = create<EvolutionDataRepositorySta
     filters?: CommitTreeFilterOptions
   ): Promise<CommitTree | undefined> => {
     try {
-      return await useEvolutionDataFetchServiceStore.getState().fetchCommitTreeForRepoName(repoName, filters);
+      return await fetchCommitTreeForRepoName(repoName, filters);
     } catch (reason) {
       console.error(`Failed to fetch Commit Tree for repoName: ${repoName}, reason: ${reason}`);
       return undefined;

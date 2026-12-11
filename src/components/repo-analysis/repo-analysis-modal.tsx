@@ -1,6 +1,7 @@
 import CodeAnalysisTriggerForm from 'explorviz-frontend/src/components/repo-analysis/code-analysis-trigger-form';
 import { useWatchAnalysisState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
 import { cancelAnalysisJob } from 'explorviz-frontend/src/utils/code-analysis/cancel-analysis-job';
 import { useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
@@ -21,12 +22,9 @@ export const RepoAnalysisModal = ({ show, landscapeToken, onClose }: Props) => {
   const navigate = useNavigate();
 
   const redirectToLandscapePage = async (landscapeTokenValue: string) => {
-    const tokens = await useLandscapeTokenStore.getState().retrieveTokens();
-    const selectedToken = tokens.find((token) => token.value === landscapeTokenValue);
+    const selectedToken = await requestLandscapeToken(landscapeTokenValue);
     if (selectedToken) {
       useLandscapeTokenStore.getState().setToken(selectedToken);
-    } else {
-      await useLandscapeTokenStore.getState().setTokenByValue(landscapeTokenValue);
     }
 
     closeModal();

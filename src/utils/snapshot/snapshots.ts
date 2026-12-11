@@ -5,7 +5,8 @@ import { useRoomSerializerStore } from 'explorviz-frontend/src/stores/collaborat
 import { useCommunicationStore } from 'explorviz-frontend/src/stores/landscape/communication-store';
 import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
-import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
+import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
+import { loadLandscapeByTimestamp } from 'explorviz-frontend/src/utils/landscape/load-landscape';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import {
@@ -82,7 +83,7 @@ export async function saveSnapshotOfView(name: string): Promise<boolean> {
     useToastHandlerStore.getState().showErrorToastMessage('There is no Landscape to save as a Snapshot.');
     return false;
   }
-  return useSnapshotTokenStore.getState().saveSnapshot(content);
+  return saveSnapshot(content);
 }
 
 /** Makes a Snapshot's exploration the own state. Does nothing in a Room: a Snapshot is never loaded into one. */
@@ -148,7 +149,7 @@ async function resolveSnapshotLandscapeData(snapshot: SnapshotToken): Promise<{
   const epochNano = snapshot.serializedRoom?.landscape?.timestamp;
   if (epochNano !== undefined && epochNano !== null) {
     try {
-      const [flat, dynamic, aggregated] = await useReloadHandlerStore.getState().loadLandscapeByTimestamp(epochNano);
+      const [flat, dynamic, aggregated] = await loadLandscapeByTimestamp(epochNano);
       return { flat, dynamic, aggregated };
     } catch (error) {
       console.error('Failed to load snapshot landscape from service:', error);
@@ -163,7 +164,7 @@ export async function restoreSnapshotFromToken(snapshot: SnapshotToken): Promise
     useUserSettingsStore.getState().updateSettings(snapshot.serializedRoom.visualizationSettings);
   }
 
-  useTimestampPollingStore.getState().resetPolling();
+  useTimestampPollingStore.getState().stopPolling();
   useRenderingServiceStore.getState().pauseVisualizationUpdating(true);
 
   seedSnapshotTimestamps(snapshot.timestamps?.timestamps ?? []);

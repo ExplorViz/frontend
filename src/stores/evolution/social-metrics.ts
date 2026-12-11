@@ -2,8 +2,9 @@ import { SelectedCommit } from 'explorviz-frontend/src/stores/evolution/commit-t
 import {
   ContributorDto,
   SocialMetricDto,
-  useEvolutionDataFetchServiceStore,
-} from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+  fetchContributors,
+  fetchSocialMetrics,
+} from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import {
   sortSelectedCommitsForComparison,
@@ -76,10 +77,9 @@ export const useSocialMetricsStore = create<SocialMetricsState>((set, get) => ({
     const commit = sorted[sorted.length - 1].commitId;
 
     try {
-      const fetchService = useEvolutionDataFetchServiceStore.getState();
       const [contributorsResponse, dtos] = await Promise.all([
-        fetchService.fetchContributors(repositoryName),
-        fetchService.fetchSocialMetrics(repositoryName, commit),
+        fetchContributors(repositoryName),
+        fetchSocialMetrics(repositoryName, commit),
       ]);
       if (load !== latestLoad) {
         return false;
@@ -126,7 +126,7 @@ export const useSocialMetricsStore = create<SocialMetricsState>((set, get) => ({
     }
 
     const allSelected = selectedContributorIds.size === contributors.length;
-    const dtos = await useEvolutionDataFetchServiceStore.getState().fetchSocialMetrics(repositoryName, commit, {
+    const dtos = await fetchSocialMetrics(repositoryName, commit, {
       from: selectedTimeRange?.from,
       to: selectedTimeRange?.to,
       contributorIds: allSelected ? undefined : Array.from(selectedContributorIds),

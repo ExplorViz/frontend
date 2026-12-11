@@ -1,4 +1,7 @@
-import { useEvolutionAnimationFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-fetch-service.ts';
+import {
+  fetchAnimationDeltaWindow as fetchDeltaWindow,
+  fetchAnimationWindow as fetchWindow,
+} from 'explorviz-frontend/src/utils/evolution/animation-requests';
 import {
   applyAnimationFrameLayout,
   exitEvolutionAnimation,
@@ -46,7 +49,6 @@ export default function EvolutionPlaybackControls() {
   );
 
   const repositoryName = useCommitTreeStateStore((s) => s._currentSelectedRepositoryName);
-  const fetchWindow = useEvolutionAnimationFetchServiceStore((s) => s.fetchAnimationWindow);
   const anchorNextToPanel = useCallback((): FloatingPanelPosition | null => {
     const panel = document.querySelector('.evolution-animation-panel');
     if (panel) {
@@ -57,7 +59,6 @@ export default function EvolutionPlaybackControls() {
   }, []);
 
   const { ref, isMinimized, toggleMinimized, onDragStart } = useFloatingPanel(anchorNextToPanel, 8);
-  const fetchDeltaWindow = useEvolutionAnimationFetchServiceStore((s) => s.fetchAnimationDeltaWindow);
 
   const initialLayoutDoneRef = useRef(false);
 
@@ -104,7 +105,7 @@ export default function EvolutionPlaybackControls() {
     const block = Math.floor(currentFrameIndex / WINDOW_SIZE);
     ensureBlock(block);
     ensureBlock(block + 1);
-  }, [currentFrameIndex, totalCount, repositoryName, deltaMode, fetchDeltaWindow, fetchWindow]);
+  }, [currentFrameIndex, totalCount, repositoryName, deltaMode]);
 
   // One-time frame layout after animation starts; skeleton layout is applied on load.
   useEffect(() => {

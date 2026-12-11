@@ -19,6 +19,8 @@ import {
 } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 
+// The user service is not asked for the person's Landscapes
+vi.mock('explorviz-frontend/src/utils/landscape/landscape-token-requests');
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
@@ -28,7 +30,7 @@ beforeEach(() => {
   useRoomConnectionStore.setState(useRoomConnectionStore.getInitialState(), true);
   useAnnotationHandlerStore.setState(useAnnotationHandlerStore.getInitialState(), true);
   useAuthStore.setState({ user: { name: 'Ada Lovelace', nickname: 'ada', sub: 'ada-1' } as any });
-  useLandscapeTokenStore.setState({ token: null, retrieveTokens: async () => [] } as any);
+  useLandscapeTokenStore.setState({ token: null });
 });
 
 /** The user adds an annotation to an entity, as from its popup. */

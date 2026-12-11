@@ -9,6 +9,8 @@ import { joinRoomFromLink, roomLink } from 'explorviz-frontend/src/collaboration
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 
+// The user service is not asked for the person's Landscapes
+vi.mock('explorviz-frontend/src/utils/landscape/landscape-token-requests');
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
@@ -16,7 +18,7 @@ vi.mock('@colyseus/sdk', async () =>
 beforeEach(() => {
   service.reset();
   useRoomConnectionStore.setState(useRoomConnectionStore.getInitialState(), true);
-  useLandscapeTokenStore.setState({ token: null, retrieveTokens: async () => [] } as any);
+  useLandscapeTokenStore.setState({ token: null });
   useAuthStore.setState({ user: { name: 'Grace Hopper', sub: 'grace-1' } as any, accessToken: 'token-1' });
   localStorage.clear();
   vi.unstubAllEnvs();

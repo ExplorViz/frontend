@@ -10,8 +10,6 @@ import {
   selectTimestamp,
 } from 'explorviz-frontend/src/utils/chatbot/chart-selection';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
-import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
-import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
@@ -47,8 +45,12 @@ function timestampOf(index: number): Timestamp {
 const selectedDigits = (repository = 'shop') =>
   (useCommitTreeStateStore.getState().getSelectedCommits().get(repository) ?? []).map(({ commitId }) => commitId[0]);
 
-const fetchCommits = vi.fn();
-const loadTimestamp = vi.fn();
+const { fetchCommits, loadTimestamp } = vi.hoisted(() => ({ fetchCommits: vi.fn(), loadTimestamp: vi.fn() }));
+vi.mock('explorviz-frontend/src/utils/evolution/evolution-requests', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchFlatLandscapeForRepositoriesAndCommits: fetchCommits,
+}));
+vi.mock('explorviz-frontend/src/utils/landscape/load-landscape', () => ({ loadLandscapeByTimestamp: loadTimestamp }));
 let handler: TimelineDataObjectHandler;
 
 beforeEach(() => {
@@ -60,8 +62,6 @@ beforeEach(() => {
   handler.updateTimestampsForCommit([timestampOf(0), timestampOf(1)], 'cross-commit');
 
   useEvolutionAnimationStore.setState({ totalCount: 0 });
-  useEvolutionDataFetchServiceStore.setState({ fetchFlatLandscapeForRepositoriesAndCommits: fetchCommits });
-  useReloadHandlerStore.setState({ loadLandscapeByTimestamp: loadTimestamp });
   useSocialMetricsStore.setState({ initializeForSelection: vi.fn() });
   useEvolutionDataRepositoryStore.setState({
     _repoNameCommitTreeMap: new Map([

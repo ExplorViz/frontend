@@ -13,7 +13,8 @@ import {
 import AdditionalTokenInfo, { TokenDetails } from 'explorviz-frontend/src/components/landscapes/additional-token-info';
 import ShareLandscape, { ManageAccess } from 'explorviz-frontend/src/components/landscapes/share-landscape';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
-import { LandscapeToken, useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { updateLandscapeTokenAlias } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   CommitTree,
@@ -62,7 +63,6 @@ export default function TokenSelection({
     input.setSelectionRange(length, length);
   }, [editingTokenValue]);
 
-  const updateTokenAlias = useLandscapeTokenStore((state) => state.updateTokenAlias);
   const showSuccessToastMessage = useToastHandlerStore((state) => state.showSuccessToastMessage);
   const showErrorToastMessage = useToastHandlerStore((state) => state.showErrorToastMessage);
 
@@ -238,7 +238,7 @@ export default function TokenSelection({
   const saveAlias = async (token: LandscapeToken, event?: React.SyntheticEvent) => {
     event?.stopPropagation();
     try {
-      await updateTokenAlias(token.value, editAliasValue);
+      await updateLandscapeTokenAlias(token.value, editAliasValue);
       showSuccessToastMessage('Token alias updated successfully.');
       setEditingTokenValue(null);
       reload();

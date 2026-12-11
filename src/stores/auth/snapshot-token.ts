@@ -1,4 +1,3 @@
-import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { SerializedRoom } from 'explorviz-frontend/src/collaboration/serialized-room';
@@ -6,8 +5,6 @@ import { CommSummary } from 'explorviz-frontend/src/schemes/dynamic/communicatio
 import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { DynamicLandscapeData } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
-import { parseSnapshotJson, stringifySnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
-import { getResponseErrorMessage } from 'explorviz-frontend/src/utils/response-error';
 import { create } from 'zustand';
 
 export type SnapshotStructureData = {
@@ -53,29 +50,10 @@ export type SnapshotInfo = {
   subscribedSnapshots: TinySnapshot[];
 };
 
-const userService = import.meta.env.VITE_USER_SERV_URL;
-
-function snapshotAuthHeaders(contentType = 'application/json; charset=UTF-8'): Record<string, string> {
-  const headers: Record<string, string> = { 'Content-Type': contentType };
-  const accessToken = useAuthStore.getState().accessToken;
-  if (accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
-  }
-  return headers;
-}
-
 interface SnapshotTokenState {
   snapshotToken: SnapshotToken | null;
   snapshotSelected: boolean;
   latestSnapshotToken: SnapshotToken | null;
-  retrieveTokens: () => Promise<SnapshotInfo>;
-  retrieveToken: (owner: string, createdAt: number, isShared: boolean) => Promise<SnapshotToken | null>;
-  /** Resolves to true if the snapshot was saved. Success and errors are reported via toasts. */
-  saveSnapshot: (content: SnapshotToken, name?: string) => Promise<boolean>;
-  subsribe: (owner: string, createdAt: number, subscriber: string) => Promise<void>;
-  exportFile: (exportData: SnapshotToken) => Promise<void>;
-  shareSnapshot: (snapshot: TinySnapshot, expDate: number) => Promise<void>;
-  deleteSnapshot: (snapshot: TinySnapshot, isShared: boolean, subscribed: boolean) => Promise<void>;
   setToken: (token: SnapshotToken | null) => void;
   setSnapshotSelected: (value: boolean) => void;
 }
@@ -88,220 +66,6 @@ export const useSnapshotTokenStore = create<SnapshotTokenState>((set, get) => ({
 
   setSnapshotSelected: (value: boolean) => {
     set({ snapshotSelected: value });
-  },
-
-  retrieveTokens: () => {
-    return new Promise<SnapshotInfo>((resolve) => {
-      const userId = encodeURIComponent(useAuthStore.getState().user?.sub || '');
-      if (!userId) {
-        resolve({
-          personalSnapshots: [],
-          sharedSnapshots: [],
-          subscribedSnapshots: [],
-        });
-        return;
-      }
-
-      fetch(`${userService}/snapshot?owner=${userId}`, {
-        headers: {
-          Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-        },
-      })
-        .then(async (response: Response) => {
-          if (response.ok) {
-            const snapshotInfo = (await response.json()) as SnapshotInfo;
-            resolve(snapshotInfo);
-          } else {
-            resolve({
-              personalSnapshots: [],
-              sharedSnapshots: [],
-              subscribedSnapshots: [],
-            });
-            useToastHandlerStore
-              .getState()
-              .showErrorToastMessage(await getResponseErrorMessage(response, 'Snapshots could not be loaded.'));
-          }
-        })
-        .catch(async () => {
-          resolve({
-            personalSnapshots: [],
-            sharedSnapshots: [],
-            subscribedSnapshots: [],
-          });
-          console.error('Server for snapshots not available.');
-        });
-    });
-  },
-
-  /**
-   * Used to load shared snapshots. Will be used to load personal snapshots too . Update Toasthandler later
-   * @param owner
-   * @param createdAt
-   * @returns
-   */
-  retrieveToken: (owner: string, createdAt: number, isShared: boolean) => {
-    return new Promise<SnapshotToken | null>((resolve) => {
-      fetch(
-        `${userService}/snapshot/get?owner=${encodeURIComponent(owner)}&createdAt=${createdAt}&isShared=${isShared}&subscriber=${encodeURIComponent(useAuthStore.getState().user?.sub ?? '')}`,
-        {
-          headers: {
-            Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
-          },
-        }
-      )
-        .then(async (response: Response) => {
-          if (response.ok) {
-            // The service answers with an empty body (204) if the snapshot does not exist.
-            const text = await response.text();
-            resolve(text ? parseSnapshotJson<SnapshotToken>(text) : null);
-          } else {
-            set({ snapshotSelected: false });
-            set({ snapshotToken: null });
-            resolve(null);
-            useToastHandlerStore
-              .getState()
-              .showErrorToastMessage(await getResponseErrorMessage(response, 'Snapshot could not be loaded.'));
-          }
-        })
-        .catch(async () => {
-          set({ snapshotSelected: false });
-          set({ snapshotToken: null });
-          resolve(null);
-          useToastHandlerStore.getState().showErrorToastMessage('Shared snapshot does not exist or is expired.');
-        });
-    });
-  },
-
-  saveSnapshot: async (content: SnapshotToken, name?: string) => {
-    const toast = useToastHandlerStore.getState();
-
-    try {
-      const snapshotToken: SnapshotToken = name !== undefined ? { ...content, name: name } : content;
-
-      const response = await fetch(`${userService}/snapshot/create`, {
-        method: 'POST',
-        body: stringifySnapshotJson(snapshotToken),
-        headers: snapshotAuthHeaders(),
-      });
-
-      if (response.ok) {
-        toast.showSuccessToastMessage(`Successfully saved snapshot "${snapshotToken.name}".`);
-        return true;
-      }
-
-      const fallback =
-        response.status === 422 ? 'Snapshot already exists.' : 'Something went wrong. Snapshot could not be saved.';
-      toast.showErrorToastMessage(await getResponseErrorMessage(response, fallback));
-    } catch (error) {
-      console.error('Snapshot could not be saved:', error);
-      toast.showErrorToastMessage(
-        error instanceof TypeError ? 'Snapshot server could not be reached.' : 'Snapshot could not be saved.'
-      );
-    }
-    return false;
-  },
-
-  subsribe: async (owner: string, createdAt: number, subscriber: string) => {
-    const url = `${userService}/snapshot/subscribe?owner=${encodeURIComponent(owner)}&createdAt=${createdAt}&subscriber=${encodeURIComponent(subscriber)}`;
-
-    await fetch(url, {
-      method: 'PUT',
-      headers: snapshotAuthHeaders(),
-    })
-      .then(async (response: Response) => {
-        if (!response.ok) {
-          useToastHandlerStore
-            .getState()
-            .showErrorToastMessage(await getResponseErrorMessage(response, 'Something went wrong.'));
-        }
-      })
-      .catch(async () => {
-        useToastHandlerStore.getState().showErrorToastMessage('Snapshot server could not be reached.');
-      });
-  },
-
-  exportFile: async (exportData: SnapshotToken) => {
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(stringifySnapshotJson(exportData))}`;
-    const link = document.createElement('a');
-    link.href = jsonString;
-    link.download = `snapshot-${exportData.name}.explorviz`;
-
-    link.click();
-  },
-
-  shareSnapshot: async (snapshot: TinySnapshot, expDate: number) => {
-    const url = `${userService}/snapshot/share?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&deleteAt=${expDate}`;
-
-    await fetch(url, {
-      method: 'PUT',
-      headers: snapshotAuthHeaders(),
-    })
-      .then(async (response: Response) => {
-        if (response.status === 200) {
-          useToastHandlerStore
-            .getState()
-            .showSuccessToastMessage(
-              'Successfully shared snapshot. Use the share button of the shared snapshot to copy its URL.'
-            );
-        } else if (response.status === 222) {
-          useToastHandlerStore.getState().showInfoToastMessage('A shared version already exists.');
-        } else {
-          useToastHandlerStore
-            .getState()
-            .showErrorToastMessage(
-              await getResponseErrorMessage(response, 'Something went wrong. Snapshot could not be shared.')
-            );
-        }
-      })
-      .catch(async () => {
-        useToastHandlerStore.getState().showErrorToastMessage('Snapshot server could not be reached.');
-      });
-  },
-
-  deleteSnapshot: async (snapshot: TinySnapshot, isShared: boolean, subscribed: boolean) => {
-    if (subscribed) {
-      const url = `${userService}/snapshot/unsubscribe?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&subscriber=${encodeURIComponent(useAuthStore.getState().user?.sub ?? '')}`;
-
-      await fetch(url, {
-        method: 'PUT',
-        headers: snapshotAuthHeaders(),
-      })
-        .then(async (response: Response) => {
-          if (!response.ok) {
-            useToastHandlerStore
-              .getState()
-              .showErrorToastMessage(
-                await getResponseErrorMessage(response, 'Subscribed Snapshot could not be deleted.')
-              );
-          } else {
-            useToastHandlerStore.getState().showSuccessToastMessage('Subscribed Snapshot successfully deleted.');
-          }
-        })
-        .catch(async () => {
-          useToastHandlerStore.getState().showErrorToastMessage('Snapshot server could not be reached.');
-        });
-    } else {
-      const url = `${userService}/snapshot/delete?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&isShared=${isShared}`;
-
-      await fetch(url, {
-        method: 'DELETE',
-        headers: snapshotAuthHeaders(),
-      })
-        .then(async (response: Response) => {
-          if (response.ok) {
-            useToastHandlerStore.getState().showSuccessToastMessage('Successfully deleted snapshot.');
-          } else {
-            useToastHandlerStore
-              .getState()
-              .showErrorToastMessage(
-                await getResponseErrorMessage(response, 'Something went wrong. Snapshot could not be deleted.')
-              );
-          }
-        })
-        .catch(async () => {
-          useToastHandlerStore.getState().showErrorToastMessage('Snapshot server could not be reached.');
-        });
-    }
   },
 
   setToken: (token: SnapshotToken | null) => {

@@ -1,5 +1,5 @@
 import { SelectedCommit, useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
-import { useReloadHandlerStore } from 'explorviz-frontend/src/stores/landscape/reload-handler';
+import { loadLandscapeByTimestamp } from 'explorviz-frontend/src/utils/landscape/load-landscape';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
@@ -325,7 +325,7 @@ export const useRenderingServiceStore = create<RenderingServiceState>((set, get)
       }
 
       const [latestFetchedFlatLandscapeData, latestFetchedDynamicLandscapeData, latestFetchedAggregatedCommunication] =
-        await useReloadHandlerStore.getState().loadLandscapeByTimestamp(timestampFrom, timestampTo, signal);
+        await loadLandscapeByTimestamp(timestampFrom, timestampTo, signal);
 
       commitToRuntimeLandscapeDataMap.set(commitId, {
         dynamicLandscapeData: latestFetchedDynamicLandscapeData,

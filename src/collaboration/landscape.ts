@@ -1,4 +1,5 @@
 import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import {
   registerHandOver,
@@ -62,7 +63,7 @@ async function load(value: string) {
   const load = ++loads;
   let token: LandscapeToken | undefined;
   try {
-    token = (await tokenStore().retrieveTokens()).find((candidate) => candidate.value === value);
+    token = await requestLandscapeToken(value);
   } catch {
     // Without the person's list the token value is still enough to load the Landscape.
   }

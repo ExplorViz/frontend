@@ -1,5 +1,5 @@
 import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
-import { ContributorDto } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+import { ContributorDto } from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';

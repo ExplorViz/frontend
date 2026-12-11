@@ -45,14 +45,11 @@ export const useTimestampRepositoryStore = create<TimestampRepositoryState>((set
       get()._timelineDataObjectHandler?.resetState();
       useRenderingServiceStore.getState().resumeVisualizationUpdating();
     }
-    useTimestampPollingStore.getState().resetPolling();
-    useTimestampPollingStore
-      .getState()
-      .initTimestampPollingWithCallback(commits, get().timestampPollingCallback.bind(get()));
+    useTimestampPollingStore.getState().startPolling(commits);
   },
 
   stopTimestampPolling: () => {
-    useTimestampPollingStore.getState().resetPolling();
+    useTimestampPollingStore.getState().stopPolling();
   },
 
   timestampPollingCallback: (

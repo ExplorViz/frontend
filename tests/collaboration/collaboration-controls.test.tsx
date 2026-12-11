@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
-import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
+import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import CollaborationControls from 'explorviz-frontend/src/components/right-panel/collaboration/collaboration-controls';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import { CONTRACT_VERSION, JoinRefusal } from 'explorviz-frontend/src/collaboration/room-contract.generated';
@@ -12,6 +12,7 @@ import eventEmitter from 'explorviz-frontend/src/utils/event-emitter';
 import { fakeCollaborationService as service } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 
+vi.mock('explorviz-frontend/src/utils/snapshot/snapshot-requests');
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
@@ -185,13 +186,10 @@ async function askToJoin(code: string) {
 function stubSnapshotSaving(saved: boolean) {
   useAuthStore.setState({ user: { name: 'Grace', nickname: 'grace', sub: 'grace-1' } as any });
   useLandscapeTokenStore.setState({ token: { value: 'landscape-a', alias: 'A' } as any });
-  const saveSnapshot = vi.fn(async () => saved);
-  useSnapshotTokenStore.setState({ saveSnapshot });
   onTestFinished(() => {
-    useSnapshotTokenStore.setState(useSnapshotTokenStore.getInitialState(), true);
     useLandscapeTokenStore.setState({ token: null });
   });
-  return saveSnapshot;
+  return vi.mocked(saveSnapshot).mockResolvedValue(saved);
 }
 
 it('saves a normal Snapshot from the join notice, then joins', async () => {

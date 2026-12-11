@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import { DownloadIcon, PlusIcon, SyncIcon, TrashIcon } from '@primer/octicons-react';
 import AnnotationData from 'explorviz-frontend/src/stores/ui/annotation-data';
@@ -7,6 +7,13 @@ import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-tok
 import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
+import useRequest from 'explorviz-frontend/src/hooks/fetch/useRequest';
+import {
+  deleteSnapshot,
+  exportSnapshotFile,
+  requestSnapshots,
+  saveSnapshot as requestSnapshotSave,
+} from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { buildSnapshotToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { switchSnapshot } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import { useShallow } from 'zustand/react/shallow';
@@ -32,48 +39,32 @@ const snapshotKey = ({ snapshot, kind }: ListedSnapshot) => `${kind}-${snapshot.
 
 export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProps) {
   const authUser = useAuthStore((state) => state.user);
-  const { saveSnapshotToStore, exportFile, retrieveTokens, deleteSnapshot, openSnapshot, snapshotSelected } =
-    useSnapshotTokenStore(
-      useShallow((state) => ({
-        saveSnapshotToStore: state.saveSnapshot,
-        exportFile: state.exportFile,
-        retrieveTokens: state.retrieveTokens,
-        deleteSnapshot: state.deleteSnapshot,
-        openSnapshot: state.snapshotToken,
-        snapshotSelected: state.snapshotSelected,
-      }))
-    );
+  const { openSnapshot, snapshotSelected } = useSnapshotTokenStore(
+    useShallow((state) => ({
+      openSnapshot: state.snapshotToken,
+      snapshotSelected: state.snapshotSelected,
+    }))
+  );
 
   const [snapshotName, setSnapshotName] = useState<string>('');
-  const [snapshots, setSnapshots] = useState<ListedSnapshot[] | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  // The snapshots are those of the logged-in user, so they are requested again when the user changes
+  const requestSnapshotsOfUser = useCallback(() => requestSnapshots(), [authUser]);
+  const { data: snapshotInfo, isLoading: loading, reload: loadSnapshots } = useRequest(requestSnapshotsOfUser);
 
   const landscapeTokenValue = landscapeToken?.value;
 
-  const loadSnapshots = useCallback(async () => {
-    if (!authUser) {
-      setSnapshots([]);
-      return;
-    }
-    setLoading(true);
-    try {
-      const info = await retrieveTokens();
-      const listed: ListedSnapshot[] = [
-        ...info.personalSnapshots.map((snapshot) => ({ snapshot, kind: 'personal' as const })),
-        ...info.sharedSnapshots.map((snapshot) => ({ snapshot, kind: 'shared' as const })),
-        ...info.subscribedSnapshots.map((snapshot) => ({ snapshot, kind: 'subscribed' as const })),
+  const snapshots = useMemo<ListedSnapshot[] | null>(
+    () =>
+      snapshotInfo &&
+      [
+        ...snapshotInfo.personalSnapshots.map((snapshot) => ({ snapshot, kind: 'personal' as const })),
+        ...snapshotInfo.sharedSnapshots.map((snapshot) => ({ snapshot, kind: 'shared' as const })),
+        ...snapshotInfo.subscribedSnapshots.map((snapshot) => ({ snapshot, kind: 'subscribed' as const })),
       ]
         .filter(({ snapshot }) => snapshot.landscapeToken?.value === landscapeTokenValue)
-        .sort((a, b) => b.snapshot.createdAt - a.snapshot.createdAt);
-      setSnapshots(listed);
-    } finally {
-      setLoading(false);
-    }
-  }, [authUser, retrieveTokens, landscapeTokenValue]);
-
-  useEffect(() => {
-    void loadSnapshots();
-  }, [loadSnapshots]);
+        .sort((a, b) => b.snapshot.createdAt - a.snapshot.createdAt),
+    [snapshotInfo, landscapeTokenValue]
+  );
 
   const trimmedName = snapshotName.trim();
 
@@ -106,9 +97,9 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
     if (content === null) return;
 
     // Keep the entered name if saving failed so the user can retry.
-    if (await saveSnapshotToStore(content)) {
+    if (await requestSnapshotSave(content)) {
       setSnapshotName('');
-      void loadSnapshots();
+      loadSnapshots();
     }
   };
 
@@ -117,7 +108,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
     const content = buildContent();
     if (content === null) return;
 
-    exportFile(content);
+    exportSnapshotFile(content);
     useToastHandlerStore.getState().showSuccessToastMessage(`Exported snapshot "${content.name}".`);
     setSnapshotName('');
   };
@@ -142,7 +133,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
     if (!confirm(question)) return;
 
     await deleteSnapshot(snapshot, kind === 'shared', kind === 'subscribed');
-    void loadSnapshots();
+    loadSnapshots();
   };
 
   return (
@@ -197,7 +188,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
           <button
             type="button"
             className="panel-icon-button"
-            onClick={() => void loadSnapshots()}
+            onClick={() => loadSnapshots()}
             disabled={loading}
             title="Reload snapshots"
             aria-label="Reload snapshots"

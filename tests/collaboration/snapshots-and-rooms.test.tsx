@@ -26,6 +26,8 @@ import {
 import { building, city, district } from 'explorviz-frontend/tests/fixtures/landscape';
 import 'explorviz-frontend/tests/setup-dom';
 
+// The user service is not asked for the person's Landscapes
+vi.mock('explorviz-frontend/src/utils/landscape/landscape-token-requests');
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
@@ -38,7 +40,7 @@ beforeEach(() => {
   useAnnotationHandlerStore.setState(useAnnotationHandlerStore.getInitialState(), true);
   useSnapshotTokenStore.setState({ snapshotSelected: false, snapshotToken: null });
   useAuthStore.setState({ user: { name: 'Grace Hopper', nickname: 'grace', sub: 'grace-1' } as any });
-  useLandscapeTokenStore.setState({ token: null, retrieveTokens: async () => [] } as any);
+  useLandscapeTokenStore.setState({ token: null });
   useModelStore.getState().setAllModels({
     cities: [city],
     districts: [district],

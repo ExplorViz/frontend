@@ -1,32 +1,15 @@
 import ApiTokenSelection from 'explorviz-frontend/src/components/landscapes/api-token-selection';
-import { ApiToken, useUserApiTokenStore } from 'explorviz-frontend/src/stores/auth/user-api-token';
-import { useEffect, useState } from 'react';
+import useRequest from 'explorviz-frontend/src/hooks/fetch/useRequest';
+import { requestGitHostTokens } from 'explorviz-frontend/src/utils/git-host-token-requests';
 
 export default function Settings() {
-  const [refreshKey, setRefreshKey] = useState<number>(0);
-  const [apiTokens, setApiTokens] = useState<ApiToken[]>([]);
-
-  const retrieveApiTokens = useUserApiTokenStore((state) => state.retrieveApiTokens);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const apiTokens = await retrieveApiTokens();
-
-      setApiTokens(apiTokens);
-    };
-
-    fetchData();
-  }, [refreshKey]);
-
-  const refreshRoute = () => {
-    setRefreshKey((prev) => prev + 1);
-  };
+  const { data: apiTokens, reload } = useRequest(requestGitHostTokens);
 
   return (
     <div className={'container overflow-auto mt-5 mb-5 d-flex flex-column flex-1'}>
       <h4 className={'text-center mt-4 mb-3'}>Settings</h4>
       <div className={'d-flex flex-row justify-content-center overflow-auto'}>
-        <ApiTokenSelection apiTokens={apiTokens} refreshRoute={refreshRoute} />
+        <ApiTokenSelection apiTokens={apiTokens ?? []} refreshRoute={reload} />
       </div>
     </div>
   );

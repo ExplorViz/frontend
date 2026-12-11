@@ -1,5 +1,5 @@
 import { useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
-import { useEvolutionDataFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-data-fetch-service';
+import { fetchFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { withFilteredCommitMetrics } from 'explorviz-frontend/src/utils/evolution/commits';
 import { FilteredCommitMetrics, RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
 import { useEffect, useMemo, useState } from 'react';
@@ -72,12 +72,10 @@ export default function useFilteredCommitMetrics(
     let cancelled = false;
     setLoadingKey(requestKey);
     setError(null);
-    useEvolutionDataFetchServiceStore
-      .getState()
-      .fetchFilteredCommitMetrics(repoName, {
-        inclusionExpressions: inclusions,
-        exclusionExpressions: exclusions,
-      })
+    fetchFilteredCommitMetrics(repoName, {
+      inclusionExpressions: inclusions,
+      exclusionExpressions: exclusions,
+    })
       .then((metricsByHash) => {
         if (!cancelled) {
           setFetched({ requestKey, metricsByHash });

@@ -1,5 +1,9 @@
 import { ChevronUpIcon, XIcon } from '@primer/octicons-react';
-import { useEvolutionAnimationFetchServiceStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-fetch-service';
+import {
+  fetchAnimationDeltaWindow as fetchDeltaWindow,
+  fetchAnimationSkeleton as fetchSkeleton,
+  fetchAnimationWindow as fetchWindow,
+} from 'explorviz-frontend/src/utils/evolution/animation-requests';
 import {
   useEvolutionAnimationStore,
   WINDOW_SIZE,
@@ -94,9 +98,6 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
 
   const repositoryName = useCommitTreeStateStore((state) => state._currentSelectedRepositoryName);
   const hasFrames = useEvolutionAnimationStore((state) => state.totalCount > 0);
-  const fetchWindow = useEvolutionAnimationFetchServiceStore((state) => state.fetchAnimationWindow);
-  const fetchSkeleton = useEvolutionAnimationFetchServiceStore((state) => state.fetchAnimationSkeleton);
-  const fetchDeltaWindow = useEvolutionAnimationFetchServiceStore((state) => state.fetchAnimationDeltaWindow);
 
   //Sync when layout is toggeled
   useEffect(() => {

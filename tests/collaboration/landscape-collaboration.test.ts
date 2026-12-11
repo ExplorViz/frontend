@@ -2,6 +2,7 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { useLandscapeTokenStore, type LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
+import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/landscape-token-requests';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import 'explorviz-frontend/src/collaboration/capabilities';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
@@ -12,6 +13,7 @@ import {
 } from 'explorviz-frontend/tests/collaboration/fake-collaboration-service';
 import 'explorviz-frontend/tests/setup-dom';
 
+vi.mock('explorviz-frontend/src/utils/landscape/landscape-token-requests');
 vi.mock('@colyseus/sdk', async () =>
   (await import('explorviz-frontend/tests/collaboration/fake-collaboration-service')).fakeColyseusSdk()
 );
@@ -34,9 +36,9 @@ beforeEach(() => {
   service.reset();
   useRoomConnectionStore.setState(useRoomConnectionStore.getInitialState(), true);
   useVisualizationStore.setState(useVisualizationStore.getInitialState(), true);
-  useLandscapeTokenStore.setState(
-    { ...useLandscapeTokenStore.getInitialState(), token: null, retrieveTokens: async () => MY_LANDSCAPES },
-    true
+  useLandscapeTokenStore.setState({ ...useLandscapeTokenStore.getInitialState(), token: null }, true);
+  vi.mocked(requestLandscapeToken).mockImplementation(async (value) =>
+    MY_LANDSCAPES.find((token) => token.value === value)
   );
 });
 
