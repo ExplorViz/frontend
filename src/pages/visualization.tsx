@@ -26,6 +26,7 @@ import { requestLandscapeToken } from 'explorviz-frontend/src/utils/landscape/la
 import { requestSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import {
+  pollIntervalMs,
   pollTimestampsNow,
   TIMESTAMP_POLLING_START_EVENT,
 } from 'explorviz-frontend/src/utils/landscape/timestamp-polling';
@@ -143,7 +144,8 @@ export default function Visualization() {
       })),
   };
 
-  const [countdown, setCountdown] = useState<number>(10);
+  const pollIntervalSeconds = useTimestampPollingStore((state) => Math.round(pollIntervalMs(state.bucketSize) / 1000));
+  const [countdown, setCountdown] = useState<number>(pollIntervalSeconds);
   // Counts switches from one Landscape to another while the page is open (in a Room, the Host's switch).
   const [landscapeSwitches, setLandscapeSwitches] = useState(0);
   // The Snapshot chosen in the right panel that the next switch opens. Kept here rather than read from the URL,
@@ -497,19 +499,19 @@ export default function Visualization() {
   // Countdown timer for loading screen - syncs with actual fetch intervals
   useEffect(() => {
     if (!allLandscapeDataExistsAndNotEmpty && !isLandscapeExistentAndEmpty) {
-      // Start countdown from 10 when loading screen appears
-      setCountdown(10);
-      const countdownTick = () => setCountdown((c) => (c <= 0 ? 10 : c - 1));
+      // Start the countdown anew when the loading screen appears
+      setCountdown(pollIntervalSeconds);
+      const countdownTick = () => setCountdown((c) => (c <= 0 ? pollIntervalSeconds : c - 1));
       const interval = setInterval(countdownTick, 1000);
 
       return () => clearInterval(interval);
     }
-  }, [allLandscapeDataExistsAndNotEmpty, isLandscapeExistentAndEmpty]);
+  }, [allLandscapeDataExistsAndNotEmpty, isLandscapeExistentAndEmpty, pollIntervalSeconds]);
 
   // Reset countdown when timestamp polling actually starts
   useEffect(() => {
     const handlePollingStart = () => {
-      setCountdown(10); // Reset to 10 when polling starts
+      setCountdown(pollIntervalSeconds);
     };
 
     eventEmitter.on(TIMESTAMP_POLLING_START_EVENT, handlePollingStart);
@@ -517,7 +519,7 @@ export default function Visualization() {
     return () => {
       eventEmitter.off(TIMESTAMP_POLLING_START_EVENT, handlePollingStart);
     };
-  }, []);
+  }, [pollIntervalSeconds]);
 
   // #endregion
 

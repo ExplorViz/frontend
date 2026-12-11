@@ -23,8 +23,20 @@ const vsCodeService = import.meta.env.VITE_VSCODE_SERV_URL;
 /** Emitted whenever the regular polling (not a manual poll) asks for Timestamps. */
 export const TIMESTAMP_POLLING_START_EVENT = 'timestamp_polling_start';
 
-/** Polls run every 10 seconds, so a request that hangs must not be waited for indefinitely. */
+/** A request that hangs must not be waited for indefinitely, as no further poll is started until it is answered. */
 const POLL_REQUEST_TIMEOUT_MS = 30 * 1000;
+
+const MIN_POLL_INTERVAL_MS = 1000;
+const MAX_POLL_INTERVAL_MS = 10 * 1000;
+
+/**
+ * How long to wait between two polls: a new Timestamp can appear once per bucket, so that is how often
+ * is polled, but at most every second (for tiny buckets) and at least every ten seconds (so that large
+ * buckets that are still filling stay up to date).
+ */
+export function pollIntervalMs(bucketSizeMs: number): number {
+  return Math.min(MAX_POLL_INTERVAL_MS, Math.max(MIN_POLL_INTERVAL_MS, bucketSizeMs));
+}
 
 /**
  * Asks for the Timestamps that are newer than the known ones and reports them to the Timestamp repository.

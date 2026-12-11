@@ -7,7 +7,7 @@ import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapsh
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { useTimestampRepositoryStore } from 'explorviz-frontend/src/stores/repos/timestamp-repository';
-import { pollTimestampsNow } from 'explorviz-frontend/src/utils/landscape/timestamp-polling';
+import { pollIntervalMs, pollTimestampsNow } from 'explorviz-frontend/src/utils/landscape/timestamp-polling';
 import 'explorviz-frontend/tests/setup-dom';
 
 const TIMESTAMP = { fromUnixNano: '1000', toUnixNano: '2000', traceIds: [], spanCount: 1 };
@@ -50,6 +50,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => polling().resetState());
+  polling().setBucketSize(10_000);
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -65,6 +66,39 @@ it('polls when polling is started, and then every ten seconds', async () => {
   expect(reports()).toEqual([new Map([['cross-commit', [{ ...TIMESTAMP, fromUnixNano: 1000n, toUnixNano: 2000n }]]])]);
 
   await act(() => vi.advanceTimersByTimeAsync(10_000));
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('polls every second when the bucket size is one second', async () => {
+  renderHook(() => useTimestampPolling());
+  act(() => polling().setBucketSize(1_000));
+  act(() => polling().startPolling([]));
+  await answer();
+
+  await act(() => vi.advanceTimersByTimeAsync(1_000));
+  expect(fetch).toHaveBeenCalledTimes(2);
+  await answer();
+
+  await act(() => vi.advanceTimersByTimeAsync(1_000));
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('polls no more often than every second, and no less often than every ten seconds', () => {
+  expect(pollIntervalMs(50)).toBe(1_000);
+  expect(pollIntervalMs(5_000)).toBe(5_000);
+  expect(pollIntervalMs(3_600_000)).toBe(10_000);
+});
+
+it('waits for the answer of a poll before polling again', async () => {
+  renderHook(() => useTimestampPolling());
+  act(() => polling().setBucketSize(1_000));
+  act(() => polling().startPolling([]));
+
+  await act(() => vi.advanceTimersByTimeAsync(3_000));
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  await answer();
+  await act(() => vi.advanceTimersByTimeAsync(1_000));
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
