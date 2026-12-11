@@ -43,6 +43,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+  typecheck:
+    runs-on: ubuntu-latest
+    needs: [pnpm-install]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install
+      - name: Check types
+        run: pnpm run typecheck
+
   build:
     runs-on: ubuntu-latest
     needs: [pnpm-install]
@@ -79,7 +99,7 @@ jobs:
 
   build-and-deploy:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [typecheck, build]
     env:
       TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.image_tag || github.ref_name }}
     steps:

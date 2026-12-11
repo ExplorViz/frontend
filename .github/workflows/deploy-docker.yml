@@ -53,6 +53,8 @@ jobs:
         run: pnpm run lint
       - name: Check formatting
         run: pnpm run format:check
+      - name: Check types
+        run: pnpm run typecheck
 
   test:
     runs-on: ubuntu-latest
