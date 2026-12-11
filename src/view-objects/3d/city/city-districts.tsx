@@ -1,30 +1,31 @@
 import { extend, ThreeElement, ThreeEvent } from '@react-three/fiber';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
+import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
+import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
+import { City, TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { useRenderedDistricts } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
-import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
-import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
-import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/district-close-state';
+import { filterDistrictIdsForCity } from 'explorviz-frontend/src/utils/city-rendering/district-tree';
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { isDistrictVisible } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
-import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
-import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
-import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
+import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
+import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
 import gsap from 'gsap';
 import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, Matrix4, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { useShallow } from 'zustand/react/shallow';
-import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
 // add InstancedMesh2 to the jsx catalog i.e use it as a jsx component
 extend({ InstancedMesh2 });
@@ -63,7 +64,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
     return () => killAllTweens(tweens);
   }, []);
 
-  const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
+  const closedDistrictIds = useRenderedDistricts((districts) => districts.closedDistrictIds);
   const highlightedEntityIds = useHighlights((ids) => ids);
   const { hoveredEntityId, setHoveredEntity } = useVisualizationStore(
     useShallow((state) => ({
@@ -73,6 +74,21 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
   );
 
   const visibilityContext = useSharedEntityVisibilityContext();
+
+  // One instance for every District of the City, drawn or not: closing a
+  // District (by the user or by semantic zoom) hides the Districts in it, and
+  // an instance set that stays the same lets that animate instead of
+  // rebuilding the mesh.
+  const instanceDistrictIds = useMemo(
+    () => filterDistrictIdsForCity(city.id, city.allContainedDistrictIds),
+    [city.id, city.allContainedDistrictIds]
+  );
+  const drawnDistrictIds = useMemo(() => new Set(districtIds), [districtIds]);
+  const isDrawn = useCallback(
+    (districtId: string) =>
+      drawnDistrictIds.has(districtId) && isDistrictVisible(districtId, visibilityContextRef.current),
+    [drawnDistrictIds]
+  );
 
   const visibilityContextRef = useRef(visibilityContext);
   visibilityContextRef.current = visibilityContext;
@@ -223,7 +239,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
     instanceIdToDistrictId.clear();
     districtIdToInstanceId.clear();
 
-    const configuredDistrictIds = districtIds.filter((districtId) => {
+    const configuredDistrictIds = instanceDistrictIds.filter((districtId) => {
       const district = useModelStore.getState().getDistrict(districtId);
       return district != null && layoutMap.has(districtId);
     });
@@ -262,7 +278,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       }
 
       obj.scale.set(layout.width, isOpen ? openedDistrictHeight : closedDistrictHeight, layout.depth);
-      obj.visible = isDistrictVisible(district.id, visibilityContextRef.current);
+      obj.visible = isDrawn(district.id);
       obj.color = computeColor(district.id);
       obj.updateMatrix();
     });
@@ -272,7 +288,8 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       instanceIdToDistrictId.get(meshInstanceId);
   }, [
     ref,
-    districtIds,
+    instanceDistrictIds,
+    isDrawn,
     layoutMap,
     closedDistrictIds,
     closedDistrictHeight,
@@ -394,7 +411,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       return;
     }
 
-    const configuredDistrictIds = districtIds.filter((districtId) => {
+    const configuredDistrictIds = instanceDistrictIds.filter((districtId) => {
       const district = useModelStore.getState().getDistrict(districtId);
       return district != null && layoutMap.has(districtId);
     });
@@ -409,7 +426,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       computeInstances();
     }
   }, [
-    districtIds,
+    instanceDistrictIds,
     layoutMap,
     closedDistrictIds,
     enableAnimations,
@@ -424,9 +441,12 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       return;
     }
     districtIdToInstanceId.forEach((instanceId, districtId) => {
-      meshRef.current?.setVisibilityAt(instanceId, isDistrictVisible(districtId, visibilityContext));
+      meshRef.current?.setVisibilityAt(
+        instanceId,
+        drawnDistrictIds.has(districtId) && isDistrictVisible(districtId, visibilityContext)
+      );
     });
-  }, [visibilityContext, ref, districtIds, districtIdToInstanceId, districtIdToInstanceId.size]);
+  }, [visibilityContext, ref, drawnDistrictIds, districtIdToInstanceId, districtIdToInstanceId.size]);
 
   useEffect(() => {
     if (ref === null || typeof ref === 'function') {
@@ -505,7 +525,8 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
     }
 
     // Toggle open/close state
-    if (!isDistrictOpen(districtId, closedDistrictIds)) {
+    const userClosedDistrictIds = getDistricts().closedDistrictIds;
+    if (!isDistrictOpen(districtId, userClosedDistrictIds)) {
       EntityManipulation.openDistrict(districtId);
     } else {
       EntityManipulation.closeDistrict(districtId);

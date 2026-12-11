@@ -16,7 +16,8 @@ import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { getDistricts, useDistrictState } from 'explorviz-frontend/src/collaboration/districts';
+import { getDistricts, useDistrictState, type DistrictState } from 'explorviz-frontend/src/collaboration/districts';
+import { useRenderedDistrictState } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
 
 export type EntityVisibilityContext = {
   closedDistrictIds: Set<string>;
@@ -380,8 +381,28 @@ export function filterVisibleBuildingIds(
   return visibleBuildingIds;
 }
 
+/**
+ * Visibility by the shown Districts, the exploration state. For what is
+ * reported about the landscape, e.g. the counts in popups, which the Room
+ * shares and which must not change as this camera zooms.
+ */
 export function useEntityVisibilityContext(): EntityVisibilityContext {
-  const { closedDistrictIds, hiddenDistrictIds, closedCityIds } = useDistrictState();
+  return useVisibilityContextFor(useDistrictState());
+}
+
+/**
+ * Visibility of what the 3D view draws: the shown Districts plus those that
+ * semantic zoom collapses for this camera (see semantic-zoom/rendered-districts).
+ */
+export function useRenderedEntityVisibilityContext(): EntityVisibilityContext {
+  return useVisibilityContextFor(useRenderedDistrictState());
+}
+
+function useVisibilityContextFor({
+  closedDistrictIds,
+  hiddenDistrictIds,
+  closedCityIds,
+}: DistrictState): EntityVisibilityContext {
   const { removedDistrictIds, hiddenBuildingIds, hiddenModelTypes, hiddenLanguages } = useVisualizationStore(
     useShallow((state) => ({
       removedDistrictIds: state.removedDistrictIds,
