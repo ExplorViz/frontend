@@ -197,6 +197,18 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
 
   const showLatest = () => showRange(null);
 
+  /**
+   * Stops following the newest Timestamp and keeps the part that is shown, so that what the user has just
+   * selected there stays visible when newer Timestamps arrive.
+   */
+  const keepVisibleRange = () => {
+    const visibleRange = getVisibleRange();
+    if (userRange.current === null && visibleRange) {
+      userRange.current = visibleRange;
+      setIsFollowingLatest(false);
+    }
+  };
+
   const showAll = () => {
     const fullRange = drawing.current && getFullDrawnRange(drawing.current);
     if (fullRange) {
@@ -483,6 +495,7 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
     }
 
     if (hasNewSelection) {
+      keepVisibleRange();
       clicked(commitToSelectedTimestamps);
     }
   };
@@ -518,6 +531,9 @@ export default function PlotlyTimeline({ timelineDataObject, clicked }: PlotlyTi
       : [timestamp];
 
     setSelectedTimestamps(selectedTimestamps, commitId);
+    if (selectedTimestamps.length > 0) {
+      keepVisibleRange();
+    }
     clicked(new Map(commitToSelectedTimestamps).set(commitId, selectedTimestamps));
   };
 
