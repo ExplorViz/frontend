@@ -6,6 +6,7 @@ import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
 import useClickPreventionOnDoubleClick from 'explorviz-frontend/src/hooks/useClickPreventionOnDoubleClick';
 import { City, TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { useRenderedDistricts } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
+import { isOnlyZoomCollapsed, zoomIntoDistrict } from 'explorviz-frontend/src/semantic-zoom/zoom-into-district';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evolution/visibility-service';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
@@ -524,8 +525,12 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       return;
     }
 
-    // Toggle open/close state
+    // Toggle open/close state. One that only looks closed because it is
+    // small on screen is open already: opening it means zooming in on it.
     const userClosedDistrictIds = getDistricts().closedDistrictIds;
+    if (isOnlyZoomCollapsed(districtId, userClosedDistrictIds) && zoomIntoDistrict(districtId)) {
+      return;
+    }
     if (!isDistrictOpen(districtId, userClosedDistrictIds)) {
       EntityManipulation.openDistrict(districtId);
     } else {

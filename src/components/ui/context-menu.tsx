@@ -33,6 +33,7 @@ import {
 import { requestRenameCity } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
+import { isOnlyZoomCollapsed, zoomIntoDistrict } from 'explorviz-frontend/src/semantic-zoom/zoom-into-district';
 import { requestLayoutRecompute, useLayoutDecidedByHost } from 'explorviz-frontend/src/collaboration/layout';
 import { useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
 
@@ -283,19 +284,44 @@ export default function ContextMenu({ children }: ContextMenuProps) {
       return backgroundMenuItems;
     }
     const isClosed = isDistrictClosed(districtId, closedDistrictIds);
+    // Collapsed only because it is small on screen: it is open already, so
+    // opening it zooms in on it (read when the menu opens, as zooming does
+    // not happen while it is shown).
+    const isZoomCollapsed = isOnlyZoomCollapsed(districtId, closedDistrictIds);
     const districtIsHighlighted = isOwnHighlight(districtId);
     return [
-      {
-        id: `district-open-close-${districtId}`,
-        title: isClosed ? 'Open District' : 'Close District',
-        action: () => {
-          if (isClosed) {
-            EntityManipulation.openDistrict(districtId);
-          } else {
-            EntityManipulation.closeDistrict(districtId);
-          }
-        },
-      },
+      ...(isZoomCollapsed
+        ? [
+            {
+              id: `district-open-close-${districtId}`,
+              title: 'Open District',
+              action: () => {
+                zoomIntoDistrict(districtId);
+              },
+            },
+            // Collapsing by zoom is this camera's view only; this closes it
+            // for real (and for the Room), so it stays closed when zooming in.
+            {
+              id: `district-close-${districtId}`,
+              title: 'Close District',
+              action: () => {
+                EntityManipulation.closeDistrict(districtId);
+              },
+            },
+          ]
+        : [
+            {
+              id: `district-open-close-${districtId}`,
+              title: isClosed ? 'Open District' : 'Close District',
+              action: () => {
+                if (isClosed) {
+                  EntityManipulation.openDistrict(districtId);
+                } else {
+                  EntityManipulation.closeDistrict(districtId);
+                }
+              },
+            },
+          ]),
       ...(isClosed && district.districtIds.length > 0
         ? [
             {
