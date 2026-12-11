@@ -1,5 +1,4 @@
 import { act, create } from '@react-three/test-renderer';
-import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The labels that are mounted, through a stand-in for the label itself.
@@ -22,10 +21,20 @@ vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
     useUserSettingsStore: create(() => ({
       visualizationSettings: {
         showAllBuildingLabels: { value: true },
-        labelDistanceThreshold: { value: 10 },
-        enableClustering: { value: true },
+        enableSemanticZoom: { value: false },
       },
     })),
+  };
+});
+// Semantic zoom as a store the test sets: the labels it shows or fades out.
+vi.mock('explorviz-frontend/src/semantic-zoom/labels', async () => {
+  const { create } = await import('zustand');
+  const zoomLabels = create(() => ({ mounted: new Set<string>() }));
+  const none = new Set<string>();
+  return {
+    zoomLabels,
+    useLabelSource: (_kind: string, _ids: readonly string[], enabled: boolean) =>
+      zoomLabels((state) => (enabled ? state.mounted : none)),
   };
 });
 vi.mock('explorviz-frontend/src/stores/visualization-store', async () => {
@@ -54,27 +63,32 @@ vi.mock('explorviz-frontend/src/stores/repos/model-repository', async () => {
   return { useModelStore: create(() => ({ buildings: {} })) };
 });
 
-import { useClusterStore } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import * as semanticZoomLabels from 'explorviz-frontend/src/semantic-zoom/labels';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
 
-// near1 and near2 are in a cluster at the camera, far in one far away, hidden is not labelled at all.
+// hidden is not labelled at all (e.g. filtered out).
 const CITY_BUILDING_IDS = ['near1', 'near2', 'far', 'hidden'];
 const LABELLED_BUILDING_IDS = ['near1', 'near2', 'far'];
 
 const building = (id: string, parentDistrictId?: string) => ({ id, name: id, parentCityId: 'city', parentDistrictId });
 
-const setShowAllBuildingLabels = (value: boolean) =>
+const setSettings = (showAllBuildingLabels: boolean, enableSemanticZoom = false) =>
   (useUserSettingsStore as any).setState({
     visualizationSettings: {
-      showAllBuildingLabels: { value },
-      labelDistanceThreshold: { value: 10 },
-      enableClustering: { value: true },
+      showAllBuildingLabels: { value: showAllBuildingLabels },
+      enableSemanticZoom: { value: enableSemanticZoom },
     },
   });
+const setShowAllBuildingLabels = (value: boolean) => setSettings(value);
+// The store of the mock above.
+const { zoomLabels } = semanticZoomLabels as unknown as {
+  zoomLabels: { setState: (state: { mounted: Set<string> }) => void };
+};
+const setZoomMounted = (ids: string[]) => zoomLabels.setState({ mounted: new Set(ids) });
 
 let renderer: Awaited<ReturnType<typeof create>> | undefined;
 
@@ -95,19 +109,7 @@ beforeEach(() => {
       hidden: building('hidden', 'district'),
     },
   });
-  useClusterStore.getState().setClusters(
-    new Map([
-      ['near1', 1],
-      ['near2', 1],
-      ['far', 2],
-      ['hidden', 1],
-    ]),
-    new Map([
-      [1, { id: 1, position: new THREE.Vector3(0, 0, 0) }],
-      [2, { id: 2, position: new THREE.Vector3(1000, 0, 0) }],
-    ]),
-    new THREE.Vector3(0, 0, 0)
-  );
+  setZoomMounted([]);
   setShowAllBuildingLabels(true);
   (useVisualizationStore as any).setState({ hoveredEntityId: null, highlightedEntityIds: new Set<string>() });
   (useImmersiveViewStore as any).setState({ immersiveLabelBuildingId: null });
@@ -116,23 +118,14 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => renderer?.unmount());
   renderer = undefined;
-  useClusterStore.getState().clearClusters();
 });
 
 // A large landscape has close to 100,000 buildings; a label for each of them
 // took most of the time of drawing it, although only a few are ever shown.
 describe('CodeBuildingLabels', () => {
-  it('only mounts the labels near the camera when all labels are shown', async () => {
+  it('mounts every label without semantic zoom when all labels are shown', async () => {
     await render();
-    expect(mountedLabels()).toEqual(['near1', 'near2']);
-  });
-
-  it('follows the camera', async () => {
-    await render();
-
-    await act(async () => useClusterStore.getState().calculateDistanceToCamera(new THREE.Vector3(1000, 0, 0)));
-
-    expect(mountedLabels()).toEqual(['far']);
+    expect(mountedLabels()).toEqual(['far', 'near1', 'near2']);
   });
 
   it('mounts no label without something hovered or highlighted when not all labels are shown', async () => {
@@ -174,7 +167,9 @@ describe('CodeBuildingLabels', () => {
     expect(mountedLabels()).toEqual(['near2']);
   });
 
-  it('mounts the label of the building of the immersive view, however far away', async () => {
+  it('mounts the label of the building of the immersive view, whatever semantic zoom shows', async () => {
+    setSettings(true, true);
+    setZoomMounted(['near1', 'near2']);
     await render();
 
     await act(async () => (useImmersiveViewStore as any).setState({ immersiveLabelBuildingId: 'far' }));
@@ -189,5 +184,36 @@ describe('CodeBuildingLabels', () => {
     await act(async () => (useVisualizationStore as any).setState({ hoveredEntityId: 'hidden' }));
 
     expect(mountedLabels()).toEqual([]);
+  });
+});
+
+describe('CodeBuildingLabels with semantic zoom', () => {
+  beforeEach(() => setSettings(true, true));
+
+  it('only mounts the labels semantic zoom shows or fades out', async () => {
+    setZoomMounted(['near1']);
+    await render();
+    expect(mountedLabels()).toEqual(['near1']);
+
+    await act(async () => setZoomMounted(['far', 'near2']));
+    expect(mountedLabels()).toEqual(['far', 'near2']);
+  });
+
+  it('mounts hovered and highlighted labels right away, without waiting for semantic zoom', async () => {
+    await render();
+
+    await act(async () => (useVisualizationStore as any).setState({ hoveredEntityId: 'district' }));
+    expect(mountedLabels()).toEqual(['near1', 'near2']);
+
+    await act(async () =>
+      (useVisualizationStore as any).setState({ hoveredEntityId: null, highlightedEntityIds: new Set(['far']) })
+    );
+    expect(mountedLabels()).toEqual(['far']);
+  });
+
+  it('never mounts a label for a building that is not labelled', async () => {
+    setZoomMounted(['hidden', 'near1']);
+    await render();
+    expect(mountedLabels()).toEqual(['near1']);
   });
 });

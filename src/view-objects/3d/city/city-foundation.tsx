@@ -16,20 +16,15 @@ import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-m
 import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
 import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
-import {
-  getCityLabelFontSize,
-  getLabelRotation,
-  getMinimizedCityLabelFontSize,
-  MIN_CITY_LABEL_MARGIN,
-} from 'explorviz-frontend/src/utils/layout/label-utils';
+import { getCityLabelLayout, getLabelRotation, hasCityLabel } from 'explorviz-frontend/src/utils/layout/label-utils';
+import { useLabelFade } from 'explorviz-frontend/src/semantic-zoom/label-fade';
+import { useLabelSource, useLabelVisible } from 'explorviz-frontend/src/semantic-zoom/labels';
 import { gsap } from 'gsap';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 
 const CYLINDER_HEIGHT_MULTIPLIER = 4;
-// The share of a closed city's block that its name may span before it wraps
-const CLOSED_LABEL_WIDTH_SHARE = 0.9;
 
 /**
  * The foundation of a city. A closed city is shown as its foundation alone,
@@ -94,8 +89,6 @@ export default function CityFoundation({
     foundationColor,
     cityColorOverrides,
     cityGeometryOverrides,
-    foundationTextColor,
-    districtLabelPlacement,
     entityOpacity,
     closedDistrictHeight,
   } = useUserSettingsStore(
@@ -108,8 +101,6 @@ export default function CityFoundation({
       cityColorOverrides: state.visualizationSettings.cityColorOverrides,
       cityGeometryOverrides: state.visualizationSettings.cityGeometryOverrides,
       enableHoverEffects: state.visualizationSettings.enableHoverEffects.value,
-      foundationTextColor: state.visualizationSettings.foundationTextColor.value,
-      districtLabelPlacement: state.visualizationSettings.districtLabelPlacement.value,
       entityOpacity: state.visualizationSettings.entityOpacity.value,
       closedDistrictHeight: state.visualizationSettings.closedDistrictHeight.value,
     }))
@@ -208,29 +199,6 @@ export default function CityFoundation({
   // Half of the actual (scaled) mesh height, i.e., the top of the foundation
   const halfMeshHeight = meshScale[1] / 2;
 
-  // The label runs along the depth of the city when it is placed at the left or right
-  const labelLength =
-    districtLabelPlacement === 'left' || districtLabelPlacement === 'right' ? layout.depth : layout.width;
-
-  const getLabelPosition = (): [number, number, number] => {
-    const halfMargin = cityLabelMargin / 2;
-    const y = halfMeshHeight + labelOffset + 0.01 * layout.height;
-    if (isClosed) {
-      return [0, y, 0];
-    }
-    switch (districtLabelPlacement) {
-      case 'top':
-        return [0, y, -layout.depth / 2 + halfMargin];
-      case 'left':
-        return [-layout.width / 2 + halfMargin, y, 0];
-      case 'right':
-        return [layout.width / 2 - halfMargin, y, 0];
-      case 'bottom':
-      default:
-        return [0, y, layout.depth / 2 - halfMargin];
-    }
-  };
-
   return (
     <mesh
       layers={sceneLayers.Foundation}
@@ -257,31 +225,89 @@ export default function CityFoundation({
           font. Without a boundary that suspends the whole scene, and whatever
           was mounting along with it (a label per building of a new landscape)
           is rendered again once the font is there. */}
-      {(isClosed || cityLabelMargin > MIN_CITY_LABEL_MARGIN) && (
+      {hasCityLabel(isClosed, cityLabelMargin) && (
         <Suspense>
           <group scale={inverseScale}>
-            <Text
-              layers={sceneLayers.Label}
-              color={foundationTextColor}
-              outlineColor={'white'}
-              position={getLabelPosition()}
-              rotation={getLabelRotation(districtLabelPlacement)}
-              fontSize={
-                isMinimized
-                  ? getMinimizedCityLabelFontSize(cityLabelMargin)
-                  : isClosed
-                    ? Math.max(labelLength * 0.1, getCityLabelFontSize(cityLabelMargin))
-                    : getCityLabelFontSize(cityLabelMargin)
-              }
-              maxWidth={isClosed && !isMinimized ? CLOSED_LABEL_WIDTH_SHARE * labelLength : undefined}
-              textAlign="center"
-              raycast={() => null}
-            >
-              {getEntityDisplayName(city.name, city.id)}
-            </Text>
+            <CityFoundationLabel
+              city={city}
+              layout={layout}
+              isClosed={isClosed}
+              isMinimized={isMinimized}
+              isPinned={isHovered || isHighlighted}
+              labelY={halfMeshHeight + labelOffset + 0.01 * layout.height}
+            />
           </group>
         </Suspense>
       )}
     </mesh>
+  );
+}
+
+/**
+ * The name of a City on its foundation. With semantic zoom it is shown like
+ * the other labels (readable, and before any District or Building label it
+ * would overlap); hovered or highlighted, it is always shown.
+ */
+function CityFoundationLabel({
+  city,
+  layout,
+  isClosed,
+  isMinimized,
+  isPinned,
+  labelY,
+}: {
+  city: City;
+  layout: BoxLayout;
+  isClosed: boolean;
+  isMinimized: boolean;
+  isPinned: boolean;
+  /** Height above the middle of the foundation mesh, in world units. */
+  labelY: number;
+}) {
+  const sceneLayers = useVisualizationStore((state) => state.sceneLayers);
+  const { cityLabelMargin, foundationTextColor, districtLabelPlacement, enableSemanticZoom, labelFadeDuration } =
+    useUserSettingsStore(
+      useShallow((state) => ({
+        cityLabelMargin: state.visualizationSettings.cityLabelMargin.value,
+        foundationTextColor: state.visualizationSettings.foundationTextColor.value,
+        districtLabelPlacement: state.visualizationSettings.districtLabelPlacement.value,
+        enableSemanticZoom: state.visualizationSettings.enableSemanticZoom.value,
+        labelFadeDuration: state.visualizationSettings.labelFadeDuration.value,
+      }))
+    );
+
+  const ids = useMemo(() => [city.id], [city.id]);
+  useLabelSource('city', ids, enableSemanticZoom);
+  const isShownByZoom = useLabelVisible(city.id, enableSemanticZoom);
+  const { rendered, textRef } = useLabelFade(
+    !enableSemanticZoom || isPinned || isShownByZoom,
+    enableSemanticZoom ? labelFadeDuration : 0
+  );
+
+  const labelLayout = getCityLabelLayout(
+    isClosed,
+    isMinimized,
+    layout.width,
+    layout.depth,
+    cityLabelMargin,
+    districtLabelPlacement
+  );
+  if (!labelLayout || !rendered) return null;
+
+  return (
+    <Text
+      ref={textRef}
+      layers={sceneLayers.Label}
+      color={foundationTextColor}
+      outlineColor={'white'}
+      position={[labelLayout.offsetX, labelY, labelLayout.offsetZ]}
+      rotation={getLabelRotation(districtLabelPlacement)}
+      fontSize={labelLayout.fontSize}
+      maxWidth={labelLayout.maxWidth}
+      textAlign="center"
+      raycast={() => null}
+    >
+      {getEntityDisplayName(city.name, city.id)}
+    </Text>
   );
 }

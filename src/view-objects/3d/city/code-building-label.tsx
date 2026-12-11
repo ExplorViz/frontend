@@ -1,5 +1,4 @@
 import { Text } from '@react-three/drei';
-import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/landscape/cluster-store';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useBuildingLayout } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
@@ -7,7 +6,8 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { getTruncatedDisplayName } from 'explorviz-frontend/src/utils/city-rendering/entity-display-name';
-import { getBuildingLabelDistanceThreshold } from 'explorviz-frontend/src/utils/city-rendering/building-label-candidates';
+import { useLabelFade } from 'explorviz-frontend/src/semantic-zoom/label-fade';
+import { useLabelVisible } from 'explorviz-frontend/src/semantic-zoom/labels';
 import {
   animateNumericProps,
   createBuildingLabelPosition,
@@ -24,8 +24,8 @@ import { memo, Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 
-// Memoized: a re-rendering city (e.g. while its position animates) must not
-// re-render every label. Only mounted for the buildings that can show a label
+// Memoized: a re-rendering City (e.g. while its position animates) must not
+// re-render every label. Only mounted for the Buildings that can show a label
 // (see CodeBuildingLabels), so what decides that is mirrored there.
 export default memo(CodeBuildingLabel);
 
@@ -45,44 +45,41 @@ function CodeBuildingLabel({ buildingId }: { buildingId: string }) {
     ids.has(building?.parentDistrictId || (!building?.parentDistrictId ? building?.parentCityId || '' : ''))
   );
 
-  const { showAllBuildingLabels, labelDistanceThreshold, enableClustering } = useUserSettingsStore(
+  const { showAllBuildingLabels, enableSemanticZoom, labelFadeDuration } = useUserSettingsStore(
     useShallow((state) => ({
       showAllBuildingLabels: state.visualizationSettings.showAllBuildingLabels.value,
-      labelDistanceThreshold: state.visualizationSettings.labelDistanceThreshold.value,
-      enableClustering: state.visualizationSettings.enableClustering.value,
+      enableSemanticZoom: state.visualizationSettings.enableSemanticZoom.value,
+      labelFadeDuration: state.visualizationSettings.labelFadeDuration.value,
     }))
   );
 
   // Stay visible while immersive and while the building/label restore after exit.
   const isImmersiveLabelTarget = useImmersiveViewStore((state) => state.immersiveLabelBuildingId === buildingId);
 
-  const wantsToShowLabel =
-    isImmersiveLabelTarget ||
-    showAllBuildingLabels ||
-    isBuildingHovered ||
-    isParentHovered ||
-    isBuildingHighlighted ||
-    isParentHighlighted;
+  // Hovered, highlighted and immersive labels are always shown, at once.
+  const isPinned =
+    isImmersiveLabelTarget || isBuildingHovered || isParentHovered || isBuildingHighlighted || isParentHighlighted;
+  // Otherwise semantic zoom decides (readable and not covered by a more
+  // important label), or, without it, whether all labels are shown.
+  const isShownByZoom = useLabelVisible(buildingId, enableSemanticZoom);
+  const shown = isPinned || (enableSemanticZoom ? isShownByZoom : showAllBuildingLabels);
+  const fade = useLabelFade(shown, enableSemanticZoom ? labelFadeDuration : 0);
 
   const layout = useBuildingLayout(buildingId);
-  const threshold = getBuildingLabelDistanceThreshold(layout, labelDistanceThreshold);
 
-  const isWithinLabelDistance = useIsWithinCentroidDistance(
-    buildingId,
-    threshold,
-    !enableClustering,
-    wantsToShowLabel && !isImmersiveLabelTarget
-  );
-  const isWithinSemanticZoomDistance = isImmersiveLabelTarget || isWithinLabelDistance;
-
-  if (!building || !wantsToShowLabel || !isWithinSemanticZoomDistance) {
+  if (!building || !fade.rendered) {
     return null;
   }
 
   // The text waits for its font in a boundary of its own (see CityFoundation).
   return (
     <Suspense>
-      <CodeBuildingLabelContent buildingId={buildingId} building={building} layout={layout ?? EMPTY_LAYOUT} />
+      <CodeBuildingLabelContent
+        buildingId={buildingId}
+        building={building}
+        layout={layout ?? EMPTY_LAYOUT}
+        textRef={fade.textRef}
+      />
     </Suspense>
   );
 }
@@ -93,10 +90,12 @@ function CodeBuildingLabelContent({
   buildingId,
   building,
   layout,
+  textRef,
 }: {
   buildingId: string;
   building: Building;
   layout: BoxLayout;
+  textRef: ReturnType<typeof useLabelFade>['textRef'];
 }) {
   const sceneLayers = useVisualizationStore((state) => state.sceneLayers);
   const {
@@ -203,6 +202,7 @@ function CodeBuildingLabelContent({
 
   return (
     <Text
+      ref={textRef}
       layers={sceneLayers.Label}
       key={buildingId + '-label'}
       name={'Code building label of ' + building.name}

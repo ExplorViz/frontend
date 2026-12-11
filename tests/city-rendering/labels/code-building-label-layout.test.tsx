@@ -34,8 +34,8 @@ vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
     useUserSettingsStore: create(() => ({
       visualizationSettings: {
         showAllBuildingLabels: setting(true),
-        labelDistanceThreshold: setting(1),
-        enableClustering: setting(false),
+        enableSemanticZoom: setting(false),
+        labelFadeDuration: setting(0.2),
         buildingFootprint: setting(1),
         buildingHeightMultiplier: setting(1),
         buildingMargin: setting(1),
@@ -53,7 +53,7 @@ vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
     })),
   };
 });
-vi.mock('explorviz-frontend/src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => true }));
+vi.mock('explorviz-frontend/src/semantic-zoom/labels', () => ({ useLabelVisible: () => false }));
 
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';

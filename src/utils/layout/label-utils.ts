@@ -86,6 +86,103 @@ export function getBuildingLabelFontSize(
   return scale * Math.min(maxHeight, maxFontSizeForCell);
 }
 
+/** Whether labels at the given placement run along the depth (z) of their District or City instead of its width. */
+export function runsAlongDepth(labelPlacement: string): boolean {
+  return labelPlacement === 'left' || labelPlacement === 'right';
+}
+
+/**
+ * Font size (world units, before the landscape scale) of a District label: an
+ * open one fits into the label margin, a closed one grows with the District so
+ * its name is readable from as far as the District is seen.
+ */
+export function getDistrictLabelFontSize(
+  isOpen: boolean,
+  isMinimized: boolean,
+  districtWidth: number,
+  districtLabelMargin: number
+): number {
+  const openFontSize = getOpenDistrictLabelFontSize(districtLabelMargin);
+  return isOpen || isMinimized ? openFontSize : Math.max(districtWidth * 0.1, openFontSize);
+}
+
+/** Where a District label sits in its City: at the margin of an open District, in the middle of a closed one. */
+export function computeDistrictLabelPosition(
+  placement: string,
+  isOpen: boolean,
+  layout: { positionY: number; center: { x: number; z: number }; width: number; depth: number },
+  openedDistrictHeight: number,
+  closedDistrictHeight: number,
+  labelOffset: number,
+  districtLabelMargin: number
+): { x: number; y: number; z: number } {
+  const margin = districtLabelMargin / 2;
+  const { x, z } = layout.center;
+  if (!isOpen) return { x, y: layout.positionY + closedDistrictHeight + labelOffset + 0.01, z };
+  const y = layout.positionY + openedDistrictHeight + labelOffset + 0.01;
+  switch (placement) {
+    case 'top':
+      return { x, y, z: z - layout.depth / 2 + margin };
+    case 'bottom':
+      return { x, y, z: z + layout.depth / 2 - margin };
+    case 'left':
+      return { x: x - layout.width / 2 + margin, y, z };
+    case 'right':
+      return { x: x + layout.width / 2 - margin, y, z };
+    default:
+      return { x: 0, y: 0, z: 0 };
+  }
+}
+
+// The share of a closed City's block that its name may span before it wraps
+export const CLOSED_CITY_LABEL_WIDTH_SHARE = 0.9;
+
+/** How the label of a City is laid out on its foundation; undefined if it has none. */
+export type CityLabelLayout = {
+  fontSize: number;
+  /** Wrap width of the text, if it wraps. */
+  maxWidth: number | undefined;
+  /** Offset from the middle of the foundation, on the ground plane. */
+  offsetX: number;
+  offsetZ: number;
+};
+
+/** Whether a City has a label: a closed one always, an open one if the label margin leaves room for it. */
+export function hasCityLabel(isClosed: boolean, cityLabelMargin: number): boolean {
+  return isClosed || cityLabelMargin > MIN_CITY_LABEL_MARGIN;
+}
+
+export function getCityLabelLayout(
+  isClosed: boolean,
+  isMinimized: boolean,
+  width: number,
+  depth: number,
+  cityLabelMargin: number,
+  labelPlacement: string
+): CityLabelLayout | undefined {
+  if (!hasCityLabel(isClosed, cityLabelMargin)) return undefined;
+  const labelLength = runsAlongDepth(labelPlacement) ? depth : width;
+  const fontSize = isMinimized
+    ? getMinimizedCityLabelFontSize(cityLabelMargin)
+    : isClosed
+      ? Math.max(labelLength * 0.1, getCityLabelFontSize(cityLabelMargin))
+      : getCityLabelFontSize(cityLabelMargin);
+  const maxWidth = isClosed && !isMinimized ? CLOSED_CITY_LABEL_WIDTH_SHARE * labelLength : undefined;
+  if (isClosed) return { fontSize, maxWidth, offsetX: 0, offsetZ: 0 };
+  const halfMargin = cityLabelMargin / 2;
+  switch (labelPlacement) {
+    case 'top':
+      return { fontSize, maxWidth, offsetX: 0, offsetZ: -depth / 2 + halfMargin };
+    case 'left':
+      return { fontSize, maxWidth, offsetX: -width / 2 + halfMargin, offsetZ: 0 };
+    case 'right':
+      return { fontSize, maxWidth, offsetX: width / 2 - halfMargin, offsetZ: 0 };
+    case 'bottom':
+    default:
+      return { fontSize, maxWidth, offsetX: 0, offsetZ: depth / 2 - halfMargin };
+  }
+}
+
 /** Rotation of a district label for the given placement. */
 export function getLabelRotation(districtLabelPlacement: string): [number, number, number] {
   switch (districtLabelPlacement) {

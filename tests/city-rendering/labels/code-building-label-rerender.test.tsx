@@ -37,8 +37,8 @@ vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
     useUserSettingsStore: create(() => ({
       visualizationSettings: {
         showAllBuildingLabels: { value: false },
-        labelDistanceThreshold: { value: 1 },
-        enableClustering: { value: false },
+        enableSemanticZoom: { value: true },
+        labelFadeDuration: { value: 0.2 },
       },
     })),
   };
@@ -48,7 +48,7 @@ vi.mock('explorviz-frontend/src/stores/interaction/immersive-view-store', async 
   return { useImmersiveViewStore: create(() => ({ immersiveLabelBuildingId: null })) };
 });
 vi.mock('explorviz-frontend/src/stores/landscape/layout-store', () => ({ useBuildingLayout: () => undefined }));
-vi.mock('explorviz-frontend/src/stores/landscape/cluster-store', () => ({ useIsWithinCentroidDistance: () => false }));
+vi.mock('explorviz-frontend/src/semantic-zoom/labels', () => ({ useLabelVisible: () => false }));
 
 import CodeBuildingLabel from 'explorviz-frontend/src/view-objects/3d/city/code-building-label';
 

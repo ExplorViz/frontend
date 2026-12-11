@@ -90,8 +90,8 @@ export default function useLandscapeDataWatcher(landscapeData: LandscapeData | n
   /**
    * Runtime timestamp switches usually keep the same city/district/building
    * structure and only change dynamic/communication data. Relayouting in that
-   * case rebuilds BoxLayout identities, which cascades into cluster distance
-   * resets and briefly unmounts semantic-zoom labels.
+   * case rebuilds BoxLayout identities, which makes semantic zoom work out all
+   * its footprints and label boxes again.
    */
   const handleDynamicOnlyUpdate = () => {
     log('handleDynamicOnlyUpdate');

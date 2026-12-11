@@ -221,15 +221,15 @@ type MinimapSettings = {
 type MinimapSettingId = keyof MinimapSettings;
 
 type SemanticZoomSettings = {
-  enableClustering: FlagSetting;
-  displayClusters: FlagSetting;
-  clusterCount: RangeSetting;
-  labelDistanceThreshold: RangeSetting;
-  distanceUpdateFrequency: RangeSetting;
-  autoOpenCloseDistricts: FlagSetting;
-  districtOpenCloseDistanceThreshold: RangeSetting;
-  districtNestingInfluence: RangeSetting;
-  districtSizeInfluence: RangeSetting;
+  enableSemanticZoom: FlagSetting;
+  semanticZoomUpdateFrequency: RangeSetting;
+  semanticZoomHysteresis: RangeSetting;
+  collapseSmallDistricts: FlagSetting;
+  districtCollapseScreenSize: RangeSetting;
+  showCollapsedDistrictSummary: FlagSetting;
+  minLabelScreenSize: RangeSetting;
+  declutterLabels: FlagSetting;
+  labelFadeDuration: RangeSetting;
 };
 type SemanticZoomSettingId = keyof SemanticZoomSettings;
 

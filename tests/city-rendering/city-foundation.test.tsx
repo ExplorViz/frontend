@@ -50,6 +50,11 @@ vi.mock('explorviz-frontend/src/utils/city-rendering/entity-display-name', () =>
 vi.mock('explorviz-frontend/src/utils/context-menu/context-menu-bridge', () => ({
   emitContextMenuFromWorld: vi.fn(),
 }));
+// Which labels semantic zoom shows is tested in tests/semantic-zoom.
+vi.mock('explorviz-frontend/src/semantic-zoom/labels', () => ({
+  useLabelSource: () => new Set(),
+  useLabelVisible: () => false,
+}));
 
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
@@ -78,6 +83,8 @@ const settings = () => ({
   districtLabelPlacement: { value: 'bottom' },
   entityOpacity: { value: 1 },
   closedDistrictHeight: { value: 1.5 },
+  enableSemanticZoom: { value: false },
+  labelFadeDuration: { value: 0.2 },
 });
 function setSettings(overrides: Partial<ReturnType<typeof settings>> = {}) {
   // Only the service boundary is stubbed; the component still selects its settings normally.

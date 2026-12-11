@@ -29,7 +29,6 @@ import { areArraysEqual } from 'explorviz-frontend/src/utils/arrays';
 import { getAllIdsOfFlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useRoomLayout } from 'explorviz-frontend/src/collaboration/layout';
-import AutoDistrictOpenerR3F from 'explorviz-frontend/src/view-objects/3d/auto-district-opener-r3f';
 import { AnimatedPing } from 'explorviz-frontend/src/view-objects/3d/city/animated-ping-r3f';
 import CodeCity from 'explorviz-frontend/src/view-objects/3d/city/code-city';
 import Communication from 'explorviz-frontend/src/view-objects/3d/city/communication/communication';
@@ -38,7 +37,7 @@ import { clearHAPTreeCache } from 'explorviz-frontend/src/view-objects/3d/city/c
 import HAPTreeView from 'explorviz-frontend/src/view-objects/3d/city/communication/edge-bundling/hap-tree-view';
 import ImmersiveSphere from 'explorviz-frontend/src/view-objects/3d/city/immersive-sphere';
 import ImmersiveInterface from 'explorviz-frontend/src/view-objects/3d/city/ImmersiveInterface';
-import ClusterCentroidsR3F from 'explorviz-frontend/src/view-objects/3d/cluster-centroids-r3f';
+import SemanticZoomDriver from 'explorviz-frontend/src/semantic-zoom/semantic-zoom-driver';
 import LandscapeR3F from 'explorviz-frontend/src/view-objects/3d/landscape/landscape-r3f';
 import {
   type CSSProperties,
@@ -139,9 +138,8 @@ function CanvasWrapper({
     buildingMargin,
     closedDistrictHeight,
     openedDistrictHeight,
-    enableClustering,
+    enableSemanticZoom,
     layoutEngine,
-    autoOpenCloseDistricts,
     districtLabelMargin,
     districtPadding,
     sceneBackgroundColor,
@@ -186,9 +184,8 @@ function CanvasWrapper({
       closedDistrictHeight: state.visualizationSettings.closedDistrictHeight,
       districtLabelPlacement: state.visualizationSettings.districtLabelPlacement.value,
       openedDistrictHeight: state.visualizationSettings.openedDistrictHeight,
-      enableClustering: state.visualizationSettings.enableClustering.value,
+      enableSemanticZoom: state.visualizationSettings.enableSemanticZoom.value,
       layoutEngine: state.visualizationSettings.layoutEngine.value,
-      autoOpenCloseDistricts: state.visualizationSettings.autoOpenCloseDistricts.value,
       districtLabelMargin: state.visualizationSettings.districtLabelMargin,
       districtPadding: state.visualizationSettings.districtPadding,
       sceneBackgroundColor: state.visualizationSettings.backgroundColor.value,
@@ -522,8 +519,7 @@ function CanvasWrapper({
           </EntityVisibilityProvider>
           <RemoteImmersiveIndicators />
           <ParticipantPresenceIndicators />
-          {enableClustering && <ClusterCentroidsR3F />}
-          {enableClustering && autoOpenCloseDistricts && <AutoDistrictOpenerR3F />}
+          {enableSemanticZoom && <SemanticZoomDriver />}
           <AnimatedPing />
           <ambientLight />
           <directionalLight

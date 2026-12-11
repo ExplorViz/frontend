@@ -1,5 +1,10 @@
 import { Text } from '@react-three/drei';
-import { useIsWithinCentroidDistance } from 'explorviz-frontend/src/stores/landscape/cluster-store';
+import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
+import { countBuildingsInDistrict, getDistrictLabelName } from 'explorviz-frontend/src/semantic-zoom/label-geometry';
+import { useLabelFade } from 'explorviz-frontend/src/semantic-zoom/label-fade';
+import { useLabelVisible } from 'explorviz-frontend/src/semantic-zoom/labels';
+import { useIsZoomCollapsed, useRenderedDistricts } from 'explorviz-frontend/src/semantic-zoom/rendered-districts';
+import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
 import {
   minimizesClosedDistricts,
   useEntityFilteringStore,
@@ -11,87 +16,71 @@ import { isDistrictOpen } from 'explorviz-frontend/src/utils/city-rendering/dist
 import { District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import {
+  computeDistrictLabelPosition,
+  getDistrictLabelFontSize,
   getLabelRotation,
-  getOpenDistrictLabelFontSize,
+  runsAlongDepth,
   truncateLabelToWidth,
 } from 'explorviz-frontend/src/utils/layout/label-utils';
 import gsap from 'gsap';
 import { memo, Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
-import { useDistricts } from 'explorviz-frontend/src/collaboration/districts';
 
-function computeDistrictLabelPosition(
-  placement: string,
-  isOpen: boolean,
-  layout: BoxLayout,
-  openedDistrictHeight: number,
-  closedDistrictHeight: number,
-  labelOffset: number,
-  districtLabelMargin: number
-): THREE.Vector3 {
-  const margin = districtLabelMargin / 2;
-  const openedPosY = layout.positionY + openedDistrictHeight + labelOffset + 0.01;
-  const closedPosY = layout.positionY + closedDistrictHeight + labelOffset + 0.01;
-  switch (placement) {
-    case 'top':
-      return isOpen
-        ? new THREE.Vector3(layout.center.x, openedPosY, layout.center.z - layout.depth / 2 + margin)
-        : new THREE.Vector3(layout.center.x, closedPosY, layout.center.z);
-    case 'bottom':
-      return isOpen
-        ? new THREE.Vector3(layout.center.x, openedPosY, layout.center.z + layout.depth / 2 - margin)
-        : new THREE.Vector3(layout.center.x, closedPosY, layout.center.z);
-    case 'left':
-      return isOpen
-        ? new THREE.Vector3(layout.center.x - layout.width / 2 + margin, openedPosY, layout.center.z)
-        : new THREE.Vector3(layout.center.x, closedPosY, layout.center.z);
-    case 'right':
-      return isOpen
-        ? new THREE.Vector3(layout.center.x + layout.width / 2 - margin, openedPosY, layout.center.z)
-        : new THREE.Vector3(layout.center.x, closedPosY, layout.center.z);
-    default:
-      return new THREE.Vector3(0, 0, 0);
-  }
-}
-
-// Memoized: rendered once per district, so a re-rendering city must not
+// Memoized: rendered once per District, so a re-rendering City must not
 // re-render every label.
 export default memo(CityDistrictLabel);
 
 function CityDistrictLabel({ district, layout }: { district: District; layout: BoxLayout }) {
-  const { districtLabelMargin, labelDistanceThreshold, enableClustering } = useUserSettingsStore(
-    useShallow((state) => ({
-      districtLabelMargin: state.visualizationSettings.districtLabelMargin.value,
-      labelDistanceThreshold: state.visualizationSettings.labelDistanceThreshold.value,
-      enableClustering: state.visualizationSettings.enableClustering.value,
-    }))
-  );
+  const { districtLabelMargin, enableSemanticZoom, labelFadeDuration, showCollapsedDistrictSummary } =
+    useUserSettingsStore(
+      useShallow((state) => ({
+        districtLabelMargin: state.visualizationSettings.districtLabelMargin.value,
+        enableSemanticZoom: state.visualizationSettings.enableSemanticZoom.value,
+        labelFadeDuration: state.visualizationSettings.labelFadeDuration.value,
+        showCollapsedDistrictSummary: state.visualizationSettings.showCollapsedDistrictSummary.value,
+      }))
+    );
 
-  const isOpen = useDistricts((districts) => isDistrictOpen(district.id, districts.closedDistrictIds));
+  // As drawn: a District collapsed by zoom carries its label like a closed one.
+  const isOpen = useRenderedDistricts((districts) => isDistrictOpen(district.id, districts.closedDistrictIds));
+  const isZoomCollapsed = useIsZoomCollapsed(district.id);
 
   // A minimized district is sized for a label in the font size of an open one
   const isMinimized = useEntityFilteringStore(minimizesClosedDistricts) && !isOpen;
+  const fontSize = getDistrictLabelFontSize(isOpen, isMinimized, layout.width, districtLabelMargin);
 
-  const fontSize =
-    isOpen || isMinimized
-      ? getOpenDistrictLabelFontSize(districtLabelMargin)
-      : Math.max(layout.width * 0.1, getOpenDistrictLabelFontSize(districtLabelMargin));
+  // Hovered and highlighted labels are always shown; otherwise semantic zoom
+  // decides (readable, not covered by a more important label, not around the
+  // camera), or, without it, the label is always shown.
+  const isPinned = useVisualizationStore((state) => state.hoveredEntityId === district.id);
+  const isHighlighted = useHighlights((ids) => ids.has(district.id));
+  const isShownByZoom = useLabelVisible(district.id, enableSemanticZoom);
+  const shown = !enableSemanticZoom || isPinned || isHighlighted || isShownByZoom;
+  const fade = useLabelFade(shown, enableSemanticZoom ? labelFadeDuration : 0);
 
-  // Larger labels of larger districts should be visible from a greater distance
-  const sizeMultiplier = 1.0 + layout.area / 100000.0 + fontSize / 10.0;
-  const adjustedThreshold = labelDistanceThreshold * sizeMultiplier;
+  // A District collapsed by zoom tells how much it hides.
+  const buildingCount = useModelStore((state) =>
+    enableSemanticZoom && showCollapsedDistrictSummary && isZoomCollapsed
+      ? countBuildingsInDistrict(district.id, state.districts)
+      : undefined
+  );
 
-  const isWithinDistance = useIsWithinCentroidDistance(district.id, adjustedThreshold, !enableClustering);
-
-  if (!isWithinDistance) {
+  if (!fade.rendered) {
     return null;
   }
 
   // The text waits for its font in a boundary of its own (see CityFoundation).
   return (
     <Suspense>
-      <CityDistrictLabelContent district={district} layout={layout} isOpen={isOpen} fontSize={fontSize} />
+      <CityDistrictLabelContent
+        district={district}
+        layout={layout}
+        isOpen={isOpen}
+        fontSize={fontSize}
+        buildingCount={buildingCount}
+        textRef={fade.textRef}
+      />
     </Suspense>
   );
 }
@@ -101,11 +90,16 @@ function CityDistrictLabelContent({
   layout,
   isOpen,
   fontSize,
+  buildingCount,
+  textRef,
 }: {
   district: District;
   layout: BoxLayout;
   isOpen: boolean;
   fontSize: number;
+  /** Shown after the name while the District is collapsed by zoom. */
+  buildingCount: number | undefined;
+  textRef: ReturnType<typeof useLabelFade>['textRef'];
 }) {
   const {
     labelOffset,
@@ -133,12 +127,12 @@ function CityDistrictLabelContent({
 
   const sceneLayers = useVisualizationStore((state) => state.sceneLayers);
 
-  // Computed synchronously (not a zero-vector) because this component can
-  // mount/unmount as the label crosses the semantic zoom distance threshold;
-  // starting from the real target position avoids an animated "pop in from
-  // the origin" every time the label becomes eligible again.
-  const [labelPosition, setLabelPosition] = useState<THREE.Vector3>(() =>
-    computeDistrictLabelPosition(
+  // Computed synchronously (not a zero-vector) because this component mounts
+  // and unmounts as semantic zoom shows and hides the label; starting from the
+  // real target position avoids an animated "pop in from the origin" every
+  // time the label comes back.
+  const [labelPosition, setLabelPosition] = useState<THREE.Vector3>(() => {
+    const { x, y, z } = computeDistrictLabelPosition(
       districtLabelPlacement,
       isOpen,
       layout,
@@ -146,8 +140,9 @@ function CityDistrictLabelContent({
       closedDistrictHeight,
       labelOffset,
       districtLabelMargin
-    )
-  );
+    );
+    return new THREE.Vector3(x, y, z);
+  });
 
   useEffect(() => {
     const target = computeDistrictLabelPosition(
@@ -180,7 +175,7 @@ function CityDistrictLabelContent({
         },
       });
     } else {
-      setLabelPosition(target.clone());
+      setLabelPosition(new THREE.Vector3(target.x, target.y, target.z));
     }
   }, [
     isOpen,
@@ -198,15 +193,15 @@ function CityDistrictLabelContent({
   // along the side given by the label placement, i.e., along the depth if it
   // is placed left or right (rotated label).
   const availableLabelWidth =
-    (districtLabelPlacement === 'left' || districtLabelPlacement === 'right' ? layout.depth : layout.width) -
-    2 * districtPadding;
+    (runsAlongDepth(districtLabelPlacement) ? layout.depth : layout.width) - 2 * districtPadding;
   const displayName = getEntityDisplayName(district.name, district.id);
-  // Everything after the name (e.g., annotation icon) is always kept
-  const labelSuffix = displayName.substring(district.name.length);
+  // Everything after the name (the number of Buildings, an annotation icon) is always kept
+  const labelSuffix = getDistrictLabelName('', buildingCount) + displayName.substring(district.name.length);
   const labelText = truncateLabelToWidth(district.name, labelSuffix, fontSize, availableLabelWidth);
 
   return (
     <Text
+      ref={textRef}
       layers={sceneLayers.Label}
       color={districtTextColor}
       name={'City district label of ' + district.name}

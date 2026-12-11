@@ -44,8 +44,9 @@ function areLayoutsGeometricallyEqual(a: BoxLayout, b: BoxLayout): boolean {
 
 /**
  * ELK rebuilds BoxLayout instances even when geometry is unchanged. Compare by
- * value so consumers keyed on map identity (instanced meshes, cluster
- * centroids) are not forced to discard and rebuild on a no-op layout refresh.
+ * value so consumers keyed on map identity (instanced meshes, the footprints
+ * and label boxes of semantic zoom) are not forced to discard and rebuild on
+ * a no-op layout refresh.
  */
 function hasSameEntries(a: Map<string, BoxLayout>, b: Map<string, BoxLayout>): boolean {
   if (a === b) {
@@ -119,8 +120,8 @@ export const useLayoutStore = create<LayoutStoreState>((set, get) => ({
     }
 
     // Keep the previous map objects whenever the contents are unchanged.
-    // Consumers such as the instanced district/building meshes and the cluster
-    // centroids key off map identity, so handing them a fresh map makes them
+    // Consumers such as the instanced district/building meshes and semantic
+    // zoom key off map identity, so handing them a fresh map makes them
     // discard and rebuild GPU instances on a no-op layout refresh.
     const nextCityLayouts = hasSameEntries(cityLayouts, previous.cityLayouts) ? previous.cityLayouts : cityLayouts;
     const nextDistrictLayouts = hasSameEntries(districtLayouts, previous.districtLayouts)

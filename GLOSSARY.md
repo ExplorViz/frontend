@@ -100,6 +100,14 @@ _Avoid_: Package, Component (as synonyms; a package is one kind of District)
 **Minimized District**:
 A closed District that is shown only as large as its label, instead of keeping the room of its contents. Closed Districts are minimized while the filter option "Minimize closed districts" is ticked in Remove mode.
 
+**Semantic Zoom**:
+Showing more detail the closer the camera is, decided by how large things are on screen: Districts that are small on screen are collapsed, labels appear once readable, and overlapping labels are thinned out by importance. It is the person's own view, never the Room's (see ADR 0007).
+_Avoid_: Clustering, LOD (as names for the feature)
+
+**Zoom-collapsed District**:
+A District that Semantic Zoom draws as closed because it is small on screen, while it stays open in the exploration state; communication of its Buildings is shown as communication of the District. It never changes the layout and is never minimized.
+_Avoid_: Auto-closed District
+
 **Closed City**:
 A City shown as one block that stands in for its Districts and Buildings; communication of its Buildings is shown as communication of the City. Its Districts keep their own open or closed state, which is back once the City is opened.
 

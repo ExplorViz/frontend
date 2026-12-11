@@ -15,14 +15,12 @@ import {
   isCityVisible,
 } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
 import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/3d/city/entity-visibility-context';
-import CityDistrictLabel from 'explorviz-frontend/src/view-objects/3d/city/city-district-label';
+import CityDistrictLabels from 'explorviz-frontend/src/view-objects/3d/city/city-district-labels';
 import CityDistricts from 'explorviz-frontend/src/view-objects/3d/city/city-districts';
 import CityFoundation from 'explorviz-frontend/src/view-objects/3d/city/city-foundation';
 import CodeBuildingLabels from 'explorviz-frontend/src/view-objects/3d/city/code-building-labels';
 import CodeBuildings from 'explorviz-frontend/src/view-objects/3d/city/code-buildings';
 import EmbeddedBrowser from 'explorviz-frontend/src/view-objects/3d/city/embedded-browser';
-import { chunkVisibleIds } from 'explorviz-frontend/src/utils/city-rendering/label-chunks';
-import LabelChunkGroup from 'explorviz-frontend/src/view-objects/3d/city/label-chunk-group';
 import gsap from 'gsap';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -97,10 +95,6 @@ function CodeCity({ cityId }: { cityId: string }) {
     () => visibleBuildingIds.filter((buildingId) => buildingLayouts.has(buildingId)),
     [visibleBuildingIds, buildingLayouts]
   );
-  const districtLabelChunks = useMemo(
-    () => chunkVisibleIds(cityDistrictIds, visibleDistrictIds),
-    [cityDistrictIds, visibleDistrictIds]
-  );
 
   const [cityPosition, setCityPosition] = useState<THREE.Vector3 | undefined>(cityLayout?.position);
 
@@ -146,18 +140,7 @@ function CodeCity({ cityId }: { cityId: string }) {
           city={city}
         />
       )}
-      {districtLabelChunks.map((chunk) => (
-        <LabelChunkGroup key={'district-labels-' + chunk.key}>
-          {chunk.ids.map((districtId) => {
-            const district = useModelStore.getState().getDistrict(districtId);
-            const layout = useLayoutStore.getState().getLayout(districtId);
-            if (district && layout) {
-              return <CityDistrictLabel key={districtId + '-label'} district={district} layout={layout} />;
-            }
-            return null;
-          })}
-        </LabelChunkGroup>
-      ))}
+      <CityDistrictLabels cityDistrictIds={cityDistrictIds} visibleDistrictIds={visibleDistrictIds} />
     </group>
   );
 }
