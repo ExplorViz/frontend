@@ -32,6 +32,9 @@ export default function LoginPage() {
         created: Date.now(),
         alias: 'Development Token',
         sharedUsersIds: [],
+        isRequestedFromVSCodeExtension: false,
+        projectName: '',
+        commitId: '',
       };
       setLandscapeToken(defaultLandscapeToken);
       navigate('/visualization');

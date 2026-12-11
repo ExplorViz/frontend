@@ -57,7 +57,7 @@ import Plotly from 'plotly.js-dist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
 
-const PLOTLY_OPTIONS = {
+const PLOTLY_OPTIONS: Partial<Plotly.Config> = {
   displayModeBar: false,
   doubleClick: false,
   responsive: true,

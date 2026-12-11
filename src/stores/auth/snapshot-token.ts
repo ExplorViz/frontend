@@ -54,7 +54,6 @@ export type SnapshotInfo = {
 };
 
 const userService = import.meta.env.VITE_USER_SERV_URL;
-const shareSnapshot = import.meta.env.VITE_SHARE_SNAPSHOT_URL || `${window.location.origin}/`;
 
 function snapshotAuthHeaders(contentType = 'application/json; charset=UTF-8'): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': contentType };

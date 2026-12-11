@@ -1,4 +1,4 @@
-import { extend, ThreeElement, ThreeEvent, useFrame } from '@react-three/fiber';
+import { extend, ThreeEvent, useFrame } from '@react-three/fiber';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import { useEvolutionAnimationStore } from 'explorviz-frontend/src/stores/evolution/evolution-animation-store';
 import { useImmersiveBuildingGrow } from 'explorviz-frontend/src/hooks/use-immersive-building-grow';
@@ -56,12 +56,6 @@ import { useShallow } from 'zustand/react/shallow';
 
 // add InstancedMesh2 to the jsx catalog i.e use it as a jsx component
 extend({ InstancedMesh2 });
-
-declare module '@react-three/fiber' {
-  interface ThreeElements {
-    instancedMesh2: ThreeElement<typeof InstancedMesh2>;
-  }
-}
 
 /**
  * Groups building IDs by their geometry type.
@@ -243,7 +237,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
   });
 
   function resolveBuilding(buildingId: string) {
-    return resolveBuildingForVisibility(buildingId, visibilityContext, buildings[buildingId]);
+    return resolveBuildingForVisibility(buildingId, buildings[buildingId]);
   }
 
   function applyBuildingVisuals(changedOnly = false) {

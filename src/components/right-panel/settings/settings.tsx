@@ -54,7 +54,8 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
   );
 
   const filteredSettingsByGroup = (() => {
-    const settingGroupToSettingIds: Record<SettingGroup, VisualizationSettingId[]> = {
+    // Building Config settings live in their own panel (entity config), not here
+    const settingGroupToSettingIds: Record<Exclude<SettingGroup, 'Building Config'>, VisualizationSettingId[]> = {
       Camera: [],
       Colors: [],
       Communication: [],
@@ -80,11 +81,10 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
       if (setting.level <= (visualizationSettings.showExtendedSettings.value as unknown as SettingLevel)) {
         // Check if dependency condition is met
         if (isSettingDependencyMet(setting.dependsOn, visualizationSettings)) {
-          const groupSettings = settingGroupToSettingIds[setting.group];
-          if (!groupSettings) {
+          if (setting.group === 'Building Config') {
             continue;
           }
-          groupSettings.push(settingId);
+          settingGroupToSettingIds[setting.group].push(settingId);
         }
       }
     }

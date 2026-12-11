@@ -1,15 +1,11 @@
 import { addAnnotation } from 'explorviz-frontend/src/collaboration/annotations';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { pinPopup, removePopup, sharePopup, updatePopup, usePopups } from 'explorviz-frontend/src/collaboration/popups';
-import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import { useShallow } from 'zustand/react/shallow';
 import PopupCoordinator from 'explorviz-frontend/src/components/canvas/popups/popup-coordinator';
 import PopupData from 'explorviz-frontend/src/stores/ui/popup-data';
 
-interface Args {
-  landscapeData: LandscapeData;
-}
-export default function Popups({ landscapeData }: Args) {
+export default function Popups() {
   const popupData = usePopups();
 
   const authState = useAuthStore(

@@ -13,7 +13,7 @@ interface DebugSnapshotRepositoryState {
   saveDebugSnapshot: (landscapeToken: string, debugSnapshot: DebugSnapshot) => void;
 }
 
-export const useDebugSnapshotRepositoryStore = create<DebugSnapshotRepositoryState>((set, get) => ({
+export const useDebugSnapshotRepositoryStore = create<DebugSnapshotRepositoryState>((_, get) => ({
   landscapeTokenToDebugSnapshotMap: new Map(), // tracked
 
   saveDebugSnapshots: (landscapeToken: string, debugSnapshots: DebugSnapshot[]) => {

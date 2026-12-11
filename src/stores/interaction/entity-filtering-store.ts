@@ -13,7 +13,8 @@ export type FqnFilterOption = {
 
 export type LanguageCount = readonly [language: Language, count: number];
 type FileExtensionCount = readonly [extension: string, count: number];
-export type LanguageFileExtensionStats = Readonly<Record<Language, readonly FileExtensionCount[]>>;
+/** Only languages that occur have an entry. */
+export type LanguageFileExtensionStats = Readonly<Partial<Record<Language, readonly FileExtensionCount[]>>>;
 
 function getFileExtensionFromPath(path: string): string {
   const fileName = path.split(/[/\\]/).pop() ?? path;
@@ -85,7 +86,7 @@ export function getLanguageFileExtensionStatsFromBuildings(
     countsByLanguage.set(language, extensionCounts);
   }
 
-  const stats = {} as Record<Language, readonly FileExtensionCount[]>;
+  const stats: Partial<Record<Language, readonly FileExtensionCount[]>> = {};
 
   for (const [language, extensionCounts] of countsByLanguage) {
     stats[language] = [...extensionCounts.entries()]

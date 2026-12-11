@@ -72,14 +72,6 @@ export default function SnapshotSelection({
     }
   };
 
-  const filter = (snapShotTokens: SnapshotToken[], property: boolean) => {
-    return snapShotTokens.filter((token) => token.isShared === property);
-  };
-
-  const openMenu = () => {
-    setUploadSnapshotMenu(true);
-  };
-
   const closeMenu = () => {
     setUploadSnapshotMenu(false);
     reset();

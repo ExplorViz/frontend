@@ -69,7 +69,7 @@ interface EvolutionDataFetchState {
   _postJsonToService<T>(url: string, body: unknown): Promise<T>;
 }
 
-export const useEvolutionDataFetchServiceStore = create<EvolutionDataFetchState>((set, get) => ({
+export const useEvolutionDataFetchServiceStore = create<EvolutionDataFetchState>((_, get) => ({
   fetchRepositories: async (): Promise<string[]> => {
     const url = get()._constructUrl('repositories');
     return await get()._fetchFromService<string[]>(url);

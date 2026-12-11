@@ -46,11 +46,6 @@ interface EvolutionDataRepositoryState {
   resetAllEvolutionData: () => void;
   resetRepoNameCommitTreeMap: () => void;
   _fetchCommitTreeForRepoName: (repoName: string, filters?: CommitTreeFilterOptions) => Promise<CommitTree | undefined>;
-  sortSelectedCommitsForComparison: (
-    repoNameCommitTreeMap: RepoNameCommitTreeMap,
-    repositoryName: string,
-    commits: SelectedCommit[]
-  ) => SelectedCommit[];
   applySocialMetrics: (dtos: SocialMetricDto[]) => void;
 }
 

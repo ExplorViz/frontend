@@ -493,7 +493,7 @@ export const SELECTED_BUILDING_METRIC_OPTIONS: SelectedBuildingMetric[] = [
 ];
 
 export function sortBuildingMetricNames(names: Iterable<string>): string[] {
-  const orderIndex = new Map(BUILDING_METRIC_NAMES.map((name, index) => [name, index]));
+  const orderIndex = new Map<string, number>(BUILDING_METRIC_NAMES.map((name, index) => [name, index]));
 
   return [...names].sort((a, b) => {
     const indexA = orderIndex.get(a) ?? Number.MAX_SAFE_INTEGER;

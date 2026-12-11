@@ -6,8 +6,15 @@ interface HtmlPopupProps {
   data: PopupData;
 }
 
+function isBoxData(entity: object): entity is BoxData {
+  return 'htmlNode' in entity;
+}
+
 export default function HtmlPopup({ data }: HtmlPopupProps) {
-  const boxData = data.entity as BoxData;
+  const boxData = data.entity;
+  if (!isBoxData(boxData)) {
+    return null;
+  }
   const tagName = '<' + boxData.htmlNode.tagName.toLowerCase() + '>';
 
   return (

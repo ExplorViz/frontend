@@ -46,7 +46,7 @@ interface CommitTreeStateState {
 
 const getAutoEvolutionRenderingConfiguration = (
   selectedCommits: Map<string, SelectedCommit[]>,
-  selectedTimestamps: Map<string, number[]>
+  selectedTimestamps: Map<string, bigint[]>
 ) => {
   const totalSelectedCommitCount = Array.from(selectedCommits.values()).reduce(
     (acc, commits) => acc + commits.length,

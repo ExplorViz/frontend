@@ -1,7 +1,7 @@
 export function getCircularReplacer(dropKeys: boolean = false) {
   const ancestors: any = [];
 
-  return function (this: any, key: any, value: any) {
+  return function (this: any, _key: any, value: any) {
     if (typeof value !== 'object' || value === null) {
       return value;
     }

@@ -46,7 +46,7 @@ export default function BottomBarChartDropdown({ selectedView, onSelectView }: B
   const selectableCharts: BottomBarChartView[] = [
     'commit-chart',
     'runtime-chart',
-    ...(bottomBarContext.selectedMetric ? (['runtime-metrics'] as const) : []),
+    ...(bottomBarContext.runtimeMetricsState.selectedMetric ? (['runtime-metrics'] as const) : []),
     'social-metrics',
   ];
 

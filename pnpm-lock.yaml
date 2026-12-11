@@ -390,12 +390,18 @@ importers:
       '@types/bootstrap':
         specifier: ^5.2.11
         version: 5.2.11
+      '@types/debug':
+        specifier: 4.1.13
+        version: 4.1.13
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
       '@types/node':
         specifier: 26.6.5
         version: 26.6.5
+      '@types/plotly.js':
+        specifier: 3.0.15
+        version: 3.0.15
       '@types/svg-parser':
         specifier: ^2.0.6
         version: 2.0.6
@@ -2104,6 +2110,9 @@ packages:
 
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
+
+  '@types/plotly.js@3.0.15':
+    resolution: {integrity: sha512-ftBxk2fB7BxxeMpT0IVEb/3HKpYTXO5nCdR5mGEz6gHpLd6GGRFxvDVoG1gpD/gBAgoN36KIyRflxCnOfWlskQ==}
 
   '@types/pluralize@0.0.33':
     resolution: {integrity: sha512-JOqsl+ZoCpP4e8TDke9W79FDcSgPAR0l6pixx2JHkhnRjvShyYiAYw2LVsnA7K08Y6DeOnaU6ujmENO4os/cYg==}
@@ -7017,6 +7026,8 @@ snapshots:
   '@types/offscreencanvas@2019.7.3': {}
 
   '@types/parse-json@4.0.2': {}
+
+  '@types/plotly.js@3.0.15': {}
 
   '@types/pluralize@0.0.33': {}
 

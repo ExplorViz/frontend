@@ -40,6 +40,9 @@ export default function Application() {
           created: Date.now(),
           alias: 'Development Token',
           sharedUsersIds: [],
+          isRequestedFromVSCodeExtension: false,
+          projectName: '',
+          commitId: '',
         };
         setLandscapeToken(defaultLandscapeToken);
         // Only navigate if we're not already on a route

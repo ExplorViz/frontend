@@ -6,7 +6,7 @@ import { FRACTIONAL_CODE_METRICS } from 'explorviz-frontend/src/settings/setting
 
 const NULL_METRIC_DISPLAY = '—';
 
-export function coerceMetricNumber(value: number | null | undefined): number | null {
+export function coerceMetricNumber(value: number | string | null | undefined): number | null {
   if (value == null) {
     return null;
   }

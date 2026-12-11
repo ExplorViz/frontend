@@ -139,6 +139,8 @@ async function resolveSnapshotLandscapeData(snapshot: SnapshotToken): Promise<{
       aggregated: structureData.aggregatedFileCommunication ?? {
         metrics: {},
         communications: [],
+        fromUnixNano: 0n,
+        toUnixNano: 0n,
       },
     };
   }

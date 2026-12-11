@@ -198,11 +198,12 @@ function resolveClickedCommitIndex(
 }
 
 function getLayoutAxisRanges(chartLayout: ReturnType<typeof buildLayout>): {
-  xRange?: [unknown, unknown];
-  yRange?: [unknown, unknown];
+  xRange?: [Plotly.Datum, Plotly.Datum];
+  yRange?: [Plotly.Datum, Plotly.Datum];
 } {
   const yValues = chartLayout.yaxis.range;
-  const yRange = yValues && yValues.length >= 2 ? ([yValues[0], yValues[1]] as [unknown, unknown]) : undefined;
+  const yRange =
+    yValues && yValues.length >= 2 ? ([yValues[0], yValues[1]] as [Plotly.Datum, Plotly.Datum]) : undefined;
 
   const xValues = chartLayout.xaxis.range;
   if (!xValues || xValues.length < 2) {
@@ -212,8 +213,8 @@ function getLayoutAxisRanges(chartLayout: ReturnType<typeof buildLayout>): {
   const xAxis = chartLayout.xaxis;
   const xRange =
     'type' in xAxis && xAxis.type === 'date'
-      ? ([new Date(xValues[0]).toISOString(), new Date(xValues[1]).toISOString()] as [unknown, unknown])
-      : ([xValues[0], xValues[1]] as [unknown, unknown]);
+      ? ([new Date(xValues[0]).toISOString(), new Date(xValues[1]).toISOString()] as [Plotly.Datum, Plotly.Datum])
+      : ([xValues[0], xValues[1]] as [Plotly.Datum, Plotly.Datum]);
 
   return { xRange, yRange };
 }
@@ -1705,10 +1706,10 @@ function buildLayout(
   const xAxis = placement === 'time' ? buildTimeXAxis(xValues) : buildEquidistantXAxis(commitCount);
 
   return {
-    hovermode: 'closest',
+    hovermode: 'closest' as const,
     hoverdistance: COMMIT_HOVER_DISTANCE_PX,
     spikedistance: 0,
-    dragmode: 'pan',
+    dragmode: 'pan' as const,
     showlegend: false,
     margin: {
       autoexpand: false,
@@ -1726,7 +1727,7 @@ function buildLayout(
       showline: metricName !== NONE_METRIC,
       showticklabels: metricName !== NONE_METRIC,
       automargin: false,
-      ticklabeloverflow: 'allow',
+      ticklabeloverflow: 'allow' as const,
       // Averages often change too little for two significant digits.
       tickformat: metricName === NONE_METRIC || aggregation === 'average' ? undefined : '.2s',
       tickfont: { color: '#7f7f7f', size: 11 },
@@ -1752,7 +1753,7 @@ function buildEquidistantXAxis(commitCount: number) {
     tickvals,
     ticktext: tickvals.map((value) => String(value + 1)),
     tickangle: 0,
-    ticklabeloverflow: 'allow',
+    ticklabeloverflow: 'allow' as const,
     tickfont: { color: '#7f7f7f', size: 11 },
     title: {
       text: 'Commits',

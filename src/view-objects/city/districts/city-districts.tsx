@@ -1,4 +1,4 @@
-import { extend, ThreeElement, ThreeEvent } from '@react-three/fiber';
+import { extend, ThreeEvent } from '@react-three/fiber';
 import { InstancedMesh2 } from '@three.ez/instanced-mesh';
 import { getDistricts } from 'explorviz-frontend/src/collaboration/districts';
 import { useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
@@ -30,12 +30,6 @@ import { useShallow } from 'zustand/react/shallow';
 
 // add InstancedMesh2 to the jsx catalog i.e use it as a jsx component
 extend({ InstancedMesh2 });
-
-declare module '@react-three/fiber' {
-  interface ThreeElements {
-    instancedMesh2: ThreeElement<typeof InstancedMesh2>;
-  }
-}
 
 interface Args {
   districtIds: string[];

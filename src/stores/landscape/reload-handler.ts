@@ -17,7 +17,7 @@ interface ReloadHandlerState {
   findLastIndexPolyfill: <T>(array: T[], predicate: (value: T) => boolean) => number;
 }
 
-export const useReloadHandlerStore = create<ReloadHandlerState>((set, get) => ({
+export const useReloadHandlerStore = create<ReloadHandlerState>((_, get) => ({
   /**
    * Loads a landscape from the backend and triggers a visualization update
    * @method loadLandscapeById

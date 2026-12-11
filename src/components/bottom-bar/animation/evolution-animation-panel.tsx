@@ -42,13 +42,11 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     timeMode,
     speedMs,
     granularity,
-    bucketSize,
     agingEnabled,
     agingCommits,
     agingMs,
     agingSteps,
     keepRemovedVisible,
-    deltaMode,
     rangeFrom,
     rangeTo,
   } = useEvolutionAnimationStore(
@@ -57,13 +55,11 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
       timeMode: state.timeMode,
       speedMs: state.speedMs,
       granularity: state.granularity,
-      bucketSize: state.bucketSize,
       agingEnabled: state.agingEnabled,
       agingCommits: state.agingCommits,
       agingMs: state.agingMs,
       agingSteps: state.agingSteps,
       keepRemovedVisible: state.keepRemovedVisible,
-      deltaMode: state.deltaMode,
       rangeFrom: state.rangeFrom,
       rangeTo: state.rangeTo,
     }))
@@ -79,7 +75,6 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     setAgingMs,
     setAgingSteps,
     setKeepRemovedVisible,
-    setDeltaMode,
     setRange,
   } = useEvolutionAnimationStore.getState().actions;
   const [isLoading, setIsLoading] = useState(false);

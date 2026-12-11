@@ -133,7 +133,6 @@ function getBuildingVisualOverlay(
 
 export function resolveBuildingForVisibility(
   buildingId: string,
-  context: EntityVisibilityContext,
   building?: Building,
   animation: EvolutionAnimationSnapshot = getEvolutionAnimationSnapshot()
 ): Building | undefined {
@@ -156,7 +155,7 @@ function isBuildingVisibleExceptClosedDistrictCollapse(
   building?: Building,
   animation: EvolutionAnimationSnapshot = getEvolutionAnimationSnapshot()
 ): boolean {
-  const baseBuilding = resolveBuildingForVisibility(buildingId, context, building, animation);
+  const baseBuilding = resolveBuildingForVisibility(buildingId, building, animation);
   if (!baseBuilding) {
     return false;
   }

@@ -8,7 +8,7 @@ interface RouterStoreState {
   getLocation: () => Location | undefined;
 }
 
-const useRouterStore = create<RouterStoreState>((set, get) => ({
+const useRouterStore = create<RouterStoreState>((_, get) => ({
   navigateTo: undefined,
   location: undefined,
   getLocation: () => get().location,

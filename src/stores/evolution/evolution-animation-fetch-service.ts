@@ -31,7 +31,7 @@ interface EvolutionAnimationFetchState {
   _fetchFromService<T>(url: string): Promise<T>;
 }
 
-export const useEvolutionAnimationFetchServiceStore = create<EvolutionAnimationFetchState>((set, get) => ({
+export const useEvolutionAnimationFetchServiceStore = create<EvolutionAnimationFetchState>((_, get) => ({
   fetchAnimationWindow: async (
     repositoryName: string,
     start?: number,

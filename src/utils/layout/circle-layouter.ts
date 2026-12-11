@@ -5,10 +5,6 @@ import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 let CITY_LABEL_MARGIN: number;
 let CITY_PADDING: number;
 let BUILDING_FOOTPRINT: number;
-let WIDTH_METRIC: string;
-let WIDTH_METRIC_MULTIPLIER: number;
-let DEPTH_METRIC: string;
-let DEPTH_METRIC_MULTIPLIER: number;
 let DISTRICT_HEIGHT: number;
 /**
  * Sets the visualization settings needed for circle layout.
@@ -17,10 +13,6 @@ let DISTRICT_HEIGHT: number;
 function setCircleLayoutSettings() {
   const { visualizationSettings: vs } = useUserSettingsStore.getState();
   BUILDING_FOOTPRINT = vs.buildingFootprint.value;
-  WIDTH_METRIC = vs.buildingWidthMetric.value;
-  WIDTH_METRIC_MULTIPLIER = vs.buildingWidthMultiplier.value;
-  DEPTH_METRIC = vs.buildingDepthMetric.value;
-  DEPTH_METRIC_MULTIPLIER = vs.buildingDepthMultiplier.value;
   CITY_LABEL_MARGIN = vs.cityLabelMargin.value;
   CITY_PADDING = vs.cityPadding.value;
   DISTRICT_HEIGHT = vs.openedDistrictHeight.value;

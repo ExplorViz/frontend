@@ -1,7 +1,6 @@
 import { InfoIcon } from '@primer/octicons-react';
 import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
-import { useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
@@ -27,11 +26,9 @@ export default function TimeRangeSelection() {
       setSelectedTimeRange: s.setSelectedTimeRange,
     }))
   );
-  const [showCustom, setShowCustom] = useState(false);
   if (!availableTimeRange) return null;
 
   const applyPreset = (days: number | null) => {
-    setShowCustom(false);
     if (days === null) return setSelectedTimeRange(null);
     const to = availableTimeRange.to;
     const from = Math.max(availableTimeRange.from, to - days * DAY);
@@ -105,8 +102,4 @@ export default function TimeRangeSelection() {
       </div>
     </div>
   );
-}
-
-{
-  /* <Button size="sm" variant='outline-secondary' onClick={() => setShowCustom((v) => !v)}>Custom</Button> */
 }

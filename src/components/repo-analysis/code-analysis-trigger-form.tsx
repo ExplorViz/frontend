@@ -124,7 +124,10 @@ function buildPayload(
     | 'fetchSocialData'
     | 'syncSocialWindow'
     | 'firstParentCommitsOnly'
+    | 'commitSamplingPeriod'
   > & {
+    /** Empty while no period is chosen */
+    commitSamplingPeriod?: CommitSamplingPeriod | '';
     includeDataStructures: boolean;
     sendToRemote: boolean;
     anonymize: boolean;

@@ -1,9 +1,14 @@
 import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
+import { Building, City, District } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
 import { OverlayTrigger, Table, Tooltip } from 'react-bootstrap';
 
 interface GeneralTabProps {
   communication: AggregatedCommunication;
+}
+
+function cityIdOf(entity: City | District | Building): string {
+  return 'parentCityId' in entity ? entity.parentCityId : entity.id;
 }
 
 export default function GeneralTab({ communication }: GeneralTabProps) {
@@ -19,7 +24,7 @@ export default function GeneralTab({ communication }: GeneralTabProps) {
             <OverlayTrigger
               placement="top"
               trigger={['hover', 'focus']}
-              overlay={<Tooltip>App ID: {communication.sourceEntity.parentCityId}</Tooltip>}
+              overlay={<Tooltip>App ID: {cityIdOf(communication.sourceEntity)}</Tooltip>}
             >
               <a
                 href="#"
@@ -40,7 +45,7 @@ export default function GeneralTab({ communication }: GeneralTabProps) {
             <OverlayTrigger
               placement="top"
               trigger={['hover', 'focus']}
-              overlay={<Tooltip>App ID: {communication.targetEntity.parentCityId}</Tooltip>}
+              overlay={<Tooltip>App ID: {cityIdOf(communication.targetEntity)}</Tooltip>}
             >
               <a href="#" onClick={() => pingByModelId(communication.targetEntity.id)}>
                 {communication.targetEntity.name}

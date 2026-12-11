@@ -1,6 +1,5 @@
 import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
 import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
-import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 type Applicability = 'yes' | 'auto' | 'no';
@@ -11,7 +10,8 @@ interface MetricNote {
   note?: string;
 }
 
-const METRIC_NOTES: Partial<Record<BuildingMetricIds, MetricNote>> = {
+// Typed by string so that a metric name of any kind can look up its note
+const METRIC_NOTES: Partial<Record<string, MetricNote>> = {
   // [BuildingMetricIds.commitCount]: {
   //   contributorSelection: 'yes',
   //   timeSelection: 'yes',
@@ -47,11 +47,10 @@ const METRIC_NOTES: Partial<Record<BuildingMetricIds, MetricNote>> = {
     timeSelection: 'no',
     note: 'IssueActivity: Contributor selection does not apply.',
   },
-};
+} satisfies Partial<Record<BuildingMetricIds, MetricNote>>;
 
 export default function MetricNotes() {
   const metricName = useHeatmapStore(useShallow((s) => s.selectedBuildingMetric.name));
-  const [showAll, setShowAll] = useState(false);
   const note = METRIC_NOTES[metricName]?.note;
 
   if (!note) return null;

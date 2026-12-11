@@ -169,7 +169,7 @@ export default function BrowserRendering() {
                   <CanvasWrapper key={landscapeToken?.value ?? 'no-token'} landscapeData={landscapeData} />
                 </ContextMenu>
 
-                {landscapeData && <Popups landscapeData={landscapeData} />}
+                {landscapeData && <Popups />}
 
                 <ScreenWallTileMode />
 
