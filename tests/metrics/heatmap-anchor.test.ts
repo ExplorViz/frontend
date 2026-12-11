@@ -23,6 +23,7 @@ describe('heatmap anchor', () => {
   it('cuts off outliers at the chosen quantile of the files with activity', () => {
     expect(getMetricBoundsForHeatmap(buildings, 'commitActivity', 0.99).anchor).toBe(99);
     expect(getMetricBoundsForHeatmap(buildings, 'commitActivity', 0.95).anchor).toBe(95);
+    expect(getMetricBoundsForHeatmap(buildings, 'commitActivity', 0.9).anchor).toBe(90);
   });
 
   it('falls back to the maximum without any activity', () => {

@@ -101,6 +101,7 @@ export enum HeatmapValueMapping {
  * color, so that a few outliers do not squeeze all other values into the bottom of the range.
  */
 export enum HeatmapAnchor {
+  P90 = 0.9,
   P95 = 0.95,
   P99 = 0.99,
   MAX = 1,

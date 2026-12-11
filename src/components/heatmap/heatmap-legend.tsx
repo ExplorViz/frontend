@@ -23,6 +23,7 @@ const ANCHOR_OPTIONS = [
   { value: HeatmapAnchor.MAX, label: 'max' },
   { value: HeatmapAnchor.P99, label: 'p99' },
   { value: HeatmapAnchor.P95, label: 'p95' },
+  { value: HeatmapAnchor.P90, label: 'p90' },
 ];
 
 export default function HeatmapLegend() {
