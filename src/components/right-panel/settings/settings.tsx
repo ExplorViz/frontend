@@ -275,15 +275,15 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
     }
     const sectionId = `settings-group-${groupId.toLowerCase().replace(/\s+/g, '-')}`;
     return (
-      <section key={groupId} id={sectionId} className="settings-group" aria-labelledby={`${sectionId}-title`}>
-        <header className="settings-group-header">
-          <h6 className="settings-group-title" id={`${sectionId}-title`}>
+      <section key={groupId} id={sectionId} className="panel-group" aria-labelledby={`${sectionId}-title`}>
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id={`${sectionId}-title`}>
             {groupId}
           </h6>
           <ResetButton onClick={resetGroup} args={groupId} label={`Reset ${groupId} to defaults`} />
         </header>
 
-        <div className="settings-list">
+        <div className="panel-group-body">
           {groupId === 'Colors' && (
             <ColorSchemeSelector colorSchemes={colorSchemes} applyColorScheme={applyColorScheme} />
           )}
@@ -343,15 +343,15 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
   return (
     <>
       {availableGroups.length > 1 && (
-        <nav ref={stickyNavRef} className="settings-nav" aria-label="Quick navigation">
+        <nav ref={stickyNavRef} className="panel-nav" aria-label="Quick navigation">
           {availableGroups.map((groupId) => (
-            <button key={groupId} type="button" className="settings-nav-chip" onClick={() => scrollToSection(groupId)}>
+            <button key={groupId} type="button" className="panel-nav-chip" onClick={() => scrollToSection(groupId)}>
               {groupId}
             </button>
           ))}
         </nav>
       )}
-      <div className="settings">
+      <div className="panel-stack">
         <SettingPresets />
         {groupedSettings}
       </div>

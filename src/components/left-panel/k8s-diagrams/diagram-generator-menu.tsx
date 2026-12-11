@@ -1,3 +1,4 @@
+import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings/setting-label';
 import { type DiagramType } from 'explorviz-frontend/src/hooks/useDiagramGenerator';
 import { useRef, useState } from 'react';
 
@@ -25,18 +26,41 @@ export function DiagramGeneratorMenu({
   };
 
   return (
-    <div className="kube-diagram-generator-menu">
-      <div className="kube-diagram-generator-form">
-        <select value={type} onChange={(e) => setType(e.target.value as DiagramType)}>
-          <option value="manifest">Manifest</option>
-          <option value="kustomize">Kustomize</option>
-          <option value="helmfile">Helmfile</option>
-        </select>
+    <>
+      <div className="panel-row">
+        <SettingLabel name="Source Type" htmlFor="kube-diagram-type" />
+        <div className="panel-control">
+          <select
+            id="kube-diagram-type"
+            className="panel-select"
+            value={type}
+            onChange={(e) => setType(e.target.value as DiagramType)}
+          >
+            <option value="manifest">Manifest</option>
+            <option value="kustomize">Kustomize</option>
+            <option value="helmfile">Helmfile</option>
+          </select>
+        </div>
+      </div>
 
-        <input placeholder="Path" value={path} disabled={!!file} onChange={(e) => setPath(e.target.value)} />
-
+      <div className="panel-row stacked">
+        <SettingLabel name="Path" htmlFor="kube-diagram-path" />
         <input
+          id="kube-diagram-path"
+          className="panel-input"
+          placeholder="Path"
+          value={path}
+          disabled={!!file}
+          onChange={(e) => setPath(e.target.value)}
+        />
+      </div>
+
+      <div className="panel-row stacked">
+        <SettingLabel name="Or upload a file" htmlFor="kube-diagram-file" />
+        <input
+          id="kube-diagram-file"
           ref={fileInputRef}
+          className="panel-file-input"
           type="file"
           accept=".yaml,.yml"
           onChange={(e) => {
@@ -47,11 +71,18 @@ export function DiagramGeneratorMenu({
             }
           }}
         />
+      </div>
 
-        <button disabled={isRunning || (!path && !file)} onClick={handleGenerate}>
+      <div className="panel-row kube-diagram-generate-row">
+        <button
+          type="button"
+          className="panel-action primary"
+          disabled={isRunning || (!path && !file)}
+          onClick={handleGenerate}
+        >
           {isRunning ? 'Generating…' : 'Generate'}
         </button>
       </div>
-    </div>
+    </>
   );
 }

@@ -11,7 +11,7 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-duration';
 import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import React from 'react';
-import { Card, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { SpanTree } from 'explorviz-frontend/src/components/left-panel/trace-player/trace-details';
 
 interface TraceTreeProps {
@@ -30,22 +30,20 @@ export default function TraceTree({
   onSelectNextSpan,
 }: TraceTreeProps) {
   return (
-    <Card>
-      <Card.Body className="overflow-auto" style={{ maxHeight: '200px' }}>
-        {spanTrees.map((st) => {
-          return (
-            <SpanTreeItem
-              key={st.data.spanId}
-              spanTree={st}
-              selectedSpanId={selectedSpanId}
-              onClick={onSpanClick}
-              onSelectPrevious={onSelectPreviousSpan}
-              onSelectNext={onSelectNextSpan}
-            />
-          );
-        })}
-      </Card.Body>
-    </Card>
+    <div className="trace-tree">
+      {spanTrees.map((st) => {
+        return (
+          <SpanTreeItem
+            key={st.data.spanId}
+            spanTree={st}
+            selectedSpanId={selectedSpanId}
+            onClick={onSpanClick}
+            onSelectPrevious={onSelectPreviousSpan}
+            onSelectNext={onSelectNextSpan}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -116,13 +114,8 @@ function SpanTreeItem({ spanTree, selectedSpanId, depth = 0, onClick, onSelectPr
   return (
     <>
       <div
-        className={`d-flex align-items-center gap-1 px-2 rounded text-nowrap user-select-none focus-ring shadow-none ${isSelected ? 'text-primary' : ''}`}
-        style={{
-          marginLeft: `${1 * depth}em`,
-          cursor: 'pointer',
-          width: 'max-content',
-          background: isSelected ? 'var(--bs-gray-200)' : undefined,
-        }}
+        className={`trace-tree-item${isSelected ? ' selected' : ''}`}
+        style={{ marginLeft: `${depth}rem` }}
         onClick={() => onClick(spanTree.data.spanId)}
         onKeyDown={handleKeyDown}
         ref={(elem) => {
@@ -141,13 +134,12 @@ function SpanTreeItem({ spanTree, selectedSpanId, depth = 0, onClick, onSelectPr
         {typeIcon}
 
         <div>
-          {spanTree.data.serviceName}{' '}
-          <small className={`${isSelected ? undefined : 'text-muted'}`}>{spanTree.data.name}</small>
+          {spanTree.data.serviceName} <span className="trace-tree-detail">{spanTree.data.name}</span>
         </div>
 
-        <small className={`ms-1 ${isSelected ? '' : 'text-muted'}`}>
+        <span className="trace-tree-detail">
           {formatDuration(spanTree.data.endUnixNano - spanTree.data.startUnixNano)}
-        </small>
+        </span>
 
         {invalidParent && (
           <OverlayTrigger

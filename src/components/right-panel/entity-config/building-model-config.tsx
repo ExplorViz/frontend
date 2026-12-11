@@ -5,8 +5,10 @@ import {
   BUILDING_GEOMETRY_OPTIONS,
   BuildingGeometryType,
 } from 'explorviz-frontend/src/settings/settings-schemas';
-import { Accordion, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import ColorPicker from 'explorviz-frontend/src/components/right-panel/settings/color-picker';
+import OverrideList, {
+  GeometryPicker,
+} from 'explorviz-frontend/src/components/right-panel/entity-config/override-list';
 
 interface BuildingModelConfigProps {
   overrideGroupKey: AppearanceOverrideGroupKey;
@@ -18,21 +20,12 @@ export default function BuildingModelConfig({ overrideGroupKey, values, formatVa
   const buildingColorOverrides = useUserSettingsStore((state) => state.visualizationSettings.buildingColorOverrides);
 
   return (
-    <Accordion className="building-config-language-accordion">
-      {values.map((value) => (
-        <Accordion.Item eventKey={value} key={value} className="building-config-language-item">
-          <Accordion.Header>
-            <span className="building-config-language-header">
-              <ColorIndicator color={buildingColorOverrides.value[overrideGroupKey][value]} />
-              <span className="building-config-language-name">{formatValueLabel?.(value) ?? value}</span>
-            </span>
-          </Accordion.Header>
-          <Accordion.Body>
-            <BuildingModelConfigItem overrideGroupKey={overrideGroupKey} value={value} />
-          </Accordion.Body>
-        </Accordion.Item>
-      ))}
-    </Accordion>
+    <OverrideList
+      values={values}
+      formatValueLabel={formatValueLabel}
+      colorOf={(value) => buildingColorOverrides.value[overrideGroupKey][value]}
+      renderItem={(value) => <BuildingModelConfigItem overrideGroupKey={overrideGroupKey} value={value} />}
+    />
   );
 }
 
@@ -81,79 +74,24 @@ function BuildingModelConfigItem({ overrideGroupKey, value }: BuildingModelConfi
     handleChangeGeometry(defaultValue);
   };
 
-  return (
-    <div className="building-config-language-controls">
-      <div className="building-config-control-block">
-        <span className="building-config-control-label">Color</span>
-        <ColorPicker
-          label="Building color"
-          initialValue={null}
-          value={selectedColor}
-          onChange={(v) => (v !== null ? handleChangeColor(v) : handleResetColor())}
-        />
-      </div>
-      <div className="building-config-control-block">
-        <span className="building-config-control-label">Geometry</span>
-        <ToggleButtonGroup
-          name={`geometry-${value}`}
-          type="radio"
-          value={selectedGeometry}
-          className="building-config-geometry-group"
-        >
-          {BUILDING_GEOMETRY_OPTIONS.map((geometry) => (
-            <ToggleButton
-              key={geometry}
-              id={`${value}-${geometry}`}
-              value={geometry}
-              type="radio"
-              variant={selectedGeometry === geometry ? 'primary' : 'outline-secondary'}
-              onChange={() => handleChangeGeometry(geometry)}
-              className="building-config-geometry-button"
-            >
-              {geometry}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <button type="button" className="btn btn-link btn-sm building-config-reset-link" onClick={handleResetGeometry}>
-          Reset geometry
-        </button>
-      </div>
-    </div>
-  );
-}
+  const defaultGeometry = defaultVizSettings.buildingGeometryOverrides.value[overrideGroupKey][value];
 
-function ColorIndicator({ color }: { color?: string }) {
   return (
     <>
-      <div
-        className={`building-config-language-swatch building-config-language-swatch--header`}
-        style={{
-          backgroundColor: color ?? '#ffffff',
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-        aria-hidden
-      >
-        <div>
-          <div className={!color ? 'crossed' : ''} />
-
-          {/* Show red diagonal across box if no value is selected */}
-          <style>
-            {`
-            .crossed::after {
-              content: "";
-              position: absolute;
-              left: 50%;
-              top: 50%;
-              width: 100%;
-              height: 2px;
-              background: red;
-              transform: translate(-50%, -50%) rotate(-45deg);
-            }
-          `}
-          </style>
-        </div>
-      </div>
+      <ColorPicker
+        label="Building color"
+        initialValue={null}
+        value={selectedColor}
+        onChange={(v) => (v !== null ? handleChangeColor(v) : handleResetColor())}
+      />
+      <GeometryPicker
+        value={value}
+        options={BUILDING_GEOMETRY_OPTIONS}
+        selected={selectedGeometry}
+        modified={selectedGeometry !== defaultGeometry}
+        onChange={handleChangeGeometry}
+        onReset={handleResetGeometry}
+      />
     </>
   );
 }

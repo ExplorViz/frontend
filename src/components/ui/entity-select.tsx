@@ -134,6 +134,10 @@ export default function EntitySelect({
       onChange={handleChange}
       isSearchable
       isClearable
+      // Rendered outside the panels and the bottom bar, whose cards and scroll areas would clip it
+      menuPortalTarget={document.body}
+      menuPlacement="auto"
+      styles={{ menuPortal: (base) => ({ ...base, zIndex: 10000002 }) }}
     />
   );
 }

@@ -1,25 +1,40 @@
 @use 'main';
-@use 'app-shell/panels';
-@use 'settings';
-@use 'left-panel/search';
-@use 'right-panel/chat';
-@use 'chatbot/chatbot';
-@use 'bottom-bar/timeline';
-@use 'app-shell/toast';
+
 @use 'app-shell/navbar';
-@use 'pages/token_selection';
+@use 'app-shell/panels';
+@use 'app-shell/panel_ui';
+@use 'app-shell/toast';
+
+@use 'left-panel/filters';
+@use 'left-panel/search';
+@use 'left-panel/trace_player';
+@use 'left-panel/kubediagrams';
+@use 'left-panel/repo_analysis';
+
+@use 'right-panel/entity_config';
+@use 'right-panel/snapshot';
+@use 'right-panel/collaboration';
+@use 'right-panel/chat';
+@use 'right-panel/vscode_extension';
+
+@use 'canvas/annotation';
 @use 'canvas/context_menu';
 @use 'canvas/popover';
-@use 'canvas/annotation';
 @use 'canvas/play_pause';
-@use 'pages/landscapes';
-@use 'canvas/virtual_reality';
 @use 'canvas/heatmap';
-@use 'right-panel/collaboration';
-@use 'pages/loading_screen';
-@use 'pages/login';
-@use 'left-panel/kubediagrams';
 @use 'canvas/web_view';
+@use 'canvas/virtual_reality';
+
+@use 'bottom-bar/timeline';
+
+@use 'chatbot/chatbot';
+
+@use 'ui/dual_range_slider';
+
+@use 'pages/login';
+@use 'pages/landscapes';
+@use 'pages/token_selection';
+@use 'pages/loading_screen';
 @use 'pages/privacy';
 
 :root {

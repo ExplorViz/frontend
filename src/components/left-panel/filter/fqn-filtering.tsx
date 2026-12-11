@@ -1,6 +1,5 @@
-import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
+import { FilterLabel } from 'explorviz-frontend/src/components/left-panel/filter/filter-group';
 import { FqnFilterOption } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
-import Form from 'react-bootstrap/Form';
 import CreatableSelect from 'react-select/creatable';
 
 export type { FqnFilterOption };
@@ -16,20 +15,53 @@ const EXAMPLE_EXCLUSION_EXPRESSIONS: FqnFilterOption[] = [
   { value: 'regex:.*Test.java', label: 'regex:.*Test.java' },
 ];
 
-function FormLabelWithHelp({ label, help }: { label: string; help: string }) {
-  return (
-    <Form.Label className="d-flex align-items-center mb-1">
-      {label}
-      <HelpTooltip title={help} placement="top" />
-    </Form.Label>
-  );
-}
-
 interface FqnFilteringProps {
   readonly inclusionExpressions: readonly FqnFilterOption[];
   readonly exclusionExpressions: readonly FqnFilterOption[];
   readonly onInclusionChange: (expressions: readonly FqnFilterOption[]) => void;
   readonly onExclusionChange: (expressions: readonly FqnFilterOption[]) => void;
+}
+
+function ExpressionField({
+  id,
+  label,
+  help,
+  options,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  help: string;
+  options: FqnFilterOption[];
+  value: readonly FqnFilterOption[];
+  onChange: (expressions: readonly FqnFilterOption[]) => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="panel-row stacked">
+      <FilterLabel name={label} description={help} htmlFor={id} />
+      <CreatableSelect<FqnFilterOption, true>
+        isMulti
+        inputId={id}
+        className="panel-creatable"
+        classNamePrefix="panel-creatable"
+        // Rendered outside the panel, whose card and scroll area would clip it
+        menuPortalTarget={document.body}
+        menuPlacement="auto"
+        options={options}
+        value={value}
+        onChange={(newValue) => onChange(newValue)}
+        getNewOptionData={(inputValue) => ({
+          value: inputValue,
+          label: inputValue,
+        })}
+        placeholder={placeholder}
+        noOptionsMessage={() => 'Type an expression or select a default...'}
+      />
+    </div>
+  );
 }
 
 export default function FqnFiltering({
@@ -40,43 +72,24 @@ export default function FqnFiltering({
 }: FqnFilteringProps) {
   return (
     <>
-      <Form.Group className="mb-3">
-        <FormLabelWithHelp
-          label="Inclusion Search Expressions"
-          help="Limit visible buildings to those whose fully qualified name (FQN) matches at least one expression. Use glob patterns with '/' as separator (e.g. com/example/**), or prefix with 'regex:' for regular expressions. If empty, all buildings are included."
-        />
-        <CreatableSelect<FqnFilterOption, true>
-          isMulti
-          options={EXAMPLE_INCLUSION_EXPRESSIONS}
-          value={inclusionExpressions}
-          onChange={(newValue) => onInclusionChange(newValue)}
-          getNewOptionData={(inputValue) => ({
-            value: inputValue,
-            label: inputValue,
-          })}
-          placeholder="Include all"
-          noOptionsMessage={() => 'Type an expression or select a default...'}
-        />
-      </Form.Group>
-
-      <Form.Group className="mb-3">
-        <FormLabelWithHelp
-          label="Exclusion Search Expressions"
-          help="Hide or remove buildings whose FQN matches any expression. Use glob patterns with '/' as separator, or prefix with 'regex:' for regular expressions. If empty, no buildings are excluded by FQN."
-        />
-        <CreatableSelect<FqnFilterOption, true>
-          isMulti
-          options={EXAMPLE_EXCLUSION_EXPRESSIONS}
-          value={exclusionExpressions}
-          onChange={(newValue) => onExclusionChange(newValue)}
-          getNewOptionData={(inputValue) => ({
-            value: inputValue,
-            label: inputValue,
-          })}
-          placeholder="Exclude none"
-          noOptionsMessage={() => 'Type an expression or select a default...'}
-        />
-      </Form.Group>
+      <ExpressionField
+        id="fqn-inclusion-expressions"
+        label="Inclusion Search Expressions"
+        help="Limit visible buildings to those whose fully qualified name (FQN) matches at least one expression. Use glob patterns with '/' as separator (e.g. com/example/**), or prefix with 'regex:' for regular expressions. If empty, all buildings are included."
+        options={EXAMPLE_INCLUSION_EXPRESSIONS}
+        value={inclusionExpressions}
+        onChange={onInclusionChange}
+        placeholder="Include all"
+      />
+      <ExpressionField
+        id="fqn-exclusion-expressions"
+        label="Exclusion Search Expressions"
+        help="Hide or remove buildings whose FQN matches any expression. Use glob patterns with '/' as separator, or prefix with 'regex:' for regular expressions. If empty, no buildings are excluded by FQN."
+        options={EXAMPLE_EXCLUSION_EXPRESSIONS}
+        value={exclusionExpressions}
+        onChange={onExclusionChange}
+        placeholder="Exclude none"
+      />
     </>
   );
 }

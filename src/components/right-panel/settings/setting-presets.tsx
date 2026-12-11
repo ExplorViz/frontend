@@ -138,16 +138,16 @@ export default function SettingPresets() {
   };
 
   return (
-    <section className="settings-group" aria-labelledby="settings-group-presets-title">
-      <header className="settings-group-header">
-        <h6 className="settings-group-title" id="settings-group-presets-title">
+    <section className="panel-group" aria-labelledby="settings-group-presets-title">
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id="settings-group-presets-title">
           Presets
         </h6>
       </header>
-      <div className="settings-list">
-        <div className="setting-row preset-row">
+      <div className="panel-group-body">
+        <div className="panel-row panel-row-start">
           <select
-            className="setting-select grow"
+            className="panel-select grow"
             aria-label="Preset"
             value={selectedPreset || ''}
             onChange={(e) => {
@@ -163,7 +163,7 @@ export default function SettingPresets() {
           </select>
           <button
             type="button"
-            className="setting-icon-button"
+            className="panel-icon-button"
             onClick={handleSavePreset}
             title="Save current settings into selected preset (or into name field)"
             aria-label="Update preset"
@@ -172,7 +172,7 @@ export default function SettingPresets() {
           </button>
           <button
             type="button"
-            className="setting-icon-button danger"
+            className="panel-icon-button danger"
             onClick={handleDeletePreset}
             title="Delete selected preset"
             aria-label="Delete preset"
@@ -182,9 +182,9 @@ export default function SettingPresets() {
           </button>
         </div>
 
-        <div className="setting-row preset-row">
+        <div className="panel-row panel-row-start">
           <input
-            className="setting-input grow"
+            className="panel-input grow"
             aria-label="New name for the selected preset"
             placeholder={selectedPreset ? `Rename "${selectedPreset}" to…` : 'Select preset to rename'}
             value={renameTo}
@@ -193,7 +193,7 @@ export default function SettingPresets() {
           />
           <button
             type="button"
-            className="setting-action secondary"
+            className="panel-action secondary"
             onClick={handleRenamePreset}
             disabled={!selectedPreset || !renameTo.trim()}
             title="Rename selected preset"
@@ -202,9 +202,9 @@ export default function SettingPresets() {
           </button>
         </div>
 
-        <div className="setting-row preset-row">
+        <div className="panel-row panel-row-start">
           <input
-            className="setting-input grow"
+            className="panel-input grow"
             aria-label="Name of the new preset"
             placeholder="New preset name…"
             value={newPresetName}
@@ -215,7 +215,7 @@ export default function SettingPresets() {
           />
           <button
             type="button"
-            className="setting-action primary"
+            className="panel-action primary"
             onClick={handleSaveAsPreset}
             disabled={!newPresetName.trim()}
             title="Save current settings as a new preset"

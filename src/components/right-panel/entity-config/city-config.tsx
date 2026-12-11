@@ -16,24 +16,31 @@ export default function CityConfig() {
   );
 
   return (
-    <div className="building-config">
-      {cityTypesInLandscape.length > 0 ? (
-        <section>
-          <h6 className="fw-bold">Model types</h6>
-          <p className="small mb-2">
-            Set the color and geometry for cities from different analysis types. Model types of cities found in the
-            current landscape are shown by default.
-          </p>
-
-          <CityModelConfig
-            overrideGroupKey="modelType"
-            values={cityTypesInLandscape}
-            formatValueLabel={getLabelForModelType}
-          />
-        </section>
-      ) : (
-        'No configuration options available'
-      )}
+    <div className="panel-stack">
+      <section className="panel-group" aria-labelledby="entity-config-cities-types-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="entity-config-cities-types-title">
+            Model types
+          </h6>
+        </header>
+        <div className="panel-group-body entity-config-body">
+          {cityTypesInLandscape.length > 0 ? (
+            <>
+              <p className="panel-row panel-hint">
+                Set the color and geometry for cities from different analysis types. Model types of cities found in the
+                current landscape are shown by default.
+              </p>
+              <CityModelConfig
+                overrideGroupKey="modelType"
+                values={cityTypesInLandscape}
+                formatValueLabel={getLabelForModelType}
+              />
+            </>
+          ) : (
+            <p className="panel-row panel-hint">No configuration options available</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

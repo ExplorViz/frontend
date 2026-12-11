@@ -4,11 +4,11 @@ import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-setting
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { Language } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { getLabelForLanguage } from 'explorviz-frontend/src/utils/landscape/languages';
-import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { useShallow } from 'zustand/react/shallow';
 import ColorSwatch from 'explorviz-frontend/src/components/left-panel/filter/color-swatch';
+import { FilterHintRow, FilterSwitchRow } from 'explorviz-frontend/src/components/left-panel/filter/filter-group';
 
 function LanguageFileExtensionInfo({ language }: { readonly language: Language }) {
   const extensionStats = useEntityFilteringStore((state) => state.baselineLanguageFileExtensionStats[language] ?? []);
@@ -19,7 +19,7 @@ function LanguageFileExtensionInfo({ language }: { readonly language: Language }
 
   return (
     <OverlayTrigger
-      placement="left"
+      placement="right"
       trigger={['hover', 'focus']}
       overlay={
         <Tooltip className="language-filter-extension-tooltip">
@@ -35,7 +35,7 @@ function LanguageFileExtensionInfo({ language }: { readonly language: Language }
     >
       <button
         type="button"
-        className="language-filter-info-button btn btn-link p-0 border-0"
+        className="language-filter-info-button"
         aria-label={`File extensions for ${getLabelForLanguage(language) ?? language}`}
         onClick={(event) => {
           event.preventDefault();
@@ -43,7 +43,7 @@ function LanguageFileExtensionInfo({ language }: { readonly language: Language }
         }}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <InfoIcon className="align-middle" size="small" fill="#777" />
+        <InfoIcon size={14} />
       </button>
     </OverlayTrigger>
   );
@@ -62,44 +62,34 @@ export default function LanguageFiltering() {
   const buildingColor = useUserSettingsStore((state) => state.visualizationSettings.buildingColor);
 
   if (baselineLanguageStats.length === 0) {
-    return (
-      <p className="text-muted text-center" style={{ fontSize: '0.85rem' }}>
-        No buildings loaded yet.
-      </p>
-    );
+    return <FilterHintRow>No buildings loaded yet.</FilterHintRow>;
   }
 
   return (
-    <div className="language-filter-list">
+    <>
       {baselineLanguageStats.map(([language, count]) => {
         const color =
           buildingColorOverrides.value.language[language] ??
           buildingColorOverrides.value.modelType['code'] ??
           buildingColor.value;
-        const isVisible = !hiddenLanguages.has(language);
+        const label = getLabelForLanguage(language) ?? language;
 
         return (
-          <div key={language} className="language-filter-item d-flex align-items-center gap-2 mb-2">
-            <ColorSwatch color={color} />
-            <Form.Check
-              type="checkbox"
-              id={`lang-filter-${language}`}
-              className="language-filter-checkbox mb-0 flex-grow-1"
-              label={
-                <span className="d-flex align-items-center gap-2">
-                  <span>{getLabelForLanguage(language) ?? language}</span>
-                  <span className="d-inline-flex align-items-center gap-1 text-muted" style={{ fontSize: '0.8rem' }}>
-                    ({count})
-                    <LanguageFileExtensionInfo language={language} />
-                  </span>
-                </span>
-              }
-              checked={isVisible}
-              onChange={() => toggleLanguageVisibility(language)}
-            />
-          </div>
+          <FilterSwitchRow
+            key={language}
+            name={label}
+            prefix={<ColorSwatch color={color} />}
+            suffix={
+              <>
+                <span className="language-filter-count">{count}</span>
+                <LanguageFileExtensionInfo language={language} />
+              </>
+            }
+            checked={!hiddenLanguages.has(language)}
+            onToggle={() => toggleLanguageVisibility(language)}
+          />
         );
       })}
-    </div>
+    </>
   );
 }

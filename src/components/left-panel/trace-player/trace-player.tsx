@@ -8,8 +8,8 @@ import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-dur
 import { CROSS_COMMIT_IDENTIFIER } from 'explorviz-frontend/src/schemes/evolution-data';
 import { TraceOverview } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import { Timestamp } from 'explorviz-frontend/src/schemes/timestamp';
-import { use, useEffect, useState } from 'react';
-import { Spinner, Table } from 'react-bootstrap';
+import React, { use, useEffect, useState } from 'react';
+import { Spinner } from 'react-bootstrap';
 import { BottomBarContext } from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
 import TraceDetails from 'explorviz-frontend/src/components/left-panel/trace-player/trace-details';
 
@@ -87,29 +87,47 @@ export default function TracePlayer() {
   };
 
   return (
-    <>
-      <p className="text-center text-muted">Follow traces for the current timestamp step-by-step.</p>
+    <div className="panel-stack">
+      <p className="panel-hint mb-0">Follow traces for the current timestamp step-by-step.</p>
 
       {selectedCommits && selectedCommits.length > 1 ? (
-        <>Multiple commits are selected, no traces available</>
+        <TraceStatus>Multiple commits are selected, no traces available</TraceStatus>
       ) : !selectedTimestamps || selectedTimestamps.length === 0 ? (
-        <span>
+        <TraceStatus>
           Select a{' '}
           <a href="#" onClick={handleNoTimestampSelectedClick}>
             timestamp
           </a>{' '}
           to show available traces
-        </span>
+        </TraceStatus>
       ) : traceData === null || traceData.timestamps !== selectedTimestamps ? (
-        <div className="inline">
+        <TraceStatus>
           <Spinner size="sm" /> Loading traces for timestamp &hellip;
-        </div>
+        </TraceStatus>
       ) : selectedTrace ? (
         <TraceDetails traceOverview={selectedTrace} onBackClick={() => setSelectedTrace(null)} />
       ) : (
         <TraceSelection traces={traceData.traces} onTraceClick={handleTraceClick} />
       )}
-    </>
+    </div>
+  );
+}
+
+/** The Traces group showing a message instead of the traces. */
+function TraceStatus({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="panel-group" aria-labelledby="trace-player-traces-title">
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id="trace-player-traces-title">
+          Traces
+        </h6>
+      </header>
+      <div className="panel-group-body">
+        <div className="panel-row">
+          <span className="panel-hint">{children}</span>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -127,7 +145,7 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
   const [sortAscending, setSortAscending] = useState<boolean>(false);
 
   if (traces.length === 0) {
-    return <span>No traces available for current timestamp</span>;
+    return <TraceStatus>No traces available for current timestamp</TraceStatus>;
   }
 
   const sortedTraces = traces.toSorted((a, b) => {
@@ -160,68 +178,67 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
     setSortAscending(true);
   };
 
-  const sortIcon = sortAscending ? <SortAscIcon /> : <SortDescIcon />;
+  const sortIcon = sortAscending ? <SortAscIcon size={14} /> : <SortDescIcon size={14} />;
+
+  const sortableHeader = (column: TraceSorting, label: string) => (
+    <th
+      role="button"
+      tabIndex={0}
+      aria-sort={sorting === column ? (sortAscending ? 'ascending' : 'descending') : undefined}
+      onClick={() => changeSorting(column)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          changeSorting(column);
+        }
+      }}
+    >
+      <span className="trace-table-heading">
+        {label}
+        <span className={sorting === column ? undefined : 'invisible'}>{sortIcon}</span>
+      </span>
+    </th>
+  );
 
   return (
-    <div className="overflow-x-auto">
-      <Table>
-        <thead>
-          <tr>
-            <th role="button" onClick={() => changeSorting('service')} className="clickable user-select-none">
-              Service
-              <div className={`inline ms-2 ${sorting === 'service' ? '' : 'invisible'}`}>{sortIcon}</div>
-            </th>
-            <th role="button" onClick={() => changeSorting('name')} className="clickable user-select-none">
-              Name
-              <div className={`inline ms-2 ${sorting === 'name' ? '' : 'invisible'}`}>{sortIcon}</div>
-            </th>
-            <th role="button" onClick={() => changeSorting('spancount')} className="clickable user-select-none">
-              Spans
-              <div className={`inline ms-2 ${sorting === 'spancount' ? '' : 'invisible'}`}>{sortIcon}</div>
-            </th>
-            <th role="button" onClick={() => changeSorting('duration')} className="clickable user-select-none">
-              Duration
-              <div className={`inline ms-2 ${sorting === 'duration' ? '' : 'invisible'}`}>{sortIcon}</div>
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {sortedTraces.map((trace) => (
-            <tr
-              key={trace.traceId}
-              role="button"
-              onClick={() => onTraceClick(trace)}
-              className="clickable user-select-none"
-            >
-              <td>{trace.entrypointService}</td>
-              <td>{trace.name}</td>
-              <td>{trace.spanCount}</td>
-              <td className="text-nowrap">{formatDuration(traceDuration(trace))}</td>
+    <section className="panel-group" aria-labelledby="trace-player-traces-title">
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id="trace-player-traces-title">
+          Traces
+        </h6>
+        <span className="panel-badge">{traces.length}</span>
+      </header>
+      <div className="panel-group-body trace-table-scroll">
+        <table className="trace-table">
+          <thead>
+            <tr>
+              {sortableHeader('service', 'Service')}
+              {sortableHeader('name', 'Name')}
+              {sortableHeader('spancount', 'Spans')}
+              {sortableHeader('duration', 'Duration')}
             </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
 
-      <style>
-        {`
-          .clickable {
-            cursor: pointer;
-          }
-
-          .clickable:hover {
-            background: var(--bs-gray-100);
-          }
-
-          .clickable:active {
-            background: var(--bs-gray-200);
-          }
-
-          .clickable td {
-            background: none;
-          }
-        `}
-      </style>
-    </div>
+          <tbody>
+            {sortedTraces.map((trace) => (
+              <tr
+                key={trace.traceId}
+                role="button"
+                tabIndex={0}
+                onClick={() => onTraceClick(trace)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') onTraceClick(trace);
+                }}
+              >
+                <td>{trace.entrypointService}</td>
+                <td>{trace.name}</td>
+                <td className="numeric">{trace.spanCount}</td>
+                <td className="numeric">{formatDuration(traceDuration(trace))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

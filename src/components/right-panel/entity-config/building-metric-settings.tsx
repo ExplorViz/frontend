@@ -21,7 +21,6 @@ import {
   VisualizationSettings,
 } from 'explorviz-frontend/src/settings/settings-schemas';
 import { useState } from 'react';
-import { Button } from 'react-bootstrap';
 
 function formatBuildingMetricOptionLabel(option: unknown, isCommitComparisonMode: boolean): string {
   return formatBuildingMetricDisplayName(option as SelectedBuildingMetric, isCommitComparisonMode);
@@ -56,10 +55,10 @@ function DimensionMetricCard({
     isSettingDependencyMet(visualizationSettings[multiplierSettingId].dependsOn, visualizationSettings);
 
   return (
-    <div className="building-config-metric-card">
-      <div className="building-config-dimension-header">
-        <span className="building-config-dimension-label">{label}</span>
-        <span className="building-config-dimension-caption">Maps a metric to building {label.toLowerCase()}</span>
+    <div className="entity-config-block">
+      <div className="entity-config-block-head">
+        <span className="entity-config-block-title">{label}</span>
+        <span className="entity-config-block-caption">Maps a metric to building {label.toLowerCase()}</span>
       </div>
       <SelectSetting
         settingId={metricSettingId}
@@ -141,23 +140,17 @@ export default function BuildingMetricSettings() {
   };
 
   return (
-    <div className="building-config-metrics">
-      <p className="building-config-section-description">
+    <>
+      <p className="panel-row panel-hint">
         Choose which code and social activity metrics control building size. Use multipliers to fine tune the visual
         scale.
         {isCommitComparisonMode &&
           ' With two commits selected, dimensions reflect the absolute difference between the commits.'}
       </p>
 
-      <div className="building-config-metric-card">
-        <SelectSetting settingId={BUILDING_METRIC_MAPPING_SETTING_ID} onChange={updateSelectSetting} />
-      </div>
+      <SelectSetting settingId={BUILDING_METRIC_MAPPING_SETTING_ID} onChange={updateSelectSetting} />
 
-      <div
-        className={`building-config-dimension-link-group${
-          areWidthDepthLinked ? ' building-config-dimension-link-group--linked' : ''
-        }`}
-      >
+      <div className={`entity-config-link-group${areWidthDepthLinked ? ' linked' : ''}`}>
         <DimensionMetricCard
           dimension="width"
           isCommitComparisonMode={isCommitComparisonMode}
@@ -165,13 +158,13 @@ export default function BuildingMetricSettings() {
           onMultiplierChange={updateLinkedMultiplierSetting}
         />
 
-        <div className="building-config-dimension-link">
-          <div className="building-config-dimension-link-line" aria-hidden="true" />
-          <Button
+        <div className="panel-row">
+          <span className="panel-hint">
+            {areWidthDepthLinked ? 'Width and depth stay in sync.' : 'Width and depth are set separately.'}
+          </span>
+          <button
             type="button"
-            variant={areWidthDepthLinked ? 'primary' : 'outline-secondary'}
-            size="sm"
-            className="building-config-dimension-link-button"
+            className={`panel-action${areWidthDepthLinked ? ' primary' : ''}`}
             onClick={toggleWidthDepthLink}
             aria-pressed={areWidthDepthLinked}
             aria-label={areWidthDepthLinked ? 'Unlink width and depth settings' : 'Link width and depth settings'}
@@ -181,10 +174,9 @@ export default function BuildingMetricSettings() {
                 : 'Link width and depth so they stay in sync.'
             }
           >
-            {areWidthDepthLinked ? <LinkIcon size={16} /> : <UnlinkIcon size={16} />}
+            {areWidthDepthLinked ? <LinkIcon size={14} /> : <UnlinkIcon size={14} />}
             <span>{areWidthDepthLinked ? 'Linked' : 'Unlinked'}</span>
-          </Button>
-          <div className="building-config-dimension-link-line" aria-hidden="true" />
+          </button>
         </div>
 
         <DimensionMetricCard
@@ -202,13 +194,13 @@ export default function BuildingMetricSettings() {
         onMultiplierChange={updateRangeSetting}
       />
 
-      <div className="building-config-metric-card">
-        <div className="building-config-dimension-header">
-          <span className="building-config-dimension-label">Base footprint</span>
-          <span className="building-config-dimension-caption">Default width and depth when no metric is selected</span>
+      <div className="entity-config-block">
+        <div className="entity-config-block-head">
+          <span className="entity-config-block-title">Base footprint</span>
+          <span className="entity-config-block-caption">Default width and depth when no metric is selected</span>
         </div>
         <RangeSetting settingId={BUILDING_FOOTPRINT_SETTING_ID} onChange={updateRangeSetting} />
       </div>
-    </div>
+    </>
   );
 }

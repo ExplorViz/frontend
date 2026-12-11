@@ -1,12 +1,16 @@
-import { use } from 'react';
-import { Tab, Tabs } from 'react-bootstrap';
-import { isSearchTab, LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
+import React, { use, useId } from 'react';
+import { LeftPanelContext, SearchTab } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
 import LandscapeSearch from 'explorviz-frontend/src/components/left-panel/search/landscape-search';
 import LogSearch from 'explorviz-frontend/src/components/left-panel/search/log-search';
 import MetricsSearch from 'explorviz-frontend/src/components/left-panel/search/metrics-search';
 import SpanSearch from 'explorviz-frontend/src/components/left-panel/search/span-search';
 
-const TAB_PROPS = { className: 'border border-top-0 p-3', tabClassName: 'text-dark' };
+const TABS: { tab: SearchTab; title: string; content: React.ReactNode }[] = [
+  { tab: 'landscape', title: 'Landscape', content: <LandscapeSearch /> },
+  { tab: 'spans', title: 'Spans', content: <SpanSearch /> },
+  { tab: 'metrics', title: 'Metrics', content: <MetricsSearch /> },
+  { tab: 'logs', title: 'Logs', content: <LogSearch /> },
+];
 
 /**
  * The Search of the left panel: landscape entities in the first tab, the
@@ -14,33 +18,52 @@ const TAB_PROPS = { className: 'border border-top-0 p-3', tabClassName: 'text-da
  */
 export default function Search() {
   const { searchState, openSearch } = use(LeftPanelContext);
-
-  const handleSelect = (tab: string | null) => {
-    if (isSearchTab(tab)) {
-      openSearch(tab);
-    }
-  };
+  const idPrefix = useId();
 
   return (
     <>
-      <p className="text-center text-muted">Find landscape entities and the telemetry data related to them.</p>
+      <p className="panel-hint search-intro">Find landscape entities and the telemetry data related to them.</p>
 
-      <Tabs activeKey={searchState.selectedTab} onSelect={handleSelect} className="ml-2">
-        {/* Mounted only while shown: it focuses its field and may open its result menu,
-            which is rendered outside of the tab. Its state lives in a store. */}
-        <Tab eventKey="landscape" title="Landscape" mountOnEnter unmountOnExit {...TAB_PROPS}>
-          <LandscapeSearch />
-        </Tab>
-        <Tab eventKey="spans" title="Spans" {...TAB_PROPS}>
-          <SpanSearch />
-        </Tab>
-        <Tab eventKey="metrics" title="Metrics" {...TAB_PROPS}>
-          <MetricsSearch />
-        </Tab>
-        <Tab eventKey="logs" title="Logs" {...TAB_PROPS}>
-          <LogSearch />
-        </Tab>
-      </Tabs>
+      <nav className="panel-nav search-tabs" role="tablist" aria-label="Search">
+        {TABS.map(({ tab, title }) => {
+          const selected = searchState.selectedTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              id={`${idPrefix}-${tab}-tab`}
+              aria-controls={`${idPrefix}-${tab}-panel`}
+              aria-selected={selected}
+              className={`panel-nav-chip${selected ? ' active' : ''}`}
+              onClick={() => openSearch(tab)}
+            >
+              {title}
+            </button>
+          );
+        })}
+      </nav>
+
+      {TABS.map(({ tab, content }) => {
+        const selected = searchState.selectedTab === tab;
+        // The Landscape search is mounted only while shown: it focuses its field and may
+        // open its result menu, which is rendered outside of the tab. Its state lives in
+        // a store. The telemetry searches stay mounted to keep their results.
+        if (tab === 'landscape' && !selected) {
+          return null;
+        }
+        return (
+          <div
+            key={tab}
+            role="tabpanel"
+            id={`${idPrefix}-${tab}-panel`}
+            aria-labelledby={`${idPrefix}-${tab}-tab`}
+            hidden={!selected}
+          >
+            {content}
+          </div>
+        );
+      })}
     </>
   );
 }

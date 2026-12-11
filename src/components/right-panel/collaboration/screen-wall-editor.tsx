@@ -44,23 +44,23 @@ export function ScreenWallEditor() {
     setTiles((current) => current.map((tile, i) => (i === index ? { ...tile, ...update } : tile)));
 
   return (
-    <section className="collab-group collab-screen-wall" aria-labelledby="collaboration-screen-wall">
-      <div className="collab-group-header">
-        <h6 className="collab-group-title" id="collaboration-screen-wall">
+    <section className="panel-group collab-screen-wall" aria-labelledby="collaboration-screen-wall">
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id="collaboration-screen-wall">
           Screen Wall
         </h6>
         {screenWall?.active && <span className="collab-chip">Active</span>}
         <span className="collab-group-actions">
           <button
             type="button"
-            className="collab-icon-button"
+            className="panel-icon-button"
             aria-label="Export configuration"
             title="Export configuration as JSON"
             onClick={() => exportConfiguration(tiles)}
           >
             <DownloadIcon size={14} />
           </button>
-          <label className="collab-icon-button" title="Import configuration from JSON">
+          <label className="panel-icon-button" title="Import configuration from JSON">
             <UploadIcon size={14} />
             <input
               type="file"
@@ -75,59 +75,64 @@ export function ScreenWallEditor() {
             />
           </label>
         </span>
-      </div>
+      </header>
+      <div className="panel-group-body">
+        {tiles.length > 0 && (
+          <ol className="collab-tiles" aria-label="Tiles">
+            {tiles.map((tile, index) => (
+              <TileRow
+                // A Tile is its number: Tile N is the N-th entry.
+                // eslint-disable-next-line react-x/no-array-index-key
+                key={index}
+                number={index + 1}
+                tile={tile}
+                duplicate={names.filter((name) => name === tile.name).length > 1}
+                onChange={(update) => change(index, update)}
+                onRemove={() => setTiles((current) => current.filter((_, i) => i !== index))}
+              />
+            ))}
+          </ol>
+        )}
+        <div className="panel-row">
+          <button type="button" className="panel-action grow" onClick={() => setTiles(addTile)}>
+            <PlusIcon size={14} />
+            Add Tile
+          </button>
+        </div>
 
-      {tiles.length > 0 && (
-        <ol className="collab-tiles" aria-label="Tiles">
-          {tiles.map((tile, index) => (
-            <TileRow
-              // A Tile is its number: Tile N is the N-th entry.
-              // eslint-disable-next-line react-x/no-array-index-key
-              key={index}
-              number={index + 1}
-              tile={tile}
-              duplicate={names.filter((name) => name === tile.name).length > 1}
-              onChange={(update) => change(index, update)}
-              onRemove={() => setTiles((current) => current.filter((_, i) => i !== index))}
-            />
-          ))}
-        </ol>
-      )}
-      <button type="button" className="collab-button secondary" onClick={() => setTiles(addTile)}>
-        <PlusIcon size={14} />
-        Add Tile
-      </button>
+        {tiles.length > 0 && (
+          <div className="panel-row stacked">
+            <ScreenWallArrangement tiles={tiles} onMove={change} />
+            <p className="panel-hint collab-row-hint">
+              Drag the Tiles as the monitors stand; edges snap to each other.
+            </p>
+          </div>
+        )}
 
-      {tiles.length > 0 && (
-        <>
-          <ScreenWallArrangement tiles={tiles} onMove={change} />
-          <p className="collab-hint">Drag the Tiles as the monitors stand; edges snap to each other.</p>
-        </>
-      )}
-
-      <div className="collab-screen-wall-actions">
-        <button type="button" className="collab-button primary" onClick={apply}>
-          Apply configuration
-        </button>
-        <button
-          type="button"
-          className="collab-button secondary"
-          title="Every browser that shows a Tile shows its number for a few seconds"
-          onClick={() => room?.send('screenWallIdentify', {} satisfies ClientMessages['screenWallIdentify'])}
-        >
-          <DeviceDesktopIcon size={14} />
-          Identify
-        </button>
-        {screenWall?.active && (
+        <div className="panel-row collab-screen-wall-actions">
+          <button type="button" className="panel-action primary" onClick={apply}>
+            Apply configuration
+          </button>
           <button
             type="button"
-            className="collab-button danger-outline"
-            onClick={() => room?.send('screenWallStop', {} satisfies ClientMessages['screenWallStop'])}
+            className="panel-action"
+            title="Every browser that shows a Tile shows its number for a few seconds"
+            onClick={() => room?.send('screenWallIdentify', {} satisfies ClientMessages['screenWallIdentify'])}
           >
-            <SquareFillIcon size={14} />
-            Stop
+            <DeviceDesktopIcon size={14} />
+            Identify
           </button>
-        )}
+          {screenWall?.active && (
+            <button
+              type="button"
+              className="panel-action danger"
+              onClick={() => room?.send('screenWallStop', {} satisfies ClientMessages['screenWallStop'])}
+            >
+              <SquareFillIcon size={14} />
+              Stop
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -172,13 +177,13 @@ function TileRow({
   onRemove: () => void;
 }) {
   return (
-    <li className="collab-tile">
+    <li className="panel-row stacked collab-tile">
       <div className="collab-tile-line">
         <span className="collab-tile-number" aria-hidden>
           {number}
         </span>
         <input
-          className="collab-input"
+          className="panel-input"
           aria-label={`Display name of Tile ${number}`}
           title="Display name of the Participant who shows this Tile"
           value={tile.name}
@@ -186,7 +191,7 @@ function TileRow({
         />
         <button
           type="button"
-          className="collab-icon-button danger"
+          className="panel-icon-button danger"
           aria-label={`Remove Tile ${number}`}
           title="Remove"
           onClick={onRemove}
@@ -208,7 +213,7 @@ function TileRow({
         />
         <button
           type="button"
-          className="collab-icon-button"
+          className="panel-icon-button"
           aria-label={`Rotate Tile ${number}`}
           title="Rotate (swap width and height)"
           onClick={() => onChange({ width: tile.height, height: tile.width })}
@@ -216,7 +221,7 @@ function TileRow({
           <SyncIcon size={14} />
         </button>
         <select
-          className="collab-input collab-select"
+          className="panel-select"
           aria-label={`Resolution preset of Tile ${number}`}
           title="Resolution preset"
           value=""
@@ -244,7 +249,7 @@ function TileRow({
         <span className="collab-tile-unit">inch diagonal</span>
       </div>
       {duplicate && (
-        <p className="collab-hint collab-tile-warning">
+        <p className="panel-hint collab-tile-warning">
           <AlertIcon size={12} /> Several Participants have this name; the one who joined first shows this Tile.
         </p>
       )}
@@ -256,7 +261,7 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
   return (
     <input
       type="number"
-      className="collab-input"
+      className="panel-input"
       aria-label={label}
       title={label}
       value={Number.isFinite(value) ? value : ''}

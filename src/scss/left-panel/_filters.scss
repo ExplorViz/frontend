@@ -1,0 +1,148 @@
+// Filter tab of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
+
+.filter-panel {
+  // Rows of a switch: a plain wrapper, so a disabled switch can carry its row with it
+  .filter-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & + .filter-fieldset > .panel-row {
+      border-top: 1px solid var(--panel-border);
+    }
+
+    &:disabled > .panel-row {
+      .panel-label > label,
+      .panel-label > span,
+      .wide-checkbox-container {
+        opacity: 0.5;
+      }
+
+      .wide-checkbox-container {
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Label with a swatch, a count or an info button next to the name
+.filter-label {
+  gap: 0.5rem;
+
+  // The info icon of HelpTooltip brings its own margin
+  .inline {
+    margin-left: 0 !important;
+  }
+}
+
+.filter-color-swatch {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--ev-radius-sm);
+}
+
+// Languages
+
+.language-filter-count {
+  color: var(--panel-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.language-filter-info-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--panel-muted);
+  opacity: 0.6;
+  cursor: help;
+  transition: opacity var(--ev-transition-fast);
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: var(--ev-focus-outline);
+    outline-offset: 1px;
+  }
+}
+
+.language-filter-extension-tooltip .tooltip-inner {
+  max-width: none;
+  text-align: left;
+}
+
+// Building metric ranges
+
+.building-metric-filter-count {
+  color: var(--panel-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+// Name, minimum, slider and maximum on one line. The rows share the columns
+// through subgrid, so the fields and sliders of all metrics line up.
+.building-metric-filter-list {
+  display: grid;
+  grid-template-columns: fit-content(10rem) auto minmax(4rem, 1fr) auto;
+  column-gap: 0.5rem;
+  border-top: 1px solid var(--panel-border);
+  container-type: inline-size;
+}
+
+.building-metric-filter-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+
+  & + & {
+    border-top: 1px solid var(--panel-border);
+  }
+}
+
+.building-metric-filter-label {
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.building-metric-filter-slider {
+  min-width: 0;
+}
+
+// Sized to the longest value of all metrics (--length characters), without the
+// spin buttons, which would cover the digits
+.building-metric-filter-value {
+  width: calc(var(--length, 3) * 1ch + 0.875rem);
+  min-width: 2.5rem;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}
+
+// Too narrow for one line: the slider moves below the name and the fields
+@container (max-width: 20rem) {
+  .building-metric-filter-row {
+    grid-template-columns: 1fr auto auto;
+    row-gap: 0.25rem;
+
+    .building-metric-filter-slider {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}

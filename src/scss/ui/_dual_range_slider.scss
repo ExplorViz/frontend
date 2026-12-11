@@ -1,0 +1,89 @@
+// Range slider with two thumbs, looking like the single .panel-range of the panels
+
+.dual-range {
+  position: relative;
+  width: 100%;
+  height: 1.25rem;
+  cursor: pointer;
+  touch-action: none;
+
+  &.disabled {
+    cursor: default;
+  }
+}
+
+.dual-range-track,
+.dual-range-fill {
+  position: absolute;
+  top: 50%;
+  height: 0.25rem;
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+
+.dual-range-track {
+  right: 0;
+  left: 0;
+  background: var(--panel-track);
+}
+
+.dual-range-fill {
+  background: var(--panel-accent);
+
+  .dual-range.disabled & {
+    background: var(--panel-muted);
+  }
+}
+
+// Inset by half a thumb, so the thumbs stop at the track's ends
+.dual-range-thumbs {
+  position: absolute;
+  inset: 0 0.4375rem;
+}
+
+.dual-range-thumb {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--panel-accent);
+  border-radius: 50%;
+  background: var(--panel-surface);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--ev-transition-fast),
+    box-shadow var(--ev-transition-fast);
+
+  &:hover {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+
+  &.dragging {
+    cursor: grabbing;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible,
+  &.dragging {
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+  }
+
+  .dual-range.disabled & {
+    border-color: var(--panel-muted);
+    cursor: default;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dual-range-thumb {
+    transition: none;
+  }
+}

@@ -1,20 +1,7 @@
-// kubernetes-diagrams.tsx
-.kube-diagrams-root {
-  display: flex;
-  flex-direction: column;
-}
-
-.kube-diagrams-options-toggle {
-  padding: 8px 12px;
-  cursor: 'pointer';
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid var(--bs-border-color, #ced4da);
-}
+// Kubernetes Diagrams tab of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
 
 .kube-diagrams-error {
-  color: var(--bs-danger, #dc3545);
+  color: var(--panel-danger);
 }
 
 .kube-diagrams-viewport {
@@ -23,8 +10,40 @@
 }
 
 .kube-diagrams-empty {
-  padding: 16px;
-  color: var(--bs-secondary-color, #6c757d);
+  padding: 1rem 0.75rem;
+}
+
+.kube-diagram-generate-row {
+  justify-content: flex-end;
+}
+
+// Native file input, its button matched to .panel-action
+.panel-file-input {
+  min-width: 0;
+  color: var(--panel-muted);
+  font-size: 0.8125rem;
+
+  &::file-selector-button {
+    height: 1.875rem;
+    margin-right: 0.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--panel-border);
+    border-radius: var(--ev-radius-md);
+    background: var(--panel-surface);
+    color: var(--panel-text);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--ev-transition-fast);
+  }
+
+  &::file-selector-button:hover {
+    background: var(--panel-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--ev-focus-outline);
+    outline-offset: 2px;
+  }
 }
 
 @keyframes kube-ping-pulse {
@@ -45,30 +64,12 @@
   pointer-events: none;
 }
 
-// color-picker-section.tsx
-.kube-color-picker-section {
-  padding: 12px;
-  border-bottom: 1px solid var(--bs-border-color, #ced4da);
-}
-
 // context-menu.tsx
 .kube-context-menu {
   list-style: none;
   padding: 0;
   z-index: 2000;
-  min-width: 160px;
-}
-
-// diagram-generator-menu.tsx
-.kube-diagram-generator-menu {
-  padding: 12px;
-  border-bottom: 1px solid var(--bs-border-color, #ced4da);
-}
-
-.kube-diagram-generator-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  min-width: 10rem;
 }
 
 // hover-popup.tsx

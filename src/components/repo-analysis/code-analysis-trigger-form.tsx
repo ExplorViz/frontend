@@ -1,9 +1,11 @@
-import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
+import { PlusIcon, TrashIcon } from '@primer/octicons-react';
+import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings/setting-label';
+import WideCheckbox from 'explorviz-frontend/src/components/right-panel/settings/wide-checkbox';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { getCodeAnalyzerUrl } from 'explorviz-frontend/src/utils/code-analysis/code-analyzer-url';
 import generateUuidv4 from 'explorviz-frontend/src/utils/uuid';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Form, Spinner } from 'react-bootstrap';
+import { Spinner } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
 import CreatableSelect from 'react-select/creatable';
 
@@ -111,15 +113,6 @@ const createApplicationRow = (): ApplicationRow => ({
   name: '',
   root: '',
 });
-
-function FormLabelWithHelp({ label, help }: { label: string; help: string }) {
-  return (
-    <Form.Label className="d-flex align-items-center mb-1">
-      {label}
-      <HelpTooltip title={help} placement="top" />
-    </Form.Label>
-  );
-}
 
 function buildPayload(
   repoType: RepoType,
@@ -410,542 +403,544 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
     }
   };
 
+  const parseOptionalInt = (value: string) => (value === '' ? undefined : parseInt(value, 10));
+
   return (
-    <div className="code-analysis-trigger-form p-3">
-      <Form onSubmit={handleSubmit}>
-        <section className="border rounded p-3 mb-3">
-          <h6 className="mb-3">Repository</h6>
-
-          <Form.Group className="mb-3">
-            <div className="d-flex flex-wrap gap-3">
-              <Form.Check
-                type="radio"
-                id="repo-type-remote"
-                name="repoType"
-                label={
-                  <span className="d-inline-flex align-items-center">
-                    Remote Repository
-                    <HelpTooltip title="Clone and analyze a repository from a remote URL." placement="top" />
-                  </span>
-                }
-                checked={repoType === 'remote'}
-                onChange={() => setRepoType('remote')}
-              />
-              <Form.Check
-                type="radio"
-                id="repo-type-local"
-                name="repoType"
-                label={
-                  <span className="d-inline-flex align-items-center">
-                    Local Repository
-                    <HelpTooltip
-                      title="Analyze a repository already present on the local file system."
-                      placement="top"
-                    />
-                  </span>
-                }
-                checked={repoType === 'local'}
-                onChange={() => setRepoType('local')}
-              />
+    <form className="panel-stack code-analysis-trigger-form" onSubmit={handleSubmit}>
+      <FormGroup id="code-analysis-repository" title="Repository">
+        <div className="panel-row">
+          <span className="panel-label">Source</span>
+          <div className="panel-control">
+            <div className="panel-segmented" role="radiogroup" aria-label="Repository source">
+              <label htmlFor="repo-type-remote" title="Clone and analyze a repository from a remote URL.">
+                <input
+                  type="radio"
+                  id="repo-type-remote"
+                  name="repoType"
+                  checked={repoType === 'remote'}
+                  onChange={() => setRepoType('remote')}
+                />
+                <span>Remote</span>
+              </label>
+              <label htmlFor="repo-type-local" title="Analyze a repository already present on the local file system.">
+                <input
+                  type="radio"
+                  id="repo-type-local"
+                  name="repoType"
+                  checked={repoType === 'local'}
+                  onChange={() => setRepoType('local')}
+                />
+                <span>Local</span>
+              </label>
             </div>
-          </Form.Group>
+          </div>
+        </div>
 
-          {repoType === 'remote' ? (
-            <>
-              <Form.Group className="mb-3">
-                <FormLabelWithHelp
-                  label="Remote Repository URL (required)"
-                  help="The URL of the Git repository to analyze. Supports HTTPS and SSH formats (e.g., git@github.com:org/project.git)."
-                />
-                <Form.Control
-                  type="text"
-                  placeholder="https://github.com/org/project.git or git@github.com:org/project.git"
-                  value={formData.repoRemoteUrl}
-                  onChange={(e) => handleInputChange('repoRemoteUrl', e.target.value)}
-                />
-              </Form.Group>
-
-              <div className="row">
-                <Form.Group className="mb-3 col-md-6">
-                  <FormLabelWithHelp
-                    label="Username"
-                    help="Optional: Username for authenticating with the remote repository."
-                  />
-                  <Form.Control
-                    type="text"
-                    autoComplete="username"
-                    value={formData.username}
-                    onChange={(e) => handleInputChange('username', e.target.value)}
-                  />
-                </Form.Group>
-
-                <Form.Group className="mb-3 col-md-6">
-                  <FormLabelWithHelp
-                    label="Password / Token"
-                    help="Optional: Password or Personal Access Token for authentication."
-                  />
-                  <Form.Control
-                    type="password"
-                    autoComplete="current-password"
-                    value={formData.password}
-                    onChange={(e) => handleInputChange('password', e.target.value)}
-                  />
-                </Form.Group>
-              </div>
-            </>
-          ) : (
-            <Form.Group className="mb-3">
-              <FormLabelWithHelp
-                label="Local Repository (required)"
-                help="A repository below the local cloned-repositories folder. The selected value is submitted relative to that folder."
+        {repoType === 'remote' ? (
+          <>
+            <StackedField
+              id="code-analysis-remote-url"
+              label="Remote Repository URL (required)"
+              help="The URL of the Git repository to analyze. Supports HTTPS and SSH formats (e.g., git@github.com:org/project.git)."
+            >
+              <input
+                id="code-analysis-remote-url"
+                className="panel-input"
+                type="text"
+                placeholder="https://github.com/org/project.git or git@github.com:org/project.git"
+                value={formData.repoRemoteUrl}
+                onChange={(e) => handleInputChange('repoRemoteUrl', e.target.value)}
               />
-              <Form.Select
-                value={formData.repoPath}
-                disabled={localRepositoriesLoading}
-                onChange={(e) => {
-                  handleInputChange('repoPath', e.target.value);
-                  handleInputChange('branch', '');
-                }}
-              >
-                <option value="">
-                  {localRepositoriesLoading
-                    ? 'Loading cloned repositories...'
-                    : localRepositoriesError
-                      ? localRepositoriesError
-                      : localRepositories.length === 0
-                        ? 'No cloned repositories found'
-                        : 'Select a cloned repository'}
+            </StackedField>
+
+            <StackedField
+              id="code-analysis-username"
+              label="Username"
+              help="Optional: Username for authenticating with the remote repository."
+            >
+              <input
+                id="code-analysis-username"
+                className="panel-input"
+                type="text"
+                autoComplete="username"
+                value={formData.username}
+                onChange={(e) => handleInputChange('username', e.target.value)}
+              />
+            </StackedField>
+
+            <StackedField
+              id="code-analysis-password"
+              label="Password / Token"
+              help="Optional: Password or Personal Access Token for authentication."
+            >
+              <input
+                id="code-analysis-password"
+                className="panel-input"
+                type="password"
+                autoComplete="current-password"
+                value={formData.password}
+                onChange={(e) => handleInputChange('password', e.target.value)}
+              />
+            </StackedField>
+          </>
+        ) : (
+          <StackedField
+            id="code-analysis-local-repository"
+            label="Local Repository (required)"
+            help="A repository below the local cloned-repositories folder. The selected value is submitted relative to that folder."
+          >
+            <select
+              id="code-analysis-local-repository"
+              className="panel-select grow"
+              value={formData.repoPath}
+              disabled={localRepositoriesLoading}
+              onChange={(e) => {
+                handleInputChange('repoPath', e.target.value);
+                handleInputChange('branch', '');
+              }}
+            >
+              <option value="">
+                {localRepositoriesLoading
+                  ? 'Loading cloned repositories...'
+                  : localRepositoriesError
+                    ? localRepositoriesError
+                    : localRepositories.length === 0
+                      ? 'No cloned repositories found'
+                      : 'Select a cloned repository'}
+              </option>
+              {localRepositories.map((repository) => (
+                <option key={repository.path} value={repository.path}>
+                  {repository.path}
                 </option>
-                {localRepositories.map((repository) => (
-                  <option key={repository.path} value={repository.path}>
-                    {repository.path}
-                  </option>
-                ))}
-              </Form.Select>
-            </Form.Group>
+              ))}
+            </select>
+          </StackedField>
+        )}
+
+        <StackedField
+          id="code-analysis-branch"
+          label="Branch"
+          help={
+            repoType === 'remote'
+              ? "The branch to analyze. Uses default branch if none is given (usually 'main' or 'master')."
+              : 'The branch to analyze from the selected local repository. Uses the current branch if none is selected.'
+          }
+        >
+          {repoType === 'remote' ? (
+            <input
+              id="code-analysis-branch"
+              className="panel-input"
+              type="text"
+              placeholder="default"
+              value={formData.branch}
+              onChange={(e) => handleInputChange('branch', e.target.value)}
+            />
+          ) : (
+            <select
+              id="code-analysis-branch"
+              className="panel-select grow"
+              value={formData.branch}
+              disabled={!selectedLocalRepository}
+              onChange={(e) => handleInputChange('branch', e.target.value)}
+            >
+              <option value="">
+                {!selectedLocalRepository
+                  ? 'Select a repository first'
+                  : selectedLocalRepository.branches.length === 0
+                    ? 'No branches found'
+                    : 'Use current branch'}
+              </option>
+              {selectedLocalRepository?.branches.map((branch) => (
+                <option key={branch} value={branch}>
+                  {branch}
+                </option>
+              ))}
+            </select>
           )}
+        </StackedField>
 
-          <Form.Group className="mb-3">
-            <FormLabelWithHelp
-              label="Analyze Commit Count"
-              help="Determines how many of the newest commits should be analyzed (remote and local)."
-            />
-            <Form.Control
-              type="number"
-              min={1}
-              placeholder="all"
-              value={formData.commitAnalysisLimit ?? ''}
-              onChange={(e) =>
-                handleInputChange(
-                  'commitAnalysisLimit',
-                  e.target.value === '' ? undefined : parseInt(e.target.value, 10)
-                )
-              }
-            />
-          </Form.Group>
+        <StackedField
+          id="code-analysis-start-commit"
+          label="Start Commit"
+          help="Optional: The hash of the commit where the analysis should start."
+        >
+          <input
+            id="code-analysis-start-commit"
+            className="panel-input"
+            type="text"
+            placeholder="Oldest Commit"
+            value={formData.startCommit}
+            onChange={(e) => handleInputChange('startCommit', e.target.value)}
+          />
+        </StackedField>
 
-          <Form.Group className="mb-3">
-            <Form.Check
-              type="checkbox"
-              id="first-parent-commits-only"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  First-Parent Commits Only
-                  <HelpTooltip
-                    title="When enabled, only commits on the first-parent chain are analyzed. Commits from merged feature branches are excluded."
-                    placement="top"
-                  />
-                </span>
-              }
-              checked={formData.firstParentCommitsOnly}
-              onChange={(e) => handleInputChange('firstParentCommitsOnly', e.target.checked)}
-            />
-          </Form.Group>
+        <StackedField
+          id="code-analysis-end-commit"
+          label="End Commit"
+          help="Optional: The hash of the commit where the analysis should end."
+        >
+          <input
+            id="code-analysis-end-commit"
+            className="panel-input"
+            type="text"
+            placeholder="Newest Commit"
+            value={formData.endCommit}
+            onChange={(e) => handleInputChange('endCommit', e.target.value)}
+          />
+        </StackedField>
 
-          <Form.Group className="mb-3">
-            <FormLabelWithHelp
-              label="Max LOC for Full Analysis"
-              help="Optional limit on lines of code for full source analysis. Files with more lines are still included, but only programming language, LOC, and size are computed. Leave empty to analyze all files fully."
-            />
-            <Form.Control
-              type="number"
-              min={1}
-              placeholder="all"
-              value={formData.maxLocForFullAnalysis ?? ''}
-              onChange={(e) =>
-                handleInputChange(
-                  'maxLocForFullAnalysis',
-                  e.target.value === '' ? undefined : parseInt(e.target.value, 10)
-                )
-              }
-            />
-          </Form.Group>
+        <InlineField
+          id="code-analysis-commit-limit"
+          label="Analyze Commit Count"
+          help="Determines how many of the newest commits should be analyzed (remote and local)."
+        >
+          <input
+            id="code-analysis-commit-limit"
+            className="panel-number"
+            type="number"
+            min={1}
+            placeholder="all"
+            value={formData.commitAnalysisLimit ?? ''}
+            onChange={(e) => handleInputChange('commitAnalysisLimit', parseOptionalInt(e.target.value))}
+          />
+        </InlineField>
 
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Branch"
-                help={
-                  repoType === 'remote'
-                    ? "The branch to analyze. Uses default branch if none is given (usually 'main' or 'master')."
-                    : 'The branch to analyze from the selected local repository. Uses the current branch if none is selected.'
-                }
-              />
-              {repoType === 'remote' ? (
-                <Form.Control
-                  type="text"
-                  placeholder="default"
-                  value={formData.branch}
-                  onChange={(e) => handleInputChange('branch', e.target.value)}
-                />
-              ) : (
-                <Form.Select
-                  value={formData.branch}
-                  disabled={!selectedLocalRepository}
-                  onChange={(e) => handleInputChange('branch', e.target.value)}
-                >
-                  <option value="">
-                    {!selectedLocalRepository
-                      ? 'Select a repository first'
-                      : selectedLocalRepository.branches.length === 0
-                        ? 'No branches found'
-                        : 'Use current branch'}
-                  </option>
-                  {selectedLocalRepository?.branches.map((branch) => (
-                    <option key={branch} value={branch}>
-                      {branch}
-                    </option>
-                  ))}
-                </Form.Select>
-              )}
-            </Form.Group>
+        <InlineField
+          id="code-analysis-max-loc"
+          label="Max LOC for Full Analysis"
+          help="Optional limit on lines of code for full source analysis. Files with more lines are still included, but only programming language, LOC, and size are computed. Leave empty to analyze all files fully."
+        >
+          <input
+            id="code-analysis-max-loc"
+            className="panel-number"
+            type="number"
+            min={1}
+            placeholder="all"
+            value={formData.maxLocForFullAnalysis ?? ''}
+            onChange={(e) => handleInputChange('maxLocForFullAnalysis', parseOptionalInt(e.target.value))}
+          />
+        </InlineField>
 
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Start Commit"
-                help="Optional: The hash of the commit where the analysis should start."
-              />
-              <Form.Control
-                type="text"
-                placeholder="Oldest Commit"
-                value={formData.startCommit}
-                onChange={(e) => handleInputChange('startCommit', e.target.value)}
-              />
-            </Form.Group>
+        <SwitchField
+          label="First-Parent Commits Only"
+          help="When enabled, only commits on the first-parent chain are analyzed. Commits from merged feature branches are excluded."
+          checked={formData.firstParentCommitsOnly}
+          onChange={(checked) => handleInputChange('firstParentCommitsOnly', checked)}
+        />
+      </FormGroup>
 
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="End Commit"
-                help="Optional: The hash of the commit where the analysis should end."
-              />
-              <Form.Control
-                type="text"
-                placeholder="Newest Commit"
-                value={formData.endCommit}
-                onChange={(e) => handleInputChange('endCommit', e.target.value)}
-              />
-            </Form.Group>
-          </div>
-        </section>
+      <FormGroup id="code-analysis-filters" title="Filters">
+        <StackedField
+          id="code-analysis-inclusion"
+          label="Inclusion Search Expressions"
+          help="Limit the analysis to specific subdirectories or files within the repository using a comma-separated list of search expressions relative to the repository root. If empty, all files will be included."
+        >
+          <CreatableSelect<InputOption, true>
+            inputId="code-analysis-inclusion"
+            className="panel-creatable"
+            classNamePrefix="panel-creatable"
+            // Rendered outside the card, which would clip it
+            menuPortalTarget={document.body}
+            menuPlacement="auto"
+            isMulti
+            options={EXAMPLE_INCLUSION_EXPRESSIONS}
+            value={inclusionExpressions}
+            onChange={(newValue) => setInclusionExpressions(newValue)}
+            getNewOptionData={(inputValue) => ({
+              value: inputValue,
+              label: inputValue,
+            })}
+            placeholder="Include all"
+            noOptionsMessage={() => 'Type an expression or select a default...'}
+          />
+        </StackedField>
 
-        <section className="border rounded p-3 mb-3">
-          <h6 className="mb-3">Filters</h6>
+        <StackedField
+          id="code-analysis-exclusion"
+          label="Exclusion Search Expressions"
+          help="Exclude specific subdirectories or files from the analysis using a comma-separated list of search expressions relative to the repository root. If empty, no files will be excluded."
+        >
+          <CreatableSelect<InputOption, true>
+            inputId="code-analysis-exclusion"
+            className="panel-creatable"
+            classNamePrefix="panel-creatable"
+            // Rendered outside the card, which would clip it
+            menuPortalTarget={document.body}
+            menuPlacement="auto"
+            isMulti
+            options={EXAMPLE_EXCLUSION_EXPRESSIONS}
+            value={exclusionExpressions}
+            onChange={(newValue) => setExclusionExpressions(newValue)}
+            getNewOptionData={(inputValue) => ({
+              value: inputValue,
+              label: inputValue,
+            })}
+            placeholder="Exclude none"
+            noOptionsMessage={() => 'Type an expression or select a default...'}
+          />
+        </StackedField>
 
-          <Form.Group className="mb-3">
-            <FormLabelWithHelp
-              label="Inclusion Search Expressions"
-              help="Limit the analysis to specific subdirectories or files within the repository using a comma-separated list of search expressions relative to the repository root. If empty, all files will be included."
-            />
-            <CreatableSelect<InputOption, true>
-              isMulti
-              options={EXAMPLE_INCLUSION_EXPRESSIONS}
-              value={inclusionExpressions}
-              onChange={(newValue) => setInclusionExpressions(newValue)}
-              getNewOptionData={(inputValue) => ({
-                value: inputValue,
-                label: inputValue,
-              })}
-              placeholder="Include all"
-              noOptionsMessage={() => 'Type an expression or select a default...'}
-            />
-          </Form.Group>
+        <InlineField
+          id="code-analysis-sampling-interval"
+          label="Commit Sampling Interval"
+          help="Analyze every Nth commit (e.g. 5 = commits 1, 6, 11, …). All commits are still stored in the history; only sampled commits receive full file analysis. Leave empty to disable interval sampling."
+        >
+          <input
+            id="code-analysis-sampling-interval"
+            className="panel-number"
+            type="number"
+            min={2}
+            placeholder="disabled"
+            value={formData.commitSamplingInterval ?? ''}
+            disabled={!!formData.commitSamplingPeriod}
+            onChange={(e) => handleInputChange('commitSamplingInterval', parseOptionalInt(e.target.value))}
+          />
+        </InlineField>
 
-          <Form.Group className="mb-3">
-            <FormLabelWithHelp
-              label="Exclusion Search Expressions"
-              help="Exclude specific subdirectories or files from the analysis using a comma-separated list of search expressions relative to the repository root. If empty, no files will be excluded."
-            />
-            <CreatableSelect<InputOption, true>
-              isMulti
-              options={EXAMPLE_EXCLUSION_EXPRESSIONS}
-              value={exclusionExpressions}
-              onChange={(newValue) => setExclusionExpressions(newValue)}
-              getNewOptionData={(inputValue) => ({
-                value: inputValue,
-                label: inputValue,
-              })}
-              placeholder="Exclude none"
-              noOptionsMessage={() => 'Type an expression or select a default...'}
-            />
-          </Form.Group>
+        <InlineField
+          id="code-analysis-sampling-period"
+          label="Commit Sampling Period"
+          help="Alternative to interval sampling: analyze the first commit in each day, week, month, or year. All other commits are stored as metadata-only entries."
+        >
+          <select
+            id="code-analysis-sampling-period"
+            className="panel-select"
+            value={formData.commitSamplingPeriod}
+            disabled={formData.commitSamplingInterval != null && formData.commitSamplingInterval > 1}
+            onChange={(e) => handleInputChange('commitSamplingPeriod', e.target.value as CommitSamplingPeriod | '')}
+          >
+            <option value="">disabled</option>
+            <option value="DAY">Day</option>
+            <option value="WEEK">Week</option>
+            <option value="MONTH">Month</option>
+            <option value="YEAR">Year</option>
+          </select>
+        </InlineField>
 
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Commit Sampling Interval"
-                help="Analyze every Nth commit (e.g. 5 = commits 1, 6, 11, …). All commits are still stored in the history; only sampled commits receive full file analysis. Leave empty to disable interval sampling."
-              />
-              <Form.Control
-                type="number"
-                min={2}
-                placeholder="disabled"
-                value={formData.commitSamplingInterval ?? ''}
-                disabled={!!formData.commitSamplingPeriod}
-                onChange={(e) =>
-                  handleInputChange(
-                    'commitSamplingInterval',
-                    e.target.value === '' ? undefined : parseInt(e.target.value, 10)
-                  )
-                }
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Commit Sampling Period"
-                help="Alternative to interval sampling: analyze the first commit in each day, week, month, or year. All other commits are stored as metadata-only entries."
-              />
-              <Form.Select
-                value={formData.commitSamplingPeriod}
-                disabled={formData.commitSamplingInterval != null && formData.commitSamplingInterval > 1}
-                onChange={(e) => handleInputChange('commitSamplingPeriod', e.target.value as CommitSamplingPeriod | '')}
-              >
-                <option value="">disabled</option>
-                <option value="DAY">Day</option>
-                <option value="WEEK">Week</option>
-                <option value="MONTH">Month</option>
-                <option value="YEAR">Year</option>
-              </Form.Select>
-            </Form.Group>
-          </div>
-
-          <div className="table-responsive">
-            <table className="table table-sm table-bordered mb-0">
-              <thead>
-                <tr>
-                  <th>Example Expression</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FILTER_EXAMPLES.map((example) => (
-                  <tr key={example.expression}>
-                    <td>
-                      <code>{example.expression}</code>
-                    </td>
-                    <td>{example.description}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="border rounded p-3 mb-3">
-          <h6 className="mb-3">Analysis Configuration</h6>
-
-          <div className="mb-3">
-            <FormLabelWithHelp
-              label="Applications"
-              help="One or more logical applications: each has a name and an optional project root path relative to the repository root. Use multiple rows for monorepos."
-            />
-            {applications.map((application, index) => (
-              <div key={application.id} className="border rounded p-2 mb-2">
-                <div className="row g-2 align-items-end">
-                  <Form.Group className="col-md-5">
-                    <Form.Label className="mb-1">Application name</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="e.g. order-service"
-                      value={application.name}
-                      onChange={(e) => handleApplicationChange(index, 'name', e.target.value)}
-                    />
-                  </Form.Group>
-                  <Form.Group className="col-md-5">
-                    <Form.Label className="mb-1">Application root</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="relative to repo root, optional"
-                      value={application.root}
-                      onChange={(e) => handleApplicationChange(index, 'root', e.target.value)}
-                    />
-                  </Form.Group>
-                  <Form.Group className="col-md-2">
-                    <Button
-                      type="button"
-                      variant="outline-secondary"
-                      size="sm"
-                      className="w-100"
-                      onClick={() => removeApplicationRow(index)}
-                    >
-                      Remove
-                    </Button>
-                  </Form.Group>
-                </div>
+        <details className="code-analysis-details">
+          <summary>Example expressions</summary>
+          <dl className="code-analysis-examples">
+            {FILTER_EXAMPLES.map((example) => (
+              <div key={example.expression}>
+                <dt>
+                  <code>{example.expression}</code>
+                </dt>
+                <dd>{example.description}</dd>
               </div>
             ))}
-            <Button type="button" variant="outline-primary" size="sm" onClick={addApplicationRow}>
-              Add application
-            </Button>
-          </div>
-
-          <Form.Group className="mb-3">
-            <FormLabelWithHelp
-              label="Landscape Token"
-              help="The landscape token for the ExplorViz software landscape."
-            />
-            <Form.Control
-              type={externalLandscapeToken ? 'text' : 'password'}
-              placeholder="mytokenvalue"
-              value={formData.landscapeToken}
-              onChange={(e) => handleInputChange('landscapeToken', e.target.value)}
-              readOnly={!!externalLandscapeToken}
-            />
-            <Form.Text className="text-muted">
-              {externalLandscapeToken
-                ? 'Using current landscape token'
-                : assignRandomToken
-                  ? 'A random landscape token was generated for this analysis'
-                  : 'No landscape token selected'}
-            </Form.Text>
-          </Form.Group>
-
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Social Fetch End Date"
-                help="Optional: Date to end fetching social data (e.g. 2026-05-10 or ISO timestamp)."
-              />
-              <Form.Control
-                type="text"
-                placeholder="current date"
-                value={formData.fetchEndDate}
-                onChange={(e) => handleInputChange('fetchEndDate', e.target.value)}
-              />
-            </Form.Group>
-
-            <Form.Group className="mb-3 col-md-6">
-              <FormLabelWithHelp
-                label="Social Fetch Time Frame"
-                help="How many days in the past social data will be fetched."
-              />
-              <Form.Control
-                type="number"
-                min={1}
-                placeholder="365"
-                value={formData.socialDataTimeFrameDays ?? ''}
-                onChange={(e) =>
-                  handleInputChange(
-                    'socialDataTimeFrameDays',
-                    e.target.value === '' ? undefined : parseInt(e.target.value, 10)
-                  )
-                }
-              />
-            </Form.Group>
-          </div>
-
-          <div className="d-flex flex-wrap gap-3 mb-3">
-            <Form.Check
-              type="checkbox"
-              id="include-data-structures"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  Include Data Structures
-                  <HelpTooltip
-                    title="Whether to include classes, functions, and parameters in exported file data. Metrics are always computed; when disabled, only file-level metadata and metrics are sent."
-                    placement="top"
-                  />
-                </span>
-              }
-              checked={formData.includeDataStructures}
-              onChange={(e) => handleInputChange('includeDataStructures', e.target.checked)}
-            />
-            <Form.Check
-              type="checkbox"
-              id="send-to-remote"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  Send Results via gRPC
-                  <HelpTooltip title="Whether to push the analysis results to the landscape-service." placement="top" />
-                </span>
-              }
-              checked={formData.sendToRemote}
-              onChange={(e) => handleInputChange('sendToRemote', e.target.checked)}
-            />
-            <Form.Check
-              type="checkbox"
-              id="anonymize"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  Anonymize Contributors
-                  <HelpTooltip
-                    title="Replaces contributor names and emails with pseudonyms and skips social data. Code structure, commit hashes and the repository URL are kept, so data of public repositories can still be traced back to its origin."
-                    placement="top"
-                  />
-                </span>
-              }
-              checked={formData.anonymize}
-              onChange={(e) => handleInputChange('anonymize', e.target.checked)}
-            />
-            <Form.Check
-              type="checkbox"
-              id="fetch-social-data"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  Fetch Social Data
-                  <HelpTooltip title="Whether to fetch social data." placement="top" />
-                </span>
-              }
-              checked={formData.fetchSocialData && !formData.anonymize}
-              disabled={formData.anonymize}
-              onChange={(e) => handleInputChange('fetchSocialData', e.target.checked)}
-            />
-            <Form.Check
-              type="checkbox"
-              id="sync-social-window"
-              label={
-                <span className="d-inline-flex align-items-center">
-                  Sync Social Window
-                  <HelpTooltip
-                    title="When enabled, the social data fetch window is derived from the date range of the analyzed commits instead of the fixed end date time frame above."
-                    placement="top"
-                  />
-                </span>
-              }
-              checked={formData.syncSocialWindow}
-              onChange={(e) => handleInputChange('syncSocialWindow', e.target.checked)}
-            />
-          </div>
-        </section>
-
-        <details className="border rounded p-3 mb-3">
-          <summary className="fw-semibold">Payload Preview (read-only)</summary>
-          <pre className="mt-3 mb-0 small bg-light p-2 rounded">{JSON.stringify(payloadPreview, null, 2)}</pre>
+          </dl>
         </details>
+      </FormGroup>
 
-        <div className="d-flex justify-content-end">
-          <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" className="me-2" />
-                Analyzing...
-              </>
-            ) : (
-              'Run Analysis'
-            )}
-          </button>
+      <FormGroup id="code-analysis-configuration" title="Analysis Configuration">
+        <div className="panel-row stacked">
+          <SettingLabel
+            name="Applications"
+            description="One or more logical applications: each has a name and an optional project root path relative to the repository root. Use multiple rows for monorepos."
+          />
+          {applications.map((application, index) => (
+            <div key={application.id} className="code-analysis-application">
+              <input
+                className="panel-input"
+                type="text"
+                aria-label="Application name"
+                placeholder="Name, e.g. order-service"
+                value={application.name}
+                onChange={(e) => handleApplicationChange(index, 'name', e.target.value)}
+              />
+              <input
+                className="panel-input"
+                type="text"
+                aria-label="Application root"
+                placeholder="Root, relative to repo root, optional"
+                value={application.root}
+                onChange={(e) => handleApplicationChange(index, 'root', e.target.value)}
+              />
+              <button
+                type="button"
+                className="panel-icon-button danger"
+                onClick={() => removeApplicationRow(index)}
+                title="Remove application"
+                aria-label="Remove application"
+              >
+                <TrashIcon size={14} />
+              </button>
+            </div>
+          ))}
+          <div>
+            <button type="button" className="panel-action" onClick={addApplicationRow}>
+              <PlusIcon size={14} />
+              Add application
+            </button>
+          </div>
         </div>
-      </Form>
+
+        <StackedField
+          id="code-analysis-landscape-token"
+          label="Landscape Token"
+          help="The landscape token for the ExplorViz software landscape."
+        >
+          <input
+            id="code-analysis-landscape-token"
+            className="panel-input"
+            type={externalLandscapeToken ? 'text' : 'password'}
+            placeholder="mytokenvalue"
+            value={formData.landscapeToken}
+            onChange={(e) => handleInputChange('landscapeToken', e.target.value)}
+            readOnly={!!externalLandscapeToken}
+          />
+          <small className="panel-hint">
+            {externalLandscapeToken
+              ? 'Using current landscape token'
+              : assignRandomToken
+                ? 'A random landscape token was generated for this analysis'
+                : 'No landscape token selected'}
+          </small>
+        </StackedField>
+
+        <StackedField
+          id="code-analysis-fetch-end-date"
+          label="Social Fetch End Date"
+          help="Optional: Date to end fetching social data (e.g. 2026-05-10 or ISO timestamp)."
+        >
+          <input
+            id="code-analysis-fetch-end-date"
+            className="panel-input"
+            type="text"
+            placeholder="current date"
+            value={formData.fetchEndDate}
+            onChange={(e) => handleInputChange('fetchEndDate', e.target.value)}
+          />
+        </StackedField>
+
+        <InlineField
+          id="code-analysis-social-time-frame"
+          label="Social Fetch Time Frame"
+          help="How many days in the past social data will be fetched."
+        >
+          <input
+            id="code-analysis-social-time-frame"
+            className="panel-number"
+            type="number"
+            min={1}
+            placeholder="365"
+            value={formData.socialDataTimeFrameDays ?? ''}
+            onChange={(e) => handleInputChange('socialDataTimeFrameDays', parseOptionalInt(e.target.value))}
+          />
+        </InlineField>
+
+        <SwitchField
+          label="Include Data Structures"
+          help="Whether to include classes, functions, and parameters in exported file data. Metrics are always computed; when disabled, only file-level metadata and metrics are sent."
+          checked={formData.includeDataStructures}
+          onChange={(checked) => handleInputChange('includeDataStructures', checked)}
+        />
+        <SwitchField
+          label="Send Results via gRPC"
+          help="Whether to push the analysis results to the landscape-service."
+          checked={formData.sendToRemote}
+          onChange={(checked) => handleInputChange('sendToRemote', checked)}
+        />
+        <SwitchField
+          label="Anonymize Contributors"
+          help="Replaces contributor names and emails with pseudonyms and skips social data. Code structure, commit hashes and the repository URL are kept, so data of public repositories can still be traced back to its origin."
+          checked={formData.anonymize}
+          onChange={(checked) => handleInputChange('anonymize', checked)}
+        />
+        <SwitchField
+          label="Fetch Social Data"
+          help="Whether to fetch social data."
+          checked={formData.fetchSocialData && !formData.anonymize}
+          disabled={formData.anonymize}
+          onChange={(checked) => handleInputChange('fetchSocialData', checked)}
+        />
+        <SwitchField
+          label="Sync Social Window"
+          help="When enabled, the social data fetch window is derived from the date range of the analyzed commits instead of the fixed end date time frame above."
+          checked={formData.syncSocialWindow}
+          onChange={(checked) => handleInputChange('syncSocialWindow', checked)}
+        />
+      </FormGroup>
+
+      <section className="panel-group">
+        <details className="code-analysis-details">
+          <summary>Payload Preview (read-only)</summary>
+          <pre className="code-analysis-payload">{JSON.stringify(payloadPreview, null, 2)}</pre>
+        </details>
+      </section>
+
+      <div className="code-analysis-submit-row">
+        <button className="panel-action primary" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <>
+              <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+              Analyzing...
+            </>
+          ) : (
+            'Run Analysis'
+          )}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** A card of the form with a title band. */
+function FormGroup({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="panel-group" aria-labelledby={`${id}-title`}>
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id={`${id}-title`}>
+          {title}
+        </h6>
+      </header>
+      <div className="panel-group-body">{children}</div>
+    </section>
+  );
+}
+
+type FieldProps = { id: string; label: string; help: string; children: React.ReactNode };
+
+/** A field with its label above, for wide values. */
+function StackedField({ id, label, help, children }: FieldProps) {
+  return (
+    <div className="panel-row stacked">
+      <SettingLabel name={label} description={help} htmlFor={id} />
+      {children}
+    </div>
+  );
+}
+
+/** A field with its label beside, for short values. */
+function InlineField({ id, label, help, children }: FieldProps) {
+  return (
+    <div className="panel-row">
+      <SettingLabel name={label} description={help} htmlFor={id} />
+      <div className="panel-control">{children}</div>
+    </div>
+  );
+}
+
+function SwitchField({
+  label,
+  help,
+  checked,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  help: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="panel-row">
+      <SettingLabel name={label} description={help} />
+      {/* A disabled fieldset disables the switch, which has no disabled prop */}
+      <fieldset className="panel-control" disabled={disabled}>
+        <WideCheckbox value={checked} label={label} onToggle={onChange} />
+      </fieldset>
     </div>
   );
 }

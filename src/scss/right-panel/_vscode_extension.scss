@@ -1,0 +1,10 @@
+// VS Code Extension tab of the right panel, built from the shared blocks in app-shell/_panel_ui.scss
+
+.vscode-room-name {
+  max-width: 10rem;
+  overflow: hidden;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -44,9 +44,9 @@ export default function ChatBox() {
   };
 
   return (
-    <section className="chat" aria-label="Chat">
-      <header className="chat-header">
-        <h6 className="chat-title">Chat</h6>
+    <section className="panel-group chat" aria-label="Chat">
+      <header className="panel-group-header chat-header">
+        <h6 className="panel-group-title">Chat</h6>
         <select
           className="chat-filter"
           aria-label="Show"
@@ -63,7 +63,7 @@ export default function ChatBox() {
         </select>
         <button
           type="button"
-          className="chat-icon-button"
+          className="panel-icon-button"
           title="Download chat"
           aria-label="Download chat"
           disabled={entries.length === 0}
@@ -74,7 +74,7 @@ export default function ChatBox() {
         {!inRoom && (
           <button
             type="button"
-            className="chat-icon-button danger"
+            className="panel-icon-button danger"
             title="Clear chat"
             aria-label="Clear chat"
             disabled={entries.length === 0}
@@ -166,7 +166,7 @@ function ChatLine({
         {entry.kind === ChatEntryKind.PING && (
           <button
             type="button"
-            className="chat-icon-button"
+            className="panel-icon-button"
             title="Replay ping"
             aria-label="Replay ping"
             onClick={() => replayPing(entry.entityId, entry.position, entry.authorColor)}
@@ -194,7 +194,7 @@ function ChatLine({
         {onDelete && (
           <button
             type="button"
-            className="chat-icon-button chat-delete"
+            className="panel-icon-button chat-delete"
             title="Delete message"
             aria-label="Delete message"
             onClick={onDelete}

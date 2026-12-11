@@ -48,6 +48,9 @@ const toMetricRange = (lower: number, upper: number, bounds: MetricBounds, step:
   return { min, max: max >= bounds.max ? Number.POSITIVE_INFINITY : max };
 };
 
+/** A bound as typed into its field: no grouping, at most two decimals. */
+const formatBound = (value: number) => String(Number(value.toFixed(2)));
+
 const BuildingMetricFiltering = function BuildingMetricFiltering({
   ref,
   metricBounds,
@@ -71,79 +74,89 @@ const BuildingMetricFiltering = function BuildingMetricFiltering({
     },
   }));
 
-  return (
-    <div className="mb-3">
-      <label className="m-0">
-        Metric value ranges (# buildings:
-        <b>
-          {remainingEntityCountAfterFiltering}/{initialEntityCount}
-        </b>
-        )
-      </label>
-      <div className="building-metric-filter-grid">
-        {sortBuildingMetricNames(Object.keys(metricBounds)).map((metricName, index) => {
-          const bounds = metricBounds[metricName];
-          const step = getMetricStep(metricName, bounds);
-          const range = selectedMetricRanges[metricName] ?? UNBOUNDED_METRIC_RANGE;
-          const lower = THREE.MathUtils.clamp(range.min, bounds.min, bounds.max);
-          const upper = THREE.MathUtils.clamp(range.max, bounds.min, bounds.max);
-          const rowStart = index * 2 + 1;
+  const metricNames = sortBuildingMetricNames(Object.keys(metricBounds));
+  // All fields as wide as the longest value of any metric, so they form even columns
+  const valueLength = Math.max(
+    ...Object.values(metricBounds).flatMap((bounds) => [formatBound(bounds.min).length, formatBound(bounds.max).length])
+  );
 
-          return (
-            <React.Fragment key={metricName}>
-              <span className="building-metric-filter-label" style={{ gridColumn: 1, gridRow: `${rowStart} / span 2` }}>
-                {metricName}
-              </span>
-              <div className="building-metric-filter-slider" style={{ gridColumn: '2 / 4', gridRow: rowStart }}>
-                <DualRangeSlider
-                  min={bounds.min}
-                  max={bounds.max}
+  return (
+    <>
+      <div className="panel-row">
+        <div className="panel-label">
+          <span>Shown buildings</span>
+        </div>
+        <span className="building-metric-filter-count">
+          {remainingEntityCountAfterFiltering} / {initialEntityCount}
+        </span>
+      </div>
+      {metricNames.length === 0 && (
+        <div className="panel-row">
+          <span className="panel-hint">No metrics to filter by.</span>
+        </div>
+      )}
+      {metricNames.length > 0 && (
+        // One line per metric, its columns aligned across the metrics
+        <div className="building-metric-filter-list">
+          {metricNames.map((metricName) => {
+            const bounds = metricBounds[metricName];
+            const step = getMetricStep(metricName, bounds);
+            const range = selectedMetricRanges[metricName] ?? UNBOUNDED_METRIC_RANGE;
+            const lower = THREE.MathUtils.clamp(range.min, bounds.min, bounds.max);
+            const upper = THREE.MathUtils.clamp(range.max, bounds.min, bounds.max);
+
+            return (
+              <div key={metricName} className="building-metric-filter-row">
+                <span className="building-metric-filter-label">{metricName}</span>
+                <MetricBoundInput
+                  ariaLabel={`${metricName} minimum`}
+                  value={lower}
+                  bounds={bounds}
                   step={step}
-                  value={[lower, upper]}
-                  // A slider without any span would divide by zero when placing its thumbs.
-                  disabled={bounds.max <= bounds.min}
-                  onChange={([newLower, newUpper]) =>
-                    previewMetricRange(metricName, toMetricRange(newLower, newUpper, bounds, step))
-                  }
-                  onChangeEnd={([newLower, newUpper]) =>
-                    updateMetricRange(metricName, toMetricRange(newLower, newUpper, bounds, step))
-                  }
-                  getTooltipText={formatWithUpToTwoDecimals}
+                  length={valueLength}
+                  onCommit={(value) => updateMetricRange(metricName, toMetricRange(value, upper, bounds, step))}
+                />
+                <div className="building-metric-filter-slider">
+                  <DualRangeSlider
+                    min={bounds.min}
+                    max={bounds.max}
+                    step={step}
+                    value={[lower, upper]}
+                    // A slider without any span would divide by zero when placing its thumbs.
+                    disabled={bounds.max <= bounds.min}
+                    onChange={([newLower, newUpper]) =>
+                      previewMetricRange(metricName, toMetricRange(newLower, newUpper, bounds, step))
+                    }
+                    onChangeEnd={([newLower, newUpper]) =>
+                      updateMetricRange(metricName, toMetricRange(newLower, newUpper, bounds, step))
+                    }
+                    getTooltipText={formatWithUpToTwoDecimals}
+                  />
+                </div>
+                <MetricBoundInput
+                  ariaLabel={`${metricName} maximum`}
+                  value={upper}
+                  bounds={bounds}
+                  step={step}
+                  length={valueLength}
+                  onCommit={(value) => updateMetricRange(metricName, toMetricRange(lower, value, bounds, step))}
                 />
               </div>
-              <MetricBoundInput
-                className="building-metric-filter-value building-metric-filter-value--min"
-                ariaLabel={`${metricName} minimum`}
-                value={lower}
-                bounds={bounds}
-                step={step}
-                style={{ gridColumn: 2, gridRow: rowStart + 1 }}
-                onCommit={(value) => updateMetricRange(metricName, toMetricRange(value, upper, bounds, step))}
-              />
-              <MetricBoundInput
-                className="building-metric-filter-value building-metric-filter-value--max"
-                ariaLabel={`${metricName} maximum`}
-                value={upper}
-                bounds={bounds}
-                step={step}
-                style={{ gridColumn: 3, gridRow: rowStart + 1 }}
-                onCommit={(value) => updateMetricRange(metricName, toMetricRange(lower, value, bounds, step))}
-              />
-            </React.Fragment>
-          );
-        })}
-      </div>
-    </div>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 };
 
 interface MetricBoundInputProps {
-  className: string;
   ariaLabel: string;
   value: number;
   bounds: MetricBounds;
   step: number;
-  style: React.CSSProperties;
+  /** Characters of the longest value, sets the field's width. */
+  length: number;
   onCommit: (value: number) => void;
 }
 
@@ -152,32 +165,32 @@ interface MetricBoundInputProps {
  * and only applies it on blur or Enter, so intermediate input such as an empty
  * field does not refilter the whole city on every keystroke.
  */
-function MetricBoundInput({ className, ariaLabel, value, bounds, step, style, onCommit }: MetricBoundInputProps) {
-  const [draft, setDraft] = useState(String(value));
+function MetricBoundInput({ ariaLabel, value, bounds, step, length, onCommit }: MetricBoundInputProps) {
+  const [draft, setDraft] = useState(() => formatBound(value));
 
-  useEffect(() => setDraft(String(value)), [value]);
+  useEffect(() => setDraft(formatBound(value)), [value]);
 
   const commit = () => {
     const parsed = Number(draft);
     if (draft.trim() === '' || !Number.isFinite(parsed)) {
-      setDraft(String(value));
+      setDraft(formatBound(value));
       return;
     }
     onCommit(parsed);
     // The committed value may be clamped, snapped or swapped with the other bound.
-    setDraft(String(value));
+    setDraft(formatBound(value));
   };
 
   return (
     <input
-      className={`${className} form-control`}
+      className="panel-number building-metric-filter-value"
       type="number"
       min={bounds.min}
       max={bounds.max}
       step={step}
+      style={{ ['--length' as string]: length }}
       value={draft}
       aria-label={ariaLabel}
-      style={style}
       onChange={(event) => setDraft(event.currentTarget.value)}
       onBlur={commit}
       onKeyDown={(event) => {

@@ -9,7 +9,7 @@ import {
 } from 'explorviz-frontend/src/utils/landscape/languages';
 import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/landscape/model-types';
 import { useMemo, useState } from 'react';
-import Form from 'react-bootstrap/Form';
+import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings/setting-label';
 import BuildingModelConfig from 'explorviz-frontend/src/components/right-panel/entity-config/building-model-config';
 
 export default function BuildingConfig() {
@@ -46,63 +46,86 @@ export default function BuildingConfig() {
   }, [languagesInLandscape, searchQuery, showAllLanguages]);
 
   return (
-    <div className="building-config">
-      <section className="building-config-section">
-        <h6 className="building-config-section-title">Metric mapping</h6>
-        <BuildingMetricSettings />
+    <div className="panel-stack">
+      <section className="panel-group" aria-labelledby="entity-config-metric-mapping-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="entity-config-metric-mapping-title">
+            Metric mapping
+          </h6>
+        </header>
+        <div className="panel-group-body entity-config-body">
+          <BuildingMetricSettings />
+        </div>
       </section>
 
       {buildingTypesInLandscape.length > 0 && (
-        <section>
-          <h6 className="fw-bold">Model types</h6>
-          <p className="small mb-2">
-            Set the color and geometry for buildings from different analysis types. Model types of buildings found in
-            the current landscape are shown by default.
-          </p>
-
-          <BuildingModelConfig
-            overrideGroupKey="modelType"
-            values={buildingTypesInLandscape}
-            formatValueLabel={getLabelForModelType}
-          />
+        <section className="panel-group" aria-labelledby="entity-config-building-types-title">
+          <header className="panel-group-header">
+            <h6 className="panel-group-title" id="entity-config-building-types-title">
+              Model types
+            </h6>
+          </header>
+          <div className="panel-group-body entity-config-body">
+            <p className="panel-row panel-hint">
+              Set the color and geometry for buildings from different analysis types. Model types of buildings found in
+              the current landscape are shown by default.
+            </p>
+            <BuildingModelConfig
+              overrideGroupKey="modelType"
+              values={buildingTypesInLandscape}
+              formatValueLabel={getLabelForModelType}
+            />
+          </div>
         </section>
       )}
 
-      <section className="building-config-section">
-        <div className="building-config-section-heading">
-          <h6 className="building-config-section-title mb-0">Programming languages</h6>
-          <Form.Check
-            type="switch"
-            id="building-config-show-all-languages"
-            className="building-config-show-all-toggle"
-            label="Show all languages"
-            checked={showAllLanguages}
-            onChange={(event) => setShowAllLanguages(event.target.checked)}
-          />
+      <section className="panel-group" aria-labelledby="entity-config-languages-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="entity-config-languages-title">
+            Programming languages
+          </h6>
+        </header>
+        <div className="panel-group-body entity-config-body">
+          <p className="panel-row panel-hint">
+            Set the color and geometry for each programming language. Languages found in the current landscape are shown
+            by default.
+          </p>
+          <div className="panel-row">
+            <SettingLabel name="Show all languages" htmlFor="building-config-show-all-languages" />
+            <div className="panel-control">
+              <label className="wide-checkbox-container">
+                <input
+                  id="building-config-show-all-languages"
+                  type="checkbox"
+                  role="switch"
+                  checked={showAllLanguages}
+                  onChange={(event) => setShowAllLanguages(event.target.checked)}
+                />
+                <span className="wide-checkbox" aria-hidden></span>
+              </label>
+            </div>
+          </div>
+          <div className="panel-row">
+            <input
+              type="search"
+              className="panel-input grow"
+              placeholder="Search languages…"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Search programming languages"
+            />
+          </div>
+
+          {visibleLanguages.length === 0 ? (
+            <p className="panel-row panel-hint">No languages match your search.</p>
+          ) : (
+            <BuildingModelConfig
+              overrideGroupKey="language"
+              values={visibleLanguages}
+              formatValueLabel={getLabelForLanguage}
+            />
+          )}
         </div>
-        <p className="building-config-section-description">
-          Set the color and geometry for each programming language. Languages found in the current landscape are shown
-          by default.
-        </p>
-
-        <Form.Control
-          type="search"
-          placeholder="Search languages..."
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          className="building-config-search mb-3"
-          aria-label="Search programming languages"
-        />
-
-        {visibleLanguages.length === 0 ? (
-          <p className="text-muted text-center building-config-empty">No languages match your search.</p>
-        ) : (
-          <BuildingModelConfig
-            overrideGroupKey="language"
-            values={visibleLanguages}
-            formatValueLabel={getLabelForLanguage}
-          />
-        )}
       </section>
     </div>
   );

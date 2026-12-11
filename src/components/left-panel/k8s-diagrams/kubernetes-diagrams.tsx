@@ -1,3 +1,4 @@
+import { ChevronDownIcon, ChevronUpIcon } from '@primer/octicons-react';
 import { type DiagramType, useDiagramGenerator } from 'explorviz-frontend/src/hooks/useDiagramGenerator';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { defaultColors } from 'explorviz-frontend/src/settings/color-schemes';
@@ -37,7 +38,8 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
     const measure = () => {
       if (!diagramRef.current) return;
       const top = diagramRef.current.getBoundingClientRect().top;
-      setDiagramHeight(Math.max(window.innerHeight - top - 8, 80));
+      // Leaves room for the bottom edges of the group card and the panel card
+      setDiagramHeight(Math.max(window.innerHeight - top - 24, 80));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -148,16 +150,27 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
   }
 
   return (
-    <div className="kube-diagrams-root">
-      <button onClick={() => setOptionsOpen(!optionsOpen)} className="kube-diagrams-options-toggle">
-        <span>{optionsOpen ? '▼' : '▶'}</span>
-        <span>Options</span>
-      </button>
+    <div className="panel-stack kube-diagrams-root">
+      <section className="panel-group" aria-labelledby="kube-diagrams-options-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="kube-diagrams-options-title">
+            Options
+          </h6>
+          <button
+            type="button"
+            className="panel-icon-button"
+            onClick={() => setOptionsOpen(!optionsOpen)}
+            aria-expanded={optionsOpen}
+            title={optionsOpen ? 'Hide options' : 'Show options'}
+            aria-label={optionsOpen ? 'Hide options' : 'Show options'}
+          >
+            {optionsOpen ? <ChevronUpIcon size={14} /> : <ChevronDownIcon size={14} />}
+          </button>
+        </header>
 
-      {optionsOpen && (
-        <>
-          <DiagramGeneratorMenu onGenerate={onGenerate} isRunning={isRunning} />
-          <div className="kube-color-picker-section">
+        {optionsOpen && (
+          <div className="panel-group-body">
+            <DiagramGeneratorMenu onGenerate={onGenerate} isRunning={isRunning} />
             <ColorPicker
               label="K8s Diagram Color"
               value={diagramColor}
@@ -169,20 +182,33 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
               onChange={(v) => updateSetting('highlightedEntityColor', v)}
             />
           </div>
-        </>
-      )}
+        )}
+      </section>
 
-      {error && <div className="kube-diagrams-error">{error}</div>}
+      <section className="panel-group" aria-labelledby="kube-diagrams-diagram-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="kube-diagrams-diagram-title">
+            Diagram
+          </h6>
+        </header>
+        <div className="panel-group-body">
+          {error && (
+            <div className="panel-row">
+              <span className="kube-diagrams-error">{error}</span>
+            </div>
+          )}
 
-      <div
-        ref={diagramRef}
-        className="kube-diagrams-viewport"
-        style={{ height: diagramHeight }}
-        onContextMenu={handleContextMenu}
-        onMouseOver={handleDiagramMouseOver}
-      >
-        {svgElement ?? <div className="kube-diagrams-empty">No diagram generated yet</div>}
-      </div>
+          <div
+            ref={diagramRef}
+            className="kube-diagrams-viewport"
+            style={{ height: diagramHeight }}
+            onContextMenu={handleContextMenu}
+            onMouseOver={handleDiagramMouseOver}
+          >
+            {svgElement ?? <div className="panel-hint kube-diagrams-empty">No diagram generated yet</div>}
+          </div>
+        </div>
+      </section>
 
       {contextMenu && (
         <KubeDiagramContextMenu

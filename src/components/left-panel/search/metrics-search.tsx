@@ -1,6 +1,12 @@
-import { SearchIcon } from '@primer/octicons-react';
 import EntitySelect from 'explorviz-frontend/src/components/ui/entity-select';
-import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
+import {
+  SearchChoice,
+  SearchField,
+  SearchGroup,
+  SearchOption,
+  SearchResults,
+  SearchSubmit,
+} from 'explorviz-frontend/src/components/left-panel/search/search-form';
 import useRuntimeMetricsFetch, { MetricsSearchParams } from 'explorviz-frontend/src/hooks/fetch/useRuntimeMetricsFetch';
 import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
@@ -10,7 +16,7 @@ import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { MetricOverview, MetricsPointKind } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
-import { Accordion, Badge, Button, Card, Form, OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';
 import { useInfiniteLoader } from 'react-window-infinite-loader';
 import { BottomBarContext } from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
@@ -188,223 +194,168 @@ export default function MetricsSearch() {
   );
 
   return (
-    <>
-      <fieldset disabled={isLoading}>
-        <Form className="mb-3" onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Text Search{' '}
-              <HelpTooltip
-                title="Only match metrics whose name contains all of the provided tokens. Search is case-insensitive."
-                placement="top"
-              />
-            </Form.Label>
-            <Form.Control
-              name="name"
-              value={searchParams.searchString ?? ''}
-              onChange={(e) => updateSearchParams({ searchString: e.target.value })}
-              placeholder='e.g. "http.client.open_connections", "jvm", &hellip;'
-              className="mb-2"
-            />
-            <Form.Check
-              name="includeDescription"
-              type="checkbox"
-              label={
-                <>
-                  Include description{' '}
-                  <HelpTooltip
-                    title="Also search the metric description for the provided search tokens."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeDescription ?? false}
-              onChange={(e) => updateSearchParams({ includeDescription: e.target.checked })}
-              inline
-            />
-            <Form.Check
-              name="includeAttributeKeys"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute keys{' '}
-                  <HelpTooltip
-                    title="Also search the metric, scope and resource attribute keys for the provided search tokens."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeKeys ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeKeys: e.target.checked })}
-              inline
-            />
-            <Form.Check
-              name="includeAttributeValues"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute values{' '}
-                  <HelpTooltip
-                    title="Also search the metric, scope and resource attribute values for the provided search tokens."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeValues ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeValues: e.target.checked })}
-              inline
-            />
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Datapoint Kind{' '}
-              <HelpTooltip title="Only match metrics where the datapoints are of a specific type." placement="top" />
-            </Form.Label>
-
-            <div style={{ minHeight: '2.4em' }}>
-              <Form.Select
-                name="pointKind"
-                value={searchParams.pointKind ?? ''}
-                onChange={(e) =>
-                  updateSearchParams({
-                    pointKind: e.target.value as MetricsPointKind,
-                  })
-                }
-              >
-                <option value="">Any</option>
-                <option disabled>────────</option>
-                <option value="sum">Sum</option>
-                <option value="gauge">Gauge</option>
-                <option value="histogram">Histogram</option>
-                <option value="exp_histogram">Exponential Histogram</option>
-              </Form.Select>
-            </div>
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Service{' '}
-              <HelpTooltip
-                title="Only match metrics that are present for a specific application or service."
-                placement="top"
-              />
-            </Form.Label>
-            <Form.Select
-              name="serviceName"
-              value={searchParams.serviceName ?? ''}
-              onChange={(e) =>
-                updateSearchParams({
-                  serviceName: e.target.value != '' ? e.target.value : undefined,
-                })
-              }
+    <div className="panel-stack">
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={isLoading}>
+          <SearchGroup title="Search Metrics">
+            <SearchField
+              label="Text Search"
+              help="Only match metrics whose name contains all of the provided tokens. Search is case-insensitive."
             >
-              <option value="">Any</option>
-              {cities.length > 0 && (
-                <>
-                  <option disabled>────────</option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={city.name}>
-                      {city.name}
-                    </option>
-                  ))}
-                </>
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="name"
+                  value={searchParams.searchString ?? ''}
+                  onChange={(e) => updateSearchParams({ searchString: e.target.value })}
+                  placeholder='e.g. "http.client.open_connections", "jvm", &hellip;'
+                />
               )}
-            </Form.Select>
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Entity{' '}
-              <HelpTooltip
-                title="Only match metrics that are present for a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
-                placement="top"
-              />
-            </Form.Label>
-            <EntitySelect
-              name={'telemetryKey'}
-              excludeCities
-              excludeDistricts
-              value={searchParams.telemetryKey ?? null}
-              getFormValue={(e) => e.telemetryKey}
-              onChange={(e) =>
-                updateSearchParams({
-                  telemetryKey: e?.telemetryKey ?? undefined,
-                })
-              }
+            </SearchField>
+            <SearchOption
+              label="Include description"
+              help="Also search the metric description for the provided search tokens."
+              checked={searchParams.includeDescription ?? false}
+              onChange={(checked) => updateSearchParams({ includeDescription: checked })}
             />
-          </Form.Group>
+            <SearchOption
+              label="Include attribute keys"
+              help="Also search the metric, scope and resource attribute keys for the provided search tokens."
+              checked={searchParams.includeAttributeKeys ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeKeys: checked })}
+            />
+            <SearchOption
+              label="Include attribute values"
+              help="Also search the metric, scope and resource attribute values for the provided search tokens."
+              checked={searchParams.includeAttributeValues ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeValues: checked })}
+            />
 
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Sort by{' '}
-              <HelpTooltip
-                title="Determines the order in which matching metrics are retrieved and displayed."
-                placement="top"
-              />
-            </Form.Label>
-            <div className="mb-1">
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="nameAsc"
-                label="Name (Ascending)"
-                checked={searchParams.sortBy === 'nameAsc'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'nameAsc' });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="nameDesc"
-                label="Name (Descending)"
-                checked={searchParams.sortBy === 'nameDesc'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'nameDesc' });
-                }}
-              />
-            </div>
-          </Form.Group>
+            <SearchField
+              inline
+              label="Datapoint Kind"
+              help="Only match metrics where the datapoints are of a specific type."
+            >
+              {(id) => (
+                <select
+                  id={id}
+                  className="panel-select"
+                  name="pointKind"
+                  value={searchParams.pointKind ?? ''}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      pointKind: e.target.value as MetricsPointKind,
+                    })
+                  }
+                >
+                  <option value="">Any</option>
+                  <option disabled>────────</option>
+                  <option value="sum">Sum</option>
+                  <option value="gauge">Gauge</option>
+                  <option value="histogram">Histogram</option>
+                  <option value="exp_histogram">Exponential Histogram</option>
+                </select>
+              )}
+            </SearchField>
 
-          <Button type="submit" className="d-flex align-items-center gap-2">
-            {isLoading ? <Spinner animation="border" size="sm" /> : <SearchIcon />}
-            <div>Search Metrics</div>
-          </Button>
-        </Form>
-      </fieldset>
+            <SearchField
+              inline
+              label="Service"
+              help="Only match metrics that are present for a specific application or service."
+            >
+              {(id) => (
+                <select
+                  id={id}
+                  className="panel-select"
+                  name="serviceName"
+                  value={searchParams.serviceName ?? ''}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      serviceName: e.target.value != '' ? e.target.value : undefined,
+                    })
+                  }
+                >
+                  <option value="">Any</option>
+                  {cities.length > 0 && (
+                    <>
+                      <option disabled>────────</option>
+                      {cities.map((city) => (
+                        <option key={city.id} value={city.name}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </>
+                  )}
+                </select>
+              )}
+            </SearchField>
+
+            <SearchField
+              label="Entity"
+              help="Only match metrics that are present for a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
+            >
+              {() => (
+                <EntitySelect
+                  name={'telemetryKey'}
+                  excludeCities
+                  excludeDistricts
+                  value={searchParams.telemetryKey ?? null}
+                  getFormValue={(e) => e.telemetryKey}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      telemetryKey: e?.telemetryKey ?? undefined,
+                    })
+                  }
+                />
+              )}
+            </SearchField>
+
+            <SearchField
+              label="Sort by"
+              help="Determines the order in which matching metrics are retrieved and displayed."
+            >
+              {() => (
+                <SearchChoice
+                  name="sortBy"
+                  label="Sort by"
+                  value={searchParams.sortBy}
+                  options={SORT_OPTIONS}
+                  onChange={(sortBy) => updateSearchParams({ sortBy })}
+                />
+              )}
+            </SearchField>
+
+            <SearchSubmit label="Search Metrics" loading={isLoading} />
+          </SearchGroup>
+        </fieldset>
+      </form>
 
       {metrics && (
-        <section className="border rounded p-3 mb-3">
-          {metrics.length > 0 ? (
-            <>
-              <Accordion alwaysOpen={true} className="pe-1">
-                <List
-                  rowComponent={MetricItem}
-                  rowCount={metrics.length}
-                  rowHeight={rowHeight}
-                  rowProps={{ metrics: metrics, onSelect: handleMetricSelect }}
-                  rowKey={(index, { metrics }) => `${metrics[index].pointKind}_${metrics[index].name}`}
-                  onRowsRendered={onRowsRendered}
-                  style={{
-                    minHeight: '80vh',
-                    maxHeight: '80vh',
-                  }}
-                />
-              </Accordion>
-            </>
-          ) : (
-            <span>No metrics found for the current search criteria.</span>
-          )}
-
-          {isLoading && <Spinner variant="primary" />}
-        </section>
+        <SearchResults
+          loading={isLoading}
+          empty={metrics.length === 0}
+          emptyText="No metrics found for the current search criteria."
+        >
+          <List
+            rowComponent={MetricItem}
+            rowCount={metrics.length}
+            rowHeight={rowHeight}
+            rowProps={{ metrics: metrics, onSelect: handleMetricSelect }}
+            rowKey={(index, { metrics }) => `${metrics[index].pointKind}_${metrics[index].name}`}
+            onRowsRendered={onRowsRendered}
+            className="search-results-list"
+          />
+        </SearchResults>
       )}
-    </>
+    </div>
   );
 }
+
+const SORT_OPTIONS = [
+  { value: 'nameAsc', label: 'Name (Ascending)' },
+  { value: 'nameDesc', label: 'Name (Descending)' },
+] as const;
 
 function MetricItem({
   index,
@@ -433,66 +384,38 @@ function MetricItem({
   };
 
   return (
-    <div className="pe-2 pb-2" style={style}>
-      <Card className="metrics-search-card" onClick={() => onSelect(metric)}>
-        <Card.Body>
-          <Card.Title className="text-break mb-1">
-            <code>{metric.name}</code>
-          </Card.Title>
-
-          <div>
-            <small>
-              <p className="text-break mb-2">{metric.description}</p>
-              <small>
-                <div className="text-muted mb-0">
-                  <Badge bg="secondary">{getLabelForPointKind(metric.pointKind) ?? metric.pointKind}</Badge> &middot;{' '}
-                  {unit != '' && <>{unit} &middot; </>}
-                  <OverlayTrigger
-                    placement={'top'}
-                    trigger={['hover', 'focus']}
-                    overlay={<Tooltip>{metric.services.toSorted().join(', ')}</Tooltip>}
-                  >
-                    <span>{metric.services.length} Services</span>
-                  </OverlayTrigger>{' '}
-                  &middot;{' '}
-                  <OverlayTrigger
-                    placement={'top'}
-                    trigger={['hover', 'focus']}
-                    overlay={
-                      <Tooltip>
-                        {buildingsWithMetric
-                          .map((b) => b.name)
-                          .toSorted()
-                          .join(', ')}
-                      </Tooltip>
-                    }
-                  >
-                    <span role="button" onClick={handleEntitiesClick}>
-                      {metric.entities.length} Entities
-                    </span>
-                  </OverlayTrigger>
-                </div>
-              </small>
-            </small>
-          </div>
-        </Card.Body>
-      </Card>
-
-      <style>
-        {`
-          .metrics-search-card {
-            cursor: pointer;
-          }
-
-          .metrics-search-card:hover {
-            background: var(--bs-gray-100);
-          }
-
-          .metrics-search-card:active {
-            background: var(--bs-gray-200);
-          }
-        `}
-      </style>
+    <div className="search-result-slot" style={style}>
+      <div className="search-result search-result-card" onClick={() => onSelect(metric)}>
+        <code className="search-result-title">{metric.name}</code>
+        {metric.description && <p className="search-result-description">{metric.description}</p>}
+        <div className="search-result-meta">
+          <span className="search-result-kind">{getLabelForPointKind(metric.pointKind) ?? metric.pointKind}</span>
+          {unit != '' && <span>{unit}</span>}
+          <OverlayTrigger
+            placement={'top'}
+            trigger={['hover', 'focus']}
+            overlay={<Tooltip>{metric.services.toSorted().join(', ')}</Tooltip>}
+          >
+            <span>{metric.services.length} Services</span>
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement={'top'}
+            trigger={['hover', 'focus']}
+            overlay={
+              <Tooltip>
+                {buildingsWithMetric
+                  .map((b) => b.name)
+                  .toSorted()
+                  .join(', ')}
+              </Tooltip>
+            }
+          >
+            <span role="button" className="search-result-link" onClick={handleEntitiesClick}>
+              {metric.entities.length} Entities
+            </span>
+          </OverlayTrigger>
+        </div>
+      </div>
     </div>
   );
 }

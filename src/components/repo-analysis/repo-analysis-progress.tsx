@@ -1,9 +1,6 @@
-import { Button, ProgressBar, Spinner } from 'react-bootstrap';
+import { ProgressBar, Spinner } from 'react-bootstrap';
 import { ProgressState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import * as THREE from 'three';
-
-const CURRENT_FILE_AREA_HEIGHT = '3rem';
-const CURRENT_FILE_LINE_HEIGHT = '1.5rem';
 
 export const RepoAnalysisProgress = ({
   state,
@@ -19,20 +16,20 @@ export const RepoAnalysisProgress = ({
 
   if (!state || state.status === 'pending' || isPreparing)
     return (
-      <div className="d-flex flex-column align-items-center gap-3">
+      <div className="repo-analysis-progress pending">
         <Spinner animation="border" role="status"></Spinner>
         {onCancel && (
-          <Button variant="outline-danger" size="sm" onClick={onCancel} disabled={isCancelling}>
+          <button type="button" className="panel-action danger" onClick={onCancel} disabled={isCancelling}>
             {isCancelling ? 'Cancelling…' : 'Cancel analysis'}
-          </Button>
+          </button>
         )}
       </div>
     );
 
   if (state.status === 'cancelled') {
     return (
-      <div className="text-center">
-        <p className="mb-0 text-muted">Analysis cancelled.</p>
+      <div className="repo-analysis-progress pending">
+        <p className="panel-hint mb-0">Analysis cancelled.</p>
       </div>
     );
   }
@@ -43,29 +40,33 @@ export const RepoAnalysisProgress = ({
   const currentFile = state.currentAnalyzingFile ?? '';
 
   return (
-    <div className="repo-analysis-progress overflow-hidden w-100" style={{ minWidth: 0 }}>
-      <p className="mb-2">
-        Analyzed commits: {state.analyzedCommits}/{state.totalCommits}
-      </p>
-      <ProgressBar now={percentage} label={`${percentage.toFixed(2)}%`} animated striped />
-      <p
-        className="mt-3 mb-0 text-break overflow-hidden"
-        style={{
-          minHeight: CURRENT_FILE_AREA_HEIGHT,
-          maxHeight: CURRENT_FILE_AREA_HEIGHT,
-          lineHeight: CURRENT_FILE_LINE_HEIGHT,
-        }}
-        title={currentFile || undefined}
-      >
-        {currentFile}
-      </p>
-      {onCancel && (
-        <div className="d-flex justify-content-end mt-3">
-          <Button variant="outline-danger" size="sm" onClick={onCancel} disabled={isCancelling}>
-            {isCancelling ? 'Cancelling…' : 'Cancel analysis'}
-          </Button>
+    <section className="panel-group repo-analysis-progress" aria-labelledby="repo-analysis-progress-title">
+      <header className="panel-group-header">
+        <h6 className="panel-group-title" id="repo-analysis-progress-title">
+          Analysis Progress
+        </h6>
+      </header>
+      <div className="panel-group-body">
+        <div className="panel-row stacked">
+          <div className="panel-row-head">
+            <span className="panel-label">Analyzed commits</span>
+            <span className="repo-analysis-progress-count">
+              {state.analyzedCommits}/{state.totalCommits}
+            </span>
+          </div>
+          <ProgressBar now={percentage} label={`${percentage.toFixed(2)}%`} animated striped />
+          <p className="repo-analysis-progress-file" title={currentFile || undefined}>
+            {currentFile}
+          </p>
         </div>
-      )}
-    </div>
+        {onCancel && (
+          <div className="panel-row repo-analysis-progress-actions">
+            <button type="button" className="panel-action danger" onClick={onCancel} disabled={isCancelling}>
+              {isCancelling ? 'Cancelling…' : 'Cancel analysis'}
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 };

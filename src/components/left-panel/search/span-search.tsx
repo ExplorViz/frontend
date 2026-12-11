@@ -1,7 +1,13 @@
-import { SearchIcon } from '@primer/octicons-react';
 import SpanKindBadge from 'explorviz-frontend/src/components/ui/badges/span-kind-badge';
 import EntitySelect from 'explorviz-frontend/src/components/ui/entity-select';
-import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
+import {
+  SearchChoice,
+  SearchField,
+  SearchGroup,
+  SearchOption,
+  SearchResults,
+  SearchSubmit,
+} from 'explorviz-frontend/src/components/left-panel/search/search-form';
 import SpanDetailsCard from 'explorviz-frontend/src/components/canvas/popups/span-details-card';
 import useSpanFetch, { SpanSearchParams } from 'explorviz-frontend/src/hooks/fetch/useSpanFetch';
 import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
@@ -14,7 +20,7 @@ import {
 } from 'explorviz-frontend/src/utils/datetime/datetime-local-convert';
 import { Span } from 'explorviz-frontend/src/schemes/telemetry/traces';
 import React, { use, useCallback, useEffect, useState } from 'react';
-import { Accordion, Button, Form, Spinner } from 'react-bootstrap';
+import { Accordion } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';
 import { useInfiniteLoader } from 'react-window-infinite-loader';
 import { LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
@@ -147,271 +153,213 @@ export default function SpanSearch() {
   );
 
   return (
-    <>
-      <fieldset disabled={isLoading}>
-        <Form className="mb-3" onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Text Search{' '}
-              <HelpTooltip
-                title="Only match spans whose name contains all of the provided tokens. Search is case-insensitive."
-                placement="top"
-              />
-            </Form.Label>
-            <Form.Control
-              name="name"
-              value={searchParams.searchString ?? ''}
-              onChange={(e) => updateSearchParams({ searchString: e.target.value })}
-              placeholder='e.g. "GET", "resolveBoolean", &hellip;'
-              className="mb-2"
-            />
-            <Form.Check
-              name="includeAttributeKeys"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute keys{' '}
-                  <HelpTooltip
-                    title="Also search the span and resource attributes' keys for the provided search tokens. This can be useful to ensure a specific attribute is present."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeKeys ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeKeys: e.target.checked })}
-              inline
-            />
-            <Form.Check
-              name="includeAttributeValues"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute values{' '}
-                  <HelpTooltip
-                    title="Also search the span and resource attributes' values for the provided search tokens."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeValues ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeValues: e.target.checked })}
-              inline
-            />
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Span Kind{' '}
-              <HelpTooltip
-                title="Only match spans of a certain kind. The kind describes the role of a span in a request, such as whether it represents an incoming request or an outgoing call being made."
-                placement="top"
-              />
-            </Form.Label>
-
-            <div style={{ minHeight: '2.4em' }}>
-              <Form.Select
-                name="kind"
-                value={searchParams.kind ?? ''}
-                onChange={(e) => updateSearchParams({ kind: e.target.value })}
-              >
-                <option value="">Any</option>
-                <option disabled>────────</option>
-                <option>Client</option>
-                <option>Server</option>
-                <option>Internal</option>
-                <option>Producer</option>
-                <option>Consumer</option>
-              </Form.Select>
-            </div>
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Trace ID <HelpTooltip title="Only match spans that belong to a specific trace." placement="top" />
-            </Form.Label>
-            <Form.Control
-              name="traceId"
-              value={searchParams.traceId ?? ''}
-              onChange={(e) => updateSearchParams({ traceId: e.target.value })}
-              placeholder="e.g. 5b8aa5a2d2c872e8321cf37308d69df2"
-            />
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Service{' '}
-              <HelpTooltip title="Only match spans belonging to a specific application or service." placement="top" />
-            </Form.Label>
-            <Form.Select
-              name="serviceName"
-              value={searchParams.serviceName ?? ''}
-              onChange={(e) =>
-                updateSearchParams({
-                  serviceName: e.target.value != '' ? e.target.value : undefined,
-                })
-              }
+    <div className="panel-stack">
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={isLoading}>
+          <SearchGroup title="Search Spans">
+            <SearchField
+              label="Text Search"
+              help="Only match spans whose name contains all of the provided tokens. Search is case-insensitive."
             >
-              <option value="">Any</option>
-              {cities.length > 0 && (
-                <>
-                  <option disabled>────────</option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={city.name}>
-                      {city.name}
-                    </option>
-                  ))}
-                </>
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="name"
+                  value={searchParams.searchString ?? ''}
+                  onChange={(e) => updateSearchParams({ searchString: e.target.value })}
+                  placeholder='e.g. "GET", "resolveBoolean", &hellip;'
+                />
               )}
-            </Form.Select>
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Entity{' '}
-              <HelpTooltip
-                title="Only match spans belonging to a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
-                placement="top"
-              />
-            </Form.Label>
-            <EntitySelect
-              name={'telemetryKey'}
-              excludeCities
-              excludeDistricts
-              value={searchParams.telemetryKey ?? null}
-              getFormValue={(e) => e.telemetryKey}
-              onChange={(e) =>
-                updateSearchParams({
-                  telemetryKey: e?.telemetryKey ?? undefined,
-                })
-              }
+            </SearchField>
+            <SearchOption
+              label="Include attribute keys"
+              help="Also search the span and resource attributes' keys for the provided search tokens. This can be useful to ensure a specific attribute is present."
+              checked={searchParams.includeAttributeKeys ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeKeys: checked })}
             />
-          </Form.Group>
+            <SearchOption
+              label="Include attribute values"
+              help="Also search the span and resource attributes' values for the provided search tokens."
+              checked={searchParams.includeAttributeValues ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeValues: checked })}
+            />
 
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Date start{' '}
-                <HelpTooltip
-                  title="Only match spans starting at or after the given point in time. Should be specified in your local timezone. Leave empty for no lower bound on the starting timestamp."
-                  placement="top"
+            <SearchField
+              inline
+              label="Span Kind"
+              help="Only match spans of a certain kind. The kind describes the role of a span in a request, such as whether it represents an incoming request or an outgoing call being made."
+            >
+              {(id) => (
+                <select
+                  id={id}
+                  className="panel-select"
+                  name="kind"
+                  value={searchParams.kind ?? ''}
+                  onChange={(e) => updateSearchParams({ kind: e.target.value })}
+                >
+                  <option value="">Any</option>
+                  <option disabled>────────</option>
+                  <option>Client</option>
+                  <option>Server</option>
+                  <option>Internal</option>
+                  <option>Producer</option>
+                  <option>Consumer</option>
+                </select>
+              )}
+            </SearchField>
+
+            <SearchField label="Trace ID" help="Only match spans that belong to a specific trace.">
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="traceId"
+                  value={searchParams.traceId ?? ''}
+                  onChange={(e) => updateSearchParams({ traceId: e.target.value })}
+                  placeholder="e.g. 5b8aa5a2d2c872e8321cf37308d69df2"
                 />
-              </Form.Label>
-              <Form.Control
-                type="datetime-local"
-                name="from"
-                step={1}
-                value={unixNanosecondsToDatetimeLocal(searchParams.from)}
-                onChange={(e) =>
-                  updateSearchParams({
-                    from: datetimeLocalToUnixNano(e.target.value),
-                  })
-                }
-              />
-            </Form.Group>
+              )}
+            </SearchField>
 
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Date end{' '}
-                <HelpTooltip
-                  title="Only match spans starting before the given point in time. Should be specified in your local timezone. Leave empty for no upper bound on the starting timestamp."
-                  placement="top"
+            <SearchField inline label="Service" help="Only match spans belonging to a specific application or service.">
+              {(id) => (
+                <select
+                  id={id}
+                  className="panel-select"
+                  name="serviceName"
+                  value={searchParams.serviceName ?? ''}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      serviceName: e.target.value != '' ? e.target.value : undefined,
+                    })
+                  }
+                >
+                  <option value="">Any</option>
+                  {cities.length > 0 && (
+                    <>
+                      <option disabled>────────</option>
+                      {cities.map((city) => (
+                        <option key={city.id} value={city.name}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </>
+                  )}
+                </select>
+              )}
+            </SearchField>
+
+            <SearchField
+              label="Entity"
+              help="Only match spans belonging to a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
+            >
+              {() => (
+                <EntitySelect
+                  name={'telemetryKey'}
+                  excludeCities
+                  excludeDistricts
+                  value={searchParams.telemetryKey ?? null}
+                  getFormValue={(e) => e.telemetryKey}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      telemetryKey: e?.telemetryKey ?? undefined,
+                    })
+                  }
                 />
-              </Form.Label>
-              <Form.Control
-                type="datetime-local"
-                name="to"
-                step={1}
-                value={unixNanosecondsToDatetimeLocal(searchParams.to)}
-                onChange={(e) =>
-                  updateSearchParams({
-                    to: datetimeLocalToUnixNano(e.target.value),
-                  })
-                }
-              />
-            </Form.Group>
-          </div>
+              )}
+            </SearchField>
 
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Sort by{' '}
-              <HelpTooltip
-                title="Determines the order in which matching spans are retrieved and displayed."
-                placement="top"
-              />
-            </Form.Label>
-            <div className="mb-1">
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="newest"
-                label="Newest"
-                checked={searchParams.sortBy === 'newest'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'newest' });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="oldest"
-                label="Oldest"
-                checked={searchParams.sortBy === 'oldest'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'oldest' });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="duration"
-                label="Duration"
-                checked={searchParams.sortBy === 'duration'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'duration' });
-                }}
-              />
-            </div>
-          </Form.Group>
+            <SearchField
+              label="Date start"
+              help="Only match spans starting at or after the given point in time. Should be specified in your local timezone. Leave empty for no lower bound on the starting timestamp."
+            >
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  type="datetime-local"
+                  name="from"
+                  step={1}
+                  value={unixNanosecondsToDatetimeLocal(searchParams.from)}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      from: datetimeLocalToUnixNano(e.target.value),
+                    })
+                  }
+                />
+              )}
+            </SearchField>
 
-          <Button type="submit" className="d-flex align-items-center gap-2">
-            {isLoading ? <Spinner animation="border" size="sm" /> : <SearchIcon />}
-            <div>Search Spans</div>
-          </Button>
-        </Form>
-      </fieldset>
+            <SearchField
+              label="Date end"
+              help="Only match spans starting before the given point in time. Should be specified in your local timezone. Leave empty for no upper bound on the starting timestamp."
+            >
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  type="datetime-local"
+                  name="to"
+                  step={1}
+                  value={unixNanosecondsToDatetimeLocal(searchParams.to)}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      to: datetimeLocalToUnixNano(e.target.value),
+                    })
+                  }
+                />
+              )}
+            </SearchField>
+
+            <SearchField
+              label="Sort by"
+              help="Determines the order in which matching spans are retrieved and displayed."
+            >
+              {() => (
+                <SearchChoice
+                  name="sortBy"
+                  label="Sort by"
+                  value={searchParams.sortBy}
+                  options={SORT_OPTIONS}
+                  onChange={(sortBy) => updateSearchParams({ sortBy })}
+                />
+              )}
+            </SearchField>
+
+            <SearchSubmit label="Search Spans" loading={isLoading} />
+          </SearchGroup>
+        </fieldset>
+      </form>
 
       {spans && (
-        <section className="border rounded p-3 mb-3">
-          {spans.length > 0 ? (
-            <>
-              <Accordion alwaysOpen={true} className="pe-1">
-                <List
-                  rowComponent={SpanItem}
-                  rowCount={spans.length}
-                  rowHeight={rowHeight}
-                  rowProps={{ spans: spans }}
-                  rowKey={(index, { spans }) => spans[index].spanId}
-                  onRowsRendered={onRowsRendered}
-                  style={{
-                    minHeight: '80vh',
-                    maxHeight: '80vh',
-                  }}
-                />
-              </Accordion>
-            </>
-          ) : (
-            <span>No spans found for the current search criteria.</span>
-          )}
-
-          {isLoading && <Spinner variant="primary" />}
-        </section>
+        <SearchResults
+          loading={isLoading}
+          empty={spans.length === 0}
+          emptyText="No spans found for the current search criteria."
+        >
+          <Accordion alwaysOpen={true}>
+            <List
+              rowComponent={SpanItem}
+              rowCount={spans.length}
+              rowHeight={rowHeight}
+              rowProps={{ spans: spans }}
+              rowKey={(index, { spans }) => spans[index].spanId}
+              onRowsRendered={onRowsRendered}
+              className="search-results-list"
+            />
+          </Accordion>
+        </SearchResults>
       )}
-    </>
+    </div>
   );
 }
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+  { value: 'duration', label: 'Duration' },
+] as const;
 
 function SpanItem({
   index,
@@ -423,19 +371,15 @@ function SpanItem({
   const span = spans[index];
 
   return (
-    <div style={style}>
-      <Accordion.Item className="mb-2 me-2 border rounded-0" eventKey={span.spanId}>
-        <Accordion.Button className="border-0 rounded-0" style={{ padding: '8px 12px' }}>
-          <small>
-            <SpanKindBadge kind={span.kind} className="me-2" />
-          </small>
-          <samp className="text-truncate">
-            <small>
-              <code>{`${unixNanosecondsToDatetimeLocal(span.startUnixNano)}`}</code> {`${span.name}`}
-            </small>
-          </samp>
+    <div className="search-result-slot" style={style}>
+      <Accordion.Item className="search-result" eventKey={span.spanId}>
+        <Accordion.Button className="search-result-header">
+          <SpanKindBadge kind={span.kind} className="search-result-badge" />
+          <span className="search-result-summary">
+            <code>{`${unixNanosecondsToDatetimeLocal(span.startUnixNano)}`}</code> {`${span.name}`}
+          </span>
         </Accordion.Button>
-        <Accordion.Body>
+        <Accordion.Body className="search-result-body">
           <SpanDetailsCard span={span} />
         </Accordion.Body>
       </Accordion.Item>

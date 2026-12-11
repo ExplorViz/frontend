@@ -27,7 +27,7 @@ export function SpectateButton({ sessionId, name }: { sessionId: string; name: s
   return (
     <button
       type="button"
-      className={`collab-icon-button${following ? ' active' : ''}`}
+      className={`panel-icon-button${following ? ' active' : ''}`}
       title={label}
       aria-label={label}
       aria-pressed={following}

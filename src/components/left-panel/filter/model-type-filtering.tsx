@@ -2,9 +2,9 @@ import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-reposit
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { getLabelForModelType, sortModelTypes } from 'explorviz-frontend/src/utils/landscape/model-types';
-import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
 import ColorSwatch from 'explorviz-frontend/src/components/left-panel/filter/color-swatch';
+import { FilterHintRow, FilterSwitchRow } from 'explorviz-frontend/src/components/left-panel/filter/filter-group';
 
 export default function ModelTypeFiltering() {
   const { hiddenModelTypes, toggleModelTypeVisibility } = useVisualizationStore(
@@ -28,30 +28,26 @@ export default function ModelTypeFiltering() {
     )
   );
 
+  if (buildingTypesInLandscape.length === 0) {
+    return <FilterHintRow>No buildings loaded yet.</FilterHintRow>;
+  }
+
   return (
-    <div>
+    <>
       {buildingTypesInLandscape.map((type) => {
         const color = buildingColorOverrides.value.modelType[type] ?? buildingColor.value;
-        const isVisible = !hiddenModelTypes.has(type);
+        const label = getLabelForModelType(type) ?? type;
 
         return (
-          <div key={type} className="d-flex align-items-center gap-2 mb-2">
-            <ColorSwatch color={color} />
-            <Form.Check
-              type="checkbox"
-              id={`model-type-filter-${type}`}
-              className="mb-0 flex-grow-1"
-              label={
-                <span className="d-flex align-items-center gap-2">
-                  <span>{getLabelForModelType(type) ?? type}</span>
-                </span>
-              }
-              checked={isVisible}
-              onChange={() => toggleModelTypeVisibility(type)}
-            />
-          </div>
+          <FilterSwitchRow
+            key={type}
+            name={label}
+            prefix={<ColorSwatch color={color} />}
+            checked={!hiddenModelTypes.has(type)}
+            onToggle={() => toggleModelTypeVisibility(type)}
+          />
         );
       })}
-    </div>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react';
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from '@primer/octicons-react';
 import AttributesTable from 'explorviz-frontend/src/components/ui/attributes-table';
 import SpanKindBadge from 'explorviz-frontend/src/components/ui/badges/span-kind-badge';
 import useCommunicationFetch from 'explorviz-frontend/src/hooks/fetch/useCommunicationFetch';
@@ -18,7 +18,7 @@ import { Span, TraceOverview } from 'explorviz-frontend/src/schemes/telemetry/tr
 import { getMountedCommunication } from 'explorviz-frontend/src/view-objects/3d/city/communication/mounted-communications';
 import gsap from 'gsap';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Accordion, Button, Card, Spinner } from 'react-bootstrap';
+import { Spinner } from 'react-bootstrap';
 import { Vector3 } from 'three';
 import TraceTree from 'explorviz-frontend/src/components/left-panel/trace-player/trace-tree';
 
@@ -399,95 +399,101 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
   const selectedSpan = spanData?.flat[selectedSpanIndex ?? 0];
 
   return (
-    <div onKeyDown={handleKeyDown}>
-      <div className="d-flex justify-content-center align-items-center position-relative">
-        <Button variant="outline-white" onClick={onBackClick} className="position-absolute start-0 px-0 py-0 border-0">
-          &larr;
-        </Button>
-        <h6 className="mt-1 mb-1">
-          Trace: <code>{traceOverview.name}</code>{' '}
-          <small className="text-muted text-nowrap">
+    <div className="panel-stack" onKeyDown={handleKeyDown}>
+      <section className="panel-group" aria-labelledby="trace-details-title">
+        <header className="panel-group-header trace-details-header">
+          <button
+            type="button"
+            className="panel-icon-button"
+            onClick={onBackClick}
+            title="Back to traces"
+            aria-label="Back to traces"
+          >
+            <ArrowLeftIcon size={14} />
+          </button>
+          <h6 className="panel-group-title trace-details-title" id="trace-details-title">
+            Trace: <code>{traceOverview.name}</code>
+          </h6>
+          <span className="trace-details-duration">
             {formatDuration(traceOverview.endUnixNano - traceOverview.startUnixNano)}
-          </small>
-        </h6>
-      </div>
-
-      {spanData !== null && spanData.flat.length > 0 && selectedSpanIndex !== null && (
-        <div className="d-flex justify-content-center align-items-center">
-          <Button
-            variant="white"
-            size="sm"
-            onClick={handleStepBackClick}
-            disabled={selectedSpanIndex === 0}
-            className="border-0"
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <span className="user-select-none">
-            {selectedSpanIndex + 1} / {spanData.flat.length}
           </span>
-          <Button
-            variant="white"
-            size="sm"
-            onClick={handleStepForwardClick}
-            disabled={selectedSpanIndex === spanData.flat.length - 1}
-            className="border-0"
-          >
-            <ChevronRightIcon />
-          </Button>
+        </header>
+
+        <div className="panel-group-body">
+          {spanData !== null && spanData.flat.length > 0 && selectedSpanIndex !== null && (
+            <div className="panel-row">
+              <span className="panel-label">Span</span>
+              <div className="panel-control">
+                <button
+                  type="button"
+                  className="panel-icon-button"
+                  onClick={handleStepBackClick}
+                  disabled={selectedSpanIndex === 0}
+                  title="Previous span"
+                  aria-label="Previous span"
+                >
+                  <ChevronLeftIcon size={14} />
+                </button>
+                <span className="trace-details-step user-select-none">
+                  {selectedSpanIndex + 1} / {spanData.flat.length}
+                </span>
+                <button
+                  type="button"
+                  className="panel-icon-button"
+                  onClick={handleStepForwardClick}
+                  disabled={selectedSpanIndex === spanData.flat.length - 1}
+                  title="Next span"
+                  aria-label="Next span"
+                >
+                  <ChevronRightIcon size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {spanData !== null && spanData.flat.length > 0 && (
+            <TraceTree
+              spanTrees={spanData.tree}
+              selectedSpanId={selectedSpan?.spanId}
+              onSpanClick={handleSpanClick}
+              onSelectPreviousSpan={handleStepBackClick}
+              onSelectNextSpan={handleStepForwardClick}
+            />
+          )}
+
+          {!selectedSpan && (
+            <div className="panel-row">
+              {spanData === null ? <span className="panel-hint">No span is selected.</span> : <Spinner size="sm" />}
+            </div>
+          )}
         </div>
+      </section>
+
+      {selectedSpan && (
+        <section className="panel-group" aria-labelledby="trace-details-span-title">
+          <header className="panel-group-header">
+            <h6 className="panel-group-title trace-details-title" id="trace-details-span-title">
+              {selectedSpan.serviceName}: {selectedSpan.name} <SpanKindBadge kind={selectedSpan.kind} />
+            </h6>
+          </header>
+          <div className="panel-group-body">
+            <div className="panel-row">
+              <span className="panel-label">Duration</span>
+              <span className="trace-details-value">
+                {formatDuration(selectedSpan.endUnixNano - selectedSpan.startUnixNano)}
+              </span>
+            </div>
+            <details className="trace-attributes" open>
+              <summary>Span Attributes</summary>
+              <AttributesTable attributes={selectedSpan.spanAttributes} />
+            </details>
+            <details className="trace-attributes" open>
+              <summary>Resource Attributes</summary>
+              <AttributesTable attributes={selectedSpan.resourceAttributes} />
+            </details>
+          </div>
+        </section>
       )}
-
-      <div className="d-flex flex-column gap-2">
-        {spanData !== null && spanData.flat.length > 0 && (
-          <TraceTree
-            spanTrees={spanData.tree}
-            selectedSpanId={selectedSpan?.spanId}
-            onSpanClick={handleSpanClick}
-            onSelectPreviousSpan={handleStepBackClick}
-            onSelectNextSpan={handleStepForwardClick}
-          />
-        )}
-
-        {selectedSpan ? (
-          <div className="flex-grow-1 overflow-auto" style={{ minHeight: 0 }}>
-            <Card>
-              <Card.Body>
-                <h6 className="mb-0">
-                  <b>
-                    {selectedSpan.serviceName}: {selectedSpan.name} <SpanKindBadge kind={selectedSpan.kind} />
-                  </b>
-                </h6>
-                <small className="text-muted">
-                  Duration: {formatDuration(selectedSpan.endUnixNano - selectedSpan.startUnixNano)}
-                </small>
-
-                <Accordion defaultActiveKey="span-attributes" alwaysOpen>
-                  <Accordion.Item eventKey="span-attributes" className="border-0 py-1">
-                    <Accordion.Button className="p-0 bg-transparent shadow-none">Span Attributes</Accordion.Button>
-                    <Accordion.Body className="p-0">
-                      <AttributesTable attributes={selectedSpan.spanAttributes} />
-                    </Accordion.Body>
-                  </Accordion.Item>
-
-                  <Accordion.Item eventKey="resource-attributes" className="border-0 py-1">
-                    <Accordion.Button className="p-0 bg-transparent shadow-none">Resource Attributes</Accordion.Button>
-                    <Accordion.Body className="p-0">
-                      <AttributesTable attributes={selectedSpan.resourceAttributes} />
-                    </Accordion.Body>
-                  </Accordion.Item>
-                </Accordion>
-              </Card.Body>
-            </Card>
-          </div>
-        ) : spanData === null ? (
-          <span>No span is selected.</span>
-        ) : (
-          <div className="d-flex justify-content-center">
-            <Spinner size="sm" />
-          </div>
-        )}
-      </div>
     </div>
   );
 }

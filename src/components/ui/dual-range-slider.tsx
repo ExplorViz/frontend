@@ -201,49 +201,17 @@ export default function DualRangeSlider({
       onPointerDown={handleTrackPointerDown}
       ref={trackRef}
       draggable="false"
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: 32,
-      }}
+      className={`dual-range${disabled ? ' disabled' : ''}`}
     >
-      <div
-        draggable="false"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: 0,
-          right: 0,
-          height: '8px',
-          transform: 'translateY(-50%)',
-          background: 'var(--bs-gray-200)',
-          borderRadius: 999,
-        }}
-      />
+      <div draggable="false" className="dual-range-track" />
 
       <div
         draggable="false"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: `${selectedStart}%`,
-          width: `${selectedWidth}%`,
-          height: '8px',
-          transform: 'translateY(-50%)',
-          background: disabled ? 'var(--bs-gray-400)' : 'var(--bs-primary)',
-          borderRadius: 999,
-        }}
+        className="dual-range-fill"
+        style={{ left: `${selectedStart}%`, width: `${selectedWidth}%` }}
       />
 
-      <div
-        style={{
-          position: 'absolute',
-          left: 7,
-          right: 7,
-          top: 0,
-          bottom: 0,
-        }}
-      >
+      <div className="dual-range-thumbs">
         {/* Sort thumbs in DOM for intuitive tab order even after crossover */}
         {range[0] <= range[1] ? thumbs : thumbs.toReversed()}
 
@@ -380,78 +348,31 @@ function SliderThumb({
   }));
 
   return (
-    <>
-      <OverlayTrigger
-        placement={'top'}
-        trigger={['focus']}
-        overlay={(props) => {
-          popperRef.current = props.popper;
-          return <Tooltip {...props}>{getTooltipText?.(value) ?? value}</Tooltip>;
+    <OverlayTrigger
+      placement={'top'}
+      trigger={['focus']}
+      overlay={(props) => {
+        popperRef.current = props.popper;
+        return <Tooltip {...props}>{getTooltipText?.(value) ?? value}</Tooltip>;
+      }}
+    >
+      <div
+        tabIndex={disabled ? undefined : 0}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
+          if (isDragging) {
+            setIsDragging(false);
+            onDragEnd();
+          }
         }}
-      >
-        <div
-          className="dual-range-thumb"
-          tabIndex={disabled ? undefined : 0}
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onKeyDown={handleKeyDown}
-          onBlur={() => {
-            if (isDragging) {
-              setIsDragging(false);
-              onDragEnd();
-            }
-          }}
-          draggable="false"
-          ref={thumbDivRef}
-          style={{
-            position: 'absolute',
-            boxSizing: 'border-box',
-            left: `${percentage(value, min, max)}%`,
-            top: '50%',
-            width: 16,
-            height: 16,
-            transform: 'translate(-50%, -50%)',
-            borderRadius: '50%',
-
-            userSelect: 'none',
-            WebkitTouchCallout: 'none',
-            WebkitUserSelect: 'none',
-            MozUserSelect: 'none',
-            msUserSelect: 'none',
-
-            background: 'var(--bs-primary)',
-            transition: 'background-color 0.15s ease-in-out',
-            cursor: 'grab',
-
-            ...(isDragging && {
-              background: '#99ccff',
-              outline: '1px solid #ffffff',
-              cursor: 'grabbing',
-            }),
-
-            ...(disabled && {
-              background: '#6c757d',
-              outline: 'none',
-              cursor: undefined,
-            }),
-          }}
-        />
-      </OverlayTrigger>
-
-      <style>
-        {`
-          .dual-range-thumb:focus {
-              border-color: #0000ff;
-              box-shadow: 0 0 0 5px rgba(0, 112, 243, 0.3);
-          }
-
-          .dual-range-thumb:focus-visible {
-            background: '#99ccff';
-            outline: 1px solid #ffffff;
-          }
-          `}
-      </style>
-    </>
+        draggable="false"
+        ref={thumbDivRef}
+        className={`dual-range-thumb${isDragging ? ' dragging' : ''}`}
+        style={{ left: `${percentage(value, min, max)}%` }}
+      />
+    </OverlayTrigger>
   );
 }

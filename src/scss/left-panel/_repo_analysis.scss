@@ -1,0 +1,88 @@
+// Git Repository Analysis tab of the left panel (also shown in a modal on the
+// landscapes page), built from the shared blocks in app-shell/_panel_ui.scss
+
+// Applications: name, root and remove per row
+.code-analysis-application {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+// Collapsible extras: filter examples, payload preview
+.code-analysis-details {
+  > summary {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .panel-group-body > & {
+    border-top: 1px solid var(--panel-border);
+  }
+}
+
+.code-analysis-examples {
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+
+  > div + div {
+    margin-top: 0.5rem;
+  }
+
+  dt {
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--panel-muted);
+    font-size: 0.75rem;
+  }
+}
+
+.code-analysis-payload {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--panel-border);
+  background: var(--panel-subtle);
+  font-size: 0.75rem;
+}
+
+.code-analysis-submit-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Progress of a running analysis
+
+.repo-analysis-progress {
+  min-width: 0;
+
+  &.pending {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+}
+
+.repo-analysis-progress-count {
+  font-variant-numeric: tabular-nums;
+}
+
+// Room for two lines of the file path, so the layout does not jump
+.repo-analysis-progress-file {
+  height: 3rem;
+  margin: 0.25rem 0 0;
+  overflow: hidden;
+  color: var(--panel-muted);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.repo-analysis-progress-actions {
+  justify-content: flex-end;
+}

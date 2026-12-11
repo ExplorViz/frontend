@@ -187,7 +187,7 @@ export default function LandscapeSearch() {
       <div ref={selectContainerRef}>
         <Select
           ref={selectRef}
-          // All looks come from _landscape_search.scss
+          // All looks come from scss/left-panel/_search.scss
           unstyled
           className="landscape-search"
           classNamePrefix="landscape-search"
@@ -234,7 +234,7 @@ export default function LandscapeSearch() {
         </span>
         <button
           type="button"
-          className="setting-action"
+          className="panel-action"
           disabled={selected.length === 0}
           onClick={highlightAllSelectedEntities}
         >
@@ -242,7 +242,7 @@ export default function LandscapeSearch() {
         </button>
         <button
           type="button"
-          className="setting-action"
+          className="panel-action"
           disabled={selected.length === 0}
           onClick={pingAllSelectedEntities}
         >

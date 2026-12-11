@@ -10,13 +10,7 @@ export default function ResetButton({
   label?: string;
 }) {
   return (
-    <button
-      type="button"
-      className="setting-icon-button"
-      title={label}
-      aria-label={label}
-      onClick={() => onClick(args)}
-    >
+    <button type="button" className="panel-icon-button" title={label} aria-label={label} onClick={() => onClick(args)}>
       <SyncIcon size={14} />
     </button>
   );

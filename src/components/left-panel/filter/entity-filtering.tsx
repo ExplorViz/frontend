@@ -1,4 +1,5 @@
-import { Ref, useImperativeHandle, useRef } from 'react';
+import { SyncIcon } from '@primer/octicons-react';
+import { useImperativeHandle, useRef } from 'react';
 
 import { EntityFilteringController } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
 import FqnFiltering from 'explorviz-frontend/src/components/left-panel/filter/fqn-filtering';
@@ -10,8 +11,8 @@ import {
   useEntityFilteringStore,
 } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
-import Button from 'react-bootstrap/Button';
 import { useShallow } from 'zustand/react/shallow';
+import { FilterGroup, FilterLabel } from 'explorviz-frontend/src/components/left-panel/filter/filter-group';
 import ModelTypeFiltering from 'explorviz-frontend/src/components/left-panel/filter/model-type-filtering';
 import { StructureFilteringHandle } from 'explorviz-frontend/src/components/left-panel/filter/structure-filtering';
 
@@ -61,67 +62,58 @@ const EntityFiltering = function EntityFiltering({
   }));
 
   return (
-    <>
-      <h6 className="text-center">
-        <u>Filter Mode</u>
-      </h6>
-      <div className="mb-3">
-        <div className="d-flex align-items-center gap,">
-          <label className="form-label m-0" htmlFor="entity-filter-mode">
-            Filter Mode:
-          </label>
-          <select
-            id="entity-filter-mode"
-            className="form-select mt-1"
-            value={filterMode}
-            onChange={(event) => setFilterMode(event.target.value as EntityFilterMode)}
-          >
-            <option value="Hide">Hide</option>
-            <option value="Remove">Remove</option>
-          </select>
+    <div className="panel-stack filter-panel">
+      <FilterGroup id="mode" title="Filter Mode">
+        <div className="panel-row">
+          <FilterLabel
+            name="Filter Mode"
+            htmlFor="entity-filter-mode"
+            description="Hide keeps the layout and only hides filtered entities. Remove drops them from the layout, so it becomes more compact."
+          />
+          <div className="panel-control">
+            <select
+              id="entity-filter-mode"
+              className="panel-select"
+              value={filterMode}
+              onChange={(event) => setFilterMode(event.target.value as EntityFilterMode)}
+            >
+              <option value="Hide">Hide</option>
+              <option value="Remove">Remove</option>
+            </select>
+          </div>
         </div>
-      </div>
+      </FilterGroup>
 
-      <hr className="dropdown-divider mb-3" />
-      <h6 className="text-center">
-        <u>Model Type Filtering</u>
-      </h6>
-      <ModelTypeFiltering />
+      <FilterGroup id="model-types" title="Model Types">
+        <ModelTypeFiltering />
+      </FilterGroup>
 
-      <hr className="dropdown-divider mb-3" />
-      <h6 className="text-center">
-        <u>Language Filtering</u>
-      </h6>
-      <LanguageFiltering />
+      <FilterGroup id="languages" title="Languages">
+        <LanguageFiltering />
+      </FilterGroup>
 
-      <hr className="dropdown-divider mb-3" />
-      <h6 className="text-center mt-2">
-        <u>FQN Filtering</u>
-      </h6>
-      <FqnFiltering
-        inclusionExpressions={inclusionExpressions}
-        exclusionExpressions={exclusionExpressions}
-        onInclusionChange={setInclusionExpressions}
-        onExclusionChange={setExclusionExpressions}
-      />
+      <FilterGroup id="fqn" title="FQN Filtering">
+        <FqnFiltering
+          inclusionExpressions={inclusionExpressions}
+          exclusionExpressions={exclusionExpressions}
+          onInclusionChange={setInclusionExpressions}
+          onExclusionChange={setExclusionExpressions}
+        />
+      </FilterGroup>
 
-      <hr className="dropdown-divider mb-3" />
-      <h6 className="text-center mt-2">
-        <u>Structure Filtering</u>
-      </h6>
       <StructureFiltering ref={structureFilteringRef} flatLandscapeData={landscapeData.flatLandscapeData} />
 
-      <hr className="dropdown-divider mb-3 mt-3" />
-      <h6 className="text-center mt-2">
-        <u>Runtime Filtering</u>
-      </h6>
-      <RuntimeFiltering />
-      <div className="mt-4 mb-2 col text-center">
-        <Button variant="outline-secondary" onClick={() => resetFilters()}>
+      <FilterGroup id="runtime" title="Runtime">
+        <RuntimeFiltering />
+      </FilterGroup>
+
+      <div className="d-flex">
+        <button type="button" className="panel-action grow" onClick={() => resetFilters()}>
+          <SyncIcon size={14} />
           Reset All Filters
-        </Button>
+        </button>
       </div>
-    </>
+    </div>
   );
 };
 

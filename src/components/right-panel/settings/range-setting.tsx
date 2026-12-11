@@ -25,15 +25,15 @@ export default function RangeSetting({
   };
 
   return (
-    <div className="setting-row stacked">
-      <div className="setting-row-head">
+    <div className="panel-row stacked">
+      <div className="panel-row-head">
         <SettingLabel name={setting.displayName} description={setting.description} htmlFor={setting.displayName} />
-        <div className="setting-control">
+        <div className="panel-control">
           {typeof defaultValue === 'number' && setting.value !== defaultValue && (
             <ResetButton onClick={() => handleInput(defaultValue)} />
           )}
           <input
-            className="setting-number"
+            className="panel-number"
             type="number"
             aria-label={`${setting.displayName} value`}
             min={min}
@@ -46,7 +46,7 @@ export default function RangeSetting({
       </div>
       <input
         id={setting.displayName}
-        className="setting-range"
+        className="panel-range"
         type="range"
         min={min}
         max={max}
@@ -55,7 +55,7 @@ export default function RangeSetting({
         style={{ ['--fill' as string]: `${THREE.MathUtils.clamp(fill, 0, 100)}%` }}
         onChange={(event) => handleInput(Number(event.target.value))}
       />
-      <div className="setting-range-bounds" aria-hidden>
+      <div className="panel-range-bounds" aria-hidden>
         <span>{min.toFixed(2)}</span>
         <span>{max.toFixed(2)}</span>
       </div>

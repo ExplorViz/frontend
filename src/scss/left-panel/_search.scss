@@ -1,11 +1,16 @@
-// The Landscape tab of the Search in the left panel, styled like the Settings and
-// Collaboration sections
+// The Search of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
+
+.search-intro {
+  margin: 0 0 0.5rem;
+}
+
+// The Landscape tab
 
 .landscape-search-panel {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  color: var(--settings-text);
+  color: var(--panel-text);
   font-size: 0.875rem;
 }
 
@@ -14,10 +19,10 @@
 .landscape-search {
   .landscape-search__control {
     min-height: 2.125rem;
-    padding: 0.1875rem 0.375rem 0.1875rem 0.625rem;
-    border: 1px solid var(--settings-border);
+    padding: 0.25rem 0.375rem 0.25rem 0.625rem;
+    border: 1px solid var(--panel-border);
     border-radius: var(--ev-radius-md);
-    background: var(--settings-subtle);
+    background: var(--panel-subtle);
     cursor: text;
     transition:
       border-color var(--ev-transition-fast),
@@ -25,8 +30,8 @@
       background-color var(--ev-transition-fast);
 
     &--is-focused {
-      border-color: var(--settings-accent);
-      background: var(--settings-surface);
+      border-color: var(--panel-accent);
+      background: var(--panel-surface);
       box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
     }
   }
@@ -36,11 +41,11 @@
   }
 
   .landscape-search__placeholder {
-    color: var(--settings-muted);
+    color: var(--panel-muted);
   }
 
   .landscape-search__input-container {
-    color: var(--settings-text);
+    color: var(--panel-text);
   }
 
   // Selected entities: chips that focus their entity on click
@@ -49,9 +54,9 @@
     align-items: center;
     max-width: 100%;
     height: 1.5rem;
-    border: 1px solid var(--settings-border);
+    border: 1px solid var(--panel-border);
     border-radius: 999px;
-    background: var(--settings-surface);
+    background: var(--panel-surface);
     font-size: 0.75rem;
     font-weight: 500;
     transition:
@@ -59,7 +64,7 @@
       background-color var(--ev-transition-fast);
 
     &:hover {
-      border-color: var(--settings-accent);
+      border-color: var(--panel-accent);
       background: rgba(13, 110, 253, 0.06);
     }
   }
@@ -67,10 +72,10 @@
   .landscape-search__multi-value__remove {
     width: 1.25rem;
     height: 1.25rem;
-    margin-right: 0.0625rem;
+    margin-right: 0.125rem;
     justify-content: center;
     border-radius: 50%;
-    color: var(--settings-muted);
+    color: var(--panel-muted);
     cursor: pointer;
     transition:
       background-color var(--ev-transition-fast),
@@ -78,7 +83,7 @@
 
     &:hover {
       background: rgba(220, 53, 69, 0.1);
-      color: var(--settings-danger);
+      color: var(--panel-danger);
     }
   }
 
@@ -87,15 +92,15 @@
     height: 1.5rem;
     justify-content: center;
     border-radius: var(--ev-radius-md);
-    color: var(--settings-muted);
+    color: var(--panel-muted);
     cursor: pointer;
     transition:
       background-color var(--ev-transition-fast),
       color var(--ev-transition-fast);
 
     &:hover {
-      background: var(--settings-hover);
-      color: var(--settings-text);
+      background: var(--panel-hover);
+      color: var(--panel-text);
     }
   }
 }
@@ -103,7 +108,7 @@
 .landscape-search-icon {
   flex: none;
   margin-right: 0.5rem;
-  color: var(--settings-muted);
+  color: var(--panel-muted);
 }
 
 .landscape-search-chip {
@@ -112,13 +117,13 @@
   overflow: hidden;
   border: 0;
   background: transparent;
-  color: var(--settings-text);
+  color: var(--panel-text);
   font: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &:hover {
-    color: var(--settings-accent);
+    color: var(--panel-accent);
   }
 }
 
@@ -128,11 +133,11 @@
   .landscape-search__menu {
     margin: 0.25rem 0;
     overflow: hidden;
-    border: 1px solid var(--settings-border);
+    border: 1px solid var(--panel-border);
     border-radius: var(--ev-radius-lg);
-    background: var(--settings-surface);
+    background: var(--panel-surface);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    color: var(--settings-text);
+    color: var(--panel-text);
     font-size: 0.875rem;
   }
 
@@ -143,10 +148,10 @@
   .landscape-search__group-heading {
     margin-bottom: 0.25rem;
     padding: 0.375rem 0.5rem;
-    border-bottom: 1px solid var(--settings-border);
-    color: var(--settings-muted);
+    border-bottom: 1px solid var(--panel-border);
+    color: var(--panel-muted);
     font-size: 0.75rem;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .landscape-search__option {
@@ -155,21 +160,21 @@
     cursor: pointer;
 
     &--is-focused {
-      background: var(--settings-hover);
+      background: var(--panel-hover);
     }
 
     &--is-selected {
       background: rgba(13, 110, 253, 0.08);
 
       .landscape-search-option-name {
-        color: var(--settings-accent);
+        color: var(--panel-accent);
       }
     }
   }
 
   .landscape-search__menu-notice {
     padding: 0.75rem 0.5rem;
-    color: var(--settings-muted);
+    color: var(--panel-muted);
     font-size: 0.8125rem;
   }
 }
@@ -188,7 +193,7 @@
   align-items: center;
   gap: 0.375rem;
   margin-top: 0.125rem;
-  color: var(--settings-muted);
+  color: var(--panel-muted);
   font-size: 0.75rem;
 }
 
@@ -202,7 +207,7 @@
 .landscape-search-kind {
   flex: none;
   padding: 0 0.375rem;
-  border: 1px solid var(--settings-border);
+  border: 1px solid var(--panel-border);
   border-radius: 999px;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -210,15 +215,15 @@
 
 .landscape-search-hint {
   margin: 0;
-  color: var(--settings-muted);
+  color: var(--panel-muted);
   font-size: 0.75rem;
   line-height: 1.5;
 
   code {
-    padding: 0.0625rem 0.25rem;
+    padding: 0.125rem 0.25rem;
     border-radius: var(--ev-radius-sm);
-    background: var(--settings-subtle);
-    color: var(--settings-text);
+    background: var(--panel-subtle);
+    color: var(--panel-text);
     font-size: 0.6875rem;
   }
 }
@@ -235,6 +240,200 @@
 .landscape-search-selection-count {
   flex: 1 1 auto;
   min-width: 0;
-  color: var(--settings-muted);
+  color: var(--panel-muted);
   font-size: 0.75rem;
+}
+
+// The telemetry searches (spans, metrics, logs)
+
+.search-submit-row {
+  justify-content: flex-end;
+  background: var(--panel-subtle);
+}
+
+.search-results-spinner {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.375rem;
+  border-width: 2px;
+  color: var(--panel-accent);
+}
+
+.search-results {
+  padding: 0.5rem 0.25rem 0 0.5rem;
+}
+
+.search-results-list {
+  height: 80vh;
+}
+
+// One found item: a row of the list, opened for its details
+
+.search-result-slot {
+  padding: 0 0.25rem 0.5rem 0;
+}
+
+.search-result {
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--ev-radius-md);
+  background: var(--panel-surface);
+  color: var(--panel-text);
+  font-size: 0.8125rem;
+
+  // Overrides of the Bootstrap accordion item
+  &.accordion-item:not(:first-of-type) {
+    border-top: 1px solid var(--panel-border);
+  }
+
+  &.accordion-item:first-of-type,
+  &.accordion-item:last-of-type {
+    border-radius: var(--ev-radius-md);
+  }
+}
+
+.accordion-button.search-result-header {
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0 !important;
+  background: transparent;
+  color: var(--panel-text);
+  font-size: 0.8125rem;
+  box-shadow: none;
+  transition: background-color var(--ev-transition-fast);
+
+  &:hover {
+    background: var(--panel-hover);
+  }
+
+  &:not(.collapsed) {
+    border-bottom: 1px solid var(--panel-border);
+    background: var(--panel-subtle);
+  }
+
+  &:focus-visible {
+    outline: var(--ev-focus-outline);
+    outline-offset: -2px;
+  }
+
+  &::after {
+    width: 0.75rem;
+    height: 0.75rem;
+    background-size: 0.75rem;
+  }
+}
+
+.search-result-badge {
+  flex: none;
+}
+
+.search-result-summary {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  code {
+    color: var(--panel-muted);
+    font-size: inherit;
+  }
+}
+
+.search-result-body.accordion-body {
+  padding: 0.75rem;
+}
+
+// Metrics: a whole card selects the metric
+
+.search-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  transition: background-color var(--ev-transition-fast);
+
+  &:hover {
+    background: var(--panel-hover);
+  }
+
+  &:active {
+    background: var(--panel-accent-soft);
+  }
+}
+
+.search-result-title {
+  color: var(--panel-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.search-result-description {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--panel-muted);
+  font-size: 0.75rem;
+}
+
+.search-result-kind {
+  padding: 0 0.375rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.search-result-link {
+  color: var(--panel-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Logs: details of an opened log
+
+.search-details {
+  margin: 0;
+  font-size: 0.8125rem;
+
+  dt {
+    margin-top: 0.5rem;
+    color: var(--panel-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0.125rem 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.search-details-pre {
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  border-radius: var(--ev-radius-sm);
+  background: var(--panel-subtle);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
 }

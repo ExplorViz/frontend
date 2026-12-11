@@ -3,6 +3,7 @@ import { useImperativeHandle, useMemo, useRef, useState } from 'react';
 import BuildingMetricFiltering, {
   BuildingMetricFilteringHandle,
 } from 'explorviz-frontend/src/components/left-panel/filter/building-metric-filtering';
+import { FilterGroup, FilterSwitchRow } from 'explorviz-frontend/src/components/left-panel/filter/filter-group';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
 import { MetricRange, useEntityFilteringStore } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
@@ -14,7 +15,6 @@ import {
 } from 'explorviz-frontend/src/utils/city-rendering/building-filter';
 import { FlatLandscape } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { isActiveMetricRange } from 'explorviz-frontend/src/settings/metric-settings';
-import Form from 'react-bootstrap/Form';
 import { useShallow } from 'zustand/react/shallow';
 
 interface StructureFilteringProps {
@@ -168,90 +168,70 @@ const StructureFiltering = function StructureFiltering({
     },
   }));
 
+  const verb = filterMode === 'Remove' ? 'Remove' : 'Hide';
+  const onlyInRemoveMode = 'Only available in Remove mode.';
+
   return (
     <>
-      <h6 className="mb-3 mt-3">
-        <strong>Cities</strong>
-      </h6>
-      <Form.Check
-        type="checkbox"
-        id="hide-empty-cities"
-        label={`${filterMode === 'Remove' ? 'Remove' : 'Hide'} cities without buildings`}
-        title={
-          filterMode === 'Remove'
-            ? 'Removes cities that contain no buildings, so the layout becomes more compact.'
-            : 'Hides cities that contain no visible buildings. The layout is unchanged.'
-        }
-        checked={hideEmptyCities}
-        onChange={(event) => setHideEmptyCities(event.target.checked)}
-      />
-      {/* The title is on a wrapper, as a disabled checkbox does not show one in every browser */}
-      <div
-        title={
-          filterMode === 'Remove'
-            ? 'Shrinks closed cities to the size of their label, so the layout becomes more compact.'
-            : 'Only available in Remove mode.'
-        }
-      >
-        <Form.Check
-          type="checkbox"
-          id="minimize-closed-cities"
-          label="Minimize closed cities"
+      <FilterGroup id="cities" title="Cities">
+        <FilterSwitchRow
+          name={`${verb} cities without buildings`}
+          description={
+            filterMode === 'Remove'
+              ? 'Removes cities that contain no buildings, so the layout becomes more compact.'
+              : 'Hides cities that contain no visible buildings. The layout is unchanged.'
+          }
+          checked={hideEmptyCities}
+          onToggle={setHideEmptyCities}
+        />
+        <FilterSwitchRow
+          name="Minimize closed cities"
+          description={
+            filterMode === 'Remove'
+              ? 'Shrinks closed cities to the size of their label, so the layout becomes more compact.'
+              : onlyInRemoveMode
+          }
           disabled={filterMode !== 'Remove'}
           checked={minimizeClosedCities}
-          onChange={(event) => setMinimizeClosedCities(event.target.checked)}
+          onToggle={setMinimizeClosedCities}
         />
-      </div>
+      </FilterGroup>
 
-      <h6 className="mb-3 mt-3">
-        <strong>Districts</strong>
-      </h6>
-      <Form.Check
-        type="checkbox"
-        id="hide-empty-districts"
-        label={`${filterMode === 'Remove' ? 'Remove' : 'Hide'} districts without buildings`}
-        title={
-          filterMode === 'Remove'
-            ? 'Removes districts that directly contain no buildings. Their inner districts move up to the parent and the layout becomes more compact.'
-            : 'Hides districts that directly contain no buildings. Their inner districts stay visible and the layout is unchanged.'
-        }
-        checked={hideEmptyDistricts}
-        onChange={(event) => setHideEmptyDistricts(event.target.checked)}
-      />
-      {/* The title is on a wrapper, as a disabled checkbox does not show one in every browser */}
-      <div
-        title={
-          filterMode === 'Remove'
-            ? 'Shrinks closed districts to the size of their label, so the layout becomes more compact.'
-            : 'Only available in Remove mode.'
-        }
-      >
-        <Form.Check
-          type="checkbox"
-          id="minimize-closed-districts"
-          label="Minimize closed districts"
+      <FilterGroup id="districts" title="Districts">
+        <FilterSwitchRow
+          name={`${verb} districts without buildings`}
+          description={
+            filterMode === 'Remove'
+              ? 'Removes districts that directly contain no buildings. Their inner districts move up to the parent and the layout becomes more compact.'
+              : 'Hides districts that directly contain no buildings. Their inner districts stay visible and the layout is unchanged.'
+          }
+          checked={hideEmptyDistricts}
+          onToggle={setHideEmptyDistricts}
+        />
+        <FilterSwitchRow
+          name="Minimize closed districts"
+          description={
+            filterMode === 'Remove'
+              ? 'Shrinks closed districts to the size of their label, so the layout becomes more compact.'
+              : onlyInRemoveMode
+          }
           disabled={filterMode !== 'Remove'}
           checked={minimizeClosedDistricts}
-          onChange={(event) => setMinimizeClosedDistricts(event.target.checked)}
+          onToggle={setMinimizeClosedDistricts}
         />
-      </div>
+      </FilterGroup>
 
-      <h6 className="mb-3 mt-3">
-        <strong>
-          Buildings (# shown:
-          {numRemainingBuildingsAfterFiltering}/{initialBuildingCount})
-        </strong>
-      </h6>
-
-      <BuildingMetricFiltering
-        ref={buildingMetricRef}
-        metricBounds={listedMetricBounds}
-        selectedMetricRanges={displayedMetricRanges}
-        updateMetricRange={updateMetricRange}
-        previewMetricRange={previewMetricRange}
-        remainingEntityCountAfterFiltering={numRemainingBuildingsAfterFiltering}
-        initialEntityCount={initialBuildingCount}
-      />
+      <FilterGroup id="buildings" title="Buildings">
+        <BuildingMetricFiltering
+          ref={buildingMetricRef}
+          metricBounds={listedMetricBounds}
+          selectedMetricRanges={displayedMetricRanges}
+          updateMetricRange={updateMetricRange}
+          previewMetricRange={previewMetricRange}
+          remainingEntityCountAfterFiltering={numRemainingBuildingsAfterFiltering}
+          initialEntityCount={initialBuildingCount}
+        />
+      </FilterGroup>
     </>
   );
 };

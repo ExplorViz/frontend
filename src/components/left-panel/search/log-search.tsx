@@ -2,7 +2,14 @@ import { SearchIcon } from '@primer/octicons-react';
 import AttributesTable from 'explorviz-frontend/src/components/ui/attributes-table';
 import DualRangeSlider from 'explorviz-frontend/src/components/ui/dual-range-slider';
 import EntitySelect from 'explorviz-frontend/src/components/ui/entity-select';
-import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
+import {
+  SearchChoice,
+  SearchField,
+  SearchGroup,
+  SearchOption,
+  SearchResults,
+  SearchSubmit,
+} from 'explorviz-frontend/src/components/left-panel/search/search-form';
 import useLogFetch, { LogSearchParams } from 'explorviz-frontend/src/hooks/fetch/useLogFetch';
 import useLogSeverityFetch from 'explorviz-frontend/src/hooks/fetch/useLogSeverityFetch';
 import useLatestRequestSignal from 'explorviz-frontend/src/hooks/useLatestRequestSignal';
@@ -17,7 +24,7 @@ import {
 import { Log } from 'explorviz-frontend/src/schemes/telemetry/logs';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/3d/city/ping-animation';
 import React, { use, useCallback, useEffect, useState } from 'react';
-import { Accordion, Badge, Button, Card, Form, OverlayTrigger, Spinner, Tooltip } from 'react-bootstrap';
+import { Accordion, Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { List, RowComponentProps, useDynamicRowHeight } from 'react-window';
 import { useInfiniteLoader } from 'react-window-infinite-loader';
 import { LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
@@ -191,325 +198,263 @@ export default function LogSearch() {
   );
 
   return (
-    <>
-      <fieldset disabled={isLoading}>
-        <Form className="mb-3" onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Message Body{' '}
-              <HelpTooltip
-                title="Only match logs where the message text contains all of the provided tokens. Search is case-insensitive."
-                placement="top"
-              />
-            </Form.Label>
-            <Form.Control
-              name="messageBody"
-              value={searchParams.messageBody ?? ''}
-              onChange={(e) => updateSearchParams({ messageBody: e.target.value })}
-              placeholder='e.g. "successful", "network error", &hellip;'
-              className="mb-2"
-            />
-            <Form.Check
-              name="includeAttributeKeys"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute keys{' '}
-                  <HelpTooltip
-                    title="Also search the log, scope, and resource attributes' keys for the provided search tokens. This can be useful to ensure a specific attribute is present."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeKeys ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeKeys: e.target.checked })}
-              inline
-            />
-            <Form.Check
-              name="includeAttributeValues"
-              type="checkbox"
-              label={
-                <>
-                  Include attribute values{' '}
-                  <HelpTooltip
-                    title="Also search the log, scope, and resource attributes' values for the provided search tokens."
-                    placement="top"
-                  />
-                </>
-              }
-              checked={searchParams.includeAttributeValues ?? false}
-              onChange={(e) => updateSearchParams({ includeAttributeValues: e.target.checked })}
-              inline
-            />
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Service{' '}
-              <HelpTooltip
-                title="Only match logs originating from a specific application or service."
-                placement="top"
-              />
-            </Form.Label>
-            <Form.Select
-              name="serviceName"
-              value={searchParams.serviceName ?? ''}
-              onChange={(e) => updateSearchParams({ serviceName: e.target.value })}
+    <div className="panel-stack">
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={isLoading}>
+          <SearchGroup title="Search Logs">
+            <SearchField
+              label="Message Body"
+              help="Only match logs where the message text contains all of the provided tokens. Search is case-insensitive."
             >
-              <option value="">Any</option>
-              {cities.length > 0 && (
-                <>
-                  <option disabled>────────</option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={city.name}>
-                      {city.name}
-                    </option>
-                  ))}
-                </>
-              )}
-            </Form.Select>
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Entity{' '}
-              <HelpTooltip
-                title="Only match logs produced by a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
-                placement="top"
-              />
-            </Form.Label>
-            <EntitySelect
-              name={'telemetryKey'}
-              excludeCities
-              excludeDistricts
-              value={searchParams.telemetryKey ?? null}
-              getFormValue={(e) => e.telemetryKey}
-              onChange={(e) =>
-                updateSearchParams({
-                  telemetryKey: e?.telemetryKey ?? undefined,
-                })
-              }
-            />
-          </Form.Group>
-
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Severity{' '}
-              <HelpTooltip
-                title="Only match logs with a certain severity level. The severity can be specified as either a numeric value range in accordance with the OpenTelemetry Logs data model (0-24), or as a text string from the list of available severity strings."
-                placement="top"
-              />
-            </Form.Label>
-            <div className="mb-1">
-              <Form.Check
-                inline
-                type="radio"
-                label="Number Range"
-                checked={isSeverityAsNumber}
-                onChange={() => {
-                  setIsSeverityAsNumber(true);
-                  updateSearchParams({ severityText: undefined });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                label="Text"
-                checked={!isSeverityAsNumber}
-                onChange={() => {
-                  setIsSeverityAsNumber(false);
-                  updateSearchParams({
-                    minSeverity: undefined,
-                    maxSeverity: undefined,
-                  });
-                }}
-              />
-            </div>
-
-            <div style={{ minHeight: '2.4em' }}>
-              {isSeverityAsNumber ? (
-                <DualRangeSlider
-                  min={0}
-                  max={24}
-                  lowerFormName="minSeverity"
-                  upperFormName="maxSeverity"
-                  value={[searchParams.minSeverity, searchParams.maxSeverity]}
-                  onChange={([min, max]) => updateSearchParams({ minSeverity: min, maxSeverity: max })}
-                  disabled={isLoading}
-                  getTooltipText={(val) => `${val} (${severityNumberToName(val)})`}
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="messageBody"
+                  value={searchParams.messageBody ?? ''}
+                  onChange={(e) => updateSearchParams({ messageBody: e.target.value })}
+                  placeholder='e.g. "successful", "network error", &hellip;'
                 />
-              ) : (
-                <Form.Select
-                  name="severityText"
-                  onFocus={handleSeverityTextSelectFocus}
-                  value={searchParams.severityText ?? ''}
-                  onChange={(e) => updateSearchParams({ severityText: e.target.value })}
+              )}
+            </SearchField>
+            <SearchOption
+              label="Include attribute keys"
+              help="Also search the log, scope, and resource attributes' keys for the provided search tokens. This can be useful to ensure a specific attribute is present."
+              checked={searchParams.includeAttributeKeys ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeKeys: checked })}
+            />
+            <SearchOption
+              label="Include attribute values"
+              help="Also search the log, scope, and resource attributes' values for the provided search tokens."
+              checked={searchParams.includeAttributeValues ?? false}
+              onChange={(checked) => updateSearchParams({ includeAttributeValues: checked })}
+            />
+
+            <SearchField
+              inline
+              label="Service"
+              help="Only match logs originating from a specific application or service."
+            >
+              {(id) => (
+                <select
+                  id={id}
+                  className="panel-select"
+                  name="serviceName"
+                  value={searchParams.serviceName ?? ''}
+                  onChange={(e) => updateSearchParams({ serviceName: e.target.value })}
                 >
                   <option value="">Any</option>
-                  {severityTextValues && severityTextValues.length > 0 && <option disabled>────────</option>}
-                  {severityTextValues ? (
-                    severityTextValues.map((severity) => <option key={severity}>{severity}</option>)
-                  ) : (
-                    <option disabled>Loading &hellip;</option>
+                  {cities.length > 0 && (
+                    <>
+                      <option disabled>────────</option>
+                      {cities.map((city) => (
+                        <option key={city.id} value={city.name}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </>
                   )}
-                </Form.Select>
+                </select>
               )}
-            </div>
-          </Form.Group>
+            </SearchField>
 
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Date start{' '}
-                <HelpTooltip
-                  title="Only match logs with a timestamp after the given point in time. Should be specified in your local timezone. Leave empty for no lower bound on the timestamp."
-                  placement="top"
+            <SearchField
+              label="Entity"
+              help="Only match logs produced by a particular visualization entity. Note that entities which are known to have no associated telemetry data are hidden."
+            >
+              {() => (
+                <EntitySelect
+                  name={'telemetryKey'}
+                  excludeCities
+                  excludeDistricts
+                  value={searchParams.telemetryKey ?? null}
+                  getFormValue={(e) => e.telemetryKey}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      telemetryKey: e?.telemetryKey ?? undefined,
+                    })
+                  }
                 />
-              </Form.Label>
-              <Form.Control
-                type="datetime-local"
-                name="from"
-                step={1}
-                value={unixNanosecondsToDatetimeLocal(searchParams.from)}
-                onChange={(e) =>
-                  updateSearchParams({
-                    from: datetimeLocalToUnixNano(e.target.value),
-                  })
-                }
-              />
-            </Form.Group>
+              )}
+            </SearchField>
 
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Date end{' '}
-                <HelpTooltip
-                  title="Only match logs with a timestamp before the given point in time. Should be specified in your local timezone. Leave empty for no upper bound on the timestamp."
-                  placement="top"
+            <SearchField
+              label="Severity"
+              help="Only match logs with a certain severity level. The severity can be specified as either a numeric value range in accordance with the OpenTelemetry Logs data model (0-24), or as a text string from the list of available severity strings."
+            >
+              {(id) => (
+                <>
+                  <SearchChoice
+                    label="Severity format"
+                    value={isSeverityAsNumber ? 'number' : 'text'}
+                    options={SEVERITY_FORMAT_OPTIONS}
+                    onChange={(format) => {
+                      if (format === 'number') {
+                        setIsSeverityAsNumber(true);
+                        updateSearchParams({ severityText: undefined });
+                      } else {
+                        setIsSeverityAsNumber(false);
+                        updateSearchParams({
+                          minSeverity: undefined,
+                          maxSeverity: undefined,
+                        });
+                      }
+                    }}
+                  />
+                  {isSeverityAsNumber ? (
+                    <DualRangeSlider
+                      min={0}
+                      max={24}
+                      lowerFormName="minSeverity"
+                      upperFormName="maxSeverity"
+                      value={[searchParams.minSeverity, searchParams.maxSeverity]}
+                      onChange={([min, max]) => updateSearchParams({ minSeverity: min, maxSeverity: max })}
+                      disabled={isLoading}
+                      getTooltipText={(val) => `${val} (${severityNumberToName(val)})`}
+                    />
+                  ) : (
+                    <select
+                      id={id}
+                      className="panel-select grow"
+                      name="severityText"
+                      onFocus={handleSeverityTextSelectFocus}
+                      value={searchParams.severityText ?? ''}
+                      onChange={(e) => updateSearchParams({ severityText: e.target.value })}
+                    >
+                      <option value="">Any</option>
+                      {severityTextValues && severityTextValues.length > 0 && <option disabled>────────</option>}
+                      {severityTextValues ? (
+                        severityTextValues.map((severity) => <option key={severity}>{severity}</option>)
+                      ) : (
+                        <option disabled>Loading &hellip;</option>
+                      )}
+                    </select>
+                  )}
+                </>
+              )}
+            </SearchField>
+
+            <SearchField
+              label="Date start"
+              help="Only match logs with a timestamp after the given point in time. Should be specified in your local timezone. Leave empty for no lower bound on the timestamp."
+            >
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  type="datetime-local"
+                  name="from"
+                  step={1}
+                  value={unixNanosecondsToDatetimeLocal(searchParams.from)}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      from: datetimeLocalToUnixNano(e.target.value),
+                    })
+                  }
                 />
-              </Form.Label>
-              <Form.Control
-                type="datetime-local"
-                name="to"
-                step={1}
-                value={unixNanosecondsToDatetimeLocal(searchParams.to)}
-                onChange={(e) =>
-                  updateSearchParams({
-                    to: datetimeLocalToUnixNano(e.target.value),
-                  })
-                }
-              />
-            </Form.Group>
-          </div>
+              )}
+            </SearchField>
 
-          <div className="row">
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Trace ID{' '}
-                <HelpTooltip title="Only match logs that are associated with a specific trace." placement="top" />
-              </Form.Label>
-              <Form.Control
-                name="traceId"
-                value={searchParams.traceId ?? ''}
-                onChange={(e) => updateSearchParams({ traceId: e.target.value })}
-                placeholder="e.g. 5b8aa5a2d2c872e8321cf37308d69df2"
-              ></Form.Control>
-            </Form.Group>
+            <SearchField
+              label="Date end"
+              help="Only match logs with a timestamp before the given point in time. Should be specified in your local timezone. Leave empty for no upper bound on the timestamp."
+            >
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  type="datetime-local"
+                  name="to"
+                  step={1}
+                  value={unixNanosecondsToDatetimeLocal(searchParams.to)}
+                  onChange={(e) =>
+                    updateSearchParams({
+                      to: datetimeLocalToUnixNano(e.target.value),
+                    })
+                  }
+                />
+              )}
+            </SearchField>
 
-            <Form.Group className="mb-3 col-md-6">
-              <Form.Label>
-                Span ID{' '}
-                <HelpTooltip title="Only match logs that are associated with a specific span." placement="top" />
-              </Form.Label>
-              <Form.Control
-                name="spanId"
-                value={searchParams.spanId ?? ''}
-                onChange={(e) => updateSearchParams({ spanId: e.target.value })}
-                placeholder="e.g. 051581bf3cb55c13"
-              ></Form.Control>
-            </Form.Group>
-          </div>
+            <SearchField label="Trace ID" help="Only match logs that are associated with a specific trace.">
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="traceId"
+                  value={searchParams.traceId ?? ''}
+                  onChange={(e) => updateSearchParams({ traceId: e.target.value })}
+                  placeholder="e.g. 5b8aa5a2d2c872e8321cf37308d69df2"
+                />
+              )}
+            </SearchField>
 
-          <Form.Group className="mb-3">
-            <Form.Label>
-              Sort by{' '}
-              <HelpTooltip
-                title="Determines the order in which matching logs are retrieved and displayed."
-                placement="top"
-              />
-            </Form.Label>
-            <div className="mb-1">
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="newest"
-                label="Newest"
-                checked={searchParams.sortBy === 'newest'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'newest' });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="oldest"
-                label="Oldest"
-                checked={searchParams.sortBy === 'oldest'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'oldest' });
-                }}
-              />
-              <Form.Check
-                inline
-                type="radio"
-                name="sortBy"
-                value="severity"
-                label="Severity"
-                checked={searchParams.sortBy === 'severity'}
-                onChange={(e) => {
-                  if (e.target.checked) updateSearchParams({ sortBy: 'severity' });
-                }}
-              />
-            </div>
-          </Form.Group>
+            <SearchField label="Span ID" help="Only match logs that are associated with a specific span.">
+              {(id) => (
+                <input
+                  id={id}
+                  className="panel-input"
+                  name="spanId"
+                  value={searchParams.spanId ?? ''}
+                  onChange={(e) => updateSearchParams({ spanId: e.target.value })}
+                  placeholder="e.g. 051581bf3cb55c13"
+                />
+              )}
+            </SearchField>
 
-          <Button type="submit" className="d-flex align-items-center gap-2">
-            {isLoading ? <Spinner animation="border" size="sm" /> : <SearchIcon />}
-            <div>Search Logs</div>
-          </Button>
-        </Form>
-      </fieldset>
+            <SearchField
+              label="Sort by"
+              help="Determines the order in which matching logs are retrieved and displayed."
+            >
+              {() => (
+                <SearchChoice
+                  name="sortBy"
+                  label="Sort by"
+                  value={searchParams.sortBy}
+                  options={SORT_OPTIONS}
+                  onChange={(sortBy) => updateSearchParams({ sortBy })}
+                />
+              )}
+            </SearchField>
+
+            <SearchSubmit label="Search Logs" loading={isLoading} />
+          </SearchGroup>
+        </fieldset>
+      </form>
 
       {logs && (
-        <section className="border rounded p-3 mb-3">
-          {logs.length > 0 ? (
-            <>
-              <Accordion alwaysOpen={true} className="pe-1">
-                <List
-                  rowComponent={LogItem}
-                  rowCount={logs.length}
-                  rowHeight={rowHeight}
-                  rowProps={{ logs }}
-                  rowKey={(index, { logs }) => logs[index].id}
-                  onRowsRendered={onRowsRendered}
-                  style={{
-                    minHeight: '80vh',
-                    maxHeight: '80vh',
-                  }}
-                />
-              </Accordion>
-            </>
-          ) : (
-            <span>No logs found for the current search criteria.</span>
-          )}
-
-          {isLoading && <Spinner variant="primary" />}
-        </section>
+        <SearchResults
+          loading={isLoading}
+          empty={logs.length === 0}
+          emptyText="No logs found for the current search criteria."
+        >
+          <Accordion alwaysOpen={true}>
+            <List
+              rowComponent={LogItem}
+              rowCount={logs.length}
+              rowHeight={rowHeight}
+              rowProps={{ logs }}
+              rowKey={(index, { logs }) => logs[index].id}
+              onRowsRendered={onRowsRendered}
+              className="search-results-list"
+            />
+          </Accordion>
+        </SearchResults>
       )}
-    </>
+    </div>
   );
 }
+
+const SEVERITY_FORMAT_OPTIONS = [
+  { value: 'number', label: 'Number Range' },
+  { value: 'text', label: 'Text' },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+  { value: 'severity', label: 'Severity' },
+] as const;
 
 function LogItem({
   index,
@@ -579,164 +524,166 @@ function LogItem({
   };
 
   return (
-    <div style={style}>
-      <Accordion.Item className="mb-2 me-2 border rounded-0" eventKey={log.id}>
-        <Accordion.Button className="border-0 rounded-0" style={{ padding: '8px 12px' }}>
-          <small>
-            <Badge pill bg={severityNameToBsColor(severityName)} className="me-2">
-              <samp>{severityName.at(0)?.toUpperCase()}</samp>
-            </Badge>
-          </small>
-          <samp className="text-truncate">
-            <small>
-              <code>{unixNanosecondsToDatetimeLocal(log.timeUnixNano)}</code> {`${log.messageBody}`}
-            </small>
-          </samp>
+    <div className="search-result-slot" style={style}>
+      <Accordion.Item className="search-result" eventKey={log.id}>
+        <Accordion.Button className="search-result-header">
+          <Badge pill bg={severityNameToBsColor(severityName)} className="search-result-badge">
+            <samp>{severityName.at(0)?.toUpperCase()}</samp>
+          </Badge>
+          <span className="search-result-summary">
+            <code>{unixNanosecondsToDatetimeLocal(log.timeUnixNano)}</code> {`${log.messageBody}`}
+          </span>
         </Accordion.Button>
-        <Accordion.Body>
-          <Card>
-            <Card.Body>
-              <dl>
-                <dt>Message Body</dt>
+        <Accordion.Body className="search-result-body">
+          <dl className="search-details">
+            <dt>Message Body</dt>
+            <dd>
+              <pre className="search-details-pre">
+                <samp>{log.messageBody}</samp>
+              </pre>
+            </dd>
+
+            <dt>Severity</dt>
+            <dd>
+              <Badge bg={severityNameToBsColor(severityName)}>
+                {log.severity} <code className="text-light">({severityName.toUpperCase()})</code>
+              </Badge>
+            </dd>
+
+            {log.severityText && (
+              <>
+                <dt>Severity Text</dt>
                 <dd>
-                  <pre className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>
-                    <samp className="small">{log.messageBody}</samp>
-                  </pre>
+                  <code>{log.severityText}</code>
                 </dd>
+              </>
+            )}
 
-                <dt>Severity</dt>
+            {log.eventName && (
+              <>
+                <dt>Event Name</dt>
                 <dd>
-                  <Badge bg={severityNameToBsColor(severityName)}>
-                    {log.severity} <code className="text-light">({severityName.toUpperCase()})</code>
-                  </Badge>
+                  <code>{log.eventName}</code>
                 </dd>
+              </>
+            )}
 
-                {log.severityText && (
-                  <>
-                    <dt>Severity Text</dt>
-                    <dd>
-                      <code>{log.severityText}</code>
-                    </dd>
-                  </>
-                )}
-
-                {log.eventName && (
-                  <>
-                    <dt>Event Name</dt>
-                    <dd>
-                      <code>{log.eventName}</code>
-                    </dd>
-                  </>
-                )}
-
-                {entity && (
-                  <>
-                    <dt>Entity</dt>
-                    <dd>
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Highlight entity in visualization</Tooltip>}
-                      >
-                        <small>
-                          <a href="#" onClick={handleEntityClick}>
-                            {entity.fqn ?? entity.name}
-                          </a>
-                        </small>
-                      </OverlayTrigger>
-
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Search all logs for this entity</Tooltip>}
-                      >
-                        <Button variant="light" size="sm" className="ms-1" onClick={handleSearchEntityClick}>
-                          <SearchIcon />
-                        </Button>
-                      </OverlayTrigger>
-                    </dd>
-                  </>
-                )}
-
-                {log.serviceName && (
-                  <>
-                    <dt>Service Name</dt>
-                    <dd>
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Highlight service in visualization</Tooltip>}
-                      >
-                        <small>
-                          <a href="#" onClick={handleServiceNameClick}>
-                            {log.serviceName}
-                          </a>
-                        </small>
-                      </OverlayTrigger>
-
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Search all logs for this service</Tooltip>}
-                      >
-                        <Button variant="light" size="sm" className="ms-1" onClick={handleSearchServiceClick}>
-                          <SearchIcon />
-                        </Button>
-                      </OverlayTrigger>
-                    </dd>
-                  </>
-                )}
-
-                {log.traceId && (
-                  <>
-                    <dt>Trace ID</dt>
-                    <dd>
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Search all logs for this trace</Tooltip>}
-                      >
-                        <small>
-                          <a href="#" onClick={handleTraceIdClick}>
-                            <samp>{log.traceId}</samp>
-                          </a>
-                        </small>
-                      </OverlayTrigger>
-                    </dd>
-                  </>
-                )}
-
-                {log.spanId && (
-                  <>
-                    <dt>Span ID</dt>
-                    <dd>
-                      <OverlayTrigger
-                        placement={'top'}
-                        trigger={['hover', 'focus']}
-                        overlay={<Tooltip>Search all logs for this trace</Tooltip>}
-                      >
-                        <small>
-                          <a href="#" onClick={handleSpanIdClick}>
-                            <samp>{log.spanId}</samp>
-                          </a>
-                        </small>
-                      </OverlayTrigger>
-                    </dd>
-                  </>
-                )}
-
-                <dt>Log Attributes</dt>
+            {entity && (
+              <>
+                <dt>Entity</dt>
                 <dd>
-                  <AttributesTable attributes={log.logAttributes} />
-                </dd>
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Highlight entity in visualization</Tooltip>}
+                  >
+                    <small>
+                      <a href="#" onClick={handleEntityClick}>
+                        {entity.fqn ?? entity.name}
+                      </a>
+                    </small>
+                  </OverlayTrigger>
 
-                <dt>Resource Attributes</dt>
-                <dd>
-                  <AttributesTable attributes={log.resourceAttributes} />
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Search all logs for this entity</Tooltip>}
+                  >
+                    <button
+                      type="button"
+                      className="panel-icon-button"
+                      aria-label="Search all logs for this entity"
+                      onClick={handleSearchEntityClick}
+                    >
+                      <SearchIcon size={14} />
+                    </button>
+                  </OverlayTrigger>
                 </dd>
-              </dl>
-            </Card.Body>
-          </Card>
+              </>
+            )}
+
+            {log.serviceName && (
+              <>
+                <dt>Service Name</dt>
+                <dd>
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Highlight service in visualization</Tooltip>}
+                  >
+                    <small>
+                      <a href="#" onClick={handleServiceNameClick}>
+                        {log.serviceName}
+                      </a>
+                    </small>
+                  </OverlayTrigger>
+
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Search all logs for this service</Tooltip>}
+                  >
+                    <button
+                      type="button"
+                      className="panel-icon-button"
+                      aria-label="Search all logs for this service"
+                      onClick={handleSearchServiceClick}
+                    >
+                      <SearchIcon size={14} />
+                    </button>
+                  </OverlayTrigger>
+                </dd>
+              </>
+            )}
+
+            {log.traceId && (
+              <>
+                <dt>Trace ID</dt>
+                <dd>
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Search all logs for this trace</Tooltip>}
+                  >
+                    <small>
+                      <a href="#" onClick={handleTraceIdClick}>
+                        <samp>{log.traceId}</samp>
+                      </a>
+                    </small>
+                  </OverlayTrigger>
+                </dd>
+              </>
+            )}
+
+            {log.spanId && (
+              <>
+                <dt>Span ID</dt>
+                <dd>
+                  <OverlayTrigger
+                    placement={'top'}
+                    trigger={['hover', 'focus']}
+                    overlay={<Tooltip>Search all logs for this trace</Tooltip>}
+                  >
+                    <small>
+                      <a href="#" onClick={handleSpanIdClick}>
+                        <samp>{log.spanId}</samp>
+                      </a>
+                    </small>
+                  </OverlayTrigger>
+                </dd>
+              </>
+            )}
+
+            <dt>Log Attributes</dt>
+            <dd>
+              <AttributesTable attributes={log.logAttributes} />
+            </dd>
+
+            <dt>Resource Attributes</dt>
+            <dd>
+              <AttributesTable attributes={log.resourceAttributes} />
+            </dd>
+          </dl>
         </Accordion.Body>
       </Accordion.Item>
     </div>

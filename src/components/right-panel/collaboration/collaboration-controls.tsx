@@ -17,6 +17,7 @@ import {
   XIcon,
 } from '@primer/octicons-react';
 import ChatBox from 'explorviz-frontend/src/components/right-panel/collaboration/chat-box';
+import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings/setting-label';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { isLoginSkipped } from 'explorviz-frontend/src/utils/auth-config';
 // Every capability's collaboration module registers its hand-over before a Room is entered from here.
@@ -39,7 +40,6 @@ import { useShowParticipantsStore } from 'explorviz-frontend/src/collaboration/p
 import { roomLink } from 'explorviz-frontend/src/collaboration/room-link';
 import { saveSnapshotOfView } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Form from 'react-bootstrap/Form';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { ScreenWallEditor } from 'explorviz-frontend/src/components/right-panel/collaboration/screen-wall-editor';
@@ -75,16 +75,16 @@ export default function CollaborationControls() {
     <div className="collaboration-controls">
       <div className="collaboration-controls-scroll">
         <div className="collab-header">
-          <h6 className="bold mb-0">Collaboration</h6>
+          <h5 className="collab-title">Collaboration</h5>
           {room && <PanelToggles open={openPanel} onToggle={toggle} />}
         </div>
         {room ? (
           <RoomPanel openPanel={openPanel} />
         ) : (
           <>
-            {reachability === 'checking' && <p className="collab-hint mb-0">Looking for the collaboration service…</p>}
+            {reachability === 'checking' && <p className="panel-hint mb-0">Looking for the collaboration service…</p>}
             {reachability === 'unreachable' && (
-              <p className="collab-hint mb-0">
+              <p className="panel-hint mb-0">
                 Collaboration is currently disabled because the collaboration service is not reachable.
               </p>
             )}
@@ -110,7 +110,7 @@ function PanelToggles({ open, onToggle }: { open: Panel | undefined; onToggle: (
         <button
           key={panel}
           type="button"
-          className={`collab-icon-button${open === panel ? ' active' : ''}`}
+          className={`panel-icon-button${open === panel ? ' active' : ''}`}
           aria-label={label}
           aria-pressed={open === panel}
           title={label}
@@ -151,110 +151,122 @@ function RoomEntryForm() {
 
   return (
     <form
-      className="collab-entry"
+      className="panel-stack"
       onSubmit={(event) => {
         event.preventDefault();
         if (canEnter && roomCode.trim()) setAskingToJoin(true);
       }}
     >
       {typesName && (
-        <div className="collab-field">
-          <label className="collab-label" htmlFor="collaboration-display-name">
-            User display name
-          </label>
-          <input
-            id="collaboration-display-name"
-            className="collab-input"
-            maxLength={MAX_DISPLAY_NAME_LENGTH}
-            placeholder="Anonymous if empty"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-          />
-        </div>
+        <section className="panel-group" aria-labelledby="collaboration-you">
+          <header className="panel-group-header">
+            <h6 className="panel-group-title" id="collaboration-you">
+              You
+            </h6>
+          </header>
+          <div className="panel-group-body">
+            <div className="panel-row">
+              <SettingLabel name="User display name" htmlFor="collaboration-display-name" />
+              <input
+                id="collaboration-display-name"
+                className="panel-input collab-field-input"
+                maxLength={MAX_DISPLAY_NAME_LENGTH}
+                placeholder="Anonymous if empty"
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+              />
+            </div>
+          </div>
+        </section>
       )}
 
-      <section className="collab-group" aria-labelledby="collaboration-new-room">
-        <h6 className="collab-group-title" id="collaboration-new-room">
-          New room
-        </h6>
-        <div className="collab-field">
-          <label className="collab-label" htmlFor="collaboration-room-name">
-            Room name
-          </label>
-          <input
-            id="collaboration-room-name"
-            className="collab-input"
-            maxLength={80}
-            placeholder="Optional"
-            value={roomName}
-            onChange={(event) => setRoomName(event.target.value)}
-          />
+      <section className="panel-group" aria-labelledby="collaboration-new-room">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="collaboration-new-room">
+            New room
+          </h6>
+        </header>
+        <div className="panel-group-body">
+          <div className="panel-row">
+            <SettingLabel name="Room name" htmlFor="collaboration-room-name" />
+            <input
+              id="collaboration-room-name"
+              className="panel-input collab-field-input"
+              maxLength={80}
+              placeholder="Optional"
+              value={roomName}
+              onChange={(event) => setRoomName(event.target.value)}
+            />
+          </div>
+          <div className="panel-row stacked">
+            <div className="panel-row-head">
+              <SettingLabel name="Visibility" htmlFor="collaboration-room-visibility" />
+              <select
+                id="collaboration-room-visibility"
+                className="panel-select collab-field-input"
+                value={visibility}
+                onChange={(event) => setVisibility(event.target.value as RoomVisibility)}
+              >
+                <option value="public">Public</option>
+                <option value="code">Join with code</option>
+              </select>
+            </div>
+            <p className="panel-hint collab-row-hint">
+              {visibility === 'public'
+                ? 'Listed under Rooms on the Landscapes page.'
+                : 'Not listed; only people you give the room code can join.'}
+            </p>
+          </div>
+          <div className="panel-row">
+            <button
+              type="button"
+              className="panel-action primary grow"
+              disabled={!canEnter}
+              onClick={() => enter((name) => createRoom(name, { roomName, visibility }))}
+            >
+              <PlusIcon size={14} />
+              Create room
+            </button>
+          </div>
         </div>
-        <div className="collab-field">
-          <label className="collab-label" htmlFor="collaboration-room-visibility">
-            Visibility
-          </label>
-          <select
-            id="collaboration-room-visibility"
-            className="collab-input collab-select"
-            value={visibility}
-            onChange={(event) => setVisibility(event.target.value as RoomVisibility)}
-          >
-            <option value="public">Public</option>
-            <option value="code">Join with code</option>
-          </select>
-          <p className="collab-hint">
-            {visibility === 'public'
-              ? 'Listed under Rooms on the Landscapes page.'
-              : 'Not listed; only people you give the room code can join.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="collab-button primary"
-          disabled={!canEnter}
-          onClick={() => enter((name) => createRoom(name, { roomName, visibility }))}
-        >
-          <PlusIcon size={14} />
-          Create room
-        </button>
       </section>
 
-      <div className="collab-divider">
-        <span>or</span>
-      </div>
-
-      <div className="collab-join-row">
-        <label className="visually-hidden" htmlFor="collaboration-room-code">
-          Room code
-        </label>
-        <input
-          id="collaboration-room-code"
-          className="collab-input collab-code-input"
-          placeholder="Room code"
-          autoComplete="off"
-          spellCheck={false}
-          value={roomCode}
-          onChange={(event) => setRoomCode(event.target.value)}
-        />
-        <button
-          type="submit"
-          className="collab-button secondary"
-          disabled={!canEnter || !roomCode.trim() || askingToJoin}
-        >
-          Join
-        </button>
-      </div>
-      {askingToJoin && (
-        <JoinNotice
-          code={roomCode}
-          onBack={() => setAskingToJoin(false)}
-          onJoin={() => {
-            setAskingToJoin(false);
-            enter((name) => joinRoom(roomCode, name));
-          }}
-        />
-      )}
+      <section className="panel-group" aria-labelledby="collaboration-join-room">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="collaboration-join-room">
+            Existing room
+          </h6>
+        </header>
+        <div className="panel-group-body">
+          <div className="panel-row panel-row-start">
+            <label className="visually-hidden" htmlFor="collaboration-room-code">
+              Room code
+            </label>
+            <input
+              id="collaboration-room-code"
+              className="panel-input grow collab-code-input"
+              placeholder="Room code"
+              autoComplete="off"
+              spellCheck={false}
+              value={roomCode}
+              onChange={(event) => setRoomCode(event.target.value)}
+            />
+            <button type="submit" className="panel-action" disabled={!canEnter || !roomCode.trim() || askingToJoin}>
+              Join
+            </button>
+          </div>
+          {askingToJoin && (
+            <JoinNotice
+              code={roomCode}
+              onBack={() => setAskingToJoin(false)}
+              onJoin={() => {
+                setAskingToJoin(false);
+                enter((name) => joinRoom(roomCode, name));
+              }}
+            />
+          )}
+        </div>
+      </section>
     </form>
   );
 }
@@ -283,13 +295,13 @@ function JoinNotice({ code, onBack, onJoin }: { code: string; onBack: () => void
         </span>
       </p>
       <div className="collab-notice-actions">
-        <button type="button" className="collab-button secondary" disabled={saving} onClick={saveSnapshotAndJoin}>
+        <button type="button" className="panel-action" disabled={saving} onClick={saveSnapshotAndJoin}>
           {saving ? 'Saving the Snapshot…' : 'Take a Snapshot first'}
         </button>
-        <button type="button" className="collab-button warning" onClick={onJoin}>
+        <button type="button" className="panel-action warning" onClick={onJoin}>
           Drop my exploration and join
         </button>
-        <button type="button" className="collab-button ghost" onClick={onBack}>
+        <button type="button" className="panel-action ghost" onClick={onBack}>
           Go back
         </button>
       </div>
@@ -306,7 +318,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
   const participants = Object.entries(state?.participants ?? {});
 
   return (
-    <div className="collab-room">
+    <div className="panel-stack">
       {reconnecting && (
         <div role="status" aria-label="Reconnecting" className="collab-notice warning">
           <p className="collab-notice-text">
@@ -319,140 +331,147 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
         </div>
       )}
 
-      <div className="collab-room-card">
-        {state?.roomName ? (
-          <p className="collab-room-name">{state.roomName}</p>
-        ) : (
-          <p className="collab-label mb-0">Room code</p>
-        )}
-        <div className="collab-room-code-row">
-          <span className="collab-room-code" aria-label="Room code">
-            {room.roomId}
-          </span>
-          <CopyButton text={room.roomId} what="room code" />
-          <CopyButton text={roomLink(room.roomId)} what="room link" icon={<LinkIcon size={14} />} />
-          <RoomVisibilityBadge visibility={state?.visibility} />
+      <section className="panel-group" aria-labelledby="collaboration-room-title">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title collab-room-name" id="collaboration-room-title">
+            {state?.roomName || 'Room'}
+          </h6>
+        </header>
+        <div className="panel-group-body">
+          <div className="panel-row collab-room-code-row">
+            <span className="collab-room-code" aria-label="Room code">
+              {room.roomId}
+            </span>
+            <CopyButton text={room.roomId} what="room code" />
+            <CopyButton text={roomLink(room.roomId)} what="room link" icon={<LinkIcon size={14} />} />
+            <RoomVisibilityBadge visibility={state?.visibility} />
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="collab-group-header">
-        <h6 className="collab-group-title">Participants</h6>
-        {participants.length > 0 && <span className="collab-count">{participants.length}</span>}
-      </div>
-      <ul className="collab-participants" aria-label="Participants">
-        {participants.map(([sessionId, participant]) => {
-          const own = sessionId === room.sessionId;
-          return (
-            <li key={sessionId} className={`collab-participant${own ? ' own' : ''}`}>
-              {own ? (
-                <label
-                  className="collab-avatar editable"
-                  data-initial={initial(participant.name)}
-                  style={{ backgroundColor: participant.color }}
-                >
-                  <input
-                    type="color"
-                    aria-label="Your color"
-                    title="Change your color"
-                    value={participant.color}
-                    onChange={(event) => room.send('setColor', { color: event.target.value })}
+      <section className="panel-group" aria-labelledby="collaboration-participants">
+        <header className="panel-group-header">
+          <h6 className="panel-group-title" id="collaboration-participants">
+            Participants
+          </h6>
+          {participants.length > 0 && <span className="panel-badge">{participants.length}</span>}
+        </header>
+        <ul className="collab-participants" aria-label="Participants">
+          {participants.map(([sessionId, participant]) => {
+            const own = sessionId === room.sessionId;
+            return (
+              <li key={sessionId} className={`panel-row collab-participant${own ? ' own' : ''}`}>
+                {own ? (
+                  <label
+                    className="collab-avatar editable"
+                    data-initial={initial(participant.name)}
+                    style={{ backgroundColor: participant.color }}
+                  >
+                    <input
+                      type="color"
+                      aria-label="Your color"
+                      title="Change your color"
+                      value={participant.color}
+                      onChange={(event) => room.send('setColor', { color: event.target.value })}
+                    />
+                  </label>
+                ) : (
+                  <span
+                    aria-hidden
+                    className="collab-avatar"
+                    data-initial={initial(participant.name)}
+                    style={{ backgroundColor: participant.color }}
                   />
-                </label>
-              ) : (
-                <span
-                  aria-hidden
-                  className="collab-avatar"
-                  data-initial={initial(participant.name)}
-                  style={{ backgroundColor: participant.color }}
-                />
-              )}
-              <div className="collab-participant-main">
-                <div className="collab-participant-name">
-                  {own && isLoginSkipped() ? (
-                    <OwnName name={participant.name} onRename={(name) => room.send('setName', { name })} />
-                  ) : (
-                    <span className="collab-name">{participant.name}</span>
-                  )}
-                  {own && <span className="collab-you">(you)</span>}
-                  {sessionId === state?.hostId && <span className="collab-chip">Host</span>}
+                )}
+                <div className="collab-participant-main">
+                  <div className="collab-participant-name">
+                    {own && isLoginSkipped() ? (
+                      <OwnName name={participant.name} onRename={(name) => room.send('setName', { name })} />
+                    ) : (
+                      <span className="collab-name">{participant.name}</span>
+                    )}
+                    {own && <span className="collab-you">(you)</span>}
+                    {sessionId === state?.hostId && <span className="collab-chip">Host</span>}
+                  </div>
+                  <div className="collab-participant-status">
+                    <SpectatingStatus participant={participant} participants={state?.participants ?? {}} />
+                    {participant.muted && (
+                      <span>
+                        <MuteIcon size={10} /> muted
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="collab-participant-status">
-                  <SpectatingStatus participant={participant} participants={state?.participants ?? {}} />
-                  {participant.muted && (
-                    <span>
-                      <MuteIcon size={10} /> muted
-                    </span>
-                  )}
-                </div>
-              </div>
-              {!own && (
-                <span className="collab-participant-actions">
-                  <SpectateButton sessionId={sessionId} name={participant.name} />
-                  {isHost && (
-                    <>
-                      <button
-                        type="button"
-                        className="collab-icon-button"
-                        aria-label={`${participant.muted ? 'Unmute' : 'Mute'} ${participant.name}`}
-                        title={participant.muted ? 'Unmute' : 'Mute'}
-                        onClick={() => setParticipantMuted(sessionId, !participant.muted)}
-                      >
-                        {participant.muted ? <UnmuteIcon size={14} /> : <MuteIcon size={14} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="collab-icon-button"
-                        aria-label={`Make ${participant.name} Host`}
-                        title="Make Host"
-                        onClick={() => handOverHost(sessionId)}
-                      >
-                        <KeyIcon size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="collab-icon-button danger"
-                        aria-label={`Kick ${participant.name}`}
-                        title="Kick"
-                        onClick={() => kick(sessionId)}
-                      >
-                        <XIcon size={14} />
-                      </button>
-                    </>
-                  )}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {!own && (
+                  <span className="collab-participant-actions">
+                    <SpectateButton sessionId={sessionId} name={participant.name} />
+                    {isHost && (
+                      <>
+                        <button
+                          type="button"
+                          className="panel-icon-button"
+                          aria-label={`${participant.muted ? 'Unmute' : 'Mute'} ${participant.name}`}
+                          title={participant.muted ? 'Unmute' : 'Mute'}
+                          onClick={() => setParticipantMuted(sessionId, !participant.muted)}
+                        >
+                          {participant.muted ? <UnmuteIcon size={14} /> : <MuteIcon size={14} />}
+                        </button>
+                        <button
+                          type="button"
+                          className="panel-icon-button"
+                          aria-label={`Make ${participant.name} Host`}
+                          title="Make Host"
+                          onClick={() => handOverHost(sessionId)}
+                        >
+                          <KeyIcon size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="panel-icon-button danger"
+                          aria-label={`Kick ${participant.name}`}
+                          title="Kick"
+                          onClick={() => kick(sessionId)}
+                        >
+                          <XIcon size={14} />
+                        </button>
+                      </>
+                    )}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       {openPanel === 'settings' && (
-        <section className="collab-group" aria-labelledby="collaboration-room-settings">
-          <h6 className="collab-group-title" id="collaboration-room-settings">
-            Room settings
-          </h6>
-          <Form.Check
-            type="switch"
-            id="collaboration-district-sharing"
-            className="collab-setting"
-            label="Share Districts"
-            title={
-              isHost
-                ? 'When off, everyone opens and closes Districts for themselves'
-                : 'Only the Host can change whether Districts are shared'
-            }
-            checked={districtSharing ?? true}
-            disabled={!isHost}
-            onChange={(event) => setDistrictSharing(event.target.checked)}
-          />
-          <h6 className="collab-group-title">Your view</h6>
-          <ShowParticipantsSwitch />
+        <section className="panel-group" aria-labelledby="collaboration-room-settings">
+          <header className="panel-group-header">
+            <h6 className="panel-group-title" id="collaboration-room-settings">
+              Room settings
+            </h6>
+          </header>
+          <div className="panel-group-body">
+            <SwitchRow
+              id="collaboration-district-sharing"
+              label="Share Districts"
+              description={
+                isHost
+                  ? 'When off, everyone opens and closes Districts for themselves'
+                  : 'Only the Host can change whether Districts are shared'
+              }
+              checked={districtSharing ?? true}
+              disabled={!isHost}
+              onChange={setDistrictSharing}
+            />
+            <ShowParticipantsSwitch />
+          </div>
         </section>
       )}
 
       {isHost && openPanel === 'screenWall' && <ScreenWallEditor />}
 
-      <button type="button" className="collab-button danger-outline" onClick={() => leaveRoom()}>
+      <button type="button" className="panel-action danger" onClick={() => leaveRoom()}>
         <SignOutIcon size={14} />
         Leave room
       </button>
@@ -464,15 +483,46 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
 function ShowParticipantsSwitch() {
   const { showParticipants, setShowParticipants } = useShowParticipantsStore();
   return (
-    <Form.Check
-      type="switch"
+    <SwitchRow
       id="collaboration-show-participants"
-      className="collab-setting"
       label="Show other Participants"
-      title="Marks where the other Participants are and where they look, in their color. Only for you."
+      description="Marks where the other Participants are and where they look, in their color. Only for you."
       checked={showParticipants}
-      onChange={(event) => setShowParticipants(event.target.checked)}
+      onChange={setShowParticipants}
     />
+  );
+}
+
+/** A row with an on/off switch, like the flag settings. */
+function SwitchRow({
+  id,
+  label,
+  description,
+  checked,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  description: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="panel-row">
+      <SettingLabel name={label} description={description} htmlFor={id} />
+      <label className="wide-checkbox-container">
+        <input
+          type="checkbox"
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className="wide-checkbox" aria-hidden />
+      </label>
+    </div>
   );
 }
 
@@ -492,7 +542,7 @@ function OwnName({ name, onRename }: { name: string; onRename: (name: string) =>
         <span className="collab-name">{name}</span>
         <button
           type="button"
-          className="collab-icon-button small"
+          className="panel-icon-button small"
           aria-label="Change your name"
           title="Change your name"
           onClick={() => {
@@ -519,7 +569,7 @@ function OwnName({ name, onRename }: { name: string; onRename: (name: string) =>
   return (
     <input
       autoFocus
-      className="collab-input collab-name-input"
+      className="panel-input collab-name-input"
       aria-label="Your name"
       maxLength={MAX_DISPLAY_NAME_LENGTH}
       value={draft}
@@ -556,7 +606,7 @@ function CopyButton({ text, what, icon = <CopyIcon size={14} /> }: { text: strin
   return (
     <button
       type="button"
-      className={`collab-icon-button${copied ? ' success' : ''}`}
+      className={`panel-icon-button${copied ? ' success' : ''}`}
       title={copied ? 'Copied' : `Copy ${what}`}
       aria-label={copied ? `Copied ${what}` : `Copy ${what}`}
       onClick={() =>
