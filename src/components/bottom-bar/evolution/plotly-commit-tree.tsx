@@ -1711,7 +1711,7 @@ function buildLayout(
     dragmode: 'pan',
     showlegend: false,
     margin: {
-      autoexpand: placement === 'time',
+      autoexpand: false,
       b: placement === 'time' ? 70 : 50,
       l: metricName === NONE_METRIC ? 20 : 60,
       pad: 5,
@@ -1813,7 +1813,10 @@ function buildTimeXAxis(xValues: number[]) {
     showgrid: true,
     gridcolor: '#e9ecef',
     showticklabels: true,
-    automargin: true,
+    // Fixed margins: with automargin, date labels near the edge resize the plot area on every zoom
+    // step, and each resize redraws the whole chart.
+    automargin: false,
+    ticklabeloverflow: 'hide past div' as const,
     tickangle: 0,
     tickformat: tickFormat,
     hoverformat: '%b %d, %Y',
