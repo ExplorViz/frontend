@@ -55,7 +55,8 @@ interface CopilotResourcesProps {
 }
 
 export function CopilotResources({ cities }: CopilotResourcesProps) {
-  const { hoveredEntityId, removedDistrictIds } = useVisualizationStore();
+  const hoveredEntityId = useVisualizationStore((state) => state.hoveredEntityId);
+  const removedDistrictIds = useVisualizationStore((state) => state.removedDistrictIds);
   const highlightedEntityIds = useHighlights((ids) => ids);
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
   const closedCityIds = useDistricts((districts) => districts.closedCityIds);

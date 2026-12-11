@@ -13,7 +13,8 @@ import { getEntityDisplayName } from 'explorviz-frontend/src/utils/city-renderin
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
+import { getHoverColor } from 'explorviz-frontend/src/utils/city-rendering/hover-color';
+import { isPointerPressed } from 'explorviz-frontend/src/utils/city-rendering/hover-events';
 import { City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { getCityLabelLayout, getLabelRotation, hasCityLabel } from 'explorviz-frontend/src/utils/layout/label-utils';
@@ -108,6 +109,7 @@ export default function CityFoundation({
 
   const handleOnPointerOver = (event: any) => {
     event.stopPropagation();
+    if (isPointerPressed(event)) return;
     setHoveredEntityId(city.id);
   };
 
@@ -156,7 +158,7 @@ export default function CityFoundation({
         : new THREE.Color(foundationColor);
 
     if (enableHoverEffects && isHovered) {
-      return calculateColorBrightness(baseColor, 1.1);
+      return getHoverColor(baseColor);
     } else {
       return baseColor;
     }
@@ -212,6 +214,7 @@ export default function CityFoundation({
       onDoubleClick={handleDoubleClickWithPrevent}
       {...(enableHoverEffects && {
         onPointerOver: handleOnPointerOver,
+        onPointerMove: handleOnPointerOver,
         onPointerOut: handleOnPointerOut,
       })}
     >

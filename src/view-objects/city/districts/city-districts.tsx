@@ -19,7 +19,8 @@ import { filterDistrictIdsForCity } from 'explorviz-frontend/src/utils/city-rend
 import * as EntityManipulation from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { isDistrictVisible } from 'explorviz-frontend/src/utils/city-rendering/entity-visibility';
 import { getHighlightingColorForEntity } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
+import { getHoverColor } from 'explorviz-frontend/src/utils/city-rendering/hover-color';
+import { isPointerPressed } from 'explorviz-frontend/src/utils/city-rendering/hover-events';
 import { emitContextMenuFromWorld } from 'explorviz-frontend/src/utils/context-menu/context-menu-bridge';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useSharedEntityVisibilityContext } from 'explorviz-frontend/src/view-objects/city/entity-visibility-context';
@@ -61,12 +62,8 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
 
   const closedDistrictIds = useRenderedDistricts((districts) => districts.closedDistrictIds);
   const highlightedEntityIds = useHighlights((ids) => ids);
-  const { hoveredEntityId, setHoveredEntity } = useVisualizationStore(
-    useShallow((state) => ({
-      hoveredEntityId: state.hoveredEntityId,
-      setHoveredEntity: state.actions.setHoveredEntityId,
-    }))
-  );
+  // The hovered entity is read where it is needed instead of subscribed to: see the effect on hovering below.
+  const setHoveredEntity = useVisualizationStore((state) => state.actions.setHoveredEntityId);
 
   const visibilityContext = useSharedEntityVisibilityContext();
 
@@ -167,7 +164,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
         return new Color(addedDistrictColor);
       }
 
-      const isHovered = hoveredEntityId === districtId;
+      const isHovered = useVisualizationStore.getState().hoveredEntityId === districtId;
       const isHighlighted = highlightedEntityIds.has(districtId);
 
       const layout = layoutMap.get(districtId);
@@ -200,7 +197,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       }
 
       if (enableHoverEffects && isHovered) {
-        return calculateColorBrightness(baseColor, 1.1);
+        return getHoverColor(baseColor);
       } else {
         return baseColor;
       }
@@ -213,7 +210,6 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       districtDeepestLevelColor,
       districtColorOverrides,
       enableHoverEffects,
-      hoveredEntityId,
       highlightedEntityIds,
       heatmapActive,
       layoutMap,
@@ -469,7 +465,6 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
   }, [
     highlightedEntityIds,
     highlightedEntityColor,
-    hoveredEntityId,
     heatmapActive,
     selectedBuildingMetric,
     districtRootLevelColor,
@@ -478,6 +473,29 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
     computeColor,
     ref,
   ]);
+
+  // Hovering recolors the District that is entered and the one that is left,
+  // without rendering this component. It must not change computeColor either:
+  // the instances are built from that, so they would be rebuilt (or their
+  // animations restarted) with every District the mouse moves over.
+  const computeColorRef = useRef(computeColor);
+  computeColorRef.current = computeColor;
+  useEffect(() => {
+    if (!enableHoverEffects) {
+      return;
+    }
+    return useVisualizationStore.subscribe((state, previousState) => {
+      if (state.hoveredEntityId === previousState.hoveredEntityId) {
+        return;
+      }
+      for (const districtId of [previousState.hoveredEntityId, state.hoveredEntityId]) {
+        const instanceId = districtId ? districtIdToInstanceId.get(districtId) : undefined;
+        if (districtId && instanceId !== undefined) {
+          meshRef.current?.setColorAt(instanceId, computeColorRef.current(districtId));
+        }
+      }
+    });
+  }, [enableHoverEffects, districtIdToInstanceId]);
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     if (ref === null || typeof ref === 'function') {
@@ -540,6 +558,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
     const { instanceId } = e;
     if (instanceId === undefined) return;
     e.stopPropagation();
+    if (isPointerPressed(e)) return;
 
     const districtId = instanceIdToDistrictId.get(instanceId);
     if (!districtId) return;
@@ -585,6 +604,7 @@ const CityDistricts = forwardRef<InstancedMesh2, Args>(({ districtIds, layoutMap
       onContextMenu={handleRightClickWithPrevent}
       {...(enableHoverEffects && {
         onPointerOver: handleOnPointerOver,
+        onPointerMove: handleOnPointerOver,
         onPointerOut: handleOnPointerOut,
       })}
       onDoubleClick={handleDoubleClickWithPrevent}

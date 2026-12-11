@@ -4,7 +4,8 @@ import { useVisibilityServiceStore } from 'explorviz-frontend/src/stores/evoluti
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { highlighterColor, useHighlights } from 'explorviz-frontend/src/collaboration/highlights';
 import { addPopup } from 'explorviz-frontend/src/collaboration/popups';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
+import { getHoverColor } from 'explorviz-frontend/src/utils/city-rendering/hover-color';
+import { isPointerPressed } from 'explorviz-frontend/src/utils/city-rendering/hover-events';
 import AggregatedCommunication from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import BoxLayout from 'explorviz-frontend/src/utils/layout/box-layout';
 import { useEffect, useMemo, useRef } from 'react';
@@ -104,7 +105,7 @@ export default function Communication({
   );
 }
 
-/** The color of the communication: its highlighter's color when highlighted, a bit brighter when hovered. */
+/** The color of the communication: its highlighter's color when highlighted, set off when hovered. */
 function useCommunicationColor(
   communication: AggregatedCommunication,
   baseColor: string,
@@ -123,7 +124,7 @@ function useCommunicationColor(
     if (highlightedId !== undefined) {
       result = highlighter ? new THREE.Color(highlighter) : (highlightedEntityColor?.clone() ?? result);
     }
-    return enableHoverEffects && isHovered ? calculateColorBrightness(result, 1.1) : result;
+    return enableHoverEffects && isHovered ? getHoverColor(result) : result;
   }, [baseColor, highlightedId, highlighter, highlightedEntityColor, enableHoverEffects, isHovered]);
 }
 
@@ -142,14 +143,19 @@ function useCommunicationPointerHandlers(communication: AggregatedCommunication,
     () => {}
   );
 
+  const hover = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    if (!isPointerPressed(event)) {
+      setHoveredEntity(communication.id);
+    }
+  };
+
   return {
     onClick,
     onDoubleClick,
     ...(enableHoverEffects && {
-      onPointerOver: (event: ThreeEvent<PointerEvent>) => {
-        event.stopPropagation();
-        setHoveredEntity(communication.id);
-      },
+      onPointerOver: hover,
+      onPointerMove: hover,
       onPointerOut: (event: ThreeEvent<PointerEvent>) => {
         event.stopPropagation();
         setHoveredEntity(null);

@@ -23,6 +23,7 @@ vi.mock('explorviz-frontend/src/utils/city-rendering/highlighting', () => ({
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useLayoutStore } from 'explorviz-frontend/src/stores/landscape/layout-store';
 import { useModelStore } from 'explorviz-frontend/src/stores/repos/model-repository';
+import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
 import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
 
 const BASE_COLOR = '#336699';
@@ -74,6 +75,7 @@ describe('building color', () => {
   });
 
   afterEach(async () => {
+    useVisualizationStore.getState().actions.setHoveredEntityId(null);
     await renderer?.unmount();
     renderer = undefined;
   });
@@ -108,5 +110,34 @@ describe('building color', () => {
     await setVizSetting('buildingColor', '#123456');
 
     expect(colorOfBuilding()).toBe('#123456');
+  });
+
+  it('sets a hovered building off and restores its color when the mouse leaves', async () => {
+    const colorOfBuilding = await renderBuildings();
+    await setVizSetting('enableHoverEffects', true);
+
+    await act(async () => useVisualizationStore.getState().actions.setHoveredEntityId(building.id));
+    expect(colorOfBuilding()).toBe('#5c85ad');
+
+    await act(async () => useVisualizationStore.getState().actions.setHoveredEntityId(null));
+    expect(colorOfBuilding()).toBe(BASE_COLOR);
+  });
+
+  it('keeps the hover color when another color changes', async () => {
+    const colorOfBuilding = await renderBuildings();
+    await setVizSetting('enableHoverEffects', true);
+    await act(async () => useVisualizationStore.getState().actions.setHoveredEntityId(building.id));
+
+    await setVizSetting('buildingColor', '#000000');
+
+    expect(colorOfBuilding()).toBe('#333333');
+  });
+
+  it('leaves a hovered building as it is while hover effects are off', async () => {
+    const colorOfBuilding = await renderBuildings();
+
+    await act(async () => useVisualizationStore.getState().actions.setHoveredEntityId(building.id));
+
+    expect(colorOfBuilding()).toBe(BASE_COLOR);
   });
 });

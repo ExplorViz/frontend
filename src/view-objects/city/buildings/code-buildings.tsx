@@ -29,7 +29,8 @@ import {
   getNoValueColor,
   getSimpleHeatmapColor,
 } from 'explorviz-frontend/src/utils/heatmap/simple-heatmap';
-import calculateColorBrightness from 'explorviz-frontend/src/utils/color-brightness';
+import { getHoverColor } from 'explorviz-frontend/src/utils/city-rendering/hover-color';
+import { isPointerPressed } from 'explorviz-frontend/src/utils/city-rendering/hover-events';
 import { requestFileDetailedData } from 'explorviz-frontend/src/utils/landscape/landscape-requests';
 import { type Building, type City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { TypeOfAnalysis } from 'explorviz-frontend/src/schemes/flat-landscape';
@@ -138,12 +139,8 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
   const lastAppliedFrameVersionRef = useRef(0);
 
   const highlightedEntityIds = useHighlights((ids) => ids);
-  const { hoveredEntityId, setHoveredEntity } = useVisualizationStore(
-    useShallow((state) => ({
-      hoveredEntityId: state.hoveredEntityId,
-      setHoveredEntity: state.actions.setHoveredEntityId,
-    }))
-  );
+  // The hovered entity is read where it is needed instead of subscribed to: see the effect on hovering below.
+  const setHoveredEntity = useVisualizationStore((state) => state.actions.setHoveredEntityId);
 
   const visibilityContext = useSharedEntityVisibilityContext();
   const { evoConfig, isDiffMode } = visibilityContext;
@@ -324,7 +321,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
       return new THREE.Color(addedBuildingColor);
     }
 
-    const isHovered = hoveredEntityId === building.id;
+    const isHovered = useVisualizationStore.getState().hoveredEntityId === building.id;
     const isHighlighted = highlightedEntityIds.has(building.id);
 
     const lang = normalizeLanguage(building.language);
@@ -338,7 +335,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
         );
 
     if (enableHoverEffects && isHovered) {
-      baseColor = calculateColorBrightness(baseColor, 1.1);
+      baseColor = getHoverColor(baseColor);
     }
 
     return baseColor;
@@ -523,7 +520,29 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
 
   useEffect(() => {
     applyBuildingVisuals();
-  }, [hoveredEntityId, highlightedEntityIds]);
+  }, [highlightedEntityIds]);
+
+  // Hovering recolors the Building that is entered and the one that is left,
+  // without rendering this component: the mouse moves over many Buildings, and
+  // every City has such a mesh.
+  const computeColorRef = useRef(computeColor);
+  computeColorRef.current = computeColor;
+  useEffect(() => {
+    if (!enableHoverEffects) {
+      return;
+    }
+    return useVisualizationStore.subscribe((state, previousState) => {
+      if (state.hoveredEntityId === previousState.hoveredEntityId) {
+        return;
+      }
+      for (const buildingId of [previousState.hoveredEntityId, state.hoveredEntityId]) {
+        const instanceId = buildingId ? buildingIdToInstanceIdRef.current.get(buildingId) : undefined;
+        if (buildingId && instanceId !== undefined) {
+          meshRef.current?.setColorAt(instanceId, computeColorRef.current(buildingId));
+        }
+      }
+    });
+  }, [enableHoverEffects]);
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     if (meshRef === null || typeof meshRef === 'function') {
@@ -556,6 +575,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
     const { instanceId } = e;
     if (instanceId === undefined) return;
     e.stopPropagation();
+    if (isPointerPressed(e)) return;
 
     const buildingId = instanceIdToBuildingIdRef.current.get(instanceId);
     if (!buildingId) return;
@@ -662,6 +682,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
       onContextMenu={handleRightClickWithPrevent}
       {...(enableHoverEffects && {
         onPointerOver: handleOnPointerOver,
+        onPointerMove: handleOnPointerOver,
         onPointerOut: handleOnPointerOut,
       })}
       onDoubleClick={handleDoubleClickWithPrevent}

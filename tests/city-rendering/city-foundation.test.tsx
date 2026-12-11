@@ -172,6 +172,16 @@ describe('city foundation scene', () => {
     expect(closeCity).toHaveBeenCalledExactlyOnceWith(city.id);
   });
 
+  it('hovers nothing while a mouse button is held down, and the city under the mouse once it is released', async () => {
+    renderer = await create(<CityFoundation city={city} layout={layout()} />);
+    const node = renderer.scene.findByType('Mesh');
+    await renderer.fireEvent(node, 'pointerOver', { nativeEvent: { buttons: 1 } });
+    await renderer.fireEvent(node, 'pointerMove', { nativeEvent: { buttons: 1 } });
+    expect(useVisualizationStore.getState().hoveredEntityId).toBeNull();
+    await renderer.fireEvent(node, 'pointerMove', { nativeEvent: { buttons: 0 } });
+    expect(useVisualizationStore.getState().hoveredEntityId).toBe(city.id);
+  });
+
   it('shows a closed city as a raised block that a double-click opens', async () => {
     setSettings({ closedDistrictHeight: { value: 4 }, cityLabelMargin: { value: 1 } });
     renderer = await create(<CityFoundation city={city} layout={layout()} />);

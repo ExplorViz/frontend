@@ -22,7 +22,7 @@ function flattenSettings(settings: VisualizationSettings) {
 }
 
 export function StudyDownloadButton() {
-  const { hoveredEntityId, removedDistrictIds } = useVisualizationStore();
+  const removedDistrictIds = useVisualizationStore((state) => state.removedDistrictIds);
   const highlightedEntityIds = useHighlights((ids) => ids);
   const closedDistrictIds = useDistricts((districts) => districts.closedDistrictIds);
   const { selectedProvider, selectedModel, landscapeData } = use(ChatbotContext);
@@ -52,7 +52,7 @@ export function StudyDownloadButton() {
       resourcesSnapshot: {
         closedDistrictIds: [...closedDistrictIds],
         highlightedEntityIds: [...highlightedEntityIds],
-        hoveredEntityId: hoveredEntityId ?? null,
+        hoveredEntityId: useVisualizationStore.getState().hoveredEntityId,
         removedDistrictIds: [...removedDistrictIds],
         canGoBack,
         canGoForward,
