@@ -506,6 +506,8 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
     }
     applyBuildingVisuals();
   }, [
+    buildingColor,
+    buildingColorOverrides,
     highlightedEntityColor,
     heatmapActive,
     selectedBuildingMetric,
