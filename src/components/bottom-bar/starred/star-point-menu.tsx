@@ -13,8 +13,19 @@ export type StarPointMenuTarget = {
   note: string;
 };
 
+/** A further entry shown above the star entries, e.g. to open a commit on its remote host. */
+export type StarPointMenuAction = {
+  id: string;
+  label: string;
+  onSelect(): void;
+  disabled?: boolean;
+  /** Explains the entry, or why it is disabled. */
+  tooltip?: string;
+};
+
 interface StarPointMenuProps {
   target: StarPointMenuTarget;
+  actions?: StarPointMenuAction[];
   onStar(note: string): void;
   onUnstar(): void;
   onSaveNote(note: string): void;
@@ -23,8 +34,18 @@ interface StarPointMenuProps {
 
 const VIEWPORT_MARGIN_PX = 8;
 
-/** Context menu for starring a commit or Timestamp in a chart and editing the star's note. */
-export default function StarPointMenu({ target, onStar, onUnstar, onSaveNote, onClose }: StarPointMenuProps) {
+/**
+ * Context menu for starring a commit or Timestamp in a chart and editing the star's note, below
+ * further actions on the point if given.
+ */
+export default function StarPointMenu({
+  target,
+  actions = [],
+  onStar,
+  onUnstar,
+  onSaveNote,
+  onClose,
+}: StarPointMenuProps) {
   const [editingNote, setEditingNote] = useState(false);
   const [draftNote, setDraftNote] = useState(target.note);
   const [position, setPosition] = useState({ left: target.x, top: target.y });
@@ -108,6 +129,23 @@ export default function StarPointMenu({ target, onStar, onUnstar, onSaveNote, on
         </div>
       ) : (
         <div className="star-point-menu-items">
+          {actions.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              role="menuitem"
+              className="star-point-menu-item"
+              disabled={action.disabled}
+              title={action.tooltip}
+              onClick={() => {
+                action.onSelect();
+                onClose();
+              }}
+            >
+              {action.label}
+            </button>
+          ))}
+          {actions.length > 0 && <div className="star-point-menu-separator" role="separator" />}
           {target.isStarred ? (
             <>
               <button

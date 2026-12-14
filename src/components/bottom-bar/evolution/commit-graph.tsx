@@ -4,12 +4,30 @@ import {
   selectionAfterCommitClick,
 } from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-click-selection';
 import CommitStatisticsWindow from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-statistics-window';
+import {
+  buildCommitMenuActions,
+  shortCommitHash,
+} from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-menu-actions';
+import StarPointMenu, {
+  StarPointMenuTarget,
+} from 'explorviz-frontend/src/components/bottom-bar/starred/star-point-menu';
+import {
+  findCommitStar,
+  getCurrentLandscapeStars,
+  getCurrentLandscapeTokenValue,
+  useLandscapeStars,
+  useStarredPointsStore,
+} from 'explorviz-frontend/src/stores/evolution/starred-points';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { CommitTree } from 'explorviz-frontend/src/schemes/evolution-data';
 import { formatCommitDate, getCommitAuthorLabel } from 'explorviz-frontend/src/utils/evolution/commits';
-import { CommitGraphEdge, layoutCommitGraph } from 'explorviz-frontend/src/utils/evolution/commit-graph';
+import {
+  CommitGraphEdge,
+  CommitGraphNode,
+  layoutCommitGraph,
+} from 'explorviz-frontend/src/utils/evolution/commit-graph';
 import { fetchCommitTreeForRepoName } from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Button, Spinner } from 'react-bootstrap';
@@ -19,7 +37,6 @@ const LANE_WIDTH = 16;
 const GRAPH_PADDING = 10;
 const NODE_RADIUS = 4.5;
 const SELECTED_NODE_RADIUS = 6.5;
-const SHORT_HASH_LENGTH = 8;
 // Mid-tone colors that stay legible on light and dark surfaces
 const BRANCH_COLORS = [
   '#4682b4',
@@ -65,6 +82,8 @@ function edgePath(edge: CommitGraphEdge): string {
   ].join(' ');
 }
 
+type CommitMenuState = StarPointMenuTarget & { node: CommitGraphNode };
+
 /**
  * All commits of all branches of the selected repository as one graph, newest first, like GitLab's
  * repository graph. Clicking a commit selects it for the visualization like in the commit chart.
@@ -82,6 +101,8 @@ export default function CommitGraph() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showStatisticsWindow, setShowStatisticsWindow] = useState(false);
+  const [commitMenu, setCommitMenu] = useState<CommitMenuState | null>(null);
+  const landscapeStars = useLandscapeStars();
 
   // The commit chart's tree may be sampled or reduced to first parents, so the graph fetches every
   // commit with its parents itself. It does so again whenever the chart's data is refreshed.
@@ -129,20 +150,60 @@ export default function CommitGraph() {
     [selectedCommits, selectedRepoName]
   );
 
-  const handleCommitClick = (event: MouseEvent, commitId: string, branchName: string) => {
+  const selectCommit = (commitId: string, branchName: string, addToSelection: boolean) => {
     const currentSelection = useCommitTreeStateStore.getState()._selectedCommits;
     const commit = { commitId, branchName };
     const newSelection = selectionAfterCommitClick(
       currentSelection,
       selectedRepoName,
       commit,
-      isAddToSelectionClick(event),
+      addToSelection,
       storedRepoNameCommitTreeMap,
       useCommitTreeStateStore.getState().getXAxisPlacement()
     );
     setSelectedCommits(newSelection);
     triggerRenderingForSelectedCommits();
   };
+
+  const starsByHash = useMemo(
+    () =>
+      new Map(
+        landscapeStars.commits
+          .filter((star) => star.repoName === selectedRepoName)
+          .map((star) => [star.commitHash, star] as const)
+      ),
+    [landscapeStars.commits, selectedRepoName]
+  );
+
+  const handleCommitClick = (event: MouseEvent, commitId: string, branchName: string) =>
+    selectCommit(commitId, branchName, isAddToSelectionClick(event));
+
+  const openCommitMenu = (event: MouseEvent, node: CommitGraphNode) => {
+    event.preventDefault();
+    const star = findCommitStar(getCurrentLandscapeStars(), selectedRepoName, node.commit.hash);
+    setCommitMenu({
+      x: event.clientX,
+      y: event.clientY,
+      title: `Commit ${shortCommitHash(node.commit.hash)}`,
+      isStarred: star !== undefined,
+      note: star?.note ?? '',
+      node,
+    });
+  };
+
+  const rowByHash = useMemo(() => new Map(graph.nodes.map((node) => [node.commit.hash, node.row] as const)), [graph]);
+
+  const commitMenuActions = (node: CommitGraphNode) =>
+    buildCommitMenuActions({
+      commitHash: node.commit.hash,
+      branchName: node.branchName,
+      tags: node.commit.tags,
+      remoteUrl: tree?.remoteUrl,
+      selectedCommitsForRepo: selectedCommits.get(selectedRepoName) ?? [],
+      // Rows are ordered newest first, so the commit further down is the older one
+      isOlderThanCommit: (otherHash) => (rowByHash.get(otherHash) ?? Infinity) > node.row,
+      selectCommit: (addToSelection) => selectCommit(node.commit.hash, node.branchName, addToSelection),
+    });
 
   if (isLoading && !tree) {
     return (
@@ -224,6 +285,7 @@ export default function CommitGraph() {
         {graph.nodes.map((node) => {
           const isSelected = selectedHashes.has(node.commit.hash);
           const author = getCommitAuthorLabel(node.commit.author);
+          const star = starsByHash.get(node.commit.hash);
           return (
             <div
               key={node.commit.hash}
@@ -234,7 +296,13 @@ export default function CommitGraph() {
                 node.commit.hasAccumulatedMetrics ? '' : '\nMetrics are still being analyzed'
               }`}
               onClick={(event) => handleCommitClick(event, node.commit.hash, node.branchName)}
+              onContextMenu={(event) => openCommitMenu(event, node)}
             >
+              {star && (
+                <span className="commit-graph-star" title={star.note || 'Starred'} aria-label="Starred">
+                  ★
+                </span>
+              )}
               {node.branchTips.map((branchName) => (
                 <span key={branchName} className="commit-graph-ref" style={{ borderColor: colorOf(branchName) }}>
                   {branchName}
@@ -245,13 +313,41 @@ export default function CommitGraph() {
                   {tag}
                 </span>
               ))}
-              <code className="commit-graph-hash">{node.commit.hash.slice(0, SHORT_HASH_LENGTH)}</code>
+              <code className="commit-graph-hash">{shortCommitHash(node.commit.hash)}</code>
               {author && <span className="commit-graph-author">{author}</span>}
               <span className="commit-graph-date">{formatCommitDate(node.commit) ?? ''}</span>
             </div>
           );
         })}
       </div>
+      {commitMenu && (
+        <StarPointMenu
+          target={commitMenu}
+          actions={commitMenuActions(commitMenu.node)}
+          onClose={() => setCommitMenu(null)}
+          onStar={(note) =>
+            useStarredPointsStore.getState().starCommit(
+              getCurrentLandscapeTokenValue(),
+              {
+                repoName: selectedRepoName,
+                branchName: commitMenu.node.branchName,
+                commitHash: commitMenu.node.commit.hash,
+              },
+              note
+            )
+          }
+          onUnstar={() =>
+            useStarredPointsStore
+              .getState()
+              .unstarCommit(getCurrentLandscapeTokenValue(), selectedRepoName, commitMenu.node.commit.hash)
+          }
+          onSaveNote={(note) =>
+            useStarredPointsStore
+              .getState()
+              .setCommitNote(getCurrentLandscapeTokenValue(), selectedRepoName, commitMenu.node.commit.hash, note)
+          }
+        />
+      )}
     </div>
   );
 }

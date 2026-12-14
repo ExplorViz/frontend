@@ -4,6 +4,17 @@
   bottom: 0;
   background-color: var(--eviz-surface);
   z-index: 10000000;
+  // Selecting text gets in the way of clicking and dragging the charts and controls
+  user-select: none;
+  -webkit-user-select: none;
+
+  // Text fields still need selecting to edit them
+  input,
+  textarea,
+  [contenteditable='true'] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
 }
 
 .plotlyDiv {
@@ -1386,10 +1397,20 @@
   color: inherit;
   text-align: left;
 
-  &:hover,
+  &:hover:not(:disabled),
   &:focus-visible {
     background-color: var(--eviz-subtle);
   }
+
+  &:disabled {
+    color: var(--eviz-muted);
+    cursor: default;
+  }
+}
+
+.star-point-menu-separator {
+  margin: 0.25rem 0;
+  border-top: 1px solid var(--eviz-border);
 }
 
 .star-point-menu-note {
@@ -1415,6 +1436,10 @@
 }
 
 // Commit Tree: all commits of all branches as one graph, see commit-graph.tsx
+.commit-graph-star {
+  color: #e0a800;
+}
+
 .commit-graph {
   width: 100%;
   padding: 0 0.5rem 0.5rem;

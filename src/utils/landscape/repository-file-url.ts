@@ -129,6 +129,22 @@ function buildCommitCompareUrl(
   }
 }
 
+/** The page of a commit on its remote host, or undefined when the host is not supported. */
+export function buildRemoteCommitUrl(remoteUrl: string | undefined, commitHash: string): string | undefined {
+  const repositoryUrl = normalizeRepositoryUrl(remoteUrl);
+  return repositoryUrl ? buildCommitPageUrl(repositoryUrl, commitHash) : undefined;
+}
+
+/** The comparison of two commits on their remote host, or undefined when the host is not supported. */
+export function buildRemoteCompareUrl(
+  remoteUrl: string | undefined,
+  olderCommitHash: string,
+  newerCommitHash: string
+): string | undefined {
+  const repositoryUrl = normalizeRepositoryUrl(remoteUrl);
+  return repositoryUrl ? buildCommitCompareUrl(repositoryUrl, olderCommitHash, newerCommitHash) : undefined;
+}
+
 export function buildCommitChartLinkUrl(
   remoteUrl: string | undefined,
   selectedCommitsForRepo: Commit[]

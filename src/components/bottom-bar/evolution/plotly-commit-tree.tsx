@@ -8,6 +8,10 @@ import {
   isAddToSelectionClick,
   selectionAfterCommitClick,
 } from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-click-selection';
+import {
+  buildCommitMenuActions,
+  shortCommitHash,
+} from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-menu-actions';
 import { isSecondaryClick } from 'explorviz-frontend/src/components/bottom-bar/starred/is-secondary-click';
 import StarPointMenu, {
   StarPointMenuTarget,
@@ -37,6 +41,7 @@ import {
   buildBranchChartSeries,
   formatCommitDate,
   getCommitAuthorLabel,
+  getCommitDateMs,
   getCommitAuthorOptionsFromCommitTree,
   getBranchWithMostCommits,
   getMetricLabel,
@@ -50,6 +55,7 @@ import {
   Branch,
   Commit,
   CommitNode,
+  CommitTree,
   CommitXAxisPlacement,
   CROSS_COMMIT_IDENTIFIER,
   getAvailableMetricNames,
@@ -127,7 +133,12 @@ type CommitChartListenerRefs = {
 };
 
 type CommitMarkerStyles = { colors: string[]; sizes: number[]; texts: string[]; symbols: string[] };
-type CommitStarMenuState = StarPointMenuTarget & { repoName: string; branchName: string; commitHash: string };
+type CommitStarMenuState = StarPointMenuTarget & {
+  repoName: string;
+  branchName: string;
+  commitHash: string;
+  commitNode: CommitNode;
+};
 
 function getStarredCommitKey(star: Pick<StarredCommit, 'repoName' | 'commitHash'>): string {
   return `${star.repoName}\u0000${star.commitHash}`;
@@ -299,34 +310,80 @@ function attachCommitChartListeners(plotlyDiv: PlotlyChartDiv, refs: CommitChart
       return;
     }
 
-    const commitId = commitNode?.hash ?? CROSS_COMMIT_IDENTIFIER;
-
-    const animStore = useEvolutionAnimationStore.getState();
-    if (animStore.totalCount > 0 && commitId !== CROSS_COMMIT_IDENTIFIER) {
-      const frameIndex = resolveFrameIndexForCommit(commitId);
-      if (frameIndex !== null) {
-        animStore.actions.seekTo(Math.min(frameIndex, animStore.totalCount - 1));
-        return;
-      }
-    }
-
-    const selectedCommit: Commit = {
-      commitId,
+    selectChartCommit(commitNode, addToSelection, {
       branchName: refs.branchNameRef.current ?? '',
-    };
-
-    const newSelectedCommits = selectionAfterCommitClick(
-      refs.selectedCommitsRef.current ?? new Map(),
-      refs.selectedRepoNameRef.current ?? '',
-      selectedCommit,
-      addToSelection,
-      refs.repoNameCommitTreeMapRef.current ?? new Map(),
-      refs.xAxisPlacementRef.current ?? 'equidistant'
-    );
-
-    refs.setSelectedCommitsRef.current?.(newSelectedCommits);
-    refs.triggerVizRenderingRef.current?.();
+      repoName: refs.selectedRepoNameRef.current ?? '',
+      selectedCommits: refs.selectedCommitsRef.current ?? new Map(),
+      repoNameCommitTreeMap: refs.repoNameCommitTreeMapRef.current ?? new Map(),
+      xAxisPlacement: refs.xAxisPlacementRef.current ?? 'equidistant',
+      setSelectedCommits: (newSelectedCommits) => refs.setSelectedCommitsRef.current?.(newSelectedCommits),
+      triggerVizRendering: () => refs.triggerVizRenderingRef.current?.(),
+    });
   });
+}
+
+type ChartCommitSelectionContext = {
+  branchName: string;
+  repoName: string;
+  selectedCommits: Map<string, Commit[]>;
+  repoNameCommitTreeMap: RepoNameCommitTreeMap;
+  xAxisPlacement: CommitXAxisPlacement;
+  setSelectedCommits(newSelectedCommits: Map<string, Commit[]>): void;
+  triggerVizRendering(): void;
+};
+
+/**
+ * Selects a commit of the chart like a click on it, or like a Cmd/Ctrl+click with addToSelection.
+ * While an evolution animation runs, it seeks the animation to the commit instead.
+ */
+function selectChartCommit(
+  commitNode: CommitNode | undefined,
+  addToSelection: boolean,
+  context: ChartCommitSelectionContext
+) {
+  const commitId = commitNode?.hash ?? CROSS_COMMIT_IDENTIFIER;
+
+  const animStore = useEvolutionAnimationStore.getState();
+  if (animStore.totalCount > 0 && commitId !== CROSS_COMMIT_IDENTIFIER) {
+    const frameIndex = resolveFrameIndexForCommit(commitId);
+    if (frameIndex !== null) {
+      animStore.actions.seekTo(Math.min(frameIndex, animStore.totalCount - 1));
+      return;
+    }
+  }
+
+  const selectedCommit: Commit = {
+    commitId,
+    branchName: context.branchName,
+  };
+
+  const newSelectedCommits = selectionAfterCommitClick(
+    context.selectedCommits,
+    context.repoName,
+    selectedCommit,
+    addToSelection,
+    context.repoNameCommitTreeMap,
+    context.xAxisPlacement
+  );
+
+  context.setSelectedCommits(newSelectedCommits);
+  context.triggerVizRendering();
+}
+
+/**
+ * Whether the commit with the given hash is older than the other commit, by commit date. A commit
+ * that is not in the tree or has no date counts as older.
+ */
+function isOlderCommit(commitTree: CommitTree | undefined, commitHash: string, otherCommit: CommitNode): boolean {
+  const commit = commitTree?.branches
+    .flatMap((branch) => branch.commits)
+    .find((candidate) => candidate.hash === commitHash);
+  const commitDateMs = commit ? getCommitDateMs(commit) : null;
+  const otherCommitDateMs = getCommitDateMs(otherCommit);
+  if (commitDateMs == null || otherCommitDateMs == null) {
+    return true;
+  }
+  return commitDateMs < otherCommitDateMs;
 }
 
 export default function PlotlyCommitTree() {
@@ -613,12 +670,13 @@ export default function PlotlyCommitTree() {
       setStarMenu({
         x: event.clientX,
         y: event.clientY,
-        title: `Commit ${commit.hash.slice(0, 7)}`,
+        title: `Commit ${shortCommitHash(commit.hash)}`,
         isStarred: star !== undefined,
         note: star?.note ?? '',
         repoName: selectedRepoName,
         branchName,
         commitHash: commit.hash,
+        commitNode: commit,
       });
     };
   }, [selectedRepoName]);
@@ -1217,6 +1275,24 @@ export default function PlotlyCommitTree() {
       {starMenu && (
         <StarPointMenu
           target={starMenu}
+          actions={buildCommitMenuActions({
+            commitHash: starMenu.commitHash,
+            branchName: starMenu.branchName,
+            tags: starMenu.commitNode.tags,
+            remoteUrl: commitTree?.remoteUrl,
+            selectedCommitsForRepo: selectedCommits.get(starMenu.repoName) ?? [],
+            isOlderThanCommit: (otherHash) => isOlderCommit(commitTree, otherHash, starMenu.commitNode),
+            selectCommit: (addToSelection) =>
+              selectChartCommit(starMenu.commitNode, addToSelection, {
+                branchName: starMenu.branchName,
+                repoName: starMenu.repoName,
+                selectedCommits: useCommitTreeStateStore.getState()._selectedCommits,
+                repoNameCommitTreeMap,
+                xAxisPlacement,
+                setSelectedCommits,
+                triggerVizRendering: triggerVizRenderingForSelectedCommits,
+              }),
+          })}
           onClose={() => setStarMenu(null)}
           onStar={(note) =>
             useStarredPointsStore
