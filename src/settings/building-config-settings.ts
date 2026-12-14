@@ -8,6 +8,8 @@ export const BUILDING_CONFIG_METRIC_OPTIONS = SELECTED_BUILDING_METRIC_OPTIONS;
 
 export const BUILDING_METRIC_MAPPING_SETTING_ID = 'buildingMetricMapping' as const satisfies VisualizationSettingId;
 
+export const BUILDING_METRIC_ANCHOR_SETTING_ID = 'buildingMetricAnchor' as const satisfies VisualizationSettingId;
+
 export const BUILDING_FOOTPRINT_SETTING_ID = 'buildingFootprint' as const satisfies VisualizationSettingId;
 
 export type BuildingDimension = 'width' | 'depth' | 'height';

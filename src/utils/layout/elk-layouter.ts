@@ -205,8 +205,16 @@ async function computeLayout(
 ) {
   const buildingSizing = (BUILDING_SIZING = {
     vs: VISUALIZATION_SETTINGS,
-    widthBounds: getCachedBuildingMetricBounds(landscape.buildings, VISUALIZATION_SETTINGS.buildingWidthMetric.value),
-    depthBounds: getCachedBuildingMetricBounds(landscape.buildings, VISUALIZATION_SETTINGS.buildingDepthMetric.value),
+    widthBounds: getCachedBuildingMetricBounds(
+      landscape.buildings,
+      VISUALIZATION_SETTINGS.buildingWidthMetric.value,
+      VISUALIZATION_SETTINGS.buildingMetricAnchor.value
+    ),
+    depthBounds: getCachedBuildingMetricBounds(
+      landscape.buildings,
+      VISUALIZATION_SETTINGS.buildingDepthMetric.value,
+      VISUALIZATION_SETTINGS.buildingMetricAnchor.value
+    ),
   });
 
   const useCircleLayout = BUILDING_ALGORITHM === 'circle';

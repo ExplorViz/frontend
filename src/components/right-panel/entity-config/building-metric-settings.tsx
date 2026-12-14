@@ -9,6 +9,7 @@ import {
   BUILDING_CONFIG_METRIC_OPTIONS,
   BUILDING_DIMENSION_SETTINGS,
   BUILDING_FOOTPRINT_SETTING_ID,
+  BUILDING_METRIC_ANCHOR_SETTING_ID,
   BUILDING_METRIC_MAPPING_SETTING_ID,
   BuildingDimension,
 } from 'explorviz-frontend/src/settings/building-config-settings';
@@ -149,6 +150,10 @@ export default function BuildingMetricSettings() {
       </p>
 
       <SelectSetting settingId={BUILDING_METRIC_MAPPING_SETTING_ID} onChange={updateSelectSetting} />
+      {isSettingDependencyMet(
+        visualizationSettings[BUILDING_METRIC_ANCHOR_SETTING_ID].dependsOn,
+        visualizationSettings
+      ) && <SelectSetting settingId={BUILDING_METRIC_ANCHOR_SETTING_ID} onChange={updateSelectSetting} />}
 
       <div className={`entity-config-link-group${areWidthDepthLinked ? ' linked' : ''}`}>
         <DimensionMetricCard

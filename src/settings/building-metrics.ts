@@ -1,11 +1,18 @@
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { Building, MetricValue } from 'explorviz-frontend/src/schemes/flat-landscape';
-import { BuildingMetricMapping, SelectedBuildingMetric } from 'explorviz-frontend/src/settings/settings-schemas';
+import {
+  BuildingMetricAnchor,
+  BuildingMetricMapping,
+  getBuildingMetricAnchorQuantile,
+  SelectedBuildingMetric,
+} from 'explorviz-frontend/src/settings/settings-schemas';
 import * as THREE from 'three';
 
 export type MetricBounds = {
   min: number;
   max: number;
+  /** The value that maps to the largest size: `max`, or a lower quantile that cuts off outliers. */
+  anchor?: number;
   sortedValues?: number[];
 };
 const DEFAULT_METRIC_BUCKETS = 3;
@@ -233,18 +240,28 @@ export function getMetricBoundsForHeatmap(
     return { min: 0, max: 0, anchor: 0 };
   }
 
-  const anchor = anchorQuantile >= 1 ? max : (getQuantile(positiveValues, anchorQuantile) ?? max);
-  return { min, max, anchor };
+  return {
+    min,
+    max,
+    anchor: getAnchor(
+      positiveValues.sort((a, b) => a - b),
+      max,
+      anchorQuantile
+    ),
+  };
 }
 
-/** Nearest-rank quantile, or null without values. */
-function getQuantile(values: number[], quantile: number): number | null {
-  if (values.length === 0) {
-    return null;
+/**
+ * The given quantile of the positive values, since values of zero (e.g. files without any of the measured
+ * activity) would otherwise pull it down to zero. Falls back to the maximum without positive values.
+ */
+function getAnchor(sortedPositiveValues: number[], max: number, quantile: number): number {
+  if (quantile >= 1 || sortedPositiveValues.length === 0) {
+    return max;
   }
-  const sorted = [...values].sort((a, b) => a - b);
-  const rank = Math.ceil(Math.max(0, quantile) * sorted.length);
-  return sorted[THREE.MathUtils.clamp(rank - 1, 0, sorted.length - 1)];
+  // Nearest-rank quantile
+  const rank = Math.ceil(Math.max(0, quantile) * sortedPositiveValues.length);
+  return sortedPositiveValues[THREE.MathUtils.clamp(rank - 1, 0, sortedPositiveValues.length - 1)];
 }
 
 const cachedEdgesBySource = new WeakMap<number[], { buckets: number; edges: number[] }>();
@@ -290,9 +307,10 @@ export function applyMetricMapping(
     return bucket + 1;
   }
 
+  // Rank buckets are not affected by outliers, so only the other mappings size values above the anchor like it.
   if (mapping === BuildingMetricMapping.Logarithmic) {
-    const min = bounds?.min ?? 0;
-    const max = bounds?.max ?? safeValue;
+    const max = bounds?.anchor ?? bounds?.max ?? safeValue;
+    const min = Math.min(bounds?.min ?? 0, max);
     const clampedValue = THREE.MathUtils.clamp(safeValue, min, max);
     const logMin = Math.log1p(Math.max(0, min));
     const logMax = Math.log1p(Math.max(0, max));
@@ -306,16 +324,21 @@ export function applyMetricMapping(
     return contrasted * logMax * LOGARITHMIC_MAPPING_SCALE;
   }
 
-  return safeValue;
+  return bounds?.anchor === undefined ? safeValue : Math.min(safeValue, bounds.anchor);
 }
 
 export function getMetricMappingMultiplier(metric: MetricKey, mapping: BuildingMetricMapping): number {
   return metricMappingMultipliers[mapping][metric];
 }
 
-export function getMetricBoundsForBuildings(buildings: Building[], metricKey: string): MetricBounds {
+/** `anchorQuantile` is the quantile of the positive values that maps to the largest size, see {@link MetricBounds}. */
+export function getMetricBoundsForBuildings(
+  buildings: Building[],
+  metricKey: string,
+  anchorQuantile = 1
+): MetricBounds {
   if (!metricKey || metricKey === SelectedBuildingMetric.None || buildings.length === 0) {
-    return { min: 0, max: 0, sortedValues: [] };
+    return { min: 0, max: 0, anchor: 0, sortedValues: [] };
   }
   const useCommitComparisonDiff = isCommitComparisonDiffMode();
   const values: number[] = [];
@@ -333,11 +356,13 @@ export function getMetricBoundsForBuildings(buildings: Building[], metricKey: st
   }
 
   if (values.length === 0) {
-    return { min: 0, max: 0, sortedValues: [] };
+    return { min: 0, max: 0, anchor: 0, sortedValues: [] };
   }
 
   values.sort((a, b) => a - b);
-  return { min, max, sortedValues: values };
+  const firstPositiveIndex = values.findIndex((value) => value > 0);
+  const sortedPositiveValues = firstPositiveIndex === -1 ? [] : values.slice(firstPositiveIndex);
+  return { min, max, anchor: getAnchor(sortedPositiveValues, max, anchorQuantile), sortedValues: values };
 }
 let cachedBoundsBuildingsRef: Record<string, Building> | null = null;
 let cachedBoundsUseCommitComparisonDiff = false;
@@ -354,7 +379,11 @@ export function invalidateBuildingMetricBoundsCache(): void {
   cachedMetricBounds.clear();
 }
 
-export function getCachedBuildingMetricBounds(buildings: Record<string, Building>, metricKey: string): MetricBounds {
+export function getCachedBuildingMetricBounds(
+  buildings: Record<string, Building>,
+  metricKey: string,
+  anchor: BuildingMetricAnchor
+): MetricBounds {
   const useCommitComparisonDiff = isCommitComparisonDiffMode();
 
   if (cachedBoundsBuildingsRef !== buildings || cachedBoundsUseCommitComparisonDiff !== useCommitComparisonDiff) {
@@ -364,13 +393,18 @@ export function getCachedBuildingMetricBounds(buildings: Record<string, Building
     cachedMetricBounds.clear();
   }
 
-  const cachedBounds = cachedMetricBounds.get(metricKey);
+  const cacheKey = `${metricKey}@${anchor}`;
+  const cachedBounds = cachedMetricBounds.get(cacheKey);
   if (cachedBounds) {
     return cachedBounds;
   }
 
-  const bounds = getMetricBoundsForBuildings(cachedBoundsBuildingList, metricKey);
-  cachedMetricBounds.set(metricKey, bounds);
+  const bounds = getMetricBoundsForBuildings(
+    cachedBoundsBuildingList,
+    metricKey,
+    getBuildingMetricAnchorQuantile(anchor)
+  );
+  cachedMetricBounds.set(cacheKey, bounds);
   return bounds;
 }
 

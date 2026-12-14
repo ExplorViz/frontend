@@ -184,6 +184,7 @@ type LayoutSettings = {
   buildingFootprint: RangeSetting;
   buildingMetricMapping: SelectSetting<BuildingMetricMapping>;
   buildingMetricBuckets: RangeSetting;
+  buildingMetricAnchor: SelectSetting<BuildingMetricAnchor>;
   buildingWidthMetric: SelectSetting<SelectedBuildingMetric>;
   buildingWidthMultiplier: RangeSetting;
   buildingDepthMetric: SelectSetting<SelectedBuildingMetric>;
@@ -513,6 +514,28 @@ export enum BuildingMetricMapping {
   Linear = 'Linear',
   Logarithmic = 'Logarithmic',
   BucketCount = 'BucketCount',
+}
+
+/**
+ * The quantile of a metric's values that maps to the largest building size. Larger values are sized like it, so
+ * that a few outliers neither tower over all other buildings nor squeeze them into the bottom of the range.
+ */
+export enum BuildingMetricAnchor {
+  Max = 'max',
+  P99 = 'p99',
+  P95 = 'p95',
+  P90 = 'p90',
+}
+
+const BUILDING_METRIC_ANCHOR_QUANTILES: Record<BuildingMetricAnchor, number> = {
+  [BuildingMetricAnchor.Max]: 1,
+  [BuildingMetricAnchor.P99]: 0.99,
+  [BuildingMetricAnchor.P95]: 0.95,
+  [BuildingMetricAnchor.P90]: 0.9,
+};
+
+export function getBuildingMetricAnchorQuantile(anchor: BuildingMetricAnchor): number {
+  return BUILDING_METRIC_ANCHOR_QUANTILES[anchor] ?? 1;
 }
 
 export interface FlagSetting extends Setting<boolean> {

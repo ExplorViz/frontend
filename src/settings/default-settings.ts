@@ -3,6 +3,7 @@ import { defaultColors } from 'explorviz-frontend/src/settings/color-schemes';
 import { DEFAULT_METRIC_SETTINGS } from 'explorviz-frontend/src/settings/metric-settings';
 import {
   BUILDING_GEOMETRY_OPTIONS,
+  BuildingMetricAnchor,
   BuildingMetricMapping,
   SelectedBuildingMetric,
   SettingLevel,
@@ -742,6 +743,20 @@ export const defaultVizSettings: VisualizationSettings = {
       value: BuildingMetricMapping.BucketCount,
     },
     isRangeSetting: true,
+  },
+  buildingMetricAnchor: {
+    level: SettingLevel.DEFAULT,
+    value: BuildingMetricAnchor.Max,
+    options: [BuildingMetricAnchor.Max, BuildingMetricAnchor.P99, BuildingMetricAnchor.P95, BuildingMetricAnchor.P90],
+    group: 'Building Config',
+    displayName: 'Anchor',
+    description:
+      'Metric value that maps to the largest width, depth, and height: the maximum, or a quantile of the positive values. Larger values are sized like it, so that outliers do not dwarf all other buildings.',
+    dependsOn: {
+      settingId: 'buildingMetricMapping',
+      notEqual: BuildingMetricMapping.BucketCount,
+    },
+    isSelectSetting: true,
   },
   buildingWidthMetric: {
     level: SettingLevel.DEFAULT,

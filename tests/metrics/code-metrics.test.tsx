@@ -166,8 +166,8 @@ describe('metrics that could not be computed', () => {
 
   it('are ignored for the bounds and buckets of sizes', () => {
     const bounds = getMetricBoundsForBuildings([building, withValue(null), withValue(4), withValue(6)], metric);
-    expect(bounds).toEqual({ min: 4, max: 6, sortedValues: [4, 6] });
-    expect(getMetricBoundsForBuildings([building], metric)).toEqual({ min: 0, max: 0, sortedValues: [] });
+    expect(bounds).toEqual({ min: 4, max: 6, anchor: 6, sortedValues: [4, 6] });
+    expect(getMetricBoundsForBuildings([building], metric)).toEqual({ min: 0, max: 0, anchor: 0, sortedValues: [] });
 
     expect(applyMetricMapping(null, BuildingMetricMapping.BucketCount, bounds)).toBe(0);
     expect(applyMetricMapping(4, BuildingMetricMapping.BucketCount, bounds)).toBe(1);

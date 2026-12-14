@@ -506,8 +506,16 @@ export default function layoutLandscapeWithTreemap(
     vs,
     buildingSizing: {
       vs,
-      widthBounds: getCachedBuildingMetricBounds(buildings, vs.buildingWidthMetric.value),
-      depthBounds: getCachedBuildingMetricBounds(buildings, vs.buildingDepthMetric.value),
+      widthBounds: getCachedBuildingMetricBounds(
+        buildings,
+        vs.buildingWidthMetric.value,
+        vs.buildingMetricAnchor.value
+      ),
+      depthBounds: getCachedBuildingMetricBounds(
+        buildings,
+        vs.buildingDepthMetric.value,
+        vs.buildingMetricAnchor.value
+      ),
     },
     cityPadding: getPaddingForLabelPlacement(labelPlacement, vs.cityLabelMargin.value, vs.cityPadding.value),
     districtPadding: getPaddingForLabelPlacement(

@@ -557,8 +557,16 @@ export default function layoutLandscapeWithMaxRects(
     vs,
     buildingSizing: {
       vs,
-      widthBounds: getCachedBuildingMetricBounds(unfiltered.buildings, vs.buildingWidthMetric.value),
-      depthBounds: getCachedBuildingMetricBounds(unfiltered.buildings, vs.buildingDepthMetric.value),
+      widthBounds: getCachedBuildingMetricBounds(
+        unfiltered.buildings,
+        vs.buildingWidthMetric.value,
+        vs.buildingMetricAnchor.value
+      ),
+      depthBounds: getCachedBuildingMetricBounds(
+        unfiltered.buildings,
+        vs.buildingDepthMetric.value,
+        vs.buildingMetricAnchor.value
+      ),
     },
     cityPadding: getPaddingForLabelPlacement(labelPlacement, vs.cityLabelMargin.value, vs.cityPadding.value),
     districtPadding: getPaddingForLabelPlacement(

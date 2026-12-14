@@ -140,6 +140,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
     buildingHeightMultiplier,
     metricMapping,
     metricBuckets,
+    metricAnchor,
     enableHoverEffects,
     heightMetric,
     highlightedEntityColor,
@@ -158,6 +159,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
       buildingHeightMultiplier: state.visualizationSettings.buildingHeightMultiplier.value,
       metricMapping: state.visualizationSettings.buildingMetricMapping.value,
       metricBuckets: state.visualizationSettings.buildingMetricBuckets.value,
+      metricAnchor: state.visualizationSettings.buildingMetricAnchor.value,
       enableHoverEffects: state.visualizationSettings.enableHoverEffects.value,
       heightMetric: state.visualizationSettings.buildingHeightMetric.value,
       highlightedEntityColor: state.colors?.highlightedEntityColor,
@@ -181,7 +183,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
     }))
   );
 
-  const heightMetricBounds = getCachedBuildingMetricBounds(buildings, heightMetric);
+  const heightMetricBounds = getCachedBuildingMetricBounds(buildings, heightMetric, metricAnchor);
 
   const enterImmersive = useImmersiveViewStore((state) => state.enterImmersive);
   const activeImmersiveMeshId = useImmersiveViewStore((state) => state.activeMeshId);
@@ -468,6 +470,7 @@ const GeometryGroup: React.FC<GeometryGroupProps> = ({ geometryType, buildingIds
     heightMetric,
     metricMapping,
     metricBuckets,
+    metricAnchor,
     buildings,
     enableAnimations,
     animationDuration,

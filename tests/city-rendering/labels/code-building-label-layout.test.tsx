@@ -41,6 +41,7 @@ vi.mock('explorviz-frontend/src/stores/user-settings', async () => {
         buildingMargin: setting(1),
         buildingMetricMapping: setting('linear'),
         buildingMetricBuckets: setting(1),
+        buildingMetricAnchor: setting('max'),
         buildingLabelFontSize: setting(1),
         buildingLabelLength: setting(10),
         buildingTextColor: setting('#000'),

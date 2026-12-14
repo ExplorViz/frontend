@@ -11,6 +11,7 @@ export const ARRANGEMENT_SETTING_IDS: readonly VisualizationSettingId[] = [
   'buildingFootprint',
   'buildingLayoutAlgorithm',
   'buildingMargin',
+  'buildingMetricAnchor',
   'buildingMetricBuckets',
   'buildingMetricMapping',
   'buildingWidthMetric',

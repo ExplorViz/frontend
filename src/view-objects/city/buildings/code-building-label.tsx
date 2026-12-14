@@ -104,6 +104,7 @@ function CodeBuildingLabelContent({
     buildingMargin,
     metricMapping,
     metricBuckets,
+    metricAnchor,
     buildingLabelFontSize,
     buildingLabelLength,
     buildingTextColor,
@@ -119,6 +120,7 @@ function CodeBuildingLabelContent({
       buildingMargin: state.visualizationSettings.buildingMargin.value,
       metricMapping: state.visualizationSettings.buildingMetricMapping.value,
       metricBuckets: state.visualizationSettings.buildingMetricBuckets.value,
+      metricAnchor: state.visualizationSettings.buildingMetricAnchor.value,
       buildingLabelFontSize: state.visualizationSettings.buildingLabelFontSize.value,
       buildingLabelLength: state.visualizationSettings.buildingLabelLength.value,
       buildingTextColor: state.visualizationSettings.buildingTextColor.value,
@@ -134,7 +136,7 @@ function CodeBuildingLabelContent({
   const immersiveBuildingHeight = useImmersiveViewStore((state) =>
     state.immersiveLabelBuildingId === buildingId ? state.immersiveBuildingHeight : null
   );
-  const heightMetricBounds = getCachedBuildingMetricBounds(buildings, heightMetric);
+  const heightMetricBounds = getCachedBuildingMetricBounds(buildings, heightMetric, metricAnchor);
 
   function getBuildingHeight(targetBuilding: Building) {
     return computeMappedBuildingHeight(
@@ -196,6 +198,7 @@ function CodeBuildingLabelContent({
     layout,
     metricMapping,
     metricBuckets,
+    metricAnchor,
   ]);
 
   const labelText = getTruncatedDisplayName(building.name, buildingId, buildingLabelLength);
