@@ -82,9 +82,9 @@ export default function CollaborationControls() {
           <RoomPanel openPanel={openPanel} />
         ) : (
           <>
-            {reachability === 'checking' && <p className="panel-hint mb-0">Looking for the collaboration service…</p>}
+            {reachability === 'checking' && <p className="eviz-hint mb-0">Looking for the collaboration service…</p>}
             {reachability === 'unreachable' && (
-              <p className="panel-hint mb-0">
+              <p className="eviz-hint mb-0">
                 Collaboration is currently disabled because the collaboration service is not reachable.
               </p>
             )}
@@ -110,7 +110,7 @@ function PanelToggles({ open, onToggle }: { open: Panel | undefined; onToggle: (
         <button
           key={panel}
           type="button"
-          className={`panel-icon-button${open === panel ? ' active' : ''}`}
+          className={`eviz-icon-button${open === panel ? ' active' : ''}`}
           aria-label={label}
           aria-pressed={open === panel}
           title={label}
@@ -151,25 +151,25 @@ function RoomEntryForm() {
 
   return (
     <form
-      className="panel-stack"
+      className="eviz-stack"
       onSubmit={(event) => {
         event.preventDefault();
         if (canEnter && roomCode.trim()) setAskingToJoin(true);
       }}
     >
       {typesName && (
-        <section className="panel-group" aria-labelledby="collaboration-you">
-          <header className="panel-group-header">
-            <h6 className="panel-group-title" id="collaboration-you">
+        <section className="eviz-card" aria-labelledby="collaboration-you">
+          <header className="eviz-card-header">
+            <h6 className="eviz-card-title" id="collaboration-you">
               You
             </h6>
           </header>
-          <div className="panel-group-body">
-            <div className="panel-row">
+          <div className="eviz-card-body">
+            <div className="eviz-row">
               <SettingLabel name="User display name" htmlFor="collaboration-display-name" />
               <input
                 id="collaboration-display-name"
-                className="panel-input collab-field-input"
+                className="eviz-input collab-field-input"
                 maxLength={MAX_DISPLAY_NAME_LENGTH}
                 placeholder="Anonymous if empty"
                 value={displayName}
@@ -180,30 +180,30 @@ function RoomEntryForm() {
         </section>
       )}
 
-      <section className="panel-group" aria-labelledby="collaboration-new-room">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="collaboration-new-room">
+      <section className="eviz-card" aria-labelledby="collaboration-new-room">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="collaboration-new-room">
             New room
           </h6>
         </header>
-        <div className="panel-group-body">
-          <div className="panel-row">
+        <div className="eviz-card-body">
+          <div className="eviz-row">
             <SettingLabel name="Room name" htmlFor="collaboration-room-name" />
             <input
               id="collaboration-room-name"
-              className="panel-input collab-field-input"
+              className="eviz-input collab-field-input"
               maxLength={80}
               placeholder="Optional"
               value={roomName}
               onChange={(event) => setRoomName(event.target.value)}
             />
           </div>
-          <div className="panel-row stacked">
-            <div className="panel-row-head">
+          <div className="eviz-row stacked">
+            <div className="eviz-row-head">
               <SettingLabel name="Visibility" htmlFor="collaboration-room-visibility" />
               <select
                 id="collaboration-room-visibility"
-                className="panel-select collab-field-input"
+                className="eviz-select collab-field-input"
                 value={visibility}
                 onChange={(event) => setVisibility(event.target.value as RoomVisibility)}
               >
@@ -211,16 +211,16 @@ function RoomEntryForm() {
                 <option value="code">Join with code</option>
               </select>
             </div>
-            <p className="panel-hint collab-row-hint">
+            <p className="eviz-hint collab-row-hint">
               {visibility === 'public'
                 ? 'Listed under Rooms on the Landscapes page.'
                 : 'Not listed; only people you give the room code can join.'}
             </p>
           </div>
-          <div className="panel-row">
+          <div className="eviz-row">
             <button
               type="button"
-              className="panel-action primary grow"
+              className="eviz-button primary grow"
               disabled={!canEnter}
               onClick={() => enter((name) => createRoom(name, { roomName, visibility }))}
             >
@@ -231,27 +231,27 @@ function RoomEntryForm() {
         </div>
       </section>
 
-      <section className="panel-group" aria-labelledby="collaboration-join-room">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="collaboration-join-room">
+      <section className="eviz-card" aria-labelledby="collaboration-join-room">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="collaboration-join-room">
             Existing room
           </h6>
         </header>
-        <div className="panel-group-body">
-          <div className="panel-row panel-row-start">
+        <div className="eviz-card-body">
+          <div className="eviz-row eviz-row-start">
             <label className="visually-hidden" htmlFor="collaboration-room-code">
               Room code
             </label>
             <input
               id="collaboration-room-code"
-              className="panel-input grow collab-code-input"
+              className="eviz-input grow collab-code-input"
               placeholder="Room code"
               autoComplete="off"
               spellCheck={false}
               value={roomCode}
               onChange={(event) => setRoomCode(event.target.value)}
             />
-            <button type="submit" className="panel-action" disabled={!canEnter || !roomCode.trim() || askingToJoin}>
+            <button type="submit" className="eviz-button" disabled={!canEnter || !roomCode.trim() || askingToJoin}>
               Join
             </button>
           </div>
@@ -295,13 +295,13 @@ function JoinNotice({ code, onBack, onJoin }: { code: string; onBack: () => void
         </span>
       </p>
       <div className="collab-notice-actions">
-        <button type="button" className="panel-action" disabled={saving} onClick={saveSnapshotAndJoin}>
+        <button type="button" className="eviz-button" disabled={saving} onClick={saveSnapshotAndJoin}>
           {saving ? 'Saving the Snapshot…' : 'Take a Snapshot first'}
         </button>
-        <button type="button" className="panel-action warning" onClick={onJoin}>
+        <button type="button" className="eviz-button warning" onClick={onJoin}>
           Drop my exploration and join
         </button>
-        <button type="button" className="panel-action ghost" onClick={onBack}>
+        <button type="button" className="eviz-button ghost" onClick={onBack}>
           Go back
         </button>
       </div>
@@ -318,7 +318,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
   const participants = Object.entries(state?.participants ?? {});
 
   return (
-    <div className="panel-stack">
+    <div className="eviz-stack">
       {reconnecting && (
         <div role="status" aria-label="Reconnecting" className="collab-notice warning">
           <p className="collab-notice-text">
@@ -331,14 +331,14 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
         </div>
       )}
 
-      <section className="panel-group" aria-labelledby="collaboration-room-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title collab-room-name" id="collaboration-room-title">
+      <section className="eviz-card" aria-labelledby="collaboration-room-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title collab-room-name" id="collaboration-room-title">
             {state?.roomName || 'Room'}
           </h6>
         </header>
-        <div className="panel-group-body">
-          <div className="panel-row collab-room-code-row">
+        <div className="eviz-card-body">
+          <div className="eviz-row collab-room-code-row">
             <span className="collab-room-code" aria-label="Room code">
               {room.roomId}
             </span>
@@ -349,18 +349,18 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
         </div>
       </section>
 
-      <section className="panel-group" aria-labelledby="collaboration-participants">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="collaboration-participants">
+      <section className="eviz-card" aria-labelledby="collaboration-participants">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="collaboration-participants">
             Participants
           </h6>
-          {participants.length > 0 && <span className="panel-badge">{participants.length}</span>}
+          {participants.length > 0 && <span className="eviz-badge">{participants.length}</span>}
         </header>
         <ul className="collab-participants" aria-label="Participants">
           {participants.map(([sessionId, participant]) => {
             const own = sessionId === room.sessionId;
             return (
-              <li key={sessionId} className={`panel-row collab-participant${own ? ' own' : ''}`}>
+              <li key={sessionId} className={`eviz-row collab-participant${own ? ' own' : ''}`}>
                 {own ? (
                   <label
                     className="collab-avatar editable"
@@ -409,7 +409,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
                       <>
                         <button
                           type="button"
-                          className="panel-icon-button"
+                          className="eviz-icon-button"
                           aria-label={`${participant.muted ? 'Unmute' : 'Mute'} ${participant.name}`}
                           title={participant.muted ? 'Unmute' : 'Mute'}
                           onClick={() => setParticipantMuted(sessionId, !participant.muted)}
@@ -418,7 +418,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
                         </button>
                         <button
                           type="button"
-                          className="panel-icon-button"
+                          className="eviz-icon-button"
                           aria-label={`Make ${participant.name} Host`}
                           title="Make Host"
                           onClick={() => handOverHost(sessionId)}
@@ -427,7 +427,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
                         </button>
                         <button
                           type="button"
-                          className="panel-icon-button danger"
+                          className="eviz-icon-button danger"
                           aria-label={`Kick ${participant.name}`}
                           title="Kick"
                           onClick={() => kick(sessionId)}
@@ -445,13 +445,13 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
       </section>
 
       {openPanel === 'settings' && (
-        <section className="panel-group" aria-labelledby="collaboration-room-settings">
-          <header className="panel-group-header">
-            <h6 className="panel-group-title" id="collaboration-room-settings">
+        <section className="eviz-card" aria-labelledby="collaboration-room-settings">
+          <header className="eviz-card-header">
+            <h6 className="eviz-card-title" id="collaboration-room-settings">
               Room settings
             </h6>
           </header>
-          <div className="panel-group-body">
+          <div className="eviz-card-body">
             <SwitchRow
               id="collaboration-district-sharing"
               label="Share Districts"
@@ -471,7 +471,7 @@ function RoomPanel({ openPanel }: { openPanel: Panel | undefined }) {
 
       {isHost && openPanel === 'screenWall' && <ScreenWallEditor />}
 
-      <button type="button" className="panel-action danger" onClick={() => leaveRoom()}>
+      <button type="button" className="eviz-button danger" onClick={() => leaveRoom()}>
         <SignOutIcon size={14} />
         Leave room
       </button>
@@ -510,7 +510,7 @@ function SwitchRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={label} description={description} htmlFor={id} />
       <label className="wide-checkbox-container">
         <input
@@ -542,7 +542,7 @@ function OwnName({ name, onRename }: { name: string; onRename: (name: string) =>
         <span className="collab-name">{name}</span>
         <button
           type="button"
-          className="panel-icon-button small"
+          className="eviz-icon-button small"
           aria-label="Change your name"
           title="Change your name"
           onClick={() => {
@@ -569,7 +569,7 @@ function OwnName({ name, onRename }: { name: string; onRename: (name: string) =>
   return (
     <input
       autoFocus
-      className="panel-input collab-name-input"
+      className="eviz-input collab-name-input"
       aria-label="Your name"
       maxLength={MAX_DISPLAY_NAME_LENGTH}
       value={draft}
@@ -606,7 +606,7 @@ function CopyButton({ text, what, icon = <CopyIcon size={14} /> }: { text: strin
   return (
     <button
       type="button"
-      className={`panel-icon-button${copied ? ' success' : ''}`}
+      className={`eviz-icon-button${copied ? ' success' : ''}`}
       title={copied ? 'Copied' : `Copy ${what}`}
       aria-label={copied ? `Copied ${what}` : `Copy ${what}`}
       onClick={() =>

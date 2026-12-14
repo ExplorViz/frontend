@@ -4,12 +4,12 @@ import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings
 /** Applies one of the predefined color schemes; it has no current value, so it always shows its prompt. */
 export default function ColorSchemeSelector({ colorSchemes, applyColorScheme }: ColorSchemeProps) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name="Color Presets" htmlFor="setting-color-presets" />
-      <div className="panel-control">
+      <div className="eviz-control">
         <select
           id="setting-color-presets"
-          className="panel-select"
+          className="eviz-select"
           value=""
           onChange={(event) => {
             if (event.target.value) applyColorScheme(event.target.value as ColorSchemeId);

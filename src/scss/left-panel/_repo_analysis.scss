@@ -1,5 +1,5 @@
 // Git Repository Analysis tab of the left panel (also shown in a modal on the
-// landscapes page), built from the shared blocks in app-shell/_panel_ui.scss
+// landscapes page), built from the shared blocks in ui/_controls.scss
 
 // Applications: name, root and remove per row
 .code-analysis-application {
@@ -17,8 +17,8 @@
     cursor: pointer;
   }
 
-  .panel-group-body > & {
-    border-top: 1px solid var(--panel-border);
+  .eviz-card-body > & {
+    border-top: 1px solid var(--eviz-border);
   }
 }
 
@@ -36,7 +36,7 @@
 
   dd {
     margin: 0;
-    color: var(--panel-muted);
+    color: var(--eviz-muted);
     font-size: 0.75rem;
   }
 }
@@ -44,8 +44,8 @@
 .code-analysis-payload {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid var(--panel-border);
-  background: var(--panel-subtle);
+  border-top: 1px solid var(--eviz-border);
+  background: var(--eviz-subtle);
   font-size: 0.75rem;
 }
 
@@ -77,7 +77,7 @@
   height: 3rem;
   margin: 0.25rem 0 0;
   overflow: hidden;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
   line-height: 1.5rem;
   overflow-wrap: anywhere;

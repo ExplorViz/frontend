@@ -99,30 +99,32 @@ it('sorts the rooms by a column on clicking its header, and reverses the order o
   await screen.findByRole('table');
   const column = (index: number) => rows().map((row) => within(row).getAllByRole('cell')[index].textContent);
   const header = (name: string) => screen.getByRole('columnheader', { name });
+  // Each column title is a button in its header
+  const sortButton = (name: string) => within(header(name)).getByRole('button');
 
   // Until a column is chosen, the service's order.
   expect(column(0)).toEqual(['beta', 'Alpha', 'Unnamed room']);
 
-  await user.click(header('Room name'));
+  await user.click(sortButton('Room name'));
   expect(column(0)).toEqual(['Alpha', 'beta', 'Unnamed room']);
   expect(header('Room name')).toHaveAttribute('aria-sort', 'ascending');
 
-  await user.click(header('Room name'));
+  await user.click(sortButton('Room name'));
   expect(column(0)).toEqual(['Unnamed room', 'beta', 'Alpha']);
   expect(header('Room name')).toHaveAttribute('aria-sort', 'descending');
 
-  await user.click(header('Host'));
+  await user.click(sortButton('Host'));
   expect(column(1)).toEqual(['ada', 'Max', 'Zoe']);
   expect(header('Room name')).toHaveAttribute('aria-sort', 'none');
 
-  await user.click(header('Landscape'));
+  await user.click(sortButton('Landscape'));
   expect(column(2)).toEqual(['Kieker', 'Petclinic', 'Unnamed landscape']);
 
   // Users count numerically: 10 comes after 9.
-  await user.click(header('Users'));
+  await user.click(sortButton('Users'));
   expect(column(3)).toEqual(['2', '9', '10']);
 
-  header('Users').focus();
+  sortButton('Users').focus();
   await user.keyboard('{Enter}');
   expect(column(3)).toEqual(['10', '9', '2']);
 });

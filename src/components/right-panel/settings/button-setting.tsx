@@ -2,12 +2,12 @@ import SettingLabel from 'explorviz-frontend/src/components/right-panel/settings
 
 export default function ButtonSetting({ setting, onClick, settingId }: any) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={setting.displayName} description={setting.description} />
-      <div className="panel-control">
+      <div className="eviz-control">
         <button
           type="button"
-          className={`panel-action ${setting.type}`}
+          className={`eviz-button ${setting.type}`}
           title={setting.description}
           onClick={() => onClick(settingId)}
         >

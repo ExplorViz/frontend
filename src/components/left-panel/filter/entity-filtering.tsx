@@ -62,18 +62,18 @@ const EntityFiltering = function EntityFiltering({
   }));
 
   return (
-    <div className="panel-stack filter-panel">
+    <div className="eviz-stack filter-panel">
       <FilterGroup id="mode" title="Filter Mode">
-        <div className="panel-row">
+        <div className="eviz-row">
           <FilterLabel
             name="Filter Mode"
             htmlFor="entity-filter-mode"
             description="Hide keeps the layout and only hides filtered entities. Remove drops them from the layout, so it becomes more compact."
           />
-          <div className="panel-control">
+          <div className="eviz-control">
             <select
               id="entity-filter-mode"
-              className="panel-select"
+              className="eviz-select"
               value={filterMode}
               onChange={(event) => setFilterMode(event.target.value as EntityFilterMode)}
             >
@@ -108,7 +108,7 @@ const EntityFiltering = function EntityFiltering({
       </FilterGroup>
 
       <div className="d-flex">
-        <button type="button" className="panel-action grow" onClick={() => resetFilters()}>
+        <button type="button" className="eviz-button grow" onClick={() => resetFilters()}>
           <SyncIcon size={14} />
           Reset All Filters
         </button>

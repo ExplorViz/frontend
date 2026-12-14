@@ -196,34 +196,28 @@ export default function Landscapes() {
 
   return (
     <>
-      <div id="landscape-container">
+      <div id="landscape-container" className="eviz-page">
         <Tabs
           activeKey={activeKey}
           onSelect={(k) => setActiveKey(k || 'landscapes')}
           id="tabnav"
-          className="mb-3"
-          justify
+          className="eviz-page-tabs"
         >
           <Tab eventKey="landscapes" title="Landscapes" id="landscape-tab">
-            <div
-              className={'d-flex flex-row justify-content-center selection-table'}
-              style={{ maxHeight: '80vh', overflowY: 'auto' }}
-            >
-              <TokenSelection
-                openTokenCreationModal={() => {
-                  availabilityCheck.current?.abort();
-                  setTokenCreationModalIsOpen(true);
-                }}
-                openRepoAnalysisModal={openRepoAnalysisModal}
-                selectToken={selectToken}
-                tokens={data.landscapeTokens}
-                confirmDeleteToken={(token) => {
-                  availabilityCheck.current?.abort();
-                  setLandscapeToDelete(token);
-                }}
-                reload={reload}
-              />
-            </div>
+            <TokenSelection
+              openTokenCreationModal={() => {
+                availabilityCheck.current?.abort();
+                setTokenCreationModalIsOpen(true);
+              }}
+              openRepoAnalysisModal={openRepoAnalysisModal}
+              selectToken={selectToken}
+              tokens={data.landscapeTokens}
+              confirmDeleteToken={(token) => {
+                availabilityCheck.current?.abort();
+                setLandscapeToDelete(token);
+              }}
+              reload={reload}
+            />
           </Tab>
           <Tab eventKey="snapshots" title="Visual Snapshots" id="snapshot-tab">
             <SnapshotSelection

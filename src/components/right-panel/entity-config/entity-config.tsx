@@ -16,7 +16,7 @@ export default function EntityConfig() {
 
   return (
     <>
-      <nav className="panel-nav" role="tablist" aria-label="Entity kinds">
+      <nav className="eviz-chips" role="tablist" aria-label="Entity kinds">
         {tabs.map(({ key, title }) => (
           <button
             key={key}
@@ -25,7 +25,7 @@ export default function EntityConfig() {
             role="tab"
             aria-selected={active === key}
             aria-controls={`entity-config-tabpanel-${key}`}
-            className={`panel-nav-chip${active === key ? ' active' : ''}`}
+            className={`eviz-chip${active === key ? ' active' : ''}`}
             onClick={() => setActive(key)}
           >
             {title}

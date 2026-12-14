@@ -11,13 +11,13 @@
   background-color: rgba(var(--bs-body-bg-rgb, 255, 255, 255), 0.7);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
-  border-bottom: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.175));
+  border-bottom: 1px solid var(--eviz-border);
 }
 
 // Without blur a translucent navbar would show a sharp city behind its text
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .navbar-container {
-    background-color: var(--bs-body-bg, #fff);
+    background-color: var(--eviz-surface);
   }
 }
 
@@ -61,29 +61,29 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   background: transparent;
   border: var(--bs-border-width) solid transparent;
   border-radius: var(--bs-border-radius);
   transition:
-    color var(--ev-transition-fast),
-    background-color var(--ev-transition-fast);
+    color var(--eviz-transition-fast),
+    background-color var(--eviz-transition-fast);
 
   &:hover {
-    color: var(--bs-body-color, #212529);
-    background-color: var(--bs-tertiary-bg, #f8f9fa);
+    color: var(--eviz-text);
+    background-color: var(--eviz-subtle);
   }
 
   &:focus-visible {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 1px;
   }
 
   // Shows the component its panel shows
   &.active {
-    color: var(--bs-primary, #0d6efd);
-    background-color: var(--bs-primary-bg-subtle, #cfe2ff);
-    border-color: var(--bs-primary-border-subtle, #9ec5fe);
+    color: var(--eviz-accent);
+    background-color: var(--eviz-accent-soft);
+    border-color: var(--eviz-accent-glow);
   }
 }
 
@@ -144,7 +144,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--bs-primary, #0d6efd);
+  color: var(--eviz-accent);
   font-size: 0.75rem;
 
   &:hover {
@@ -152,9 +152,9 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--bs-primary, #0d6efd);
+    outline: 2px solid var(--eviz-accent);
     outline-offset: 2px;
-    border-radius: var(--ev-radius-sm);
+    border-radius: var(--eviz-radius-sm);
   }
 }
 
@@ -168,7 +168,7 @@
 }
 
 .navbar-rendering-mode {
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -193,13 +193,13 @@
 .navbar-success-icon {
   display: flex;
   align-items: center;
-  color: var(--bs-success, #198754);
+  color: var(--eviz-success);
 }
 
 .navbar-danger-icon {
   display: flex;
   align-items: center;
-  color: var(--bs-danger, #dc3545);
+  color: var(--eviz-danger);
 }
 
 #navbar-user-options {
@@ -231,11 +231,11 @@
   margin-top: 2rem !important;
 
   &.dropdown-item:nth-child(0):hover {
-    background-color: var(--bs-body-bg, #f8f9fa);
+    background-color: var(--eviz-surface);
   }
 
   > .dropdown-item:active {
-    background-color: var(--bs-primary, #0d6efd);
+    background-color: var(--eviz-accent);
   }
 }
 

@@ -1,4 +1,4 @@
-// Range slider with two thumbs, looking like the single .panel-range of the panels
+// Range slider with two thumbs, looking like the single .eviz-range of the panels
 
 .dual-range {
   position: relative;
@@ -24,14 +24,14 @@
 .dual-range-track {
   right: 0;
   left: 0;
-  background: var(--panel-track);
+  background: var(--eviz-track);
 }
 
 .dual-range-fill {
-  background: var(--panel-accent);
+  background: var(--eviz-accent);
 
   .dual-range.disabled & {
-    background: var(--panel-muted);
+    background: var(--eviz-muted);
   }
 }
 
@@ -47,16 +47,16 @@
   box-sizing: border-box;
   width: 0.875rem;
   height: 0.875rem;
-  border: 2px solid var(--panel-accent);
+  border: 2px solid var(--eviz-accent);
   border-radius: 50%;
-  background: var(--panel-surface);
+  background: var(--eviz-surface);
   transform: translate(-50%, -50%);
   cursor: grab;
   user-select: none;
   -webkit-touch-callout: none;
   transition:
-    transform var(--ev-transition-fast),
-    box-shadow var(--ev-transition-fast);
+    transform var(--eviz-transition-fast),
+    box-shadow var(--eviz-transition-fast);
 
   &:hover {
     transform: translate(-50%, -50%) scale(1.15);
@@ -72,11 +72,11 @@
 
   &:focus-visible,
   &.dragging {
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    box-shadow: 0 0 0 3px var(--eviz-accent-glow);
   }
 
   .dual-range.disabled & {
-    border-color: var(--panel-muted);
+    border-color: var(--eviz-muted);
     cursor: default;
     transform: translate(-50%, -50%);
   }

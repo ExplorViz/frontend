@@ -44,23 +44,23 @@ export function ScreenWallEditor() {
     setTiles((current) => current.map((tile, i) => (i === index ? { ...tile, ...update } : tile)));
 
   return (
-    <section className="panel-group collab-screen-wall" aria-labelledby="collaboration-screen-wall">
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id="collaboration-screen-wall">
+    <section className="eviz-card collab-screen-wall" aria-labelledby="collaboration-screen-wall">
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id="collaboration-screen-wall">
           Screen Wall
         </h6>
         {screenWall?.active && <span className="collab-chip">Active</span>}
         <span className="collab-group-actions">
           <button
             type="button"
-            className="panel-icon-button"
+            className="eviz-icon-button"
             aria-label="Export configuration"
             title="Export configuration as JSON"
             onClick={() => exportConfiguration(tiles)}
           >
             <DownloadIcon size={14} />
           </button>
-          <label className="panel-icon-button" title="Import configuration from JSON">
+          <label className="eviz-icon-button" title="Import configuration from JSON">
             <UploadIcon size={14} />
             <input
               type="file"
@@ -76,7 +76,7 @@ export function ScreenWallEditor() {
           </label>
         </span>
       </header>
-      <div className="panel-group-body">
+      <div className="eviz-card-body">
         {tiles.length > 0 && (
           <ol className="collab-tiles" aria-label="Tiles">
             {tiles.map((tile, index) => (
@@ -93,29 +93,27 @@ export function ScreenWallEditor() {
             ))}
           </ol>
         )}
-        <div className="panel-row">
-          <button type="button" className="panel-action grow" onClick={() => setTiles(addTile)}>
+        <div className="eviz-row">
+          <button type="button" className="eviz-button grow" onClick={() => setTiles(addTile)}>
             <PlusIcon size={14} />
             Add Tile
           </button>
         </div>
 
         {tiles.length > 0 && (
-          <div className="panel-row stacked">
+          <div className="eviz-row stacked">
             <ScreenWallArrangement tiles={tiles} onMove={change} />
-            <p className="panel-hint collab-row-hint">
-              Drag the Tiles as the monitors stand; edges snap to each other.
-            </p>
+            <p className="eviz-hint collab-row-hint">Drag the Tiles as the monitors stand; edges snap to each other.</p>
           </div>
         )}
 
-        <div className="panel-row collab-screen-wall-actions">
-          <button type="button" className="panel-action primary" onClick={apply}>
+        <div className="eviz-row collab-screen-wall-actions">
+          <button type="button" className="eviz-button primary" onClick={apply}>
             Apply configuration
           </button>
           <button
             type="button"
-            className="panel-action"
+            className="eviz-button"
             title="Every browser that shows a Tile shows its number for a few seconds"
             onClick={() => room?.send('screenWallIdentify', {} satisfies ClientMessages['screenWallIdentify'])}
           >
@@ -125,7 +123,7 @@ export function ScreenWallEditor() {
           {screenWall?.active && (
             <button
               type="button"
-              className="panel-action danger"
+              className="eviz-button danger"
               onClick={() => room?.send('screenWallStop', {} satisfies ClientMessages['screenWallStop'])}
             >
               <SquareFillIcon size={14} />
@@ -177,13 +175,13 @@ function TileRow({
   onRemove: () => void;
 }) {
   return (
-    <li className="panel-row stacked collab-tile">
+    <li className="eviz-row stacked collab-tile">
       <div className="collab-tile-line">
         <span className="collab-tile-number" aria-hidden>
           {number}
         </span>
         <input
-          className="panel-input"
+          className="eviz-input"
           aria-label={`Display name of Tile ${number}`}
           title="Display name of the Participant who shows this Tile"
           value={tile.name}
@@ -191,7 +189,7 @@ function TileRow({
         />
         <button
           type="button"
-          className="panel-icon-button danger"
+          className="eviz-icon-button danger"
           aria-label={`Remove Tile ${number}`}
           title="Remove"
           onClick={onRemove}
@@ -213,7 +211,7 @@ function TileRow({
         />
         <button
           type="button"
-          className="panel-icon-button"
+          className="eviz-icon-button"
           aria-label={`Rotate Tile ${number}`}
           title="Rotate (swap width and height)"
           onClick={() => onChange({ width: tile.height, height: tile.width })}
@@ -221,7 +219,7 @@ function TileRow({
           <SyncIcon size={14} />
         </button>
         <select
-          className="panel-select"
+          className="eviz-select"
           aria-label={`Resolution preset of Tile ${number}`}
           title="Resolution preset"
           value=""
@@ -249,7 +247,7 @@ function TileRow({
         <span className="collab-tile-unit">inch diagonal</span>
       </div>
       {duplicate && (
-        <p className="panel-hint collab-tile-warning">
+        <p className="eviz-hint collab-tile-warning">
           <AlertIcon size={12} /> Several Participants have this name; the one who joined first shows this Tile.
         </p>
       )}
@@ -261,7 +259,7 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
   return (
     <input
       type="number"
-      className="panel-input"
+      className="eviz-input"
       aria-label={label}
       title={label}
       value={Number.isFinite(value) ? value : ''}

@@ -11,7 +11,7 @@ export default function SettingLabel({
   htmlFor?: string;
 }) {
   return (
-    <div className="panel-label">
+    <div className="eviz-label">
       {htmlFor ? <label htmlFor={htmlFor}>{name}</label> : <span>{name}</span>}
       {description && <HelpTooltip title={description} />}
     </div>

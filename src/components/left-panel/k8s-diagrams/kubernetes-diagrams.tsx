@@ -150,15 +150,15 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
   }
 
   return (
-    <div className="panel-stack kube-diagrams-root">
-      <section className="panel-group" aria-labelledby="kube-diagrams-options-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="kube-diagrams-options-title">
+    <div className="eviz-stack kube-diagrams-root">
+      <section className="eviz-card" aria-labelledby="kube-diagrams-options-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="kube-diagrams-options-title">
             Options
           </h6>
           <button
             type="button"
-            className="panel-icon-button"
+            className="eviz-icon-button"
             onClick={() => setOptionsOpen(!optionsOpen)}
             aria-expanded={optionsOpen}
             title={optionsOpen ? 'Hide options' : 'Show options'}
@@ -169,7 +169,7 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
         </header>
 
         {optionsOpen && (
-          <div className="panel-group-body">
+          <div className="eviz-card-body">
             <DiagramGeneratorMenu onGenerate={onGenerate} isRunning={isRunning} />
             <ColorPicker
               label="K8s Diagram Color"
@@ -185,15 +185,15 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
         )}
       </section>
 
-      <section className="panel-group" aria-labelledby="kube-diagrams-diagram-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="kube-diagrams-diagram-title">
+      <section className="eviz-card" aria-labelledby="kube-diagrams-diagram-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="kube-diagrams-diagram-title">
             Diagram
           </h6>
         </header>
-        <div className="panel-group-body">
+        <div className="eviz-card-body">
           {error && (
-            <div className="panel-row">
+            <div className="eviz-row">
               <span className="kube-diagrams-error">{error}</span>
             </div>
           )}
@@ -205,7 +205,7 @@ export default function DiagramPage({ onNodeClick, ...props }: DiagramPageProps)
             onContextMenu={handleContextMenu}
             onMouseOver={handleDiagramMouseOver}
           >
-            {svgElement ?? <div className="panel-hint kube-diagrams-empty">No diagram generated yet</div>}
+            {svgElement ?? <div className="eviz-hint kube-diagrams-empty">No diagram generated yet</div>}
           </div>
         </div>
       </section>

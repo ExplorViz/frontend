@@ -42,32 +42,36 @@ export default function ShareSnapshot(args: ShareSnapshotArgs) {
   };
 
   return (
-    <div id="colorPresets" className="dropdown">
+    <>
       <OverlayTrigger placement="bottom" trigger={['hover', 'focus']} overlay={<Tooltip>Share Snapshot</Tooltip>}>
-        <a className="button-svg-with-hover" type="button" onClick={() => openMenu()}>
-          <ShareAndroidIcon size="small" className="octicon align-middle" />
-        </a>
+        <button
+          className="eviz-icon-button"
+          type="button"
+          aria-label={`Share snapshot ${args.token.name}`}
+          onClick={() => openMenu()}
+        >
+          <ShareAndroidIcon size="small" />
+        </button>
       </OverlayTrigger>
       <Modal show={showExpireDateMenu} onHide={closeMenu}>
-        <Modal.Header>
-          <Modal.Title>
-            Set expiry Date <i>- Optional</i>{' '}
-          </Modal.Title>
+        <Modal.Header closeButton>
+          <Modal.Title>Share Snapshot</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <div className="d-flex justify-content-between">
-            <input id="date" className="form-control mr-2" type="date" min={today} onInput={updateExpDate} />
-          </div>
+          <label className="form-label" htmlFor="date">
+            Expires (optional)
+          </label>
+          <input id="date" className="form-control" type="date" min={today} onInput={updateExpDate} />
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="danger" onClick={closeMenu}>
+          <Button variant="outline-secondary" onClick={closeMenu}>
             Cancel
           </Button>
-          <Button variant="secondary" onClick={() => shareSnapshot(args.token)}>
-            Upload
+          <Button variant="primary" onClick={() => shareSnapshot(args.token)}>
+            Share
           </Button>
         </Modal.Footer>
       </Modal>
-    </div>
+    </>
   );
 }

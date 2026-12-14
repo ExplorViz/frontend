@@ -19,7 +19,7 @@ export const RepoAnalysisProgress = ({
       <div className="repo-analysis-progress pending">
         <Spinner animation="border" role="status"></Spinner>
         {onCancel && (
-          <button type="button" className="panel-action danger" onClick={onCancel} disabled={isCancelling}>
+          <button type="button" className="eviz-button danger" onClick={onCancel} disabled={isCancelling}>
             {isCancelling ? 'Cancelling…' : 'Cancel analysis'}
           </button>
         )}
@@ -29,7 +29,7 @@ export const RepoAnalysisProgress = ({
   if (state.status === 'cancelled') {
     return (
       <div className="repo-analysis-progress pending">
-        <p className="panel-hint mb-0">Analysis cancelled.</p>
+        <p className="eviz-hint mb-0">Analysis cancelled.</p>
       </div>
     );
   }
@@ -40,16 +40,16 @@ export const RepoAnalysisProgress = ({
   const currentFile = state.currentAnalyzingFile ?? '';
 
   return (
-    <section className="panel-group repo-analysis-progress" aria-labelledby="repo-analysis-progress-title">
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id="repo-analysis-progress-title">
+    <section className="eviz-card repo-analysis-progress" aria-labelledby="repo-analysis-progress-title">
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id="repo-analysis-progress-title">
           Analysis Progress
         </h6>
       </header>
-      <div className="panel-group-body">
-        <div className="panel-row stacked">
-          <div className="panel-row-head">
-            <span className="panel-label">Analyzed commits</span>
+      <div className="eviz-card-body">
+        <div className="eviz-row stacked">
+          <div className="eviz-row-head">
+            <span className="eviz-label">Analyzed commits</span>
             <span className="repo-analysis-progress-count">
               {state.analyzedCommits}/{state.totalCommits}
             </span>
@@ -60,8 +60,8 @@ export const RepoAnalysisProgress = ({
           </p>
         </div>
         {onCancel && (
-          <div className="panel-row repo-analysis-progress-actions">
-            <button type="button" className="panel-action danger" onClick={onCancel} disabled={isCancelling}>
+          <div className="eviz-row repo-analysis-progress-actions">
+            <button type="button" className="eviz-button danger" onClick={onCancel} disabled={isCancelling}>
               {isCancelling ? 'Cancelling…' : 'Cancel analysis'}
             </button>
           </div>

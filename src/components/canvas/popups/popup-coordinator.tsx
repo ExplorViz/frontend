@@ -38,7 +38,7 @@ import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 import { LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
 
-// Height of the navbar (--ev-navbar-height), so popups never slide behind it
+// Height of the navbar (--eviz-navbar-height), so popups never slide behind it
 const POPUP_MIN_TOP_POSITION = 64;
 
 interface PopupCoordinatorProps {

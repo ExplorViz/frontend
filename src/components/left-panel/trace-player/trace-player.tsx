@@ -87,8 +87,8 @@ export default function TracePlayer() {
   };
 
   return (
-    <div className="panel-stack">
-      <p className="panel-hint mb-0">Follow traces for the current timestamp step-by-step.</p>
+    <div className="eviz-stack">
+      <p className="eviz-hint mb-0">Follow traces for the current timestamp step-by-step.</p>
 
       {selectedCommits && selectedCommits.length > 1 ? (
         <TraceStatus>Multiple commits are selected, no traces available</TraceStatus>
@@ -116,15 +116,15 @@ export default function TracePlayer() {
 /** The Traces group showing a message instead of the traces. */
 function TraceStatus({ children }: { children: React.ReactNode }) {
   return (
-    <section className="panel-group" aria-labelledby="trace-player-traces-title">
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id="trace-player-traces-title">
+    <section className="eviz-card" aria-labelledby="trace-player-traces-title">
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id="trace-player-traces-title">
           Traces
         </h6>
       </header>
-      <div className="panel-group-body">
-        <div className="panel-row">
-          <span className="panel-hint">{children}</span>
+      <div className="eviz-card-body">
+        <div className="eviz-row">
+          <span className="eviz-hint">{children}</span>
         </div>
       </div>
     </section>
@@ -201,14 +201,14 @@ function TraceSelection({ traces, onTraceClick }: TraceSelectionProps) {
   );
 
   return (
-    <section className="panel-group" aria-labelledby="trace-player-traces-title">
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id="trace-player-traces-title">
+    <section className="eviz-card" aria-labelledby="trace-player-traces-title">
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id="trace-player-traces-title">
           Traces
         </h6>
-        <span className="panel-badge">{traces.length}</span>
+        <span className="eviz-badge">{traces.length}</span>
       </header>
-      <div className="panel-group-body trace-table-scroll">
+      <div className="eviz-card-body trace-table-scroll">
         <table className="trace-table">
           <thead>
             <tr>

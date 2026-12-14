@@ -153,7 +153,7 @@ export default function SpanSearch() {
   );
 
   return (
-    <div className="panel-stack">
+    <div className="eviz-stack">
       <form onSubmit={handleSubmit}>
         <fieldset disabled={isLoading}>
           <SearchGroup title="Search Spans">
@@ -164,7 +164,7 @@ export default function SpanSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="name"
                   value={searchParams.searchString ?? ''}
                   onChange={(e) => updateSearchParams({ searchString: e.target.value })}
@@ -193,7 +193,7 @@ export default function SpanSearch() {
               {(id) => (
                 <select
                   id={id}
-                  className="panel-select"
+                  className="eviz-select"
                   name="kind"
                   value={searchParams.kind ?? ''}
                   onChange={(e) => updateSearchParams({ kind: e.target.value })}
@@ -213,7 +213,7 @@ export default function SpanSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="traceId"
                   value={searchParams.traceId ?? ''}
                   onChange={(e) => updateSearchParams({ traceId: e.target.value })}
@@ -226,7 +226,7 @@ export default function SpanSearch() {
               {(id) => (
                 <select
                   id={id}
-                  className="panel-select"
+                  className="eviz-select"
                   name="serviceName"
                   value={searchParams.serviceName ?? ''}
                   onChange={(e) =>
@@ -277,7 +277,7 @@ export default function SpanSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   type="datetime-local"
                   name="from"
                   step={1}
@@ -298,7 +298,7 @@ export default function SpanSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   type="datetime-local"
                   name="to"
                   step={1}

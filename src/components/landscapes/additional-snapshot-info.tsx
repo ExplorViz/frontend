@@ -53,21 +53,15 @@ export default function AdditionalSnapshotInfo(args: AdditionalSnapshotInfoProps
     <Popover id={args.token.landscapeToken.value} title={args.token.landscapeToken.alias}>
       <Popover.Header>{args.token.landscapeToken.alias}</Popover.Header>
       <Popover.Body>
-        <table className="table table-striped" style={{ width: '100%' }}>
+        <table className="eviz-properties">
           <tbody>
             <tr>
-              <td>
-                <b>Owner</b>
-              </td>
-              <td style={{ wordBreak: 'break-all' }}>
-                {args.token.landscapeToken.ownerId === user?.sub ? 'You' : args.token.landscapeToken.ownerId}
-              </td>
+              <th scope="row">Owner</th>
+              <td>{args.token.landscapeToken.ownerId === user?.sub ? 'You' : args.token.landscapeToken.ownerId}</td>
               <td></td>
             </tr>
             <tr>
-              <td>
-                <b>ID</b>
-              </td>
+              <th scope="row">ID</th>
               <td>{args.token.landscapeToken.value}</td>
               <td>
                 <CopyButton text={args.token.landscapeToken.value} />
@@ -75,11 +69,8 @@ export default function AdditionalSnapshotInfo(args: AdditionalSnapshotInfoProps
             </tr>
             {args.token.landscapeToken.secret && (
               <tr>
-                <td>
-                  {' '}
-                  <b>Secret</b>
-                </td>
-                <td style={{ wordBreak: 'break-all' }}>{args.token.landscapeToken.secret}</td>
+                <th scope="row">Secret</th>
+                <td>{args.token.landscapeToken.secret}</td>
                 <td>
                   <CopyButton text={args.token.landscapeToken.secret} />
                 </td>
@@ -92,23 +83,24 @@ export default function AdditionalSnapshotInfo(args: AdditionalSnapshotInfoProps
   );
 
   return (
-    <div id="colorPresets" className="dropdown">
+    <>
       <OverlayTrigger
         placement={'bottom'}
         trigger={['hover', 'focus']}
         overlay={<Tooltip> Show additional info</Tooltip>}
       >
-        <a
-          className="button-svg-with-hover"
+        <button
+          className="eviz-icon-button"
           type="button"
+          aria-label={`Details of ${args.token.name}`}
           onBlur={(event) => hidePopover(event)} // There could be problems with onBlur not working as expected
           onClick={(event) => onClick(event)}
         >
           <OverlayTrigger placement={'bottom'} trigger="click" overlay={popover} rootClose>
-            <InfoIcon verticalAlign="middle" size="small" fill="#777" />
+            <InfoIcon size="small" />
           </OverlayTrigger>
-        </a>
+        </button>
       </OverlayTrigger>
-    </div>
+    </>
   );
 }

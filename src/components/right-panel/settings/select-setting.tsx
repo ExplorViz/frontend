@@ -26,13 +26,13 @@ export default function SelectSetting({
   const getOptionLabel = (option: unknown) => formatOptionLabel?.(option) ?? String(option);
 
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={setting.displayName} description={setting.description} htmlFor={selectId} />
-      <div className="panel-control">
+      <div className="eviz-control">
         {setting.value !== defaultValue && <ResetButton onClick={() => onChange(settingId, defaultValue)} />}
         <select
           id={selectId}
-          className="panel-select"
+          className="eviz-select"
           value={options.indexOf(setting.value)}
           onChange={(event) => onChange(settingId, options[Number(event.target.value)])}
         >

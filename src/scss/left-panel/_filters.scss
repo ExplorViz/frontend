@@ -1,4 +1,4 @@
-// Filter tab of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
+// Filter tab of the left panel, built from the shared blocks in ui/_controls.scss
 
 .filter-panel {
   // Rows of a switch: a plain wrapper, so a disabled switch can carry its row with it
@@ -8,13 +8,13 @@
     padding: 0;
     border: 0;
 
-    & + .filter-fieldset > .panel-row {
-      border-top: 1px solid var(--panel-border);
+    & + .filter-fieldset > .eviz-row {
+      border-top: 1px solid var(--eviz-border);
     }
 
-    &:disabled > .panel-row {
-      .panel-label > label,
-      .panel-label > span,
+    &:disabled > .eviz-row {
+      .eviz-label > label,
+      .eviz-label > span,
       .wide-checkbox-container {
         opacity: 0.5;
       }
@@ -40,14 +40,14 @@
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--ev-radius-sm);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-sm);
 }
 
 // Languages
 
 .language-filter-count {
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
@@ -59,10 +59,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   opacity: 0.6;
   cursor: help;
-  transition: opacity var(--ev-transition-fast);
+  transition: opacity var(--eviz-transition-fast);
 
   &:hover,
   &:focus-visible {
@@ -70,7 +70,7 @@
   }
 
   &:focus-visible {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 1px;
   }
 }
@@ -83,7 +83,7 @@
 // Building metric ranges
 
 .building-metric-filter-count {
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -93,7 +93,7 @@
   display: grid;
   grid-template-columns: fit-content(10rem) auto minmax(4rem, 1fr) auto;
   column-gap: 0.5rem;
-  border-top: 1px solid var(--panel-border);
+  border-top: 1px solid var(--eviz-border);
   container-type: inline-size;
 }
 
@@ -106,7 +106,7 @@
   padding: 0.25rem 0.75rem;
 
   & + & {
-    border-top: 1px solid var(--panel-border);
+    border-top: 1px solid var(--eviz-border);
   }
 }
 

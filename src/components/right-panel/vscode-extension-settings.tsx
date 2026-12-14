@@ -24,26 +24,26 @@ export default function VscodeExtensionSettings() {
   };
 
   return (
-    <div className="panel-stack">
-      <section className="panel-group" aria-labelledby="vscode-connection-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="vscode-connection-title">
+    <div className="eviz-stack">
+      <section className="eviz-card" aria-labelledby="vscode-connection-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="vscode-connection-title">
             Connection
           </h6>
-          <span className={`panel-badge${isConnected ? ' success' : ''}`}>
+          <span className={`eviz-badge${isConnected ? ' success' : ''}`}>
             {isConnected ? 'Connected' : 'Not connected'}
           </span>
         </header>
-        <div className="panel-group-body">
+        <div className="eviz-card-body">
           {isConnected && (
             <>
-              <div className="panel-row">
-                <span className="panel-label">Room name</span>
-                <div className="panel-control">
+              <div className="eviz-row">
+                <span className="eviz-label">Room name</span>
+                <div className="eviz-control">
                   <span className="vscode-room-name">{roomName}</span>
                   <button
                     type="button"
-                    className="panel-icon-button"
+                    className="eviz-icon-button"
                     title="Copy room name to clipboard"
                     aria-label="Copy room name to clipboard"
                     onClick={copyRoomName}
@@ -52,14 +52,14 @@ export default function VscodeExtensionSettings() {
                   </button>
                 </div>
               </div>
-              <div className="panel-row">
-                <span className="panel-label">Connected IDEs</span>
-                <span className="panel-badge">{numConnectedIDEs}</span>
+              <div className="eviz-row">
+                <span className="eviz-label">Connected IDEs</span>
+                <span className="eviz-badge">{numConnectedIDEs}</span>
               </div>
             </>
           )}
-          <div className="panel-row">
-            <button type="button" className="panel-action grow" title="Connect" onClick={connectToIDE}>
+          <div className="eviz-row">
+            <button type="button" className="eviz-button grow" title="Connect" onClick={connectToIDE}>
               <PlugIcon size={14} />
               Connect IDE
             </button>

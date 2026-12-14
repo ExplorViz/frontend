@@ -18,18 +18,15 @@ export default function DeleteSnapshot({ token, isShared, subscribed, reload }: 
   };
 
   return (
-    <div id="colorPresets" className="dropdown">
-      <OverlayTrigger placement={'bottom'} trigger={['hover', 'focus']} overlay={<Tooltip> Delete Snapshot</Tooltip>}>
-        <a
-          className="button-svg-with-hover"
-          type="button"
-          tabIndex={0}
-          href="#"
-          onClick={() => deleteSnapshot(token, isShared, subscribed)}
-        >
-          <TrashIcon size="small" verticalAlign="middle" />
-        </a>
-      </OverlayTrigger>
-    </div>
+    <OverlayTrigger placement={'bottom'} trigger={['hover', 'focus']} overlay={<Tooltip>Delete Snapshot</Tooltip>}>
+      <button
+        className="eviz-icon-button danger"
+        type="button"
+        aria-label={`Delete snapshot ${token.name}`}
+        onClick={() => deleteSnapshot(token, isShared, subscribed)}
+      >
+        <TrashIcon size="small" />
+      </button>
+    </OverlayTrigger>
   );
 }

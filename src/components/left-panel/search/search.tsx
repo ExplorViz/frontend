@@ -22,9 +22,9 @@ export default function Search() {
 
   return (
     <>
-      <p className="panel-hint search-intro">Find landscape entities and the telemetry data related to them.</p>
+      <p className="eviz-hint search-intro">Find landscape entities and the telemetry data related to them.</p>
 
-      <nav className="panel-nav search-tabs" role="tablist" aria-label="Search">
+      <nav className="eviz-chips search-tabs" role="tablist" aria-label="Search">
         {TABS.map(({ tab, title }) => {
           const selected = searchState.selectedTab === tab;
           return (
@@ -35,7 +35,7 @@ export default function Search() {
               id={`${idPrefix}-${tab}-tab`}
               aria-controls={`${idPrefix}-${tab}-panel`}
               aria-selected={selected}
-              className={`panel-nav-chip${selected ? ' active' : ''}`}
+              className={`eviz-chip${selected ? ' active' : ''}`}
               onClick={() => openSearch(tab)}
             >
               {title}

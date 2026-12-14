@@ -79,97 +79,80 @@ export function ManageAccess(args: ShareLandscapeArgs) {
   };
 
   return (
-    <table className="table table-striped" style={{ width: '100%' }}>
-      <tbody>
-        {args.token.ownerId === user!.sub ? (
-          <>
-            {args.token.sharedUsersIds.map((userWithAccess) => (
-              <tr className="d-flex" key={userWithAccess}>
-                <td className="flex-grow-1">{userWithAccess}</td>
-                <td className="flex-shrink-0">
-                  <OverlayTrigger
-                    placement={'bottom'}
-                    trigger={['hover', 'focus']}
-                    overlay={<Tooltip id="tooltip-bottom">Revoke access</Tooltip>}
-                  >
-                    <button
-                      className="button-svg-with-hover"
-                      type="button"
-                      onClick={(event) => revokeAccess(userWithAccess, event)}
-                    >
-                      <DashIcon size="small" className="octicon align-middle" />
-                    </button>
-                  </OverlayTrigger>
-                </td>
-              </tr>
-            ))}
-            <tr className="d-flex">
-              <td className="flex-grow-1">
-                <label htmlFor="username">Enter username</label>
-                <input
-                  id="username"
-                  className="form-control"
-                  value={username}
-                  placeholder="github|12345"
-                  onChange={(e) => setUsername(e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                />
-              </td>
-              <td className="flex-shrink-0">
-                <OverlayTrigger
-                  placement={'bottom'}
-                  trigger={['hover', 'focus']}
-                  overlay={<Tooltip id="tooltip-bottom">Grant access</Tooltip>}
+    <div className="token-access">
+      {args.token.ownerId === user!.sub ? (
+        <>
+          {args.token.sharedUsersIds.map((userWithAccess) => (
+            <div className="eviz-row" key={userWithAccess}>
+              <span className="eviz-label eviz-table-mono">{userWithAccess}</span>
+              <OverlayTrigger
+                placement={'bottom'}
+                trigger={['hover', 'focus']}
+                overlay={<Tooltip id="tooltip-bottom">Revoke access</Tooltip>}
+              >
+                <button
+                  className="eviz-icon-button danger"
+                  type="button"
+                  aria-label={`Revoke access of ${userWithAccess}`}
+                  onClick={(event) => revokeAccess(userWithAccess, event)}
                 >
-                  <button className="button-svg-with-hover" type="button" onClick={(event) => grantAccess(event)}>
-                    <PlusIcon size="small" className="octicon align-middle" />
-                  </button>
-                </OverlayTrigger>
-              </td>
-            </tr>
-          </>
-        ) : (
-          <>
-            <tr className="d-flex">
-              <td className="flex-grow-1">Revoke own access</td>
-              <td className="flex-shrink-0">
-                <OverlayTrigger
-                  placement={'bottom'}
-                  trigger={['hover', 'focus']}
-                  overlay={<Tooltip id="tooltip-bottom">Revoke own access</Tooltip>}
-                >
-                  <button
-                    className="button-svg-with-hover"
-                    type="button"
-                    onClick={(event) => revokeAccess(user!.sub, event)}
-                  >
-                    <TrashIcon size="small" className="octicon align-middle" />
-                  </button>
-                </OverlayTrigger>
-              </td>
-            </tr>
-            <tr className="d-flex">
-              <td className="flex-grow-1">Clone token</td>
-              <td className="flex-shrink-0">
-                <OverlayTrigger
-                  placement={'bottom'}
-                  trigger={['hover', 'focus']}
-                  overlay={<Tooltip id="tooltip-bottom">Clone token to gain write access</Tooltip>}
-                >
-                  <button
-                    className="button-svg-with-hover"
-                    type="button"
-                    onClick={(event) => cloneToken(user!.sub, event)}
-                  >
-                    <RepoForkedIcon size="small" className="octicon align-middle" />
-                  </button>
-                </OverlayTrigger>
-              </td>
-            </tr>
-          </>
-        )}
-      </tbody>
-    </table>
+                  <DashIcon size="small" />
+                </button>
+              </OverlayTrigger>
+            </div>
+          ))}
+          <div className="eviz-row stacked">
+            <label htmlFor="username" className="eviz-hint">
+              Grant access to a user
+            </label>
+            <div className="eviz-row-head">
+              <input
+                id="username"
+                className="eviz-input grow"
+                value={username}
+                placeholder="github|12345"
+                onChange={(e) => setUsername(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+              />
+              <button
+                className="eviz-button primary"
+                type="button"
+                disabled={username === ''}
+                onClick={(event) => grantAccess(event)}
+              >
+                <PlusIcon size="small" />
+                Grant
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="eviz-row">
+            <span className="eviz-label">Revoke own access</span>
+            <button
+              className="eviz-icon-button danger"
+              type="button"
+              aria-label="Revoke own access"
+              onClick={(event) => revokeAccess(user!.sub, event)}
+            >
+              <TrashIcon size="small" />
+            </button>
+          </div>
+          <div className="eviz-row">
+            <span className="eviz-label">Clone token to gain write access</span>
+            <button
+              className="eviz-icon-button"
+              type="button"
+              aria-label="Clone token"
+              onClick={(event) => cloneToken(user!.sub, event)}
+            >
+              <RepoForkedIcon size="small" />
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -206,8 +189,13 @@ export default function ShareLandscape(args: ShareLandscapeArgs) {
             overlay={popover}
             rootClose
           >
-            <button className="button-svg-with-hover" type="button" onClick={(event) => event.stopPropagation()}>
-              <ShareAndroidIcon size="small" className="octicon align-middle" />
+            <button
+              className="eviz-icon-button"
+              type="button"
+              aria-label={`Manage access to ${args.token.alias}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <ShareAndroidIcon size="small" />
             </button>
           </OverlayTrigger>
         </div>

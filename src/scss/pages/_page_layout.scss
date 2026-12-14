@@ -1,0 +1,75 @@
+// Layout of the pages outside the visualization (landscapes, settings): a centered
+// column below the navbar with a title, tabs and cards from ui/_controls.scss
+
+.eviz-page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  max-width: 64rem;
+  min-height: 0;
+  margin: calc(var(--eviz-navbar-height) + 1rem) auto 1rem;
+  padding: 0 1rem;
+  color: var(--eviz-text);
+  font-size: var(--eviz-font-md);
+  // html and body do not scroll (see _main.scss), so the page scrolls itself
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.eviz-page-header {
+  margin-bottom: 1rem;
+}
+
+.eviz-page-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+// react-bootstrap's <Tabs>, given className="eviz-page-tabs", as a segmented control:
+// the tabs fill a tinted track and the chosen one is raised out of it
+.eviz-page-tabs {
+  flex: none;
+  gap: 0.125rem;
+  margin-bottom: 1rem;
+  padding: 0.125rem;
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  background: var(--eviz-subtle);
+
+  .nav-item {
+    flex: 1 1 0;
+  }
+
+  .nav-link {
+    width: 100%;
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    border: 0;
+    border-radius: var(--eviz-radius-sm);
+    background: transparent;
+    color: var(--eviz-muted);
+    font-size: var(--eviz-font-md);
+    font-weight: 500;
+    transition:
+      background-color var(--eviz-transition-fast),
+      color var(--eviz-transition-fast);
+
+    &:hover {
+      color: var(--eviz-text);
+    }
+
+    &.active {
+      background: var(--eviz-surface);
+      color: var(--eviz-text);
+      box-shadow: var(--eviz-shadow-raised);
+    }
+
+    &:focus-visible {
+      outline: var(--eviz-focus-outline);
+      outline-offset: 1px;
+      box-shadow: none;
+    }
+  }
+}

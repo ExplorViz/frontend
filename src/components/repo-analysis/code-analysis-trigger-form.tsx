@@ -409,12 +409,12 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
   const parseOptionalInt = (value: string) => (value === '' ? undefined : parseInt(value, 10));
 
   return (
-    <form className="panel-stack code-analysis-trigger-form" onSubmit={handleSubmit}>
+    <form className="eviz-stack code-analysis-trigger-form" onSubmit={handleSubmit}>
       <FormGroup id="code-analysis-repository" title="Repository">
-        <div className="panel-row">
-          <span className="panel-label">Source</span>
-          <div className="panel-control">
-            <div className="panel-segmented" role="radiogroup" aria-label="Repository source">
+        <div className="eviz-row">
+          <span className="eviz-label">Source</span>
+          <div className="eviz-control">
+            <div className="eviz-segmented" role="radiogroup" aria-label="Repository source">
               <label htmlFor="repo-type-remote" title="Clone and analyze a repository from a remote URL.">
                 <input
                   type="radio"
@@ -448,7 +448,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             >
               <input
                 id="code-analysis-remote-url"
-                className="panel-input"
+                className="eviz-input"
                 type="text"
                 placeholder="https://github.com/org/project.git or git@github.com:org/project.git"
                 value={formData.repoRemoteUrl}
@@ -463,7 +463,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             >
               <input
                 id="code-analysis-username"
-                className="panel-input"
+                className="eviz-input"
                 type="text"
                 autoComplete="username"
                 value={formData.username}
@@ -478,7 +478,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             >
               <input
                 id="code-analysis-password"
-                className="panel-input"
+                className="eviz-input"
                 type="password"
                 autoComplete="current-password"
                 value={formData.password}
@@ -494,7 +494,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           >
             <select
               id="code-analysis-local-repository"
-              className="panel-select grow"
+              className="eviz-select grow"
               value={formData.repoPath}
               disabled={localRepositoriesLoading}
               onChange={(e) => {
@@ -532,7 +532,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           {repoType === 'remote' ? (
             <input
               id="code-analysis-branch"
-              className="panel-input"
+              className="eviz-input"
               type="text"
               placeholder="default"
               value={formData.branch}
@@ -541,7 +541,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           ) : (
             <select
               id="code-analysis-branch"
-              className="panel-select grow"
+              className="eviz-select grow"
               value={formData.branch}
               disabled={!selectedLocalRepository}
               onChange={(e) => handleInputChange('branch', e.target.value)}
@@ -569,7 +569,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-start-commit"
-            className="panel-input"
+            className="eviz-input"
             type="text"
             placeholder="Oldest Commit"
             value={formData.startCommit}
@@ -584,7 +584,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-end-commit"
-            className="panel-input"
+            className="eviz-input"
             type="text"
             placeholder="Newest Commit"
             value={formData.endCommit}
@@ -599,7 +599,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-commit-limit"
-            className="panel-number"
+            className="eviz-number"
             type="number"
             min={1}
             placeholder="all"
@@ -615,7 +615,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-max-loc"
-            className="panel-number"
+            className="eviz-number"
             type="number"
             min={1}
             placeholder="all"
@@ -640,8 +640,8 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <CreatableSelect<InputOption, true>
             inputId="code-analysis-inclusion"
-            className="panel-creatable"
-            classNamePrefix="panel-creatable"
+            className="eviz-creatable"
+            classNamePrefix="eviz-creatable"
             // Rendered outside the card, which would clip it
             menuPortalTarget={document.body}
             menuPlacement="auto"
@@ -665,8 +665,8 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <CreatableSelect<InputOption, true>
             inputId="code-analysis-exclusion"
-            className="panel-creatable"
-            classNamePrefix="panel-creatable"
+            className="eviz-creatable"
+            classNamePrefix="eviz-creatable"
             // Rendered outside the card, which would clip it
             menuPortalTarget={document.body}
             menuPlacement="auto"
@@ -690,7 +690,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-sampling-interval"
-            className="panel-number"
+            className="eviz-number"
             type="number"
             min={2}
             placeholder="disabled"
@@ -707,7 +707,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <select
             id="code-analysis-sampling-period"
-            className="panel-select"
+            className="eviz-select"
             value={formData.commitSamplingPeriod}
             disabled={formData.commitSamplingInterval != null && formData.commitSamplingInterval > 1}
             onChange={(e) => handleInputChange('commitSamplingPeriod', e.target.value as CommitSamplingPeriod | '')}
@@ -736,7 +736,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
       </FormGroup>
 
       <FormGroup id="code-analysis-configuration" title="Analysis Configuration">
-        <div className="panel-row stacked">
+        <div className="eviz-row stacked">
           <SettingLabel
             name="Applications"
             description="One or more logical applications: each has a name and an optional project root path relative to the repository root. Use multiple rows for monorepos."
@@ -744,7 +744,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           {applications.map((application, index) => (
             <div key={application.id} className="code-analysis-application">
               <input
-                className="panel-input"
+                className="eviz-input"
                 type="text"
                 aria-label="Application name"
                 placeholder="Name, e.g. order-service"
@@ -752,7 +752,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
                 onChange={(e) => handleApplicationChange(index, 'name', e.target.value)}
               />
               <input
-                className="panel-input"
+                className="eviz-input"
                 type="text"
                 aria-label="Application root"
                 placeholder="Root, relative to repo root, optional"
@@ -761,7 +761,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
               />
               <button
                 type="button"
-                className="panel-icon-button danger"
+                className="eviz-icon-button danger"
                 onClick={() => removeApplicationRow(index)}
                 title="Remove application"
                 aria-label="Remove application"
@@ -771,7 +771,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             </div>
           ))}
           <div>
-            <button type="button" className="panel-action" onClick={addApplicationRow}>
+            <button type="button" className="eviz-button" onClick={addApplicationRow}>
               <PlusIcon size={14} />
               Add application
             </button>
@@ -785,14 +785,14 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-landscape-token"
-            className="panel-input"
+            className="eviz-input"
             type={externalLandscapeToken ? 'text' : 'password'}
             placeholder="mytokenvalue"
             value={formData.landscapeToken}
             onChange={(e) => handleInputChange('landscapeToken', e.target.value)}
             readOnly={!!externalLandscapeToken}
           />
-          <small className="panel-hint">
+          <small className="eviz-hint">
             {externalLandscapeToken
               ? 'Using current landscape token'
               : assignRandomToken
@@ -808,7 +808,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-fetch-end-date"
-            className="panel-input"
+            className="eviz-input"
             type="text"
             placeholder="current date"
             value={formData.fetchEndDate}
@@ -823,7 +823,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         >
           <input
             id="code-analysis-social-time-frame"
-            className="panel-number"
+            className="eviz-number"
             type="number"
             min={1}
             placeholder="365"
@@ -865,7 +865,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
         />
       </FormGroup>
 
-      <section className="panel-group">
+      <section className="eviz-card">
         <details className="code-analysis-details">
           <summary>Payload Preview (read-only)</summary>
           <pre className="code-analysis-payload">{JSON.stringify(payloadPreview, null, 2)}</pre>
@@ -873,7 +873,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
       </section>
 
       <div className="code-analysis-submit-row">
-        <button className="panel-action primary" type="submit" disabled={isSubmitting}>
+        <button className="eviz-button primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
               <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
@@ -891,13 +891,13 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
 /** A card of the form with a title band. */
 function FormGroup({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="panel-group" aria-labelledby={`${id}-title`}>
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id={`${id}-title`}>
+    <section className="eviz-card" aria-labelledby={`${id}-title`}>
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id={`${id}-title`}>
           {title}
         </h6>
       </header>
-      <div className="panel-group-body">{children}</div>
+      <div className="eviz-card-body">{children}</div>
     </section>
   );
 }
@@ -907,7 +907,7 @@ type FieldProps = { id: string; label: string; help: string; children: React.Rea
 /** A field with its label above, for wide values. */
 function StackedField({ id, label, help, children }: FieldProps) {
   return (
-    <div className="panel-row stacked">
+    <div className="eviz-row stacked">
       <SettingLabel name={label} description={help} htmlFor={id} />
       {children}
     </div>
@@ -917,9 +917,9 @@ function StackedField({ id, label, help, children }: FieldProps) {
 /** A field with its label beside, for short values. */
 function InlineField({ id, label, help, children }: FieldProps) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={label} description={help} htmlFor={id} />
-      <div className="panel-control">{children}</div>
+      <div className="eviz-control">{children}</div>
     </div>
   );
 }
@@ -938,10 +938,10 @@ function SwitchField({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={label} description={help} />
       {/* A disabled fieldset disables the switch, which has no disabled prop */}
-      <fieldset className="panel-control" disabled={disabled}>
+      <fieldset className="eviz-control" disabled={disabled}>
         <WideCheckbox value={checked} label={label} onToggle={onChange} />
       </fieldset>
     </div>

@@ -46,27 +46,27 @@ export default function BuildingConfig() {
   }, [languagesInLandscape, searchQuery, showAllLanguages]);
 
   return (
-    <div className="panel-stack">
-      <section className="panel-group" aria-labelledby="entity-config-metric-mapping-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="entity-config-metric-mapping-title">
+    <div className="eviz-stack">
+      <section className="eviz-card" aria-labelledby="entity-config-metric-mapping-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="entity-config-metric-mapping-title">
             Metric mapping
           </h6>
         </header>
-        <div className="panel-group-body entity-config-body">
+        <div className="eviz-card-body entity-config-body">
           <BuildingMetricSettings />
         </div>
       </section>
 
       {buildingTypesInLandscape.length > 0 && (
-        <section className="panel-group" aria-labelledby="entity-config-building-types-title">
-          <header className="panel-group-header">
-            <h6 className="panel-group-title" id="entity-config-building-types-title">
+        <section className="eviz-card" aria-labelledby="entity-config-building-types-title">
+          <header className="eviz-card-header">
+            <h6 className="eviz-card-title" id="entity-config-building-types-title">
               Model types
             </h6>
           </header>
-          <div className="panel-group-body entity-config-body">
-            <p className="panel-row panel-hint">
+          <div className="eviz-card-body entity-config-body">
+            <p className="eviz-row eviz-hint">
               Set the color and geometry for buildings from different analysis types. Model types of buildings found in
               the current landscape are shown by default.
             </p>
@@ -79,20 +79,20 @@ export default function BuildingConfig() {
         </section>
       )}
 
-      <section className="panel-group" aria-labelledby="entity-config-languages-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="entity-config-languages-title">
+      <section className="eviz-card" aria-labelledby="entity-config-languages-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="entity-config-languages-title">
             Programming languages
           </h6>
         </header>
-        <div className="panel-group-body entity-config-body">
-          <p className="panel-row panel-hint">
+        <div className="eviz-card-body entity-config-body">
+          <p className="eviz-row eviz-hint">
             Set the color and geometry for each programming language. Languages found in the current landscape are shown
             by default.
           </p>
-          <div className="panel-row">
+          <div className="eviz-row">
             <SettingLabel name="Show all languages" htmlFor="building-config-show-all-languages" />
-            <div className="panel-control">
+            <div className="eviz-control">
               <label className="wide-checkbox-container">
                 <input
                   id="building-config-show-all-languages"
@@ -105,10 +105,10 @@ export default function BuildingConfig() {
               </label>
             </div>
           </div>
-          <div className="panel-row">
+          <div className="eviz-row">
             <input
               type="search"
-              className="panel-input grow"
+              className="eviz-input grow"
               placeholder="Search languages…"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
@@ -117,7 +117,7 @@ export default function BuildingConfig() {
           </div>
 
           {visibleLanguages.length === 0 ? (
-            <p className="panel-row panel-hint">No languages match your search.</p>
+            <p className="eviz-row eviz-hint">No languages match your search.</p>
           ) : (
             <BuildingModelConfig
               overrideGroupKey="language"

@@ -27,12 +27,12 @@ export function DiagramGeneratorMenu({
 
   return (
     <>
-      <div className="panel-row">
+      <div className="eviz-row">
         <SettingLabel name="Source Type" htmlFor="kube-diagram-type" />
-        <div className="panel-control">
+        <div className="eviz-control">
           <select
             id="kube-diagram-type"
-            className="panel-select"
+            className="eviz-select"
             value={type}
             onChange={(e) => setType(e.target.value as DiagramType)}
           >
@@ -43,11 +43,11 @@ export function DiagramGeneratorMenu({
         </div>
       </div>
 
-      <div className="panel-row stacked">
+      <div className="eviz-row stacked">
         <SettingLabel name="Path" htmlFor="kube-diagram-path" />
         <input
           id="kube-diagram-path"
-          className="panel-input"
+          className="eviz-input"
           placeholder="Path"
           value={path}
           disabled={!!file}
@@ -55,7 +55,7 @@ export function DiagramGeneratorMenu({
         />
       </div>
 
-      <div className="panel-row stacked">
+      <div className="eviz-row stacked">
         <SettingLabel name="Or upload a file" htmlFor="kube-diagram-file" />
         <input
           id="kube-diagram-file"
@@ -73,10 +73,10 @@ export function DiagramGeneratorMenu({
         />
       </div>
 
-      <div className="panel-row kube-diagram-generate-row">
+      <div className="eviz-row kube-diagram-generate-row">
         <button
           type="button"
-          className="panel-action primary"
+          className="eviz-button primary"
           disabled={isRunning || (!path && !file)}
           onClick={handleGenerate}
         >

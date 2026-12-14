@@ -10,6 +10,7 @@ import {
 import { enterListedRoom } from 'explorviz-frontend/src/collaboration/listed-rooms';
 import { useRoomConnectionStore } from 'explorviz-frontend/src/collaboration/room-connection';
 import type { RoomListing } from 'explorviz-frontend/src/collaboration/room-contract.generated';
+import SortableHeader from 'explorviz-frontend/src/components/ui/sortable-header';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 
@@ -113,47 +114,41 @@ export default function RoomSelection({ openRoomLandscape }: { openRoomLandscape
   };
 
   return (
-    <section aria-label="Rooms">
-      <div className="d-flex justify-content-end mb-2">
-        <Button size="sm" variant="outline-secondary" disabled={listing.status === 'loading'} onClick={load}>
+    <section className="eviz-card" aria-labelledby="room-selection-title">
+      <header className="eviz-card-header">
+        <h2 id="room-selection-title" className="eviz-card-title">
+          Public Rooms
+        </h2>
+        {listing.status === 'loaded' && <span className="eviz-badge">{listing.rooms.length}</span>}
+        <button type="button" className="eviz-button" disabled={listing.status === 'loading'} onClick={load}>
           {listing.status === 'loading' ? 'Loading…' : 'Refresh'}
-        </Button>
-      </div>
+        </button>
+      </header>
       {listing.status === 'unreachable' && (
-        <p className="text-muted text-center">
+        <p className="eviz-row eviz-hint justify-content-center">
           Collaboration is currently disabled because the collaboration service is not reachable.
         </p>
       )}
       {listing.status === 'failed' && (
-        <p role="alert" className="text-danger text-center">
+        <p role="alert" className="eviz-row text-danger justify-content-center">
           Could not load the rooms. Please try again.
         </p>
       )}
       {listing.status === 'loaded' && (
-        <div className="table-responsive">
-          <table className="table table-striped explorviz-table" id="room-selection-table">
+        <div className="eviz-table-scroll">
+          <table className="eviz-table" id="room-selection-table">
             <thead>
               <tr>
                 {COLUMNS.map(({ label }, column) => (
-                  <th
+                  <SortableHeader
                     key={label}
-                    scope="col"
-                    style={{ cursor: 'ns-resize' }}
-                    tabIndex={0}
-                    title={`Sort by ${label.toLowerCase()}`}
-                    aria-sort={
-                      sorting?.column === column ? (sorting.order === 'asc' ? 'ascending' : 'descending') : 'none'
-                    }
-                    onClick={() => sortBy(column)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        sortBy(column);
-                      }
-                    }}
+                    // On small screens only the room name is shown
+                    className={column > 0 ? 'd-none d-sm-table-cell' : undefined}
+                    sortOrder={sorting?.column === column ? sorting.order : undefined}
+                    onSort={() => sortBy(column)}
                   >
                     {label}
-                  </th>
+                  </SortableHeader>
                 ))}
                 {/* On narrow screens the Join button is left out; clicking the row joins. */}
                 <th scope="col" className="d-none d-md-table-cell">
@@ -166,7 +161,7 @@ export default function RoomSelection({ openRoomLandscape }: { openRoomLandscape
                 (sorting ? sortRooms(listing.rooms, sorting) : listing.rooms).map((room) => (
                   <tr
                     key={room.roomCode}
-                    className="token-selection-row"
+                    className="eviz-table-row-link"
                     tabIndex={0}
                     aria-label={joinLabel(room)}
                     onClick={(event) => {
@@ -182,21 +177,25 @@ export default function RoomSelection({ openRoomLandscape }: { openRoomLandscape
                     }}
                   >
                     <td>{roomTitle(room)}</td>
-                    <td>{room.hostName}</td>
-                    <td>{landscapeTitle(room)}</td>
-                    <td>{room.users}</td>
-                    <td className="d-none d-md-table-cell text-end">
-                      <Button size="sm" disabled={connecting} aria-label={joinLabel(room)} onClick={() => join(room)}>
+                    <td className="d-none d-sm-table-cell">{room.hostName}</td>
+                    <td className="d-none d-sm-table-cell">{landscapeTitle(room)}</td>
+                    <td className="d-none d-sm-table-cell">{room.users}</td>
+                    <td className="eviz-table-actions d-none d-md-table-cell">
+                      <button
+                        type="button"
+                        className="eviz-button primary"
+                        disabled={connecting}
+                        aria-label={joinLabel(room)}
+                        onClick={() => join(room)}
+                      >
                         {joinedRoom?.roomId === room.roomCode ? 'Open' : 'Join'}
-                      </Button>
+                      </button>
                     </td>
                   </tr>
                 ))
               ) : (
-                <tr>
-                  <td colSpan={5} className="text-center">
-                    No public rooms.
-                  </td>
+                <tr className="eviz-table-empty">
+                  <td colSpan={5}>No public rooms.</td>
                 </tr>
               )}
             </tbody>

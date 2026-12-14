@@ -198,7 +198,7 @@ export default function LogSearch() {
   );
 
   return (
-    <div className="panel-stack">
+    <div className="eviz-stack">
       <form onSubmit={handleSubmit}>
         <fieldset disabled={isLoading}>
           <SearchGroup title="Search Logs">
@@ -209,7 +209,7 @@ export default function LogSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="messageBody"
                   value={searchParams.messageBody ?? ''}
                   onChange={(e) => updateSearchParams({ messageBody: e.target.value })}
@@ -238,7 +238,7 @@ export default function LogSearch() {
               {(id) => (
                 <select
                   id={id}
-                  className="panel-select"
+                  className="eviz-select"
                   name="serviceName"
                   value={searchParams.serviceName ?? ''}
                   onChange={(e) => updateSearchParams({ serviceName: e.target.value })}
@@ -315,7 +315,7 @@ export default function LogSearch() {
                   ) : (
                     <select
                       id={id}
-                      className="panel-select grow"
+                      className="eviz-select grow"
                       name="severityText"
                       onFocus={handleSeverityTextSelectFocus}
                       value={searchParams.severityText ?? ''}
@@ -341,7 +341,7 @@ export default function LogSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   type="datetime-local"
                   name="from"
                   step={1}
@@ -362,7 +362,7 @@ export default function LogSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   type="datetime-local"
                   name="to"
                   step={1}
@@ -380,7 +380,7 @@ export default function LogSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="traceId"
                   value={searchParams.traceId ?? ''}
                   onChange={(e) => updateSearchParams({ traceId: e.target.value })}
@@ -393,7 +393,7 @@ export default function LogSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="spanId"
                   value={searchParams.spanId ?? ''}
                   onChange={(e) => updateSearchParams({ spanId: e.target.value })}
@@ -591,7 +591,7 @@ function LogItem({
                   >
                     <button
                       type="button"
-                      className="panel-icon-button"
+                      className="eviz-icon-button"
                       aria-label="Search all logs for this entity"
                       onClick={handleSearchEntityClick}
                     >
@@ -625,7 +625,7 @@ function LogItem({
                   >
                     <button
                       type="button"
-                      className="panel-icon-button"
+                      className="eviz-icon-button"
                       aria-label="Search all logs for this service"
                       onClick={handleSearchServiceClick}
                     >

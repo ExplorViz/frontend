@@ -1,90 +1,41 @@
-#landscape-container {
-  text-align: left;
-  touch-action: pan-y;
-  box-sizing: border-box;
-  flex: 1 1 0%;
-  width: 100%;
-  padding-right: 15px;
-  padding-left: 15px;
-  margin-right: auto;
-  margin-left: auto;
-  max-width: 1140px;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  // The navbar is absolutely positioned on top of the page
-  margin-top: 5rem !important;
-  // Leaves room below for the footer
-  margin-bottom: 1rem !important;
-  font-size: large;
-}
-
-#tabnav {
-  .nav-link {
-    border-radius: 0.5rem 0.5rem 0 0;
-    margin: 0 0.25rem;
-    padding: 0.75rem 1.5rem;
-    font-weight: 400;
-    font-size: 1rem;
-    color: var(--bs-body-color, #212529);
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-
-    &:hover {
-      color: var(--bs-primary);
-      font-weight: bold;
-      background-color: var(--bs-light);
-      transform: none;
-      box-shadow: none;
-    }
-
-    &.active {
-      color: var(--bs-white);
-      font-weight: 700;
-      background: var(--bs-primary);
-      border-bottom: 3px solid var(--bs-primary);
-      transform: none;
-      box-shadow: none;
-    }
-
-    &:focus {
-      box-shadow: none;
-      outline: none;
-    }
-  }
-}
-
-.tab-content {
-  background-color: var(--bs-body-bg);
-  border-radius: 0.5rem;
-}
-
-@media (max-width: 767.98px) {
-  #tabnav {
-    .nav {
-      .nav-link {
-        padding: 0.5rem 1rem;
-        font-size: 1rem;
-        margin: 0 0.1rem;
-      }
-    }
-  }
-}
-
-@media (min-width: 768px) {
-  #tabnav {
-    .nav {
-      .nav-link {
-        padding: 1rem 2rem;
-        font-size: 1rem;
-      }
-    }
-  }
-}
+// The landscapes page: the tabs of landscape tokens, snapshots and rooms, built
+// from pages/_page_layout.scss and the cards and tables of ui/
 
 .landscapes-footer {
   padding-bottom: 1rem;
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-sm);
   text-align: center;
-  font-size: 0.875rem;
+
+  a {
+    color: inherit;
+  }
+}
+
+#landscapes-error-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+// The alias of a landscape token while it is being renamed
+.token-alias-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 24rem;
+}
+
+// Who has access to a landscape token, in its popover or modal
+.token-access {
+  display: flex;
+  flex-direction: column;
+  min-width: 16rem;
+}
+
+// The kebab icon already signals a menu, so Bootstrap's caret is left out
+.token-actions-toggle::after {
+  display: none;
 }

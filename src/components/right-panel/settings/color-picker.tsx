@@ -131,16 +131,16 @@ export default function ColorPicker({ label, value, initialValue, onChange }: Co
 
   return (
     <>
-      <div className="panel-row" ref={colorPickerRef}>
-        <div className="panel-label">
+      <div className="eviz-row" ref={colorPickerRef}>
+        <div className="eviz-label">
           <span>{label}</span>
         </div>
-        <div className="panel-control">
+        <div className="eviz-control">
           {initialValue !== undefined && <ResetButton onClick={handleResetClick} />}
           <button
             ref={triggerRef}
             type="button"
-            className={`panel-swatch${isNoColorSelected ? ' crossed' : ''}`}
+            className={`eviz-swatch${isNoColorSelected ? ' crossed' : ''}`}
             title={`Pick ${label} color`}
             aria-label={`Pick ${label} color`}
             aria-expanded={displayColorPicker}

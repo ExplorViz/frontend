@@ -1,4 +1,4 @@
-// Trace Player tab of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
+// Trace Player tab of the left panel, built from the shared blocks in ui/_controls.scss
 
 // Trace list
 
@@ -18,7 +18,7 @@
   }
 
   th {
-    color: var(--panel-muted);
+    color: var(--eviz-muted);
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -26,27 +26,27 @@
     user-select: none;
 
     &:hover {
-      color: var(--panel-text);
+      color: var(--eviz-text);
     }
 
     &:focus-visible {
-      outline: var(--ev-focus-outline);
+      outline: var(--eviz-focus-outline);
       outline-offset: -2px;
     }
   }
 
   tbody tr {
-    border-top: 1px solid var(--panel-border);
+    border-top: 1px solid var(--eviz-border);
     cursor: pointer;
     user-select: none;
-    transition: background-color var(--ev-transition-fast);
+    transition: background-color var(--eviz-transition-fast);
 
     &:hover {
-      background: var(--panel-hover);
+      background: var(--eviz-hover);
     }
 
     &:focus-visible {
-      outline: var(--ev-focus-outline);
+      outline: var(--eviz-focus-outline);
       outline-offset: -2px;
     }
   }
@@ -81,7 +81,7 @@
 .trace-details-duration {
   flex: none;
   padding-right: 0.375rem;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
@@ -102,7 +102,7 @@
   max-height: 12.5rem;
   padding: 0.25rem 0.5rem;
   overflow: auto;
-  border-top: 1px solid var(--panel-border);
+  border-top: 1px solid var(--eviz-border);
 }
 
 .trace-tree-item {
@@ -111,30 +111,30 @@
   gap: 0.25rem;
   width: max-content;
   padding: 0.125rem 0.5rem;
-  border-radius: var(--ev-radius-md);
+  border-radius: var(--eviz-radius-md);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--ev-transition-fast);
+  transition: background-color var(--eviz-transition-fast);
 
   &:hover {
-    background: var(--panel-hover);
+    background: var(--eviz-hover);
   }
 
   &:focus-visible {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: -2px;
   }
 
   &.selected {
-    background: var(--panel-accent-soft);
-    color: var(--panel-accent);
+    background: var(--eviz-accent-soft);
+    color: var(--eviz-accent);
   }
 }
 
 .trace-tree-detail {
   margin-left: 0.25rem;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
 
   .trace-tree-item.selected & {
@@ -146,7 +146,7 @@
 
 .trace-attributes {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid var(--panel-border);
+  border-top: 1px solid var(--eviz-border);
 
   > summary {
     margin-bottom: 0.25rem;

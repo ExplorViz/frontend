@@ -95,7 +95,7 @@ export default function TokenCreationModal({ show, handleClose, createToken }: T
             <Button variant="outline-secondary" onClick={handleClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="outline-primary" disabled={isSubmitting}>
+            <Button type="submit" variant="primary" disabled={isSubmitting}>
               Create
             </Button>
           </Modal.Footer>

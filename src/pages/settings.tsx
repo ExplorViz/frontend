@@ -6,11 +6,11 @@ export default function Settings() {
   const { data: apiTokens, reload } = useRequest(requestGitHostTokens);
 
   return (
-    <div className={'container overflow-auto mt-5 mb-5 d-flex flex-column flex-1'}>
-      <h4 className={'text-center mt-4 mb-3'}>Settings</h4>
-      <div className={'d-flex flex-row justify-content-center overflow-auto'}>
-        <ApiTokenSelection apiTokens={apiTokens ?? []} refreshRoute={reload} />
-      </div>
+    <div className="eviz-page">
+      <header className="eviz-page-header">
+        <h1 className="eviz-page-title">Settings</h1>
+      </header>
+      <ApiTokenSelection apiTokens={apiTokens ?? []} refreshRoute={reload} />
     </div>
   );
 }

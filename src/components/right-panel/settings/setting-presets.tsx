@@ -138,16 +138,16 @@ export default function SettingPresets() {
   };
 
   return (
-    <section className="panel-group" aria-labelledby="settings-group-presets-title">
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id="settings-group-presets-title">
+    <section className="eviz-card" aria-labelledby="settings-group-presets-title">
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id="settings-group-presets-title">
           Presets
         </h6>
       </header>
-      <div className="panel-group-body">
-        <div className="panel-row panel-row-start">
+      <div className="eviz-card-body">
+        <div className="eviz-row eviz-row-start">
           <select
-            className="panel-select grow"
+            className="eviz-select grow"
             aria-label="Preset"
             value={selectedPreset || ''}
             onChange={(e) => {
@@ -163,7 +163,7 @@ export default function SettingPresets() {
           </select>
           <button
             type="button"
-            className="panel-icon-button"
+            className="eviz-icon-button"
             onClick={handleSavePreset}
             title="Save current settings into selected preset (or into name field)"
             aria-label="Update preset"
@@ -172,7 +172,7 @@ export default function SettingPresets() {
           </button>
           <button
             type="button"
-            className="panel-icon-button danger"
+            className="eviz-icon-button danger"
             onClick={handleDeletePreset}
             title="Delete selected preset"
             aria-label="Delete preset"
@@ -182,9 +182,9 @@ export default function SettingPresets() {
           </button>
         </div>
 
-        <div className="panel-row panel-row-start">
+        <div className="eviz-row eviz-row-start">
           <input
-            className="panel-input grow"
+            className="eviz-input grow"
             aria-label="New name for the selected preset"
             placeholder={selectedPreset ? `Rename "${selectedPreset}" to…` : 'Select preset to rename'}
             value={renameTo}
@@ -193,7 +193,7 @@ export default function SettingPresets() {
           />
           <button
             type="button"
-            className="panel-action secondary"
+            className="eviz-button secondary"
             onClick={handleRenamePreset}
             disabled={!selectedPreset || !renameTo.trim()}
             title="Rename selected preset"
@@ -202,9 +202,9 @@ export default function SettingPresets() {
           </button>
         </div>
 
-        <div className="panel-row panel-row-start">
+        <div className="eviz-row eviz-row-start">
           <input
-            className="panel-input grow"
+            className="eviz-input grow"
             aria-label="Name of the new preset"
             placeholder="New preset name…"
             value={newPresetName}
@@ -215,7 +215,7 @@ export default function SettingPresets() {
           />
           <button
             type="button"
-            className="panel-action primary"
+            className="eviz-button primary"
             onClick={handleSaveAsPreset}
             disabled={!newPresetName.trim()}
             title="Save current settings as a new preset"

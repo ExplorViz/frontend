@@ -2,7 +2,7 @@
   width: 100%;
   position: absolute;
   bottom: 0;
-  background-color: var(--bs-body-bg, #f8f9fa);
+  background-color: var(--eviz-surface);
   z-index: 10000000;
 }
 
@@ -42,7 +42,7 @@
     margin-bottom: 0;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--bs-secondary-color, #6c757d);
+    color: var(--eviz-muted);
     white-space: nowrap;
   }
 
@@ -88,7 +88,7 @@
   padding-bottom: 0.3rem;
   overflow: hidden;
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -114,9 +114,9 @@
   // Above the bottom bar
   z-index: 10000001;
   pointer-events: none;
-  background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.2);
-  border-left: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.8);
-  border-right: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.8);
+  background-color: color-mix(in srgb, var(--eviz-accent) 20%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--eviz-accent) 80%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--eviz-accent) 80%, transparent);
 }
 
 .plotlyCommitDiv {
@@ -149,7 +149,7 @@
 
 .commit-metrics-chart-filter-panel,
 .commit-metrics-chart-author-filter-panel {
-  border-bottom: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--eviz-border);
 }
 
 .commit-metrics-chart-author-filter-row {
@@ -216,7 +216,7 @@
 .commit-metrics-chart-author-count {
   flex-shrink: 0;
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 .commit-metrics-chart--filters-collapsed {
@@ -227,10 +227,10 @@
 
 .commit-metrics-chart-date-input {
   width: 9.5rem;
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
-  background-color: var(--bs-body-bg, #f8f9fa);
-  color: var(--bs-body-color, #212529);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  background-color: var(--eviz-surface);
+  color: var(--eviz-text);
 }
 
 .commit-metrics-chart-sampling-select {
@@ -262,33 +262,33 @@
 
 .commit-metrics-chart-apply-filters-status {
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   white-space: nowrap;
 }
 
 .commit-metrics-chart-control-label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   white-space: nowrap;
 }
 
 .commit-metrics-chart-select {
   min-width: 180px;
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
   padding: 0.25rem 0.5rem;
-  background-color: var(--bs-body-bg, #f8f9fa);
-  color: var(--bs-body-color, #212529);
+  background-color: var(--eviz-surface);
+  color: var(--eviz-text);
 }
 
 .commit-metrics-chart-threshold-input {
   width: 5.5rem;
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
   padding: 0.25rem 0.5rem;
-  background-color: var(--bs-body-bg, #f8f9fa);
-  color: var(--bs-body-color, #212529);
+  background-color: var(--eviz-surface);
+  color: var(--eviz-text);
 }
 
 .commit-metrics-chart-threshold-input:disabled {
@@ -344,19 +344,19 @@
 .commit-metrics-chart-search__control {
   min-height: 31px;
   width: 100%;
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
-  background-color: var(--bs-body-bg, #f8f9fa);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  background-color: var(--eviz-surface);
   box-shadow: none;
 }
 
 .commit-metrics-chart-search__control:hover {
-  border-color: var(--bs-border-color, #adb5bd);
+  border-color: var(--eviz-border);
 }
 
 .commit-metrics-chart-search__control--is-focused {
-  border-color: var(--bs-primary, #0d6efd);
-  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  border-color: var(--eviz-accent);
+  box-shadow: 0 0 0 0.2rem var(--eviz-accent-ring);
 }
 
 .commit-metrics-chart-search__value-container {
@@ -376,7 +376,7 @@
 }
 
 .commit-metrics-chart-search__placeholder {
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   font-size: 0.875rem;
 }
 
@@ -414,8 +414,8 @@
 }
 
 .bottom-bar-chart {
-  background-color: var(--bs-body-bg, #f8f9fa);
-  border-top: 1px solid var(--bs-border-color, #adb5bd);
+  background-color: var(--eviz-surface);
+  border-top: 1px solid var(--eviz-border);
   transition: 0.7s ease-in-out;
   opacity: 1;
   // Set inline from the user-resizable height, see useBottomBarHeight.ts
@@ -485,28 +485,28 @@
 }
 
 .bottom-bar-chart-button {
-  border-color: var(--bs-border-color, #adb5bd);
-  min-height: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  border-color: var(--eviz-border);
+  min-height: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   font-weight: 500 !important;
 }
 
 #timelineCanvas {
-  border-top: 1px solid var(--bs-border-color, #adb5bd);
+  border-top: 1px solid var(--eviz-border);
 }
 
 .bottom-bar-toggle-btn {
   border-bottom: none !important;
-  border-color: var(--bs-border-color, #adb5bd);
+  border-color: var(--eviz-border);
   border-bottom-right-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
-  background-color: var(--bs-body-bg, #f8f9fa) !important;
+  background-color: var(--eviz-surface) !important;
   left: 50%;
   // Sit exactly on top of the bar's top edge, independent of button height
   transform: translate(-50%, -100%);
   z-index: 490;
-  min-height: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  min-height: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   position: absolute;
   // Center the chevron on the label; align-middle on an inline svg sits low
   display: inline-flex;
@@ -515,18 +515,18 @@
   gap: 0.25rem;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
-  color: var(--bs-secondary-color, #6c757d) !important;
+  color: var(--eviz-muted) !important;
 }
 
 .bottom-bar-toggle-btn:focus {
-  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25) !important;
-  outline: 2px solid var(--bs-primary, #0d6efd);
+  box-shadow: 0 0 0 0.2rem var(--eviz-accent-glow) !important;
+  outline: 2px solid var(--eviz-accent);
   outline-offset: 2px;
 }
 
 .bottom-bar-toggle-btn:hover {
-  background-color: var(--bs-secondary, #6c757d) !important;
-  color: var(--bs-light, #f8f9fa) !important;
+  background-color: var(--eviz-muted) !important;
+  color: var(--eviz-on-fill) !important;
 }
 
 .hide-bottom-bar-icon-down {
@@ -542,13 +542,13 @@
 }
 
 .timeline-no-timestamps-inner {
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  background: var(--bs-secondary, #6c757d);
+  border: 1px solid var(--eviz-border);
+  background: var(--eviz-muted);
   opacity: 0.9;
   display: flex;
   align-items: center;
   padding: 1rem;
-  color: var(--bs-light, #f8f9fa);
+  color: var(--eviz-on-fill);
   text-shadow: none;
   pointer-events: auto;
 }
@@ -622,16 +622,16 @@
   justify-content: center;
 
   &--active:not(:disabled) {
-    border-color: var(--bs-success, #198754);
-    color: var(--bs-success, #198754);
-    background-color: rgba(var(--bs-success-rgb, 25, 135, 84), 0.08);
+    border-color: var(--eviz-success);
+    color: var(--eviz-success);
+    background-color: color-mix(in srgb, var(--eviz-success) 8%, transparent);
 
     &:hover,
     &:focus,
     &:active {
-      border-color: var(--bs-success, #198754);
-      color: var(--bs-success, #198754);
-      background-color: rgba(var(--bs-success-rgb, 25, 135, 84), 0.12);
+      border-color: var(--eviz-success);
+      color: var(--eviz-success);
+      background-color: color-mix(in srgb, var(--eviz-success) 12%, transparent);
     }
   }
 }
@@ -690,10 +690,10 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  color: var(--bs-light, #f8f9fa);
-  background: var(--bs-secondary, #6c757d);
+  color: var(--eviz-on-fill);
+  background: var(--eviz-muted);
   opacity: 0.9;
-  border: 1px solid var(--bs-border-color, #adb5bd);
+  border: 1px solid var(--eviz-border);
   text-shadow: none;
   z-index: 10;
 }
@@ -704,8 +704,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--bs-border-color, #adb5bd);
-  background-color: var(--bs-body-bg, #f8f9fa);
+  border-bottom: 1px solid var(--eviz-border);
+  background-color: var(--eviz-surface);
   cursor: grab;
 
   &:active {
@@ -747,18 +747,18 @@
 .commit-statistics-window-control-label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   white-space: nowrap;
 }
 
 .commit-statistics-window-control-input {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
   padding: 0.25rem 0.5rem;
-  background-color: var(--bs-body-bg, #f8f9fa);
-  color: var(--bs-body-color, #212529);
+  background-color: var(--eviz-surface);
+  color: var(--eviz-text);
 }
 
 .commit-statistics-window-control-input:disabled {
@@ -785,7 +785,7 @@
   gap: 0.5rem;
   min-height: 1.875rem;
   font-size: 0.8125rem;
-  color: var(--bs-body-color, #212529);
+  color: var(--eviz-text);
 }
 
 .commit-statistics-window-checkbox input {
@@ -919,7 +919,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.8125rem;
-  color: var(--bs-body-color, #212529);
+  color: var(--eviz-text);
 }
 
 .commit-statistics-window-author-row {
@@ -948,7 +948,7 @@
 .commit-statistics-window-author-count {
   flex-shrink: 0;
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 @media (max-width: 640px) {
@@ -965,7 +965,7 @@
   gap: 0.75rem;
   padding: 0.5rem 1rem 0;
   font-size: 0.8125rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 .commit-statistics-window-download {
@@ -987,10 +987,10 @@
   max-height: calc(100vh - 2rem);
   display: flex;
   flex-direction: column;
-  background-color: var(--bs-body-bg, #f8f9fa);
-  border: 1px solid var(--bs-border-color, #adb5bd);
-  border-radius: var(--ev-radius-md);
-  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18);
+  background-color: var(--eviz-surface);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  box-shadow: var(--eviz-shadow-overlay);
   overflow: hidden;
 }
 
@@ -1015,10 +1015,10 @@
     margin: 0;
     padding: 0.15rem;
     min-height: unset;
-    border-radius: var(--ev-radius-md, 0.375rem);
+    border-radius: var(--eviz-radius-md, 0.375rem);
     cursor: pointer;
     &:hover {
-      background: var(--bs-secondary-bg, rgba(0, 0, 0, 0.06));
+      background: var(--eviz-track);
     }
   }
 
@@ -1027,7 +1027,7 @@
     margin: 0;
     flex: 0 0 auto;
     cursor: pointer;
-    // accent-color: var(--bs-primary);
+    // accent-color: var(--eviz-accent);
   }
 
   .form-check-label {
@@ -1074,8 +1074,8 @@
   text-transform: uppercase;
   padding: 0.1rem 0.35rem;
   border-radius: 999px;
-  color: #fff;
-  background: var(--bs-primary);
+  color: var(--eviz-on-fill);
+  background: var(--eviz-accent);
 }
 
 .social-metrics-selection-row {
@@ -1137,12 +1137,12 @@
   width: 260px;
   z-index: 10000005;
 
-  background: rgba(248, 249, 250, 0.97);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: var(--ev-radius-md);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: color-mix(in srgb, var(--eviz-subtle) 97%, transparent);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  box-shadow: var(--eviz-shadow-overlay);
   padding: 16px;
-  color: var(--bs-body-color, #212529);
+  color: var(--eviz-text);
 }
 
 .evolution-animation-panel__header {
@@ -1156,7 +1156,7 @@
 
 .evolution-animation-panel .form-label {
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   margin-bottom: 0.25rem;
 }
 .evolution-animation-panel .nav-tabs .nav-link {
@@ -1178,7 +1178,7 @@
   margin-bottom: 0;
   cursor: default;
   gap: 12px;
-  min-height: var(--ev-button-min-height);
+  min-height: var(--eviz-button-min-height);
   align-items: center;
 }
 
@@ -1190,12 +1190,12 @@
 
 .evolution-animation-panel__icon-button {
   border: none;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   line-height: 1;
   padding: 0;
 
   &:hover {
-    color: var(--bs-body-color, #212529);
+    color: var(--eviz-text);
   }
 }
 
@@ -1208,12 +1208,12 @@
   flex-direction: column;
   gap: 10px;
 
-  background: rgba(248, 249, 250, 0.97);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: var(--ev-radius-md);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: color-mix(in srgb, var(--eviz-subtle) 97%, transparent);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  box-shadow: var(--eviz-shadow-overlay);
   padding: 16px;
-  color: var(--bs-body-color, #212529);
+  color: var(--eviz-text);
 }
 
 .evolution-playback-controls__transport {
@@ -1233,20 +1233,20 @@
   align-items: center;
   display: inline-flex;
   justify-content: center;
-  min-height: var(--ev-button-min-height);
-  min-width: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  min-height: var(--eviz-button-min-height);
+  min-width: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   padding: 0;
 }
 
 .evolution-playback-controls__icon-button {
   border: none;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   line-height: 1;
   padding: 0;
 
   &:hover {
-    color: var(--bs-body-color, #212529);
+    color: var(--eviz-text);
   }
 }
 
@@ -1262,18 +1262,18 @@
 }
 
 .evolution-playback-controls__hash {
-  color: var(--bs-primary, #0d6efd);
+  color: var(--eviz-accent);
   font-size: 0.8125rem;
 }
 
 .evolution-playback-controls__counter {
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
 .evolution-playback-controls__range {
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
 }
 
@@ -1314,7 +1314,7 @@
 
 .starred-points-dropdown-empty {
   padding: 0.25rem 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   white-space: normal;
 }
 
@@ -1337,7 +1337,7 @@
 
 .starred-points-dropdown-detail {
   font-size: 0.75rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 .starred-points-dropdown-note {
@@ -1348,13 +1348,13 @@
 .starred-points-dropdown-unstar {
   flex: 0 0 auto;
   text-decoration: none;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 .starred-points-empty-chart {
   padding: 0.25rem 1rem 0;
   font-size: 0.8125rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 // Rendered into the body, above the bottom bar
@@ -1364,11 +1364,11 @@
   min-width: 11rem;
   max-width: 20rem;
   padding: 0.25rem 0;
-  border: 1px solid var(--bs-border-color, #dee2e6);
-  border-radius: var(--ev-radius-md);
-  background-color: var(--bs-body-bg, #fff);
-  color: var(--bs-body-color, #212529);
-  box-shadow: var(--ev-shadow-floating);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  background-color: var(--eviz-surface);
+  color: var(--eviz-text);
+  box-shadow: var(--eviz-shadow-floating);
   font-size: 0.875rem;
 }
 
@@ -1376,7 +1376,7 @@
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
 }
 
 .star-point-menu-items {
@@ -1393,13 +1393,13 @@
 
   &:hover,
   &:focus-visible {
-    background-color: var(--bs-tertiary-bg, #f1f3f5);
+    background-color: var(--eviz-subtle);
   }
 }
 
 .star-point-menu-note {
   padding: 0.25rem 0.75rem;
-  border-top: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.08));
+  border-top: 1px solid var(--eviz-border);
   font-style: italic;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

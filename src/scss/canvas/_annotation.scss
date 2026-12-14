@@ -3,9 +3,9 @@
   padding: 0.5rem;
   cursor: move;
   max-width: 550px !important;
-  border: 1px solid var(--bs-border-color, #dee2e6);
+  border: 1px solid var(--eviz-border);
   border-radius: 5px;
-  background-color: var(--bs-body-bg, #f8f9fa);
+  background-color: var(--eviz-surface);
 }
 
 .annotation > .annotation-header {
@@ -19,13 +19,13 @@
 }
 
 .annotation.hovered {
-  background-color: var(--bs-light, #e9ecef) !important;
-  border-color: var(--bs-border-color, #dee2e6) !important;
+  background-color: var(--eviz-subtle) !important;
+  border-color: var(--eviz-border) !important;
 }
 
 .annotation.hovered > .annotation-header {
-  background-color: var(--bs-secondary-bg, #ced4da) !important;
-  border-color: var(--bs-border-color, #adb5bd) !important;
+  background-color: var(--eviz-track) !important;
+  border-color: var(--eviz-border) !important;
 }
 
 .annotation > button[disabled] {
@@ -63,12 +63,12 @@
 
 .annotation-header-last-editor {
   font-size: smaller;
-  color: #6c757d;
+  color: var(--eviz-muted);
 }
 
 .annotation-header-last-editor-top {
   font-size: smaller;
-  color: #6c757d;
+  color: var(--eviz-muted);
 }
 
 // Annotation title styles
@@ -84,7 +84,7 @@
   width: 250px;
   overflow: auto;
   white-space: nowrap;
-  background-color: var(--bs-body-bg, #f8f9fa);
+  background-color: var(--eviz-surface);
   align-self: center;
 }
 
@@ -96,7 +96,7 @@
 }
 
 .annotation-title-display {
-  background-color: var(--bs-light, #e9ecef);
+  background-color: var(--eviz-subtle);
   font-weight: bold;
 }
 
@@ -113,47 +113,47 @@
 
 // Annotation buttons
 .annotation-update-button {
-  background-color: var(--bs-success, #198754);
-  color: var(--bs-light, #f8f9fa);
-  min-height: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  background-color: var(--eviz-success);
+  color: var(--eviz-on-fill);
+  min-height: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   padding: 0.375rem 0.75rem;
   font-weight: 500;
   font-size: 1rem;
   border: none;
   transition:
-    background-color var(--ev-transition-fast),
-    color var(--ev-transition-fast);
+    background-color var(--eviz-transition-fast),
+    color var(--eviz-transition-fast);
 
   &:hover {
-    background-color: var(--bs-success-text-emphasis, #157347);
+    background-color: var(--eviz-success-strong);
   }
 
   &:focus {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 2px;
   }
 }
 
 .annotation-edit-button {
-  background-color: var(--bs-primary, #0d6efd);
-  color: var(--bs-light, #f8f9fa);
-  min-height: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  background-color: var(--eviz-accent);
+  color: var(--eviz-on-fill);
+  min-height: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   padding: 0.375rem 0.75rem;
   font-weight: 500;
   font-size: 1rem;
   border: none;
   transition:
-    background-color var(--ev-transition-fast),
-    color var(--ev-transition-fast);
+    background-color var(--eviz-transition-fast),
+    color var(--eviz-transition-fast);
 
   &:hover {
-    background-color: var(--bs-primary-text-emphasis, #0b5ed7);
+    background-color: var(--eviz-accent-strong);
   }
 
   &:focus {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 2px;
   }
 }

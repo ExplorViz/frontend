@@ -17,14 +17,14 @@ export function FilterGroup({
 }) {
   const titleId = `filter-group-${id}-title`;
   return (
-    <section className="panel-group" aria-labelledby={titleId}>
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id={titleId}>
+    <section className="eviz-card" aria-labelledby={titleId}>
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id={titleId}>
           {title}
         </h6>
         {actions}
       </header>
-      <div className="panel-group-body">{children}</div>
+      <div className="eviz-card-body">{children}</div>
     </section>
   );
 }
@@ -49,7 +49,7 @@ export function FilterLabel({
   suffix?: ReactNode;
 }) {
   return (
-    <div className="panel-label filter-label">
+    <div className="eviz-label filter-label">
       {prefix}
       {htmlFor ? <label htmlFor={htmlFor}>{name}</label> : <span>{name}</span>}
       {suffix}
@@ -81,9 +81,9 @@ export function FilterSwitchRow({
 }) {
   return (
     <fieldset className="filter-fieldset" disabled={disabled}>
-      <div className="panel-row">
+      <div className="eviz-row">
         <FilterLabel name={name} description={description} prefix={prefix} suffix={suffix} />
-        <div className="panel-control">
+        <div className="eviz-control">
           <WideCheckbox
             value={checked}
             label={ariaLabel ?? (typeof name === 'string' ? name : undefined)}
@@ -98,8 +98,8 @@ export function FilterSwitchRow({
 /** A muted note in place of a group's rows. */
 export function FilterHintRow({ children }: { children: ReactNode }) {
   return (
-    <div className="panel-row">
-      <span className="panel-hint">{children}</span>
+    <div className="eviz-row">
+      <span className="eviz-hint">{children}</span>
     </div>
   );
 }

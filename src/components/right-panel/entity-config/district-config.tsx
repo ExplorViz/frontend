@@ -16,17 +16,17 @@ export default function DistrictConfig() {
   );
 
   return (
-    <div className="panel-stack">
-      <section className="panel-group" aria-labelledby="entity-config-districts-types-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="entity-config-districts-types-title">
+    <div className="eviz-stack">
+      <section className="eviz-card" aria-labelledby="entity-config-districts-types-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="entity-config-districts-types-title">
             Model types
           </h6>
         </header>
-        <div className="panel-group-body entity-config-body">
+        <div className="eviz-card-body entity-config-body">
           {districtTypesInLandscape.length > 0 ? (
             <>
-              <p className="panel-row panel-hint">
+              <p className="eviz-row eviz-hint">
                 Set the color and geometry for districts from different analysis types. Model types of districts found
                 in the current landscape are shown by default.
               </p>
@@ -37,7 +37,7 @@ export default function DistrictConfig() {
               />
             </>
           ) : (
-            <p className="panel-row panel-hint">No configuration options available</p>
+            <p className="eviz-row eviz-hint">No configuration options available</p>
           )}
         </div>
       </section>

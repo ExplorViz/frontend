@@ -399,19 +399,19 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
   const selectedSpan = spanData?.flat[selectedSpanIndex ?? 0];
 
   return (
-    <div className="panel-stack" onKeyDown={handleKeyDown}>
-      <section className="panel-group" aria-labelledby="trace-details-title">
-        <header className="panel-group-header trace-details-header">
+    <div className="eviz-stack" onKeyDown={handleKeyDown}>
+      <section className="eviz-card" aria-labelledby="trace-details-title">
+        <header className="eviz-card-header trace-details-header">
           <button
             type="button"
-            className="panel-icon-button"
+            className="eviz-icon-button"
             onClick={onBackClick}
             title="Back to traces"
             aria-label="Back to traces"
           >
             <ArrowLeftIcon size={14} />
           </button>
-          <h6 className="panel-group-title trace-details-title" id="trace-details-title">
+          <h6 className="eviz-card-title trace-details-title" id="trace-details-title">
             Trace: <code>{traceOverview.name}</code>
           </h6>
           <span className="trace-details-duration">
@@ -419,14 +419,14 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
           </span>
         </header>
 
-        <div className="panel-group-body">
+        <div className="eviz-card-body">
           {spanData !== null && spanData.flat.length > 0 && selectedSpanIndex !== null && (
-            <div className="panel-row">
-              <span className="panel-label">Span</span>
-              <div className="panel-control">
+            <div className="eviz-row">
+              <span className="eviz-label">Span</span>
+              <div className="eviz-control">
                 <button
                   type="button"
-                  className="panel-icon-button"
+                  className="eviz-icon-button"
                   onClick={handleStepBackClick}
                   disabled={selectedSpanIndex === 0}
                   title="Previous span"
@@ -439,7 +439,7 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
                 </span>
                 <button
                   type="button"
-                  className="panel-icon-button"
+                  className="eviz-icon-button"
                   onClick={handleStepForwardClick}
                   disabled={selectedSpanIndex === spanData.flat.length - 1}
                   title="Next span"
@@ -462,23 +462,23 @@ export default function TraceDetails({ traceOverview, onBackClick }: TraceDetail
           )}
 
           {!selectedSpan && (
-            <div className="panel-row">
-              {spanData === null ? <span className="panel-hint">No span is selected.</span> : <Spinner size="sm" />}
+            <div className="eviz-row">
+              {spanData === null ? <span className="eviz-hint">No span is selected.</span> : <Spinner size="sm" />}
             </div>
           )}
         </div>
       </section>
 
       {selectedSpan && (
-        <section className="panel-group" aria-labelledby="trace-details-span-title">
-          <header className="panel-group-header">
-            <h6 className="panel-group-title trace-details-title" id="trace-details-span-title">
+        <section className="eviz-card" aria-labelledby="trace-details-span-title">
+          <header className="eviz-card-header">
+            <h6 className="eviz-card-title trace-details-title" id="trace-details-span-title">
               {selectedSpan.serviceName}: {selectedSpan.name} <SpanKindBadge kind={selectedSpan.kind} />
             </h6>
           </header>
-          <div className="panel-group-body">
-            <div className="panel-row">
-              <span className="panel-label">Duration</span>
+          <div className="eviz-card-body">
+            <div className="eviz-row">
+              <span className="eviz-label">Duration</span>
               <span className="trace-details-value">
                 {formatDuration(selectedSpan.endUnixNano - selectedSpan.startUnixNano)}
               </span>

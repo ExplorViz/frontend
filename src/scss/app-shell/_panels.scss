@@ -3,25 +3,6 @@
   justify-content: flex-end;
 }
 
-.th-btn {
-  padding-top: 0px;
-  padding-bottom: 4px;
-  padding-left: 2px;
-  padding-right: 2px;
-  line-height: 1;
-  text-align: center;
-}
-
-.playing {
-  color: var(--bs-danger, #dc3545) !important;
-  text-decoration: none;
-}
-
-.red-hover:hover {
-  color: var(--bs-danger, #dc3545) !important;
-  text-decoration: none;
-}
-
 .colorpicker-popup {
   position: absolute;
   z-index: 1000;
@@ -84,7 +65,7 @@
 
 // Docked flush against the navbar and the window edge
 .panel-layout {
-  margin-top: var(--ev-navbar-height);
+  margin-top: var(--eviz-navbar-height);
 }
 
 // Only the inner bottom corner is free, all other edges touch navbar or window
@@ -137,7 +118,7 @@
 
 .panel-card {
   // Opaque, so the city does not show through the panel
-  background-color: var(--bs-body-bg, #fff) !important;
+  background-color: var(--eviz-surface) !important;
   pointer-events: all;
   min-height: 0;
 

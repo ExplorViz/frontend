@@ -234,7 +234,7 @@ export default function LandscapeSearch() {
         </span>
         <button
           type="button"
-          className="panel-action"
+          className="eviz-button"
           disabled={selected.length === 0}
           onClick={highlightAllSelectedEntities}
         >
@@ -242,7 +242,7 @@ export default function LandscapeSearch() {
         </button>
         <button
           type="button"
-          className="panel-action"
+          className="eviz-button"
           disabled={selected.length === 0}
           onClick={pingAllSelectedEntities}
         >

@@ -1,0 +1,178 @@
+// Tables of records, e.g. the landscape tokens, snapshots and rooms of the
+// landscapes page. Put a table in an .eviz-card, after its header, to give it the
+// card's border and title; wrap it in .eviz-table-scroll to keep the column titles
+// in view while the rows scroll.
+
+.eviz-table-scroll {
+  max-height: var(--eviz-table-max-height, 60vh);
+  overflow: auto;
+}
+
+.eviz-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--eviz-text);
+  font-size: var(--eviz-font-md);
+
+  > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--eviz-border);
+    background: var(--eviz-surface);
+    color: var(--eviz-muted);
+    font-size: var(--eviz-font-xs);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  > tbody > tr > td,
+  > tbody > tr > th {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--eviz-border);
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  > tbody > tr:first-child > td,
+  > tbody > tr:first-child > th {
+    border-top: 0;
+  }
+}
+
+// Column title that sorts by its column, see sortable-header.tsx
+.eviz-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--eviz-text);
+  }
+
+  &:focus-visible {
+    outline: var(--eviz-focus-outline);
+    outline-offset: 2px;
+    border-radius: var(--eviz-radius-sm);
+  }
+
+  // A caret, filled in for the column sorted by and pointing in its order
+  &::after {
+    content: '';
+    border: 0.25rem solid transparent;
+    border-top-color: currentColor;
+    margin-top: 0.25rem;
+    opacity: 0.3;
+  }
+
+  [aria-sort='ascending'] > &::after {
+    border-top-color: transparent;
+    border-bottom-color: currentColor;
+    margin-top: -0.25rem;
+    opacity: 1;
+  }
+
+  [aria-sort='descending'] > &::after {
+    opacity: 1;
+  }
+}
+
+// A row that opens what it lists when clicked or activated with the keyboard
+.eviz-table-row-link {
+  cursor: pointer;
+
+  > td,
+  > th {
+    transition: background-color var(--eviz-transition-fast);
+  }
+
+  &:hover > td,
+  &:hover > th,
+  &:focus-visible > td,
+  &:focus-visible > th {
+    background-color: var(--eviz-accent-soft);
+  }
+
+  // The accent bar of the card header, marking the row
+  &:hover > :first-child,
+  &:focus-visible > :first-child {
+    box-shadow: inset 3px 0 0 var(--eviz-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// Message in place of the rows when there are none
+.eviz-table-empty > td {
+  padding: 1.5rem 0.75rem !important;
+  color: var(--eviz-muted);
+  text-align: center;
+}
+
+// Column of the row's buttons, as narrow as they are
+.eviz-table-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+// Second line or column of a record, e.g. when it was created
+.eviz-table-secondary {
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eviz-table-mono {
+  font-family: var(--eviz-font-mono);
+  font-size: var(--eviz-font-sm);
+  word-break: break-all;
+}
+
+// Properties of one record as rows of name and value, e.g. in a popover
+.eviz-properties {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--eviz-font-sm);
+
+  th,
+  td {
+    padding: 0.375rem 0.75rem;
+    vertical-align: middle;
+  }
+
+  tr + tr > * {
+    border-top: 1px solid var(--eviz-border);
+  }
+
+  th {
+    width: 1%;
+    color: var(--eviz-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  td {
+    font-family: var(--eviz-font-mono);
+    word-break: break-all;
+  }
+
+  // The copy button after a value
+  td:last-child:not(:nth-child(2)) {
+    width: 1%;
+    padding-left: 0;
+  }
+}

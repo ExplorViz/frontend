@@ -5,12 +5,12 @@ import React, { useId } from 'react';
 import { Spinner } from 'react-bootstrap';
 
 // Building blocks of the telemetry searches (spans, metrics, logs), laid out with
-// the shared panel classes of scss/app-shell/_panel_ui.scss
+// the shared panel classes of scss/ui/_controls.scss
 
 /** A field's name with its description behind an info icon. */
 function FieldLabel({ label, help, htmlFor }: { label: string; help: string; htmlFor?: string }) {
   return (
-    <div className="panel-label">
+    <div className="eviz-label">
       {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : <span>{label}</span>}
       <HelpTooltip title={help} placement="top" />
     </div>
@@ -29,14 +29,14 @@ export function SearchGroup({
 }) {
   const titleId = useId();
   return (
-    <section className="panel-group" aria-labelledby={titleId}>
-      <header className="panel-group-header">
-        <h6 className="panel-group-title" id={titleId}>
+    <section className="eviz-card" aria-labelledby={titleId}>
+      <header className="eviz-card-header">
+        <h6 className="eviz-card-title" id={titleId}>
           {title}
         </h6>
         {actions}
       </header>
-      <div className="panel-group-body">{children}</div>
+      <div className="eviz-card-body">{children}</div>
     </section>
   );
 }
@@ -60,14 +60,14 @@ export function SearchField({
   const id = useId();
   if (inline) {
     return (
-      <div className="panel-row">
+      <div className="eviz-row">
         <FieldLabel label={label} help={help} htmlFor={id} />
-        <div className="panel-control">{children(id)}</div>
+        <div className="eviz-control">{children(id)}</div>
       </div>
     );
   }
   return (
-    <div className="panel-row stacked">
+    <div className="eviz-row stacked">
       <FieldLabel label={label} help={help} htmlFor={id} />
       {children(id)}
     </div>
@@ -87,9 +87,9 @@ export function SearchOption({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <FieldLabel label={label} help={help} />
-      <div className="panel-control">
+      <div className="eviz-control">
         <WideCheckbox value={checked} label={label} onToggle={onChange} />
       </div>
     </div>
@@ -111,7 +111,7 @@ export function SearchChoice<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="panel-segmented" role="radiogroup" aria-label={label}>
+    <div className="eviz-segmented" role="radiogroup" aria-label={label}>
       {options.map((option) => (
         <label key={option.value}>
           <input
@@ -133,8 +133,8 @@ export function SearchChoice<T extends string>({
 /** The row that submits the search. */
 export function SearchSubmit({ label, loading }: { label: string; loading: boolean }) {
   return (
-    <div className="panel-row search-submit-row">
-      <button type="submit" className="panel-action primary">
+    <div className="eviz-row search-submit-row">
+      <button type="submit" className="eviz-button primary">
         {loading ? <Spinner animation="border" size="sm" /> : <SearchIcon size={14} />}
         {label}
       </button>
@@ -160,8 +160,8 @@ export function SearchResults({
       actions={loading && <Spinner className="search-results-spinner" animation="border" size="sm" />}
     >
       {empty ? (
-        <div className="panel-row">
-          <span className="panel-hint">{emptyText}</span>
+        <div className="eviz-row">
+          <span className="eviz-hint">{emptyText}</span>
         </div>
       ) : (
         <div className="search-results">{children}</div>

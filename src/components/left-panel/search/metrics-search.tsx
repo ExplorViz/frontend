@@ -194,7 +194,7 @@ export default function MetricsSearch() {
   );
 
   return (
-    <div className="panel-stack">
+    <div className="eviz-stack">
       <form onSubmit={handleSubmit}>
         <fieldset disabled={isLoading}>
           <SearchGroup title="Search Metrics">
@@ -205,7 +205,7 @@ export default function MetricsSearch() {
               {(id) => (
                 <input
                   id={id}
-                  className="panel-input"
+                  className="eviz-input"
                   name="name"
                   value={searchParams.searchString ?? ''}
                   onChange={(e) => updateSearchParams({ searchString: e.target.value })}
@@ -240,7 +240,7 @@ export default function MetricsSearch() {
               {(id) => (
                 <select
                   id={id}
-                  className="panel-select"
+                  className="eviz-select"
                   name="pointKind"
                   value={searchParams.pointKind ?? ''}
                   onChange={(e) =>
@@ -267,7 +267,7 @@ export default function MetricsSearch() {
               {(id) => (
                 <select
                   id={id}
-                  className="panel-select"
+                  className="eviz-select"
                   name="serviceName"
                   value={searchParams.serviceName ?? ''}
                   onChange={(e) =>

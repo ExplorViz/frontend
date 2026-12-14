@@ -16,9 +16,9 @@ export default function FlagSetting({
   const modified = setting.value !== defaultVizSettings[settingId].value;
 
   return (
-    <div className="panel-row">
+    <div className="eviz-row">
       <SettingLabel name={setting.displayName} description={setting.description} />
-      <div className="panel-control">
+      <div className="eviz-control">
         {modified && <ResetButton onClick={() => onChange(settingId)} />}
         <WideCheckbox
           value={setting.value}

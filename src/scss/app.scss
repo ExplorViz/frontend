@@ -1,8 +1,15 @@
+// Tokens first: every other stylesheet uses them
+@use 'design_tokens';
+@use 'bootstrap_theme';
 @use 'main';
+
+// Shared building blocks, before the parts of the UI that build on them
+@use 'ui/controls';
+@use 'ui/data_table';
+@use 'ui/dual_range_slider';
 
 @use 'app-shell/navbar';
 @use 'app-shell/panels';
-@use 'app-shell/panel_ui';
 @use 'app-shell/toast';
 
 @use 'left-panel/filters';
@@ -29,27 +36,11 @@
 
 @use 'chatbot/chatbot';
 
-@use 'ui/dual_range_slider';
-
+@use 'pages/page_layout';
 @use 'pages/login';
 @use 'pages/landscapes';
-@use 'pages/token_selection';
 @use 'pages/loading_screen';
 @use 'pages/privacy';
-
-:root {
-  --ev-radius-sm: 0.25rem;
-  --ev-radius-md: 0.5rem;
-  --ev-radius-lg: 0.75rem;
-  --ev-transition-fast: 0.2s ease;
-  --ev-button-min-height: 2rem;
-  --ev-focus-outline: 2px solid var(--bs-primary, #0d6efd);
-  --ev-shadow-floating: 0 1px 4px rgba(0, 0, 0, 0.2);
-  // 30px logo + p-3 padding + 1px border of .navbar-container
-  --ev-navbar-height: calc(30px + 2rem + 1px);
-  // Distance of floating controls from the navbar and canvas edges
-  --ev-canvas-inset: 1rem;
-}
 
 .disable-select {
   user-select: none;

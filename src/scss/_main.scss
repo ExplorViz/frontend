@@ -59,63 +59,6 @@ body {
   margin: auto;
 }
 
-.main-button {
-  border: none;
-  border-radius: var(--ev-radius-md);
-  min-height: var(--ev-button-min-height);
-  padding: 0.625rem 1.25rem;
-  font-weight: 500;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-
-  &:hover {
-    transform: none;
-  }
-
-  &:active {
-    transform: none;
-  }
-
-  &:focus {
-    outline: var(--ev-focus-outline);
-    outline-offset: 2px;
-  }
-
-  &:hover svg {
-    transform: none;
-  }
-}
-
-.main-button--primary {
-  @extend .main-button;
-  background-color: var(--bs-primary);
-  color: var(--bs-light);
-
-  &:hover {
-    background-color: var(--bs-primary-text-emphasis, #0b3b71);
-  }
-
-  &:focus {
-    box-shadow: 0 0 0 0.2rem rgba(34, 73, 124, 0.3);
-  }
-}
-
-.main-button--success {
-  @extend .main-button;
-  background-color: var(--bs-success);
-  color: var(--bs-light);
-
-  &:hover {
-    background-color: var(--bs-success-text-emphasis, #146c43);
-  }
-
-  &:focus {
-    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.3);
-  }
-}
-
 .no-margin {
   margin: 0px;
 }
@@ -176,13 +119,13 @@ body {
   &:hover,
   &:focus-visible {
     outline: none;
-    background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.4);
+    background-color: color-mix(in srgb, var(--eviz-accent) 40%, transparent);
   }
 }
 
 // Keeps floating controls and the left and right panel clear of the navbar
 .below-navbar {
-  margin-top: calc(var(--ev-navbar-height) + var(--ev-canvas-inset));
+  margin-top: calc(var(--eviz-navbar-height) + var(--eviz-canvas-inset));
 }
 
 .mt-8 {
@@ -201,11 +144,11 @@ body {
 
 ::-webkit-scrollbar-track {
   border-radius: 5px;
-  background-color: #d2d2d2;
+  background-color: var(--eviz-scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #989898;
+  background: var(--eviz-scrollbar-thumb);
   border-radius: 5px;
 }
 
@@ -213,20 +156,8 @@ body {
   display: none;
 }
 
-// Needed for firefox, since the scrollbar might else overlap the options
-li.ember-power-select-option {
-  padding-left: 8px;
-  padding-right: 22px;
-}
-
 .removecaret.dropdown-toggle::after {
   display: none !important;
-}
-
-.dropdown-item.active,
-.dropdown-item:active {
-  color: #212529;
-  background-color: rgba(0, 0, 0, 0.05);
 }
 
 svg.octicon + span {
@@ -246,23 +177,8 @@ svg.octicon {
   display: contents !important;
 }
 
-.btn-primary {
-  color: #fff;
-  background-color: #22497c;
-  border-color: #22497c;
-}
-
-.btn-primary:hover {
-  background-color: #406da7;
-  border-color: #406da7;
-}
-
 .pointer-cursor {
   cursor: pointer;
-}
-
-.all-unset {
-  all: unset;
 }
 
 @mixin centerSpinners() {
@@ -287,21 +203,10 @@ svg.octicon {
   @include centerSpinners();
 }
 
-.buttonToLink {
-  background: none;
-  border: none;
-  color: #0000ff;
-}
-
-.buttonToLink:hover {
-  background: none;
-  text-decoration: underline;
-}
-
 @-moz-document url-prefix() {
   * {
     scrollbar-width: thin;
-    scrollbar-color: #989898;
+    scrollbar-color: var(--eviz-scrollbar-thumb) var(--eviz-scrollbar-track);
   }
 }
 
@@ -315,8 +220,8 @@ svg.octicon {
   gap: 0.5rem;
   padding: 0.375rem 0.75rem;
   border-radius: 999px;
-  background: var(--bs-body-bg);
-  color: var(--bs-body-color);
+  background: var(--eviz-surface);
+  color: var(--eviz-text);
   box-shadow: var(--bs-box-shadow-sm);
   font-size: 0.875rem;
   pointer-events: none;

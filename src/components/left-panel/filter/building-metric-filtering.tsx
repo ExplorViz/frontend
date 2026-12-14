@@ -82,8 +82,8 @@ const BuildingMetricFiltering = function BuildingMetricFiltering({
 
   return (
     <>
-      <div className="panel-row">
-        <div className="panel-label">
+      <div className="eviz-row">
+        <div className="eviz-label">
           <span>Shown buildings</span>
         </div>
         <span className="building-metric-filter-count">
@@ -91,8 +91,8 @@ const BuildingMetricFiltering = function BuildingMetricFiltering({
         </span>
       </div>
       {metricNames.length === 0 && (
-        <div className="panel-row">
-          <span className="panel-hint">No metrics to filter by.</span>
+        <div className="eviz-row">
+          <span className="eviz-hint">No metrics to filter by.</span>
         </div>
       )}
       {metricNames.length > 0 && (
@@ -183,7 +183,7 @@ function MetricBoundInput({ ariaLabel, value, bounds, step, length, onCommit }: 
 
   return (
     <input
-      className="panel-number building-metric-filter-value"
+      className="eviz-number building-metric-filter-value"
       type="number"
       min={bounds.min}
       max={bounds.max}

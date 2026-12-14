@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: var(--bs-body-bg, #fff);
+  background: var(--eviz-surface);
   box-shadow: 0 0 0 2px #6c757d;
 
   iframe {
@@ -31,8 +31,8 @@
   gap: 0.5rem;
   box-sizing: border-box;
   padding: 0 0.5rem;
-  background: var(--bs-tertiary-bg, #f8f9fa);
-  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  background: var(--eviz-subtle);
+  border-bottom: 1px solid var(--eviz-border);
 
   input {
     flex: 1;
@@ -51,7 +51,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  color: var(--bs-secondary-color, #6c757d);
+  color: var(--eviz-muted);
   text-align: center;
 }
 
@@ -82,7 +82,7 @@
     height: 18px;
     cursor: nesw-resize;
     border-radius: 50%;
-    background: var(--bs-primary, #0d6efd);
+    background: var(--eviz-accent);
     box-shadow: 0 0 0 2px #fff;
   }
 }
@@ -95,9 +95,9 @@
   gap: 0.5rem 1rem;
   box-sizing: border-box;
   padding: 0.5rem;
-  background: var(--bs-tertiary-bg, #f8f9fa);
-  border: 1px solid var(--bs-border-color, #dee2e6);
-  border-radius: var(--ev-radius-md);
+  background: var(--eviz-subtle);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
 
   > label {
     display: flex;
@@ -129,8 +129,8 @@
   max-width: 640px;
   padding: 0.5rem 0.75rem;
   background: rgba(33, 37, 41, 0.92);
-  border-radius: var(--ev-radius-md);
-  box-shadow: var(--ev-shadow-floating);
+  border-radius: var(--eviz-radius-md);
+  box-shadow: var(--eviz-shadow-floating);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 

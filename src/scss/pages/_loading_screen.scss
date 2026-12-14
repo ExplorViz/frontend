@@ -23,13 +23,13 @@
 .loading-screen-title {
   font-size: 1.75rem;
   font-weight: 500;
-  color: var(--bs-body-color, #000);
+  color: var(--eviz-text);
   margin: 0;
 }
 
 .loading-screen-message {
   font-size: 1rem;
-  color: var(--bs-secondary, #6c6c6c);
+  color: var(--eviz-muted);
   margin: 0;
 }
 
@@ -43,8 +43,8 @@
 
 .loading-screen-poll-button {
   margin-top: 0.5rem;
-  min-height: var(--ev-button-min-height);
-  border-radius: var(--ev-radius-md);
+  min-height: var(--eviz-button-min-height);
+  border-radius: var(--eviz-radius-md);
   padding: 0.5rem 1.25rem;
   font-weight: 500;
 }
@@ -54,8 +54,8 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  border: 0.25rem solid var(--bs-border-color, #dee2e6);
-  border-top-color: var(--bs-primary, #000);
+  border: 0.25rem solid var(--eviz-border);
+  border-top-color: var(--eviz-accent);
   animation: spinner-rotate 0.8s linear infinite;
 }
 

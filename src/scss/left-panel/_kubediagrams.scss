@@ -1,7 +1,7 @@
-// Kubernetes Diagrams tab of the left panel, built from the shared blocks in app-shell/_panel_ui.scss
+// Kubernetes Diagrams tab of the left panel, built from the shared blocks in ui/_controls.scss
 
 .kube-diagrams-error {
-  color: var(--panel-danger);
+  color: var(--eviz-danger);
 }
 
 .kube-diagrams-viewport {
@@ -17,31 +17,31 @@
   justify-content: flex-end;
 }
 
-// Native file input, its button matched to .panel-action
+// Native file input, its button matched to .eviz-button
 .panel-file-input {
   min-width: 0;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.8125rem;
 
   &::file-selector-button {
     height: 1.875rem;
     margin-right: 0.5rem;
     padding: 0 0.75rem;
-    border: 1px solid var(--panel-border);
-    border-radius: var(--ev-radius-md);
-    background: var(--panel-surface);
-    color: var(--panel-text);
+    border: 1px solid var(--eviz-border);
+    border-radius: var(--eviz-radius-md);
+    background: var(--eviz-surface);
+    color: var(--eviz-text);
     font-weight: 500;
     cursor: pointer;
-    transition: background-color var(--ev-transition-fast);
+    transition: background-color var(--eviz-transition-fast);
   }
 
   &::file-selector-button:hover {
-    background: var(--panel-subtle);
+    background: var(--eviz-subtle);
   }
 
   &:focus-visible {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 2px;
   }
 }

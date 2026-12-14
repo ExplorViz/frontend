@@ -72,14 +72,14 @@ export function GeometryPicker<T extends string>({
 }: GeometryPickerProps<T>) {
   const labelId = `geometry-${value}-label`;
   return (
-    <div className="panel-row stacked">
-      <div className="panel-row-head">
-        <div className="panel-label">
+    <div className="eviz-row stacked">
+      <div className="eviz-row-head">
+        <div className="eviz-label">
           <span id={labelId}>Geometry</span>
         </div>
-        <div className="panel-control">{modified && <ResetButton onClick={onReset} label="Reset geometry" />}</div>
+        <div className="eviz-control">{modified && <ResetButton onClick={onReset} label="Reset geometry" />}</div>
       </div>
-      <div className="panel-segmented grow" role="radiogroup" aria-labelledby={labelId}>
+      <div className="eviz-segmented grow" role="radiogroup" aria-labelledby={labelId}>
         {options.map((geometry) => (
           <button
             key={geometry}

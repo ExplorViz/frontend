@@ -2,6 +2,7 @@ import { PlusIcon, TrashIcon } from '@primer/octicons-react';
 import { format } from 'date-fns';
 import { ApiToken, createGitHostToken, deleteGitHostToken } from 'explorviz-frontend/src/utils/git-host-token-requests';
 import convertDate from 'explorviz-frontend/src/utils/datetime/convert-date';
+import SortableHeader from 'explorviz-frontend/src/components/ui/sortable-header';
 import React, { useState } from 'react';
 import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
@@ -116,131 +117,116 @@ export default function ApiTokenSelection({ apiTokens, refreshRoute }: ApiTokenS
     } else return format(new Date(date), 'dd/MM/yyyy');
   };
 
+  const sortOrderOf = (property: keyof ApiToken) => (sortProperty === property ? sortOrder : undefined);
+
   return (
     <>
-      <div className="pb-5 px-5 w-100">
-        <h5 className="text-left mb-3">API-Tokens</h5>
-        <div className="flex-row justify-content-center selection-table" style={{ maxHeight: '700px' }}>
-          <table className="table table-striped">
+      <section className="eviz-card" aria-labelledby="api-token-selection-title">
+        <header className="eviz-card-header">
+          <h2 id="api-token-selection-title" className="eviz-card-title">
+            API Tokens
+          </h2>
+          <span className="eviz-badge">{apiTokens.length}</span>
+          <button type="button" className="eviz-button primary" onClick={() => setCreateToken(true)}>
+            <PlusIcon size="small" />
+            New API token
+          </button>
+        </header>
+        <div className="eviz-table-scroll">
+          <table className="eviz-table">
             <thead>
               <tr>
-                <th scope="col" onClick={() => sortBy('name')}>
+                <SortableHeader sortOrder={sortOrderOf('name')} onSort={() => sortBy('name')}>
                   Name
-                </th>
+                </SortableHeader>
                 <th scope="col">API Token</th>
-                <th scope="col" onClick={() => sortBy('createdAt')}>
+                <SortableHeader sortOrder={sortOrderOf('createdAt')} onSort={() => sortBy('createdAt')}>
                   Created
-                </th>
-                <th scope="col" onClick={() => sortBy('expires')}>
+                </SortableHeader>
+                <SortableHeader sortOrder={sortOrderOf('expires')} onSort={() => sortBy('expires')}>
                   Expires
+                </SortableHeader>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
                 </th>
-                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>
               {sortedApiTokens.length > 0 ? (
                 sortedApiTokens.map((apiToken) => (
-                  <tr key={apiToken.token} className="snapshot-selection-row">
-                    <th style={{ width: '40%' }} scope="row">
-                      {apiToken.name}{' '}
-                    </th>
-                    <th style={{ width: '25%' }} scope="row">
-                      {apiToken.token}{' '}
-                    </th>
-                    <th scope="row">{formatDate(apiToken.createdAt, true)}</th>
-                    <th scope="row">{formatDate(apiToken.expires!, false)}</th>
-                    <th scope="row">
-                      <ul className="token-selection-icons">
-                        <li>
-                          <div id="colorPresets" className="dropdown">
-                            <OverlayTrigger placement="bottom" overlay={<Tooltip>Delete Snapshot</Tooltip>}>
-                              <button
-                                className="button-svg-with-hover"
-                                type="button"
-                                onClick={() => deleteApiToken(apiToken)}
-                              >
-                                <TrashIcon size="small" className="align-middle" />
-                              </button>
-                            </OverlayTrigger>
-                          </div>
-                        </li>
-                      </ul>
-                    </th>
+                  <tr key={apiToken.token}>
+                    <th scope="row">{apiToken.name}</th>
+                    <td className="eviz-table-mono">{apiToken.token}</td>
+                    <td className="eviz-table-secondary">{formatDate(apiToken.createdAt, true)}</td>
+                    <td className="eviz-table-secondary">{formatDate(apiToken.expires!, false)}</td>
+                    <td className="eviz-table-actions">
+                      <OverlayTrigger placement="bottom" overlay={<Tooltip>Delete API token</Tooltip>}>
+                        <button
+                          className="eviz-icon-button danger"
+                          type="button"
+                          aria-label={`Delete API token ${apiToken.name}`}
+                          onClick={() => deleteApiToken(apiToken)}
+                        >
+                          <TrashIcon size="small" />
+                        </button>
+                      </OverlayTrigger>
+                    </td>
                   </tr>
                 ))
               ) : (
-                <tr>
-                  <td colSpan={5}>There are no saved API-Tokens.</td>
+                <tr className="eviz-table-empty">
+                  <td colSpan={5}>There are no saved API tokens.</td>
                 </tr>
               )}
             </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={5} className="p-1">
-                  <div className="d-flex flex-row justify-content-center">
-                    <Button
-                      variant="primary"
-                      className="align-self-center pt-2 px-3"
-                      onClick={() => setCreateToken(true)}
-                    >
-                      <PlusIcon size="small" />
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            </tfoot>
           </table>
         </div>
-      </div>
-      <div>
-        <Modal show={createToken} onHide={closeMenu}>
-          <Modal.Header closeButton>
-            <Modal.Title>Create API Token</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <label className="mt-2" htmlFor="token">
-              Name:
+      </section>
+      <Modal show={createToken} onHide={closeMenu}>
+        <Modal.Header closeButton>
+          <Modal.Title>Create API Token</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <div className="mb-3">
+            <label className="form-label" htmlFor="name">
+              Name
             </label>
-            <div className="d-flex justify-content-between">
-              <input id="name" className="form-control mr-2" onInput={(e) => updateName(e)} value={name} />
-            </div>
-            <label htmlFor="token">API Token:</label>
-            <div className="d-flex justify-content-between">
-              <input id="token" className="form-control mr-2" onInput={(e) => updateToken(e)} value={token} />
-            </div>
-            <label htmlFor="token">Host URL:</label>
-            <div className="d-flex justify-content-between">
-              <input
-                id="url"
-                className="form-control mr-2"
-                placeholder="e.g.: https://git.<hostname>.<de/com...>"
-                onInput={(e) => updateHostUrl(e)}
-                value={hostUrl}
-              />
-            </div>
-            <label className="mt-2" htmlFor="token">
-              Expires <i>- Optional:</i>{' '}
+            <input id="name" className="form-control" onInput={(e) => updateName(e)} value={name} />
+          </div>
+          <div className="mb-3">
+            <label className="form-label" htmlFor="token">
+              API Token
             </label>
-            <div className="d-flex justify-content-between">
-              <input
-                id="date"
-                className="form-control mr-2"
-                type="date"
-                min={today}
-                onInput={(e) => updateExpDate(e)}
-              />
-            </div>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="outline-danger" onClick={() => reset()}>
-              Cancel
-            </Button>
-            <Button variant="outline-secondary" onClick={() => createApiToken()} disabled={saveBtnDisabled}>
-              Save
-            </Button>
-          </Modal.Footer>
-        </Modal>
-      </div>
+            <input id="token" className="form-control" onInput={(e) => updateToken(e)} value={token} />
+          </div>
+          <div className="mb-3">
+            <label className="form-label" htmlFor="url">
+              Host URL
+            </label>
+            <input
+              id="url"
+              className="form-control"
+              placeholder="e.g.: https://git.<hostname>.<de/com...>"
+              onInput={(e) => updateHostUrl(e)}
+              value={hostUrl}
+            />
+          </div>
+          <div>
+            <label className="form-label" htmlFor="date">
+              Expires (optional)
+            </label>
+            <input id="date" className="form-control" type="date" min={today} onInput={(e) => updateExpDate(e)} />
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={() => reset()}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={() => createApiToken()} disabled={saveBtnDisabled}>
+            Save
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 }

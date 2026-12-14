@@ -1,58 +1,4 @@
-@use '../main';
-
-.room-entry {
-  cursor: pointer;
-  transition: background-color var(--ev-transition-fast);
-
-  &:hover {
-    background-color: var(--bs-light) !important;
-  }
-}
-
-.room-token {
-  display: block;
-  width: 100px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
-  font-size: 0.8rem;
-  color: var(--bs-dark);
-  background: var(--bs-body-bg, #f8f9fa);
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--ev-radius-md);
-  border: 1px solid var(--bs-border-color, #dee2e6);
-  box-shadow: none;
-  transition: background-color var(--ev-transition-fast);
-
-  &:hover {
-    background: var(--bs-light, #e9ecef);
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-// Inherit button styles from main
-#room-selection-table tbody .btn {
-  @extend .main-button--success;
-}
-
-@media only screen and (max-width: 600px) {
-  #session-header {
-    font-size: 1.2rem;
-  }
-
-  #room-selection-table th,
-  #room-selection-table td {
-    display: none;
-  }
-
-  #room-selection-table td:nth-child(1) {
-    display: block;
-  }
-}
-
-// The Collaboration tab of the right panel, built from the shared blocks in app-shell/_panel_ui.scss
+// The Collaboration tab of the right panel, built from the shared blocks in ui/_controls.scss
 
 // Heading: the panel title, with the toggles of the room settings and Screen Wall at its side
 
@@ -109,18 +55,18 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--ev-radius-lg);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-lg);
   font-size: 0.8125rem;
 
   &.warning {
-    border-color: rgba(255, 193, 7, 0.5);
-    background: rgba(255, 193, 7, 0.1);
-    color: var(--bs-warning-text-emphasis, #664d03);
+    border-color: var(--eviz-warning-line);
+    background: var(--eviz-warning-soft);
+    color: var(--eviz-warning-text);
   }
 
   // The join warning, below the room code field
-  .panel-group-body > & {
+  .eviz-card-body > & {
     margin: 0 0.75rem 0.75rem;
   }
 }
@@ -189,17 +135,17 @@
   cursor: help;
 
   &.public {
-    background: rgba(25, 135, 84, 0.12);
-    color: var(--bs-success-text-emphasis, #0a3622);
+    background: var(--eviz-success-soft);
+    color: var(--eviz-success-strong);
   }
 
   &.code {
-    background: rgba(255, 193, 7, 0.2);
-    color: var(--bs-warning-text-emphasis, #664d03);
+    background: color-mix(in srgb, var(--eviz-warning) 20%, transparent);
+    color: var(--eviz-warning-text);
   }
 
   &:focus-visible {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 1px;
   }
 }
@@ -227,7 +173,7 @@
   height: 1.75rem;
   margin: 0;
   border-radius: 50%;
-  color: #fff;
+  color: var(--eviz-on-fill);
   font-size: 0.75rem;
   font-weight: 600;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
@@ -241,14 +187,14 @@
   &.editable {
     cursor: pointer;
     box-shadow:
-      0 0 0 2px var(--panel-surface),
-      0 0 0 3px var(--panel-border);
+      0 0 0 2px var(--eviz-surface),
+      0 0 0 3px var(--eviz-border);
 
     &:hover,
     &:focus-within {
       box-shadow:
-        0 0 0 2px var(--panel-surface),
-        0 0 0 3px var(--panel-accent);
+        0 0 0 2px var(--eviz-surface),
+        0 0 0 3px var(--eviz-accent);
     }
   }
 
@@ -293,7 +239,7 @@
 
 .collab-you {
   flex: none;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
 }
 
@@ -302,8 +248,8 @@
   margin-right: 0.375rem;
   padding: 0 0.375rem;
   border-radius: 999px;
-  background: var(--panel-accent-soft);
-  color: var(--panel-accent);
+  background: var(--eviz-accent-soft);
+  color: var(--eviz-accent);
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -319,7 +265,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.6875rem;
   line-height: 1.25;
 
@@ -352,7 +298,7 @@
   flex: none;
   gap: 0.125rem;
 
-  label.panel-icon-button {
+  label.eviz-icon-button {
     margin: 0;
     cursor: pointer;
   }
@@ -363,8 +309,8 @@
   padding: 0;
   list-style: none;
 
-  & + .panel-row {
-    border-top: 1px solid var(--panel-border);
+  & + .eviz-row {
+    border-top: 1px solid var(--eviz-border);
   }
 }
 
@@ -377,11 +323,11 @@
   align-items: center;
   gap: 0.375rem;
 
-  .panel-input {
+  .eviz-input {
     flex: 1 1 0;
   }
 
-  .panel-select {
+  .eviz-select {
     flex: 1.5 1 0;
   }
 }
@@ -390,8 +336,8 @@
   flex: none;
   width: 1.5rem;
   border-radius: 999px;
-  background: var(--panel-accent);
-  color: #fff;
+  background: var(--eviz-accent);
+  color: var(--eviz-on-fill);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.5rem;
@@ -401,7 +347,7 @@
 .collab-tile-times,
 .collab-tile-unit {
   flex: none;
-  color: var(--panel-muted);
+  color: var(--eviz-muted);
   font-size: 0.75rem;
 }
 
@@ -414,16 +360,16 @@
   align-items: flex-start;
   gap: 0.25rem;
   margin: 0;
-  color: var(--bs-warning-text-emphasis, #997404);
+  color: var(--eviz-warning-text);
   font-size: 0.75rem;
 }
 
 .collab-wall-arrangement {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--ev-radius-md);
-  background: var(--panel-subtle);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-md);
+  background: var(--eviz-subtle);
   touch-action: none;
 }
 
@@ -431,13 +377,13 @@
   cursor: grab;
 
   rect {
-    fill: var(--panel-surface);
-    stroke: var(--panel-accent);
+    fill: var(--eviz-surface);
+    stroke: var(--eviz-accent);
     stroke-width: 0.5;
   }
 
   text {
-    fill: var(--panel-accent);
+    fill: var(--eviz-accent);
     font-weight: 600;
     pointer-events: none;
     user-select: none;
@@ -452,11 +398,11 @@
   flex-wrap: wrap;
   gap: 0.375rem;
 
-  .panel-action.primary {
+  .eviz-button.primary {
     flex: 1 0 100%;
   }
 
-  .panel-action:not(.primary) {
+  .eviz-button:not(.primary) {
     flex: 1 1 0;
   }
 }

@@ -40,13 +40,13 @@ function ExpressionField({
   placeholder: string;
 }) {
   return (
-    <div className="panel-row stacked">
+    <div className="eviz-row stacked">
       <FilterLabel name={label} description={help} htmlFor={id} />
       <CreatableSelect<FqnFilterOption, true>
         isMulti
         inputId={id}
-        className="panel-creatable"
-        classNamePrefix="panel-creatable"
+        className="eviz-creatable"
+        classNamePrefix="eviz-creatable"
         // Rendered outside the panel, whose card and scroll area would clip it
         menuPortalTarget={document.body}
         menuPlacement="auto"

@@ -1,0 +1,81 @@
+// Design tokens: the one place for colors, radii, shadows, sizes and timing.
+//
+// Stylesheets use these custom properties instead of literal values or Bootstrap's
+// variables, so the look can be changed here (e.g. a brand color or a dark theme)
+// without touching the components. Tints of a color are mixed from it rather than
+// written out, so they follow when the color changes.
+//
+// Sizes stick to steps of 0.125rem (2px).
+
+:root {
+  // Colors: surfaces, text and lines
+  --eviz-surface: var(--bs-body-bg);
+  --eviz-subtle: var(--bs-tertiary-bg);
+  --eviz-text: var(--bs-body-color);
+  --eviz-muted: var(--bs-secondary-color);
+  --eviz-border: var(--bs-border-color-translucent);
+  --eviz-track: var(--bs-secondary-bg);
+  --eviz-hover: rgba(0, 0, 0, 0.05);
+  --eviz-scrollbar-track: #d2d2d2;
+  --eviz-scrollbar-thumb: #989898;
+  // Text on a filled accent, success or danger background
+  --eviz-on-fill: #fff;
+
+  // Colors: accent and states
+  --eviz-accent: var(--bs-primary);
+  --eviz-danger: var(--bs-danger);
+  --eviz-success: var(--bs-success);
+  --eviz-warning: var(--bs-warning);
+  --eviz-on-warning: #212529;
+
+  // Tints: backgrounds of chosen and hovered items, focus rings and borders of states
+  --eviz-accent-strong: color-mix(in srgb, var(--eviz-accent) 80%, #000);
+  --eviz-accent-soft: color-mix(in srgb, var(--eviz-accent) 8%, transparent);
+  --eviz-accent-ring: color-mix(in srgb, var(--eviz-accent) 15%, transparent);
+  --eviz-accent-glow: color-mix(in srgb, var(--eviz-accent) 25%, transparent);
+  --eviz-danger-strong: color-mix(in srgb, var(--eviz-danger) 80%, #000);
+  --eviz-danger-soft: color-mix(in srgb, var(--eviz-danger) 10%, transparent);
+  --eviz-danger-line: color-mix(in srgb, var(--eviz-danger) 35%, transparent);
+  --eviz-success-soft: color-mix(in srgb, var(--eviz-success) 12%, transparent);
+  --eviz-success-line: color-mix(in srgb, var(--eviz-success) 35%, transparent);
+  --eviz-success-strong: color-mix(in srgb, var(--eviz-success) 80%, #000);
+  --eviz-warning-soft: color-mix(in srgb, var(--eviz-warning) 10%, transparent);
+  --eviz-warning-line: color-mix(in srgb, var(--eviz-warning) 50%, transparent);
+  // Text in the color of a warning, dark enough to read on a light surface
+  --eviz-warning-text: var(--bs-warning-text-emphasis);
+
+  // Radii
+  --eviz-radius-sm: 0.25rem;
+  --eviz-radius-md: 0.5rem;
+  --eviz-radius-lg: 0.75rem;
+  --eviz-radius-pill: 999px;
+
+  // Shadows: resting cards, raised items (a chosen segment, a switch knob) and
+  // controls floating over the canvas
+  --eviz-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --eviz-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --eviz-shadow-floating: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --eviz-shadow-overlay: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+
+  // Type: body text of panels and pages, controls, captions and small print
+  --eviz-font-md: 0.875rem;
+  --eviz-font-sm: 0.8125rem;
+  --eviz-font-xs: 0.75rem;
+  --eviz-font-2xs: 0.6875rem;
+  --eviz-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+
+  // Controls
+  --eviz-control-height: 1.875rem;
+  --eviz-button-min-height: 2rem;
+  --eviz-focus-outline: 2px solid var(--eviz-accent);
+  --eviz-focus-ring: 0 0 0 3px var(--eviz-accent-ring);
+
+  // Timing
+  --eviz-transition-fast: 0.2s ease;
+
+  // Layout
+  // 30px logo + p-3 padding + 1px border of .navbar-container
+  --eviz-navbar-height: calc(30px + 2rem + 1px);
+  // Distance of floating controls from the navbar and canvas edges
+  --eviz-canvas-inset: 1rem;
+}

@@ -141,7 +141,7 @@ export default function BuildingMetricSettings() {
 
   return (
     <>
-      <p className="panel-row panel-hint">
+      <p className="eviz-row eviz-hint">
         Choose which code and social activity metrics control building size. Use multipliers to fine tune the visual
         scale.
         {isCommitComparisonMode &&
@@ -158,13 +158,13 @@ export default function BuildingMetricSettings() {
           onMultiplierChange={updateLinkedMultiplierSetting}
         />
 
-        <div className="panel-row">
-          <span className="panel-hint">
+        <div className="eviz-row">
+          <span className="eviz-hint">
             {areWidthDepthLinked ? 'Width and depth stay in sync.' : 'Width and depth are set separately.'}
           </span>
           <button
             type="button"
-            className={`panel-action${areWidthDepthLinked ? ' primary' : ''}`}
+            className={`eviz-button${areWidthDepthLinked ? ' primary' : ''}`}
             onClick={toggleWidthDepthLink}
             aria-pressed={areWidthDepthLinked}
             aria-label={areWidthDepthLinked ? 'Unlink width and depth settings' : 'Link width and depth settings'}

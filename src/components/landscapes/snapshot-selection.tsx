@@ -7,8 +7,9 @@ import { SnapshotInfo, SnapshotToken, TinySnapshot } from 'explorviz-frontend/sr
 import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { parseSnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
-import React, { useState } from 'react';
-import { Button, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import SortableHeader from 'explorviz-frontend/src/components/ui/sortable-header';
+import React, { ReactNode, useState } from 'react';
+import { Button, Form, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 interface SnapshotSelectionArgs {
   snapshotInfo: SnapshotInfo;
@@ -80,11 +81,6 @@ export default function SnapshotSelection({
     setDisplayName(false);
   };
 
-  const updateName = (event: React.InputEvent<HTMLInputElement>) => {
-    const target: HTMLInputElement = event.currentTarget;
-    setName(target.value);
-  };
-
   const updateFile = (event: React.InputEvent<HTMLInputElement>) => {
     const target = event.currentTarget;
     if (target.files !== null) {
@@ -142,217 +138,197 @@ export default function SnapshotSelection({
   };
 
   return (
-    <>
-      <div className="pb-5">
-        <h5 className="text-left mb-3">Personal Snapshots</h5>
-        <div className="flex-row justify-content-center selection-table">
-          <table className="table table-striped explorviz-table" id="personal-token-selection-table">
-            <thead>
-              <tr>
-                <th style={{ width: '70%' }} scope="col" onClick={() => sortByPersonal('name')}>
-                  Alias
-                </th>
-                <th scope="col" onClick={() => sortByPersonal('createdAt')}>
-                  Created
-                </th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {snapshotInfo.personalSnapshots.length > 0 ? (
-                sortSnapshots(snapshotInfo.personalSnapshots, sortPropertyPersonal, sortOrderPersonal).map(
-                  (personalToken) => (
-                    <tr key={personalToken.createdAt} className="token-selection-row">
-                      <th scope="row" onClick={() => selectPersonalToken(personalToken)}>
-                        {personalToken.name}{' '}
-                      </th>
-                      <th scope="row" onClick={() => selectPersonalToken(personalToken)}>
-                        {new Date(personalToken.createdAt).toLocaleString()}
-                      </th>
-                      <th scope="row">
-                        <ul className="token-selection-icons">
-                          <li>
-                            <AdditionalSnapshotInfo token={personalToken} />
-                          </li>
-                          <li>
-                            <ShareSnapshot token={personalToken} reload={reload} />
-                          </li>
-                          <li>
-                            <DeleteSnapshot token={personalToken} isShared={false} subscribed={false} reload={reload} />
-                          </li>
-                        </ul>
-                      </th>
-                    </tr>
-                  )
-                )
-              ) : (
-                <tr>
-                  <td colSpan={3} className="text-center">
-                    There are no saved snapshots.
+    <div className="eviz-stack">
+      <SnapshotCard
+        id="personal-token-selection-table"
+        title="Personal Snapshots"
+        snapshots={sortSnapshots(snapshotInfo.personalSnapshots, sortPropertyPersonal, sortOrderPersonal)}
+        sortProperty={sortPropertyPersonal}
+        sortOrder={sortOrderPersonal}
+        onSort={sortByPersonal}
+        onSelect={selectPersonalToken}
+        emptyText="There are no saved snapshots."
+        headerAction={
+          <button type="button" className="eviz-button primary" onClick={() => setUploadSnapshotMenu(true)}>
+            <FileAddedIcon size="small" />
+            Upload snapshot
+          </button>
+        }
+        rowActions={(personalToken) => (
+          <>
+            <AdditionalSnapshotInfo token={personalToken} />
+            <ShareSnapshot token={personalToken} reload={reload} />
+            <DeleteSnapshot token={personalToken} isShared={false} subscribed={false} reload={reload} />
+          </>
+        )}
+      />
+      <SnapshotCard
+        id="shared-token-selection-table"
+        title="Shared Snapshots"
+        snapshots={sortSnapshots(snapshotInfo.sharedSnapshots, sortPropertyShared, sortOrderShared)}
+        sortProperty={sortPropertyShared}
+        sortOrder={sortOrderShared}
+        onSort={sortByShared}
+        onSelect={selectSharedToken}
+        emptyText="There are no shared snapshots."
+        rowActions={(sharedToken) => (
+          <>
+            <AdditionalSnapshotInfo token={sharedToken} />
+            <OverlayTrigger placement="bottom" overlay={<Tooltip>Copy link to snapshot</Tooltip>}>
+              <button
+                className="eviz-icon-button"
+                type="button"
+                aria-label={`Copy link to ${sharedToken.name}`}
+                onClick={() => createLink(sharedToken)}
+              >
+                <ShareAndroidIcon size="small" />
+              </button>
+            </OverlayTrigger>
+            <DeleteSnapshot token={sharedToken} isShared={true} subscribed={false} reload={reload} />
+          </>
+        )}
+      />
+      <SnapshotCard
+        id="subscribed-token-selection-table"
+        title="Subscribed Snapshots"
+        snapshots={sortSnapshots(snapshotInfo.subscribedSnapshots, sortPropertyShared, sortOrderShared)}
+        sortProperty={sortPropertyShared}
+        sortOrder={sortOrderShared}
+        onSort={sortByShared}
+        onSelect={selectSharedToken}
+        emptyText="There are no subscribed snapshots."
+        rowActions={(subscribedToken) => (
+          <>
+            <AdditionalSnapshotInfo token={subscribedToken} />
+            <DeleteSnapshot token={subscribedToken} isShared={false} subscribed={true} reload={reload} />
+          </>
+        )}
+      />
+      <Modal show={uploadSnapshotMenu} onHide={closeMenu}>
+        <Modal.Header closeButton>
+          <Modal.Title>Upload Snapshot</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form.Group controlId="fileUpload" className={displayName ? 'mb-3' : undefined}>
+            <Form.Label>Snapshot file</Form.Label>
+            <input
+              id="fileUpload"
+              className="form-control"
+              type="file"
+              name="file"
+              accept=".explorviz"
+              onInput={updateFile}
+            />
+          </Form.Group>
+          {displayName && (
+            <Form.Group controlId="name">
+              <Form.Label>Snapshot name</Form.Label>
+              <Form.Control value={name} onChange={(event) => setName(event.target.value)} />
+            </Form.Group>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" onClick={closeMenu}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={uploadSnapshot} disabled={uploadSnapshotBtnDisabled}>
+            Upload
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </div>
+  );
+}
+
+interface SnapshotCardProps {
+  id: string;
+  title: string;
+  snapshots: TinySnapshot[];
+  sortProperty: keyof TinySnapshot;
+  sortOrder: 'asc' | 'desc';
+  onSort(property: keyof TinySnapshot): void;
+  onSelect(snapshot: TinySnapshot): void;
+  emptyText: string;
+  headerAction?: ReactNode;
+  rowActions(snapshot: TinySnapshot): ReactNode;
+}
+
+/** One kind of snapshots as a card with a table, in which clicking a row opens its snapshot. */
+function SnapshotCard({
+  id,
+  title,
+  snapshots,
+  sortProperty,
+  sortOrder,
+  onSort,
+  onSelect,
+  emptyText,
+  headerAction,
+  rowActions,
+}: SnapshotCardProps) {
+  const sortOrderOf = (property: keyof TinySnapshot) => (sortProperty === property ? sortOrder : undefined);
+
+  return (
+    <section className="eviz-card" aria-labelledby={`${id}-title`}>
+      <header className="eviz-card-header">
+        <h2 id={`${id}-title`} className="eviz-card-title">
+          {title}
+        </h2>
+        <span className="eviz-badge">{snapshots.length}</span>
+        {headerAction}
+      </header>
+      <div className="eviz-table-scroll">
+        <table className="eviz-table" id={id}>
+          <thead>
+            <tr>
+              <SortableHeader sortOrder={sortOrderOf('name')} onSort={() => onSort('name')}>
+                Alias
+              </SortableHeader>
+              <SortableHeader sortOrder={sortOrderOf('createdAt')} onSort={() => onSort('createdAt')}>
+                Created
+              </SortableHeader>
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {snapshots.length > 0 ? (
+              snapshots.map((snapshot) => (
+                <tr
+                  key={`${snapshot.owner}-${snapshot.createdAt}`}
+                  className="eviz-table-row-link"
+                  tabIndex={0}
+                  onClick={(event) => {
+                    // Buttons and popovers handle their own clicks.
+                    // Popovers and modals are portalled, so their DOM is outside the row.
+                    const target = event.target as Element;
+                    if (!event.currentTarget.contains(target) || target.closest('button, input, a')) return;
+                    onSelect(snapshot);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onSelect(snapshot);
+                    }
+                  }}
+                >
+                  <td>{snapshot.name}</td>
+                  <td className="eviz-table-secondary">{new Date(snapshot.createdAt).toLocaleString()}</td>
+                  <td className="eviz-table-actions">
+                    <div className="eviz-icon-group">{rowActions(snapshot)}</div>
                   </td>
                 </tr>
-              )}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={3} className="p-1">
-                  <div className="d-flex flex-row justify-content-center">
-                    <Button
-                      variant="primary"
-                      className="align-self-center pt-2 px-3"
-                      onClick={() => setUploadSnapshotMenu(true)}
-                    >
-                      <FileAddedIcon size="small" />
-                    </Button>
-                  </div>
-                </td>
+              ))
+            ) : (
+              <tr className="eviz-table-empty">
+                <td colSpan={3}>{emptyText}</td>
               </tr>
-            </tfoot>
-          </table>
-        </div>
-        <Modal show={uploadSnapshotMenu} onHide={closeMenu}>
-          <Modal.Header closeButton>
-            <Modal.Title>Upload Snapshot</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            {displayName && (
-              <>
-                <label htmlFor="token">Snapshot Name:</label>
-                <div className="d-flex justify-content-between mb-4">
-                  <input id="name" className="form-control mr-2" onInput={updateName} value={name} />
-                </div>
-              </>
             )}
-            <div className="d-flex justify-content-between">
-              <input id="fileUpload" type="file" name="file" accept=".explorviz" onInput={updateFile} />
-            </div>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="outline-danger" onClick={closeMenu}>
-              Cancel
-            </Button>
-            <Button variant="outline-secondary" onClick={uploadSnapshot} disabled={uploadSnapshotBtnDisabled}>
-              Upload
-            </Button>
-          </Modal.Footer>
-        </Modal>
+          </tbody>
+        </table>
       </div>
-      <div className="pb-5">
-        <h5 className="text-left">Shared Snapshots</h5>
-        <div className="d-flex flex-row justify-content-center selection-table">
-          <table className="table table-striped explorviz-table" id="shared-token-selection-table">
-            <thead>
-              <tr>
-                <th style={{ width: '70%' }} scope="col" onClick={() => sortByShared('name')}>
-                  Alias
-                </th>
-                <th scope="col" onClick={() => sortByShared('createdAt')}>
-                  Created
-                </th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {snapshotInfo.sharedSnapshots.length > 0 ? (
-                sortSnapshots(snapshotInfo.sharedSnapshots, sortPropertyShared, sortOrderShared).map((sharedToken) => (
-                  <tr key={sharedToken.createdAt} className="token-selection-row">
-                    <th scope="row" onClick={() => selectSharedToken(sharedToken)}>
-                      {sharedToken.name}
-                    </th>
-                    <th scope="row" onClick={() => selectSharedToken(sharedToken)}>
-                      {new Date(sharedToken.createdAt).toLocaleString()}
-                    </th>
-                    <th scope="row">
-                      <ul className="token-selection-icons">
-                        <li>
-                          <AdditionalSnapshotInfo token={sharedToken} />
-                        </li>
-                        <li>
-                          <div id="colorPresets" className="dropdown">
-                            <OverlayTrigger placement="bottom" overlay={<Tooltip>Share Snapshot</Tooltip>}>
-                              <button
-                                className="button-svg-with-hover"
-                                type="button"
-                                onClick={() => createLink(sharedToken)}
-                              >
-                                <ShareAndroidIcon size="small" className="align-middle" />
-                              </button>
-                            </OverlayTrigger>
-                          </div>
-                        </li>
-                        <li>
-                          <DeleteSnapshot token={sharedToken} isShared={true} subscribed={false} reload={reload} />
-                        </li>
-                      </ul>
-                    </th>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={3} className="text-center">
-                    There are no shared snapshots.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="pb-3">
-        <h5 className="text-left">Subscribed Snapshots</h5>
-        <div className="d-flex flex-row justify-content-center selection-table">
-          <table className="table table-striped explorviz-table" id="subscribed-token-selection-table">
-            <thead>
-              <tr>
-                <th style={{ width: '70%' }} scope="col" onClick={() => sortByShared('name')}>
-                  Alias
-                </th>
-                <th scope="col" onClick={() => sortByShared('createdAt')}>
-                  Created
-                </th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {snapshotInfo.subscribedSnapshots.length > 0 ? (
-                sortSnapshots(snapshotInfo.subscribedSnapshots, sortPropertyShared, sortOrderShared).map(
-                  (subscribedToken) => (
-                    <tr key={`${subscribedToken.owner}-${subscribedToken.createdAt}`} className="token-selection-row">
-                      <th scope="row" onClick={() => selectSharedToken(subscribedToken)}>
-                        {subscribedToken.name}
-                      </th>
-                      <th scope="row" onClick={() => selectSharedToken(subscribedToken)}>
-                        {new Date(subscribedToken.createdAt).toLocaleString()}
-                      </th>
-                      <th scope="row">
-                        <ul className="token-selection-icons">
-                          <li>
-                            <AdditionalSnapshotInfo token={subscribedToken} />
-                          </li>
-                          <li>
-                            <DeleteSnapshot
-                              token={subscribedToken}
-                              isShared={false}
-                              subscribed={true}
-                              reload={reload}
-                            />
-                          </li>
-                        </ul>
-                      </th>
-                    </tr>
-                  )
-                )
-              ) : (
-                <tr>
-                  <td colSpan={3} className="text-center">
-                    There are no subsrcibed snapshots.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
+    </section>
   );
 }

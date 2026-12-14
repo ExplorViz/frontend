@@ -10,15 +10,15 @@ export function TokenDetails({ token }: { token: LandscapeToken }) {
   const user = useAuthStore.getInitialState().user;
 
   return (
-    <table className="token-info-table">
+    <table className="eviz-properties">
       <tbody>
         <tr>
-          <td>Owner</td>
+          <th scope="row">Owner</th>
           <td>{token.ownerId === user?.sub ? 'You' : token.ownerId}</td>
           <td></td>
         </tr>
         <tr>
-          <td>ID</td>
+          <th scope="row">ID</th>
           <td>{token.value}</td>
           <td>
             <CopyButton text={token.value} />
@@ -26,7 +26,7 @@ export function TokenDetails({ token }: { token: LandscapeToken }) {
         </tr>
         {token.secret && (
           <tr>
-            <td>Secret</td>
+            <th scope="row">Secret</th>
             <td>{token.secret}</td>
             <td>
               <CopyButton text={token.secret} />
@@ -70,8 +70,8 @@ export default function AdditionalTokenInfo({ token }: { token: LandscapeToken }
             overlay={popover}
             rootClose
           >
-            <button className="button-svg-with-hover" type="button">
-              <InfoIcon size="small" className="align-middle" />
+            <button className="eviz-icon-button" type="button" aria-label={`Details of ${token.alias}`}>
+              <InfoIcon size="small" />
             </button>
           </OverlayTrigger>
         </div>

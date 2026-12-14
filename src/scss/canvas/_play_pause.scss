@@ -9,25 +9,25 @@
   --button-size: 75%;
   width: var(--button-size);
   height: var(--button-size);
-  border: 10px solid var(--bs-dark, #212529);
+  border: 10px solid var(--eviz-text);
   position: relative;
   top: calc(var(--button-container-size) * 0.5 - var(--button-size) * 0.5);
   left: calc(var(--button-container-size) * 0.5 - var(--button-size) * 0.5);
   border-radius: 50%;
-  background: var(--bs-dark, #212529);
+  background: var(--eviz-text);
 }
 .play {
   position: fixed;
   top: calc(50% - var(--button-container-size) * 0.25);
   left: calc(50% - var(--button-container-size) * 0.2);
   border-style: solid;
-  border-color: var(--bs-light, #f8f9fa);
+  border-color: var(--eviz-subtle);
   box-sizing: border-box;
   width: calc(var(--button-container-size) * 0.5);
   height: calc(var(--button-container-size) * 0.5);
   border-width: calc(var(--button-container-size) * 0.25) 0px calc(var(--button-container-size) * 0.25)
     calc(var(--button-container-size) * 0.5);
-  border-color: transparent transparent transparent var(--bs-light, #f8f9fa);
+  border-color: transparent transparent transparent var(--eviz-subtle);
 }
 .pause {
   width: 100%;
@@ -40,7 +40,7 @@
 .pause > .line {
   width: 18px;
   height: 80px;
-  background: var(--bs-light, #f8f9fa);
+  background: var(--eviz-subtle);
   border-radius: 5mm;
   margin: 0 12px;
 }
@@ -49,7 +49,7 @@
   pointer-events: none;
   --button-container-size: 12rem;
   z-index: 3000;
-  background: var(--bs-dark, #212529);
+  background: var(--eviz-text);
   border-radius: 100%;
   opacity: 0;
 }
@@ -57,7 +57,7 @@
 // Stays above the landscape while the visualization is paused, see paused-indicator.tsx
 .paused-indicator {
   position: fixed;
-  top: calc(var(--ev-navbar-height) + var(--ev-canvas-inset));
+  top: calc(var(--eviz-navbar-height) + var(--eviz-canvas-inset));
   left: 50%;
   transform: translateX(-50%);
   // Above the landscape and its popups, below the panels and menus
@@ -67,9 +67,9 @@
   gap: 0.5rem;
   padding: 0.35rem 0.4rem 0.35rem 0.85rem;
   border-radius: 999px;
-  background-color: var(--bs-danger, #dc3545);
-  box-shadow: var(--ev-shadow-floating);
-  color: var(--bs-white, #fff);
+  background-color: var(--eviz-danger);
+  box-shadow: var(--eviz-shadow-floating);
+  color: var(--eviz-surface);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;

@@ -1,0 +1,168 @@
+// Bootstrap, themed with the design tokens of _design_tokens.scss
+//
+// Components from react-bootstrap (buttons, form controls, modals, dropdowns,
+// popovers, tooltips, toasts) get the look of the shared building blocks in
+// ui/_controls.scss here, through the CSS variables Bootstrap reads, rather than
+// with overrides in each stylesheet that uses them.
+//
+// Only sizes and states are set from the tokens: the tokens take their base
+// colors from Bootstrap, so setting Bootstrap's base colors here would be circular.
+
+:root {
+  --bs-border-radius-sm: var(--eviz-radius-sm);
+  --bs-border-radius: var(--eviz-radius-md);
+  --bs-border-radius-lg: var(--eviz-radius-lg);
+  --bs-focus-ring-color: var(--eviz-accent-glow);
+}
+
+// Buttons
+
+.btn {
+  --bs-btn-font-weight: 500;
+  --bs-btn-focus-box-shadow: var(--eviz-focus-ring);
+}
+
+.btn-sm {
+  --bs-btn-font-size: var(--eviz-font-sm);
+  --bs-btn-border-radius: var(--eviz-radius-md);
+}
+
+// The most common button, matched to .eviz-button: light surface, thin border
+.btn-outline-secondary {
+  --bs-btn-color: var(--eviz-text);
+  --bs-btn-bg: var(--eviz-surface);
+  --bs-btn-border-color: var(--eviz-border);
+  --bs-btn-hover-color: var(--eviz-text);
+  --bs-btn-hover-bg: var(--eviz-subtle);
+  --bs-btn-hover-border-color: var(--eviz-border);
+  --bs-btn-active-color: var(--eviz-text);
+  --bs-btn-active-bg: var(--eviz-track);
+  --bs-btn-active-border-color: var(--eviz-border);
+  --bs-btn-disabled-color: var(--eviz-muted);
+  --bs-btn-disabled-bg: var(--eviz-surface);
+  --bs-btn-disabled-border-color: var(--eviz-border);
+}
+
+// Form controls, matched to .eviz-input and .eviz-select
+
+.form-control,
+.form-select {
+  border-color: var(--eviz-border);
+  background-color: var(--eviz-subtle);
+  color: var(--eviz-text);
+
+  &:focus {
+    border-color: var(--eviz-accent);
+    background-color: var(--eviz-surface);
+    box-shadow: var(--eviz-focus-ring);
+  }
+
+  &::placeholder {
+    color: var(--eviz-muted);
+  }
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: var(--eviz-control-height);
+  border-radius: var(--eviz-radius-md);
+  font-size: var(--eviz-font-sm);
+}
+
+.form-label {
+  margin-bottom: 0.25rem;
+  font-size: var(--eviz-font-md);
+  font-weight: 500;
+}
+
+.form-text {
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-xs);
+}
+
+.form-check-input:focus {
+  border-color: var(--eviz-accent);
+  box-shadow: var(--eviz-focus-ring);
+}
+
+// Modals: header band and title like the header of .eviz-card
+
+.modal {
+  --bs-modal-border-color: var(--eviz-border);
+  --bs-modal-border-radius: var(--eviz-radius-lg);
+  --bs-modal-box-shadow: var(--eviz-shadow-overlay);
+  --bs-modal-header-padding: 0.75rem 1rem;
+  --bs-modal-header-border-color: var(--eviz-border);
+  --bs-modal-footer-border-color: var(--eviz-border);
+  --bs-modal-title-line-height: 1.3;
+}
+
+.modal-header {
+  background: var(--eviz-subtle);
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+
+  // The accent bar of .eviz-card-header
+  &::before {
+    content: '';
+    flex: none;
+    width: 3px;
+    height: 1rem;
+    margin-right: 0.5rem;
+    border-radius: var(--eviz-radius-pill);
+    background: var(--eviz-accent);
+  }
+}
+
+.modal-footer {
+  --bs-modal-footer-gap: 0.5rem;
+}
+
+// Menus
+
+.dropdown-menu {
+  --bs-dropdown-padding-x: 0.25rem;
+  --bs-dropdown-padding-y: 0.25rem;
+  --bs-dropdown-font-size: var(--eviz-font-md);
+  --bs-dropdown-border-color: var(--eviz-border);
+  --bs-dropdown-border-radius: var(--eviz-radius-md);
+  --bs-dropdown-inner-border-radius: var(--eviz-radius-sm);
+  --bs-dropdown-box-shadow: var(--eviz-shadow-overlay);
+  --bs-dropdown-item-padding-x: 0.625rem;
+  --bs-dropdown-item-padding-y: 0.375rem;
+  --bs-dropdown-item-border-radius: var(--eviz-radius-sm);
+  --bs-dropdown-link-hover-bg: var(--eviz-hover);
+  --bs-dropdown-link-active-color: var(--eviz-accent);
+  --bs-dropdown-link-active-bg: var(--eviz-accent-soft);
+  box-shadow: var(--bs-dropdown-box-shadow);
+}
+
+// Overlays
+
+.popover {
+  --bs-popover-font-size: var(--eviz-font-md);
+  --bs-popover-border-color: var(--eviz-border);
+  --bs-popover-border-radius: var(--eviz-radius-lg);
+  --bs-popover-box-shadow: var(--eviz-shadow-overlay);
+  --bs-popover-header-bg: var(--eviz-subtle);
+  --bs-popover-header-color: var(--eviz-text);
+  --bs-popover-header-font-size: var(--eviz-font-md);
+}
+
+.tooltip {
+  --bs-tooltip-font-size: var(--eviz-font-xs);
+  --bs-tooltip-border-radius: var(--eviz-radius-sm);
+}
+
+.toast {
+  --bs-toast-border-color: var(--eviz-border);
+  --bs-toast-border-radius: var(--eviz-radius-lg);
+  --bs-toast-box-shadow: var(--eviz-shadow-overlay);
+  --bs-toast-font-size: var(--eviz-font-md);
+  --bs-toast-header-bg: var(--eviz-subtle);
+}

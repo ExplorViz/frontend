@@ -63,20 +63,14 @@ export default function LinkButton({
 
   if (isDisabled) {
     return (
-      <button type="button" className="copy-btn button-svg-with-hover" disabled aria-label={tooltip}>
+      <button type="button" className="copy-btn eviz-icon-button" disabled aria-label={tooltip}>
         {icon}
       </button>
     );
   }
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="copy-btn button-svg-with-hover"
-      aria-label={tooltip}
-    >
+    <a href={url} target="_blank" rel="noopener noreferrer" className="copy-btn eviz-icon-button" aria-label={tooltip}>
       {icon}
     </a>
   );

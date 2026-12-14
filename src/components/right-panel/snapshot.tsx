@@ -137,17 +137,17 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
   };
 
   return (
-    <div className="panel-stack">
-      <section className="panel-group" aria-labelledby="snapshot-create-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="snapshot-create-title">
+    <div className="eviz-stack">
+      <section className="eviz-card" aria-labelledby="snapshot-create-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="snapshot-create-title">
             New Snapshot
           </h6>
         </header>
-        <div className="panel-group-body">
-          <div className="panel-row panel-row-start">
+        <div className="eviz-card-body">
+          <div className="eviz-row eviz-row-start">
             <input
-              className="panel-input grow"
+              className="eviz-input grow"
               aria-label="Name of the new snapshot"
               placeholder="Snapshot name…"
               value={snapshotName}
@@ -158,7 +158,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
             />
             <button
               type="button"
-              className="panel-action primary"
+              className="eviz-button primary"
               onClick={saveSnapshot}
               disabled={!trimmedName}
               title="Save the current view as a snapshot"
@@ -168,7 +168,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
             </button>
             <button
               type="button"
-              className="panel-icon-button"
+              className="eviz-icon-button"
               onClick={exportSnapshot}
               disabled={!trimmedName}
               title="Export the current view as a snapshot file"
@@ -180,14 +180,14 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
         </div>
       </section>
 
-      <section className="panel-group" aria-labelledby="snapshot-list-title">
-        <header className="panel-group-header">
-          <h6 className="panel-group-title" id="snapshot-list-title">
+      <section className="eviz-card" aria-labelledby="snapshot-list-title">
+        <header className="eviz-card-header">
+          <h6 className="eviz-card-title" id="snapshot-list-title">
             Saved Snapshots
           </h6>
           <button
             type="button"
-            className="panel-icon-button"
+            className="eviz-icon-button"
             onClick={() => loadSnapshots()}
             disabled={loading}
             title="Reload snapshots"
@@ -196,13 +196,13 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
             <SyncIcon size={14} />
           </button>
         </header>
-        <div className="panel-group-body">
+        <div className="eviz-card-body">
           {snapshotSelected && (
-            <div className="panel-row snapshot-live-row">
-              <span className="panel-hint">Showing a snapshot.</span>
+            <div className="eviz-row snapshot-live-row">
+              <span className="eviz-hint">Showing a snapshot.</span>
               <button
                 type="button"
-                className="panel-action secondary"
+                className="eviz-button secondary"
                 onClick={() => void switchSnapshot(null)}
                 title="Leave the snapshot and show the landscape's live data"
               >
@@ -211,16 +211,16 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
             </div>
           )}
           {snapshots === null ? (
-            <div className="panel-row">
-              <span className="panel-hint">Loading snapshots…</span>
+            <div className="eviz-row">
+              <span className="eviz-hint">Loading snapshots…</span>
             </div>
           ) : !authUser ? (
-            <div className="panel-row">
-              <span className="panel-hint">Log in to see your snapshots.</span>
+            <div className="eviz-row">
+              <span className="eviz-hint">Log in to see your snapshots.</span>
             </div>
           ) : snapshots.length === 0 ? (
-            <div className="panel-row">
-              <span className="panel-hint">There are no snapshots for this landscape yet.</span>
+            <div className="eviz-row">
+              <span className="eviz-hint">There are no snapshots for this landscape yet.</span>
             </div>
           ) : (
             <ul className="snapshot-list" aria-label="Snapshots of this landscape">
@@ -228,7 +228,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
                 const open = isOpen(entry);
                 const kindLabel = KIND_LABELS[entry.kind];
                 return (
-                  <li key={snapshotKey(entry)} className={`panel-row snapshot-row${open ? ' active' : ''}`}>
+                  <li key={snapshotKey(entry)} className={`eviz-row snapshot-row${open ? ' active' : ''}`}>
                     <button
                       type="button"
                       className="snapshot-select"
@@ -238,13 +238,13 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
                     >
                       <span className="snapshot-name">
                         <span className="snapshot-name-text">{entry.snapshot.name}</span>
-                        {kindLabel && <span className="panel-badge">{kindLabel}</span>}
+                        {kindLabel && <span className="eviz-badge">{kindLabel}</span>}
                       </span>
                       <span className="snapshot-date">{new Date(entry.snapshot.createdAt).toLocaleString()}</span>
                     </button>
                     <button
                       type="button"
-                      className="panel-icon-button danger"
+                      className="eviz-icon-button danger"
                       onClick={() => removeSnapshot(entry)}
                       title={entry.kind === 'subscribed' ? 'Unsubscribe from snapshot' : 'Delete snapshot'}
                       aria-label={

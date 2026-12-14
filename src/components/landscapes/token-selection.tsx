@@ -10,6 +10,7 @@ import {
   TrashIcon,
   XIcon,
 } from '@primer/octicons-react';
+import SortableHeader from 'explorviz-frontend/src/components/ui/sortable-header';
 import AdditionalTokenInfo, { TokenDetails } from 'explorviz-frontend/src/components/landscapes/additional-token-info';
 import ShareLandscape, { ManageAccess } from 'explorviz-frontend/src/components/landscapes/share-landscape';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
@@ -24,7 +25,7 @@ import {
 import JSZip from 'jszip';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dropdown, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { Dropdown, Modal, OverlayTrigger, Tooltip } from 'react-bootstrap';
 interface TokenSelectionArgs {
   tokens: LandscapeToken[];
   openTokenCreationModal(): void;
@@ -247,204 +248,215 @@ export default function TokenSelection({
     }
   };
 
+  const sortOrderOf = (property: keyof LandscapeToken) => (sortProperty === property ? sortOrder : undefined);
+
   return (
     <>
-      <table id="token-selection-table" className="table table-striped explorviz-table">
-        <thead>
-          <tr className="token-header-row d-none d-md-table-row">
-            <th style={{ cursor: 'ns-resize' }} scope="col" onClick={() => sortBy('alias')}>
-              Alias
-            </th>
-            <th style={{ cursor: 'ns-resize' }} scope="col" onClick={() => sortBy('created')}>
-              Created
-            </th>
-            <th scope="col" colSpan={2}></th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortedTokens.length > 0 ? (
-            sortedTokens.map((token) => (
-              <tr
-                key={token.value}
-                className="token-selection-row"
-                tabIndex={0}
-                onClick={(e) => {
-                  // Buttons, inputs and popovers handle their own clicks.
-                  // Popovers are portalled, so their DOM is outside the row.
-                  const target = e.target as Element;
-                  if (!e.currentTarget.contains(target) || target.closest('button, input')) {
-                    return;
-                  }
-                  selectToken(token);
-                }}
-                onKeyDown={(e) => {
-                  // Ignore keys from nested buttons and the alias input
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectToken(token);
-                  }
-                }}
-              >
-                <td>
-                  {editingTokenValue === token.value ? (
-                    <div className="d-flex gap-1 align-items-center">
-                      <input
-                        ref={editAliasInputRef}
-                        type="text"
-                        className="form-control form-control-sm"
-                        value={editAliasValue}
-                        onChange={(e) => setEditAliasValue(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            void saveAlias(token, e);
-                          }
-                        }}
-                      />
-                      <button className="button-svg-with-hover" type="button" onClick={(e) => saveAlias(token, e)}>
-                        <CheckIcon size="small" className="align-middle" />
-                      </button>
-                      <button className="button-svg-with-hover" type="button" onClick={cancelEditing}>
-                        <XIcon size="small" className="align-middle" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      {token.alias}
-                      <div className="token-mobile-timestamp d-md-none">{new Date(token.created).toLocaleString()}</div>
-                    </>
-                  )}
-                </td>
-                <td className="token-timestamp-cell d-none d-md-table-cell">
-                  {new Date(token.created).toLocaleString()}
-                </td>
-                <td className="token-button-cell d-none d-md-table-cell">
-                  <ul className="token-selection-icons">
-                    <li>
-                      <OverlayTrigger placement="bottom" overlay={<Tooltip>Trigger Analysis for Landscape</Tooltip>}>
-                        <button
-                          className="button-svg-with-hover"
-                          type="button"
-                          onClick={() => openRepoAnalysisModal(token)}
-                        >
-                          <CodeIcon size="small" className="align-middle" />
-                        </button>
-                      </OverlayTrigger>
-                    </li>
-                    <li>
-                      <AdditionalTokenInfo token={token} />
-                    </li>
-                    {user?.sub === token.ownerId && (
-                      <>
-                        <li>
-                          <OverlayTrigger placement="bottom" overlay={<Tooltip>Edit token alias</Tooltip>}>
-                            <button className="button-svg-with-hover" type="button" onClick={() => startEditing(token)}>
-                              <PencilIcon size="small" className="align-middle" />
-                            </button>
-                          </OverlayTrigger>
-                        </li>
-                        <li>
-                          <OverlayTrigger placement="bottom" overlay={<Tooltip>Delete Landscape Data</Tooltip>}>
-                            <button
-                              className="button-svg-with-hover"
-                              type="button"
-                              aria-label={`Delete landscape ${token.alias}`}
-                              onClick={() => confirmDeleteToken(token)}
-                            >
-                              <TrashIcon size="small" className="align-middle" />
-                            </button>
-                          </OverlayTrigger>
-                        </li>
-                      </>
-                    )}
-                    <li>
-                      <OverlayTrigger
-                        placement="bottom"
-                        overlay={<Tooltip>Download JSON files for Demo Supplier</Tooltip>}
-                      >
-                        <button
-                          className="button-svg-with-hover"
-                          type="button"
-                          onClick={(e) => downloadDemoSupplierFiles(token, e)}
-                        >
-                          <DesktopDownloadIcon size="small" className="align-middle" />
-                        </button>
-                      </OverlayTrigger>
-                    </li>
-                    <li>
-                      <ShareLandscape token={token} reload={reload} />
-                    </li>
-                  </ul>
-                </td>
-                <td className="token-actions-cell d-md-none">
-                  <Dropdown align="end">
-                    <Dropdown.Toggle
-                      as="button"
-                      type="button"
-                      className="button-svg-with-hover token-actions-toggle"
-                      aria-label="Token actions"
-                    >
-                      <KebabHorizontalIcon size="small" />
-                    </Dropdown.Toggle>
-                    {/* Portalled so the table's scroll container neither clips
-                        nor flips the menu */}
-                    {createPortal(
-                      <Dropdown.Menu>
-                        <Dropdown.Item as="button" onClick={() => openRepoAnalysisModal(token)}>
-                          <CodeIcon size="small" className="me-2" />
-                          Trigger analysis
-                        </Dropdown.Item>
-                        <Dropdown.Item as="button" onClick={() => setDetailsToken(token)}>
-                          <InfoIcon size="small" className="me-2" />
-                          Show token details
-                        </Dropdown.Item>
+      <section className="eviz-card" aria-labelledby="token-selection-title">
+        <header className="eviz-card-header">
+          <h2 id="token-selection-title" className="eviz-card-title">
+            Landscapes
+          </h2>
+          <span className="eviz-badge">{tokens.length}</span>
+          <button type="button" className="eviz-button primary" onClick={openTokenCreationModal}>
+            <PlusIcon size="small" />
+            New landscape
+          </button>
+        </header>
+        <div className="eviz-table-scroll">
+          <table id="token-selection-table" className="eviz-table">
+            <thead className="d-none d-md-table-header-group">
+              <tr>
+                <SortableHeader sortOrder={sortOrderOf('alias')} onSort={() => sortBy('alias')}>
+                  Alias
+                </SortableHeader>
+                <SortableHeader sortOrder={sortOrderOf('created')} onSort={() => sortBy('created')}>
+                  Created
+                </SortableHeader>
+                <th scope="col" colSpan={2}>
+                  <span className="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedTokens.length > 0 ? (
+                sortedTokens.map((token) => (
+                  <tr
+                    key={token.value}
+                    className="eviz-table-row-link"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      // Buttons, inputs and popovers handle their own clicks.
+                      // Popovers are portalled, so their DOM is outside the row.
+                      const target = e.target as Element;
+                      if (!e.currentTarget.contains(target) || target.closest('button, input')) {
+                        return;
+                      }
+                      selectToken(token);
+                    }}
+                    onKeyDown={(e) => {
+                      // Ignore keys from nested buttons and the alias input
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectToken(token);
+                      }
+                    }}
+                  >
+                    <td>
+                      {editingTokenValue === token.value ? (
+                        <div className="token-alias-editor">
+                          <input
+                            ref={editAliasInputRef}
+                            type="text"
+                            className="eviz-input grow"
+                            aria-label="Alias"
+                            value={editAliasValue}
+                            onChange={(e) => setEditAliasValue(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                void saveAlias(token, e);
+                              } else if (e.key === 'Escape') {
+                                cancelEditing();
+                              }
+                            }}
+                          />
+                          <button
+                            className="eviz-icon-button success"
+                            type="button"
+                            aria-label="Save alias"
+                            onClick={(e) => saveAlias(token, e)}
+                          >
+                            <CheckIcon size="small" />
+                          </button>
+                          <button
+                            className="eviz-icon-button"
+                            type="button"
+                            aria-label="Cancel"
+                            onClick={cancelEditing}
+                          >
+                            <XIcon size="small" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          {token.alias}
+                          <div className="eviz-table-secondary d-md-none">
+                            {new Date(token.created).toLocaleString()}
+                          </div>
+                        </>
+                      )}
+                    </td>
+                    <td className="eviz-table-secondary d-none d-md-table-cell">
+                      {new Date(token.created).toLocaleString()}
+                    </td>
+                    <td className="eviz-table-actions d-none d-md-table-cell">
+                      <div className="eviz-icon-group">
+                        <OverlayTrigger placement="bottom" overlay={<Tooltip>Trigger Analysis for Landscape</Tooltip>}>
+                          <button
+                            className="eviz-icon-button"
+                            type="button"
+                            aria-label={`Trigger analysis for ${token.alias}`}
+                            onClick={() => openRepoAnalysisModal(token)}
+                          >
+                            <CodeIcon size="small" />
+                          </button>
+                        </OverlayTrigger>
+                        <AdditionalTokenInfo token={token} />
                         {user?.sub === token.ownerId && (
                           <>
-                            <Dropdown.Item as="button" onClick={() => startEditing(token)}>
-                              <PencilIcon size="small" className="me-2" />
-                              Edit alias
-                            </Dropdown.Item>
-                            <Dropdown.Item as="button" onClick={() => confirmDeleteToken(token)}>
-                              <TrashIcon size="small" className="me-2" />
-                              Delete Landscape Data
-                            </Dropdown.Item>
+                            <OverlayTrigger placement="bottom" overlay={<Tooltip>Edit token alias</Tooltip>}>
+                              <button
+                                className="eviz-icon-button"
+                                type="button"
+                                aria-label={`Edit alias of ${token.alias}`}
+                                onClick={() => startEditing(token)}
+                              >
+                                <PencilIcon size="small" />
+                              </button>
+                            </OverlayTrigger>
+                            <OverlayTrigger placement="bottom" overlay={<Tooltip>Delete Landscape Data</Tooltip>}>
+                              <button
+                                className="eviz-icon-button danger"
+                                type="button"
+                                aria-label={`Delete landscape ${token.alias}`}
+                                onClick={() => confirmDeleteToken(token)}
+                              >
+                                <TrashIcon size="small" />
+                              </button>
+                            </OverlayTrigger>
                           </>
                         )}
-                        <Dropdown.Item as="button" onClick={() => setManageAccessToken(token)}>
-                          <ShareAndroidIcon size="small" className="me-2" />
-                          Manage access
-                        </Dropdown.Item>
-                      </Dropdown.Menu>,
-                      document.body
-                    )}
-                  </Dropdown>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={4} className="text-center">
-                There are no tokens linked to your account at the moment.
-              </td>
-            </tr>
-          )}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colSpan={4} className="p-1">
-              <div className="d-flex flex-row justify-content-center gap-2">
-                <Button
-                  variant="primary"
-                  className="align-self-center pt-2 px-3 primary"
-                  onClick={openTokenCreationModal}
-                >
-                  <PlusIcon size="small" />
-                </Button>
-              </div>
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+                        <OverlayTrigger
+                          placement="bottom"
+                          overlay={<Tooltip>Download JSON files for Demo Supplier</Tooltip>}
+                        >
+                          <button
+                            className="eviz-icon-button"
+                            type="button"
+                            aria-label={`Download JSON files of ${token.alias}`}
+                            onClick={(e) => downloadDemoSupplierFiles(token, e)}
+                          >
+                            <DesktopDownloadIcon size="small" />
+                          </button>
+                        </OverlayTrigger>
+                        <ShareLandscape token={token} reload={reload} />
+                      </div>
+                    </td>
+                    <td className="eviz-table-actions d-md-none">
+                      <Dropdown align="end">
+                        <Dropdown.Toggle
+                          as="button"
+                          type="button"
+                          className="eviz-icon-button token-actions-toggle"
+                          aria-label="Token actions"
+                        >
+                          <KebabHorizontalIcon size="small" />
+                        </Dropdown.Toggle>
+                        {/* Portalled so the table's scroll container neither clips
+                            nor flips the menu */}
+                        {createPortal(
+                          <Dropdown.Menu>
+                            <Dropdown.Item as="button" onClick={() => openRepoAnalysisModal(token)}>
+                              <CodeIcon size="small" className="me-2" />
+                              Trigger analysis
+                            </Dropdown.Item>
+                            <Dropdown.Item as="button" onClick={() => setDetailsToken(token)}>
+                              <InfoIcon size="small" className="me-2" />
+                              Show token details
+                            </Dropdown.Item>
+                            {user?.sub === token.ownerId && (
+                              <>
+                                <Dropdown.Item as="button" onClick={() => startEditing(token)}>
+                                  <PencilIcon size="small" className="me-2" />
+                                  Edit alias
+                                </Dropdown.Item>
+                                <Dropdown.Item as="button" onClick={() => confirmDeleteToken(token)}>
+                                  <TrashIcon size="small" className="me-2" />
+                                  Delete Landscape Data
+                                </Dropdown.Item>
+                              </>
+                            )}
+                            <Dropdown.Item as="button" onClick={() => setManageAccessToken(token)}>
+                              <ShareAndroidIcon size="small" className="me-2" />
+                              Manage access
+                            </Dropdown.Item>
+                          </Dropdown.Menu>,
+                          document.body
+                        )}
+                      </Dropdown>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr className="eviz-table-empty">
+                  <td colSpan={4}>There are no landscapes linked to your account yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <Modal show={detailsToken !== null} onHide={() => setDetailsToken(null)}>
         <Modal.Header closeButton>
           <Modal.Title>{detailsToken?.alias}</Modal.Title>

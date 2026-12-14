@@ -33,13 +33,14 @@
   }
 }
 
-// Popover Styling
+// Popover Styling: the header is a tinted band like the header of .eviz-card,
+// set inside the popover's padding. Entity popups center their title in it.
 .popover {
   border: none;
   z-index: 10000010;
-  border-radius: var(--ev-radius-lg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  background: var(--bs-body-bg, #f8f9fa);
+  border-radius: var(--eviz-radius-lg);
+  box-shadow: var(--eviz-shadow-overlay);
+  background: var(--eviz-surface);
 
   &.is-dragging {
     will-change: left, top;
@@ -48,40 +49,14 @@
   }
 
   .popover-header {
-    background: var(--bs-primary-dark, #0056b3);
-    color: var(--bs-white);
-    margin: 0.3rem 0;
-    border: none;
-    border-radius: var(--ev-radius-md);
+    margin: 0.25rem 0;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--eviz-border);
+    border-radius: var(--eviz-radius-md);
+    background: var(--eviz-subtle);
+    color: var(--eviz-text);
+    font-size: var(--eviz-font-md);
     font-weight: 600;
-    padding: 0.5rem 0.5rem;
-    font-size: 1rem;
-
-    .copy-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 0.25rem 0.5rem;
-
-      svg {
-        color: var(--bs-white);
-      }
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.3);
-        border-color: rgba(255, 255, 255, 0.5);
-        transform: none;
-      }
-
-      &:disabled {
-        cursor: not-allowed;
-        opacity: 0.55;
-
-        &:hover {
-          background: rgba(255, 255, 255, 0.2);
-          border-color: rgba(255, 255, 255, 0.3);
-        }
-      }
-    }
   }
 
   .popover-body {
@@ -89,27 +64,17 @@
     overflow-y: auto;
     padding: 0;
   }
-
-  .popover-arrow {
-    &::before {
-      border-bottom-color: var(--bs-primary);
-    }
-
-    &::after {
-      border-bottom-color: var(--bs-primary);
-    }
-  }
 }
 
-.popover > button {
+.popover > button:not(.eviz-icon-button, .eviz-button) {
   min-width: 2rem;
   width: fit-content;
-  min-height: var(--ev-button-min-height);
+  min-height: var(--eviz-button-min-height);
   padding: 0;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: var(--bs-body-bg, #f8f9fa);
-  color: var(--bs-dark, #212529);
-  transition: background-color var(--ev-transition-fast);
+  border: 1px solid var(--eviz-border);
+  background: var(--eviz-surface);
+  color: var(--eviz-text);
+  transition: background-color var(--eviz-transition-fast);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -117,8 +82,8 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--bs-light, #e9ecef);
-    border-color: var(--bs-primary, #0d6efd);
+    background: var(--eviz-subtle);
+    border-color: var(--eviz-accent);
     transform: none;
   }
 
@@ -127,18 +92,18 @@
   }
 
   &:focus {
-    outline: 2px solid var(--bs-primary, #0d6efd);
+    outline: 2px solid var(--eviz-accent);
     outline-offset: 2px;
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    box-shadow: 0 0 0 3px var(--eviz-accent-glow);
   }
 }
 
-.popover > button[disabled] {
+.popover > button[disabled]:not(.eviz-icon-button, .eviz-button) {
   /* Ensure correct hover effect on popup even though button is disabled */
   pointer-events: none;
   opacity: 0.6;
-  background: var(--bs-light, #f8f9fa);
-  border-color: rgba(0, 0, 0, 0.1);
+  background: var(--eviz-subtle);
+  border-color: var(--eviz-border);
   box-shadow: none;
 }
 
@@ -148,23 +113,23 @@
 }
 
 .file-history-entry--selected > tr > td {
-  background-color: color-mix(in srgb, var(--bs-primary, #0d6efd) 10%, transparent);
+  background-color: color-mix(in srgb, var(--eviz-accent) 10%, transparent);
 }
 
 .file-history-entry--selected > tr:first-child > td {
-  border-top: 2px solid var(--bs-primary, #0d6efd) !important;
+  border-top: 2px solid var(--eviz-accent) !important;
 }
 
 .file-history-entry--selected > tr:last-child > td {
-  border-bottom: 2px solid var(--bs-primary, #0d6efd) !important;
+  border-bottom: 2px solid var(--eviz-accent) !important;
 }
 
 .file-history-entry--selected > tr > td:first-child {
-  border-left: 2px solid var(--bs-primary, #0d6efd) !important;
+  border-left: 2px solid var(--eviz-accent) !important;
 }
 
 .file-history-entry--selected > tr > td:last-child {
-  border-right: 2px solid var(--bs-primary, #0d6efd) !important;
+  border-right: 2px solid var(--eviz-accent) !important;
 }
 
 .no-user-select {
@@ -174,31 +139,32 @@
 .popup-close-button {
   margin-left: 0.5rem;
   float: right;
-  background: rgba(220, 53, 69, 0.1) !important;
-  border-color: rgba(220, 53, 69, 0.3) !important;
-  color: var(--bs-danger, #dc3545) !important;
+  background: var(--eviz-danger-soft) !important;
+  border-color: color-mix(in srgb, var(--eviz-danger) 30%, transparent) !important;
+  color: var(--eviz-danger) !important;
 
   &:hover {
-    background: rgba(220, 53, 69, 0.2) !important;
-    border-color: var(--bs-danger, #dc3545) !important;
-    color: var(--bs-light, #f8f9fa) !important;
+    background: color-mix(in srgb, var(--eviz-danger) 20%, transparent) !important;
+    border-color: var(--eviz-danger) !important;
+    color: var(--eviz-danger) !important;
   }
 }
 
-.popover button {
+// Not the shared buttons of ui/_controls.scss, which bring their own look
+.popover button:not(.eviz-icon-button, .eviz-button) {
   margin-right: 0.25rem !important;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  color: var(--bs-dark, #212529);
-  transition: background-color var(--ev-transition-fast);
+  border: 1px solid var(--eviz-border);
+  color: var(--eviz-text);
+  transition: background-color var(--eviz-transition-fast);
   font-weight: 500;
-  min-height: var(--ev-button-min-height);
+  min-height: var(--eviz-button-min-height);
   padding: 0.375rem 0.625rem;
   font-size: 0.85rem;
   cursor: pointer;
 
   &:hover {
-    background: var(--bs-light, #e9ecef);
-    border-color: var(--bs-primary, #0d6efd);
+    background: var(--eviz-subtle);
+    border-color: var(--eviz-accent);
     transform: none;
   }
 
@@ -207,22 +173,22 @@
   }
 
   &:focus {
-    outline: var(--ev-focus-outline);
+    outline: var(--eviz-focus-outline);
     outline-offset: 2px;
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    box-shadow: 0 0 0 3px var(--eviz-accent-glow);
   }
 
   &[disabled] {
     opacity: 0.6;
-    background: var(--bs-light, #f8f9fa);
-    border-color: rgba(0, 0, 0, 0.1);
+    background: var(--eviz-subtle);
+    border-color: var(--eviz-border);
     box-shadow: none;
     cursor: not-allowed;
     transform: none;
 
     &:hover {
-      background: var(--bs-light, #f8f9fa);
-      border-color: rgba(0, 0, 0, 0.1);
+      background: var(--eviz-subtle);
+      border-color: var(--eviz-border);
       box-shadow: none;
       transform: none;
     }
@@ -230,49 +196,49 @@
 
   // Primary button variant
   &.btn-primary {
-    background: var(--bs-primary, #0d6efd);
-    border-color: var(--bs-primary, #0d6efd);
-    color: var(--bs-light, #f8f9fa);
+    background: var(--eviz-accent);
+    border-color: var(--eviz-accent);
+    color: var(--eviz-on-fill);
 
     &:hover {
-      background: var(--bs-primary-text-emphasis, #0b5ed7);
-      border-color: var(--bs-primary-text-emphasis, #0b5ed7);
+      background: var(--eviz-accent-strong);
+      border-color: var(--eviz-accent-strong);
     }
   }
 
   // Secondary button variant
   &.btn-secondary {
-    background: var(--bs-secondary, #6c757d);
-    border-color: var(--bs-secondary, #6c757d);
-    color: var(--bs-light, #f8f9fa);
+    background: var(--eviz-muted);
+    border-color: var(--eviz-muted);
+    color: var(--eviz-on-fill);
 
     &:hover {
-      background: var(--bs-secondary-color, #5c636a);
-      border-color: var(--bs-secondary-color, #5c636a);
+      background: var(--eviz-muted);
+      border-color: var(--eviz-muted);
     }
   }
 
   // Success button variant
   &.btn-success {
-    background: var(--bs-success, #198754);
-    border-color: var(--bs-success, #198754);
-    color: var(--bs-light, #f8f9fa);
+    background: var(--eviz-success);
+    border-color: var(--eviz-success);
+    color: var(--eviz-on-fill);
 
     &:hover {
-      background: var(--bs-success-text-emphasis, #157347);
-      border-color: var(--bs-success-text-emphasis, #157347);
+      background: var(--eviz-success-strong);
+      border-color: var(--eviz-success-strong);
     }
   }
 
   // Danger button variant
   &.btn-danger {
-    background: var(--bs-danger, #dc3545);
-    border-color: var(--bs-danger, #dc3545);
-    color: var(--bs-light, #f8f9fa);
+    background: var(--eviz-danger);
+    border-color: var(--eviz-danger);
+    color: var(--eviz-on-fill);
 
     &:hover {
-      background: var(--bs-danger-text-emphasis, #c82333);
-      border-color: var(--bs-danger-text-emphasis, #c82333);
+      background: var(--eviz-danger-strong);
+      border-color: var(--eviz-danger-strong);
     }
   }
 }
@@ -282,7 +248,7 @@
 }
 
 .entity-files-list-item {
-  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  border-bottom: 1px solid var(--eviz-border);
   font-size: 0.85rem;
   min-height: 2rem;
   padding: 0.35rem 0;
@@ -311,17 +277,17 @@
 // Building Popup
 .evolution-accordion {
   .accordion-item {
-    background-color: var(--bs-white, #fff) !important;
-    border: 1px solid var(--bs-border-color, #dee2e6) !important;
+    background-color: var(--eviz-surface) !important;
+    border: 1px solid var(--eviz-border) !important;
     margin-bottom: 0.25rem !important;
-    border-radius: var(--ev-radius-sm) !important;
+    border-radius: var(--eviz-radius-sm) !important;
     overflow: hidden;
   }
 
   .accordion-header {
     button {
-      background-color: var(--bs-light, #f8f9fa) !important;
-      color: var(--bs-dark, #212529) !important;
+      background-color: var(--eviz-subtle) !important;
+      color: var(--eviz-text) !important;
       font-weight: 600 !important;
       box-shadow: none !important;
       padding: 0.5rem 1rem !important;
@@ -333,27 +299,27 @@
       }
 
       &:not(.collapsed) {
-        background-color: var(--bs-gray-200, #e9ecef) !important;
-        color: var(--bs-primary, #0d6efd) !important;
+        background-color: var(--eviz-track) !important;
+        color: var(--eviz-accent) !important;
       }
 
       &:hover {
         transform: none !important;
         box-shadow: none !important;
-        background-color: var(--bs-gray-100, #f1f3f5) !important;
+        background-color: var(--eviz-subtle) !important;
       }
     }
   }
 
   .accordion-body {
-    color: var(--bs-dark, #212529);
-    background-color: var(--bs-white, #fff);
+    color: var(--eviz-text);
+    background-color: var(--eviz-surface);
     padding: 0.75rem !important;
 
     h6 {
-      color: var(--bs-primary-dark, #0056b3);
+      color: var(--eviz-accent-strong);
       margin-top: 0.5rem;
-      border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+      border-bottom: 1px solid var(--eviz-border);
       padding-bottom: 0.25rem;
       font-size: 0.85rem;
       font-weight: 700;
@@ -368,17 +334,17 @@
     }
 
     li {
-      border-bottom: 1px solid var(--bs-gray-100, #f8f9fa);
+      border-bottom: 1px solid var(--eviz-subtle);
       padding: 0.25rem 0;
       font-size: 0.85rem;
 
       .entity-name {
-        color: var(--bs-black, #000);
+        color: var(--eviz-text);
         font-weight: 500;
       }
 
       .entity-type {
-        color: var(--bs-gray-600, #6c757d);
+        color: var(--eviz-muted);
         font-style: italic;
       }
     }
