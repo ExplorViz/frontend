@@ -1,4 +1,3 @@
-import { InfoIcon } from '@primer/octicons-react';
 import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
 import Button from 'react-bootstrap/Button';
@@ -28,78 +27,86 @@ export default function TimeRangeSelection() {
   );
   if (!availableTimeRange) return null;
 
-  const applyPreset = (days: number | null) => {
-    if (days === null) return setSelectedTimeRange(null);
+  const presetRange = (days: number | null) => {
+    if (days === null) return null;
     const to = availableTimeRange.to;
-    const from = Math.max(availableTimeRange.from, to - days * DAY);
-    setSelectedTimeRange({ from, to });
+    return { from: Math.max(availableTimeRange.from, to - days * DAY), to };
+  };
+
+  const isPresetActive = (days: number | null) => {
+    const range = presetRange(days);
+    if (range === null || selectedTimeRange === null) return range === selectedTimeRange;
+    return range.from === selectedTimeRange.from && range.to === selectedTimeRange.to;
+  };
+
+  const from = selectedTimeRange?.from ?? availableTimeRange.from;
+  const to = selectedTimeRange?.to ?? availableTimeRange.to;
+
+  // A cleared date input reports an empty value, which keeps the current range. The other bound
+  // is moved along so that the range never ends before it starts.
+  const setFrom = (value: string) => {
+    const newFrom = fromISO(value);
+    if (Number.isNaN(newFrom)) return;
+    setSelectedTimeRange({ from: newFrom, to: Math.max(to, newFrom + DAY - 1) });
+  };
+  const setTo = (value: string) => {
+    const newTo = fromISOEnd(value);
+    if (Number.isNaN(newTo)) return;
+    setSelectedTimeRange({ from: Math.min(from, newTo - DAY + 1), to: newTo });
   };
 
   return (
     <div className="social-metrics-control-block">
-      <span className="social-metrics-control-label">
-        Time frame
-        <HelpTooltip
-          title="Restrict commit-based metrics to the selected time window. Does not apply to pull-request- and issue-based metrics by design."
-          placement="top"
-        />
-      </span>
-      <span className="social-metrics-control-sublabel">Presets</span>
+      <div className="social-metrics-control-header">
+        <span className="social-metrics-control-label">
+          Time frame
+          <HelpTooltip
+            title="Restrict commit-based metrics to the selected time window. Does not apply to pull-request- and issue-based metrics by design."
+            placement="top"
+          />
+        </span>
+      </div>
       <div className="social-metrics-preset-group">
         {PRESETS.map((p) => (
-          <Button key={p.key} size="sm" variant="outline-secondary" onClick={() => applyPreset(p.days)}>
+          <Button
+            key={p.key}
+            size="sm"
+            variant={isPresetActive(p.days) ? 'secondary' : 'outline-secondary'}
+            onClick={() => setSelectedTimeRange(presetRange(p.days))}
+          >
             {p.label}
           </Button>
         ))}
       </div>
       <div className="social-metrics-custom-range">
-        <span className="social-metrics-control-sublabel">Custom</span>
+        <Form.Label htmlFor="social-metrics-from" className="social-metrics-control-sublabel">
+          From
+        </Form.Label>
         <Form.Control
+          id="social-metrics-from"
           type="date"
           size="sm"
           min={toISO(availableTimeRange.from)}
           max={toISO(availableTimeRange.to)}
-          value={toISO(selectedTimeRange?.from ?? availableTimeRange.from)}
-          onChange={(e) =>
-            setSelectedTimeRange({
-              from: fromISO(e.target.value),
-              to: selectedTimeRange?.to ?? availableTimeRange.to,
-            })
-          }
+          value={toISO(from)}
+          onChange={(e) => setFrom(e.target.value)}
         />
+        <Form.Label htmlFor="social-metrics-to" className="social-metrics-control-sublabel">
+          To
+        </Form.Label>
         <Form.Control
+          id="social-metrics-to"
           type="date"
           size="sm"
           min={toISO(availableTimeRange.from)}
           max={toISO(availableTimeRange.to)}
-          value={toISO(selectedTimeRange?.to ?? availableTimeRange.to)}
-          onChange={(e) =>
-            setSelectedTimeRange({
-              from: selectedTimeRange?.from ?? availableTimeRange.from,
-              to: fromISOEnd(e.target.value),
-            })
-          }
+          value={toISO(to)}
+          onChange={(e) => setTo(e.target.value)}
         />
       </div>
-      <div className="social-metrics-note text-muted small py-2">
-        <div className="d-flex">
-          <InfoIcon className="info-icon" />
-          <span>
-            This setting does <strong>not</strong> apply to the following metrics:{' '}
-            <ul className="mb-0">
-              <li>reviewFriction</li>
-              <li>issueActivity</li>
-            </ul>
-          </span>
-          <style>
-            {`
-              .info-icon {
-                transform: translateY(0.2em);
-              }
-            `}
-          </style>
-        </div>
-      </div>
+      <span className="social-metrics-hint">
+        Not applied to <code>reviewFriction</code> and <code>issueActivity</code>.
+      </span>
     </div>
   );
 }

@@ -55,12 +55,9 @@ export default function MetricNotes() {
 
   if (!note) return null;
   return (
-    <div className="social-metrics-note text-muted small">
-      {note && (
-        <div className="social-metrics-note-line">
-          <HelpTooltip title="Some metrics ignore certain selections by design." placement="top" /> {note}
-        </div>
-      )}
+    <div className="social-metrics-metric-note">
+      <HelpTooltip title="Some metrics ignore certain selections by design." placement="top" />
+      <span>{note}</span>
     </div>
   );
 }
