@@ -24,7 +24,7 @@ export type CommitTreeFilters = {
 
 export const DEFAULT_COMMIT_TREE_FILTERS: CommitTreeFilters = {
   sampling: 'none',
-  firstParentOnly: false,
+  firstParentOnly: true,
 };
 
 export function hasActiveCommitTreeFilters(filters: CommitTreeFilters, metricChangeThreshold = 0): boolean {
@@ -65,6 +65,8 @@ export type CommitNode = {
   metricFileCounts?: Record<string, number>;
   hasAccumulatedMetrics?: boolean;
   tags?: string[];
+  /** Hashes of the parent commits, the first parent first. Missing for root commits and in older data. */
+  parents?: string[];
 };
 
 /** Metrics of a commit summed over only the files a filter keeps, shaped like those of a commit node. */
@@ -109,6 +111,8 @@ export function normalizeCommitNode(commit: CommitNode | string): CommitNode {
 
   const normalizedAuthor = normalizeCommitAuthor(commit.author);
 
+  const parents = commit.parents?.filter((parent) => parent.trim().length > 0) ?? [];
+
   return {
     hash: commit.hash,
     ...(commit.commitDate != null && { commitDate: commit.commitDate }),
@@ -116,6 +120,7 @@ export function normalizeCommitNode(commit: CommitNode | string): CommitNode {
     ...(hasAccumulatedMetrics && metrics && { metrics }),
     ...(hasAccumulatedMetrics && commit.metricFileCounts && { metricFileCounts: commit.metricFileCounts }),
     ...(tags.length > 0 && { tags }),
+    ...(parents.length > 0 && { parents }),
     hasAccumulatedMetrics,
   };
 }

@@ -1,6 +1,4 @@
-import { DownloadIcon, XIcon } from '@primer/octicons-react';
-import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
-import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
+import { DownloadIcon, SyncIcon, XIcon } from '@primer/octicons-react';
 import { buildCommitStatisticsPlotlyFigure } from 'explorviz-frontend/src/utils/evolution/commit-statistics-chart';
 import {
   aggregateCommitStatistics,
@@ -10,9 +8,13 @@ import {
   filterCommitsByDateRange,
   filterCommitStatisticsByAuthors,
   getBranchesWithCommits,
-  getCommitsForReposAndBranchNames,
+  getCommitsForReposAndBranches,
 } from 'explorviz-frontend/src/utils/evolution/commit-statistics';
-import { RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
+import {
+  fetchCommitTreeForRepoName,
+  fetchRepositories,
+} from 'explorviz-frontend/src/utils/evolution/evolution-requests';
+import { CommitTree, RepoNameCommitTreeMap } from 'explorviz-frontend/src/schemes/evolution-data';
 import Plotly from 'plotly.js-dist';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
@@ -63,26 +65,62 @@ function buildCommitStatisticsImageFilename(
 }
 
 type CommitStatisticsWindowProps = {
-  repoNameCommitTreeMap: RepoNameCommitTreeMap;
   initialRepoName: string;
   onClose: () => void;
 };
 
-export default function CommitStatisticsWindow({
-  repoNameCommitTreeMap,
-  initialRepoName,
-  onClose,
-}: CommitStatisticsWindowProps) {
+/**
+ * Every commit of every branch of every repository of the landscape. The statistics load them on
+ * their own, so that only their own filters decide which commits they count, never the commit
+ * chart's.
+ */
+async function fetchCompleteCommitTrees(): Promise<RepoNameCommitTreeMap> {
+  let repoNames: string[];
+  try {
+    repoNames = await fetchRepositories();
+  } catch (error) {
+    console.error('Failed to fetch the repositories for the commit statistics:', error);
+    return new Map();
+  }
+  const trees = await Promise.all(
+    repoNames.map(async (repoName): Promise<[string, CommitTree | undefined]> => {
+      try {
+        return [repoName, await fetchCommitTreeForRepoName(repoName, { firstParentOnly: false, sampling: 'none' })];
+      } catch (error) {
+        console.error(`Failed to fetch the commits of ${repoName} for the commit statistics:`, error);
+        return [repoName, undefined];
+      }
+    })
+  );
+  return new Map(trees.filter((entry): entry is [string, CommitTree] => entry[1] !== undefined));
+}
+
+export default function CommitStatisticsWindow({ initialRepoName, onClose }: CommitStatisticsWindowProps) {
   const windowRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const lastPointerPosition = useRef({ x: 0, y: 0 });
-  const hasAttemptedAuthorRefetch = useRef(false);
 
-  const fetchAndStoreRepositoryCommitTrees = useEvolutionDataRepositoryStore(
-    (state) => state.fetchAndStoreRepositoryCommitTrees
-  );
-  const repoNameToSelectedBranchNameMap = useCommitTreeStateStore((state) => state._repoNameToSelectedBranchNameMap);
-  const setSelectedBranchNameForRepo = useCommitTreeStateStore((state) => state.setSelectedBranchNameForRepo);
+  const [repoNameCommitTreeMap, setRepoNameCommitTreeMap] = useState<RepoNameCommitTreeMap>(() => new Map());
+  const [isLoading, setIsLoading] = useState(true);
+  // Counts the reloads requested with the window's reload button
+  const [reloadCount, setReloadCount] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
+    setIsLoading(true);
+    void fetchCompleteCommitTrees().then((trees) => {
+      if (isCurrent) {
+        setRepoNameCommitTreeMap(trees);
+        setIsLoading(false);
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [reloadCount]);
+
+  // Branches are included unless deselected, so that branches of refreshed data are included, too
+  const [excludedBranchNamesByRepo, setExcludedBranchNamesByRepo] = useState<Map<string, Set<string>>>(() => new Map());
 
   const repositoryNames = useMemo(
     () => [...repoNameCommitTreeMap.keys()].sort((left, right) => left.localeCompare(right)),
@@ -117,46 +155,66 @@ export default function CommitStatisticsWindow({
 
   const selectedRepoNamesSet = useMemo(() => new Set(selectedRepoNamesList), [selectedRepoNamesList]);
 
-  const selectedRepoBranchAssignments = useMemo(
-    () =>
-      selectedRepoNamesList.map((repoName) => ({
-        repoName,
-        branchName: repoNameToSelectedBranchNameMap.get(repoName) ?? '',
-      })),
-    [selectedRepoNamesList, repoNameToSelectedBranchNameMap]
-  );
-
-  const reposWithBranchChoice = useMemo(
+  const reposWithBranches = useMemo(
     () =>
       selectedRepoNamesList
         .map((repoName) => ({
           repoName,
           branches: getBranchesWithCommits(repoNameCommitTreeMap.get(repoName)),
         }))
-        .filter(({ branches }) => branches.length > 1),
+        .filter(({ branches }) => branches.length > 0),
     [selectedRepoNamesList, repoNameCommitTreeMap]
   );
 
-  const showBranchSelection = reposWithBranchChoice.length > 0;
+  const isBranchIncluded = (repoName: string, branchName: string) =>
+    !excludedBranchNamesByRepo.get(repoName)?.has(branchName);
 
-  const reposWithBranchCount = useMemo(
+  const includedBranches = useMemo(
     () =>
-      selectedRepoBranchAssignments.filter(
-        ({ repoName, branchName }) =>
-          branchName !== '' &&
-          repoNameCommitTreeMap.get(repoName)?.branches.some((branch) => branch.name === branchName)
-      ).length,
-    [repoNameCommitTreeMap, selectedRepoBranchAssignments]
+      reposWithBranches.flatMap(({ repoName, branches }) =>
+        branches
+          .filter((branch) => !excludedBranchNamesByRepo.get(repoName)?.has(branch.name))
+          .map((branch) => branch.name)
+      ),
+    [reposWithBranches, excludedBranchNamesByRepo]
   );
+  const branchCount = reposWithBranches.reduce((count, { branches }) => count + branches.length, 0);
+
+  const toggleBranch = (repoName: string, branchName: string) => {
+    setExcludedBranchNamesByRepo((current) => {
+      const next = new Map(current);
+      const excluded = new Set(next.get(repoName));
+      if (excluded.has(branchName)) {
+        excluded.delete(branchName);
+      } else {
+        excluded.add(branchName);
+      }
+      next.set(repoName, excluded);
+      return next;
+    });
+  };
+
+  const setAllBranchesIncluded = (included: boolean) => {
+    setExcludedBranchNamesByRepo(
+      included
+        ? new Map()
+        : new Map(
+            reposWithBranches.map(({ repoName, branches }) => [
+              repoName,
+              new Set(branches.map((branch) => branch.name)),
+            ])
+          )
+    );
+  };
 
   const filteredCommits = useMemo(() => {
-    const branchCommits = getCommitsForReposAndBranchNames(
+    const branchCommits = getCommitsForReposAndBranches(
       repoNameCommitTreeMap,
       selectedRepoNamesList,
-      repoNameToSelectedBranchNameMap
+      excludedBranchNamesByRepo
     );
     return filterCommitsByDateRange(branchCommits, dateFrom, dateTo);
-  }, [repoNameCommitTreeMap, selectedRepoNamesList, repoNameToSelectedBranchNameMap, dateFrom, dateTo]);
+  }, [repoNameCommitTreeMap, selectedRepoNamesList, excludedBranchNamesByRepo, dateFrom, dateTo]);
 
   const toggleRepository = (repoName: string) => {
     const nextSelection = new Set(selectedRepoNamesList);
@@ -229,15 +287,6 @@ export default function CommitStatisticsWindow({
   const deselectAllAuthors = () => {
     setSelectedAuthorKeys(new Set());
   };
-
-  useEffect(() => {
-    if (hasAttemptedAuthorRefetch.current || hasAuthorData || filteredCommits.length === 0) {
-      return;
-    }
-
-    hasAttemptedAuthorRefetch.current = true;
-    void fetchAndStoreRepositoryCommitTrees();
-  }, [fetchAndStoreRepositoryCommitTrees, filteredCommits.length, hasAuthorData]);
 
   useLayoutEffect(() => {
     const windowElement = windowRef.current;
@@ -338,11 +387,7 @@ export default function CommitStatisticsWindow({
     try {
       await Plotly.downloadImage(chartElement, {
         format: 'png',
-        filename: buildCommitStatisticsImageFilename(
-          selectedRepoNamesList,
-          selectedRepoBranchAssignments.map((assignment) => assignment.branchName).filter(Boolean),
-          statisticsView
-        ),
+        filename: buildCommitStatisticsImageFilename(selectedRepoNamesList, includedBranches, statisticsView),
         width: Math.max(chartElement.offsetWidth, 800),
         height: Math.max(chartElement.offsetHeight, 320),
       });
@@ -365,17 +410,31 @@ export default function CommitStatisticsWindow({
         <h2 id="commit-statistics-window-title" className="commit-statistics-window-title">
           Commit Statistics
         </h2>
-        <Button
-          type="button"
-          variant="outline-secondary"
-          size="sm"
-          className="commit-statistics-window-close"
-          onClick={onClose}
-          title="Close statistics window"
-          aria-label="Close statistics window"
-        >
-          <XIcon className="align-middle" />
-        </Button>
+        <div className="commit-statistics-window-header-actions">
+          <Button
+            type="button"
+            variant="outline-secondary"
+            size="sm"
+            className="commit-statistics-window-close"
+            onClick={() => setReloadCount((count) => count + 1)}
+            disabled={isLoading}
+            title="Reload the commits of all repositories"
+            aria-label="Reload commits"
+          >
+            <SyncIcon className={`align-middle${isLoading ? ' spinning' : ''}`} />
+          </Button>
+          <Button
+            type="button"
+            variant="outline-secondary"
+            size="sm"
+            className="commit-statistics-window-close"
+            onClick={onClose}
+            title="Close statistics window"
+            aria-label="Close statistics window"
+          >
+            <XIcon className="align-middle" />
+          </Button>
+        </div>
       </div>
 
       <div className="commit-statistics-window-controls">
@@ -423,30 +482,48 @@ export default function CommitStatisticsWindow({
           </div>
         </div>
 
-        {showBranchSelection && (
-          <div className="commit-statistics-window-branch-panel commit-statistics-window-control--full">
-            <span className="commit-statistics-window-control-label">Branches</span>
-            <div
-              className="commit-statistics-window-branch-list"
-              role="group"
-              aria-label="Select branch per repository"
-            >
-              {reposWithBranchChoice.map(({ repoName, branches }) => (
-                <label key={repoName} className="commit-statistics-window-branch-row">
-                  <span className="commit-statistics-window-branch-repo">{repoName}</span>
-                  <select
-                    value={repoNameToSelectedBranchNameMap.get(repoName) ?? branches[0]?.name ?? ''}
-                    onChange={(event) => setSelectedBranchNameForRepo(repoName, event.target.value)}
-                    aria-label={`Select branch for ${repoName}`}
-                    className="commit-statistics-window-control-input"
-                  >
-                    {branches.map((branch) => (
-                      <option key={branch.name} value={branch.name}>
-                        {branch.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        {reposWithBranches.length > 0 && (
+          <div className="commit-statistics-window-repo-panel commit-statistics-window-control--full">
+            <div className="commit-statistics-window-repo-toolbar">
+              <span className="commit-statistics-window-control-label">Branches</span>
+              <div className="commit-statistics-window-repo-actions">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline-secondary"
+                  onClick={() => setAllBranchesIncluded(true)}
+                  disabled={includedBranches.length === branchCount}
+                >
+                  Select All
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline-secondary"
+                  onClick={() => setAllBranchesIncluded(false)}
+                  disabled={includedBranches.length === 0}
+                >
+                  Deselect All
+                </Button>
+              </div>
+            </div>
+            <div className="commit-statistics-window-branch-list" role="group" aria-label="Select branches">
+              {reposWithBranches.map(({ repoName, branches }) => (
+                <div key={repoName} className="commit-statistics-window-branch-group">
+                  {selectedRepoNamesList.length > 1 && (
+                    <span className="commit-statistics-window-branch-repo">{repoName}</span>
+                  )}
+                  {branches.map((branch) => (
+                    <Form.Check
+                      key={branch.name}
+                      type="checkbox"
+                      id={`commit-statistics-branch-${repoName}-${branch.name}`}
+                      checked={isBranchIncluded(repoName, branch.name)}
+                      onChange={() => toggleBranch(repoName, branch.name)}
+                      label={`${branch.name} (${branch.commits.length.toLocaleString('en-US')})`}
+                    />
+                  ))}
+                </div>
               ))}
             </div>
           </div>
@@ -567,24 +644,24 @@ export default function CommitStatisticsWindow({
         <span>
           {selectedRepoNamesList.length === 0
             ? 'Select at least one repository.'
-            : reposWithBranchCount === 0
-              ? 'Select a branch in the commit chart for at least one repository.'
-              : filteredCommits.length === 0
-                ? 'No commits with dates match the current filters.'
-                : [
-                    `${filteredCommits.length.toLocaleString('en-US')} commits in selection`,
-                    `${selectedRepoNamesList.length.toLocaleString('en-US')} of ${repositoryNames.length.toLocaleString('en-US')} repositories`,
-                    reposWithBranchCount < selectedRepoNamesList.length
-                      ? `${reposWithBranchCount.toLocaleString('en-US')} of ${selectedRepoNamesList.length.toLocaleString('en-US')} repositories have a branch selected in the commit chart`
-                      : null,
-                    colorByAuthor && hasAuthorData && chartData.authorSeries
-                      ? `${selectedAuthorKeys.size.toLocaleString('en-US')} of ${chartData.authorSeries.length.toLocaleString('en-US')} authors selected`
-                      : hasAuthorData && chartData.authorSeries
-                        ? `${chartData.authorSeries.length.toLocaleString('en-US')} authors`
-                        : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+            : isLoading
+              ? 'Loading commits...'
+              : includedBranches.length === 0
+                ? 'Select at least one branch.'
+                : filteredCommits.length === 0
+                  ? 'No commits with dates match the current filters.'
+                  : [
+                      `${filteredCommits.length.toLocaleString('en-US')} commits in selection`,
+                      `${selectedRepoNamesList.length.toLocaleString('en-US')} of ${repositoryNames.length.toLocaleString('en-US')} repositories`,
+                      `${includedBranches.length.toLocaleString('en-US')} of ${branchCount.toLocaleString('en-US')} branches`,
+                      colorByAuthor && hasAuthorData && chartData.authorSeries
+                        ? `${selectedAuthorKeys.size.toLocaleString('en-US')} of ${chartData.authorSeries.length.toLocaleString('en-US')} authors selected`
+                        : hasAuthorData && chartData.authorSeries
+                          ? `${chartData.authorSeries.length.toLocaleString('en-US')} authors`
+                          : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
         </span>
         <Button
           type="button"

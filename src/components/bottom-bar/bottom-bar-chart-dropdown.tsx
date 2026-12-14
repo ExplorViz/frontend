@@ -5,6 +5,8 @@ function getChartViewLabel(chartView: BottomBarChartView): string {
   switch (chartView) {
     case 'commit-chart':
       return 'Commit Chart';
+    case 'commit-tree':
+      return 'Commit Tree';
     case 'runtime-chart':
       return 'Runtime Chart';
     case 'runtime-metrics':
@@ -45,6 +47,7 @@ export default function BottomBarChartDropdown({ selectedView, onSelectView }: B
 
   const selectableCharts: BottomBarChartView[] = [
     'commit-chart',
+    'commit-tree',
     'runtime-chart',
     ...(bottomBarContext.runtimeMetricsState.selectedMetric ? (['runtime-metrics'] as const) : []),
     'social-metrics',

@@ -19,6 +19,7 @@ import SocialMetricsPanel from 'explorviz-frontend/src/components/bottom-bar/soc
 const PlotlyCommitTree = lazy(
   () => import('explorviz-frontend/src/components/bottom-bar/evolution/plotly-commit-tree')
 );
+const CommitGraph = lazy(() => import('explorviz-frontend/src/components/bottom-bar/evolution/commit-graph'));
 const PlotlyTimeline = lazy(() => import('explorviz-frontend/src/components/bottom-bar/runtime/plotly-timeline'));
 const RuntimeMetricsChart = lazy(
   () => import('explorviz-frontend/src/components/bottom-bar/runtime-metrics/runtime-metrics-chart')
@@ -100,7 +101,7 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
         ref={bottomBarChartContainer}
         style={{ '--bottom-bar-height': `${bottomBarHeight}px` } as CSSProperties}
         className={`bottom-bar-chart
-                ${(selectedChart === 'commit-chart' || selectedChart === 'social-metrics' || selectedChart === 'runtime-chart') && isExpanded ? 'bottom-bar-chart-commitTree' : ''}
+                ${(selectedChart === 'commit-chart' || selectedChart === 'commit-tree' || selectedChart === 'social-metrics' || selectedChart === 'runtime-chart') && isExpanded ? 'bottom-bar-chart-commitTree' : ''}
                 ${!isExpanded ? 'bottom-bar-chart-hide' : ''}`}
       >
         <BottomBarChartDropdown selectedView={selectedChart} onSelectView={setSelectedChart} />
@@ -134,6 +135,30 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
             </div>
             <Suspense>
               <PlotlyCommitTree />
+            </Suspense>
+          </>
+        )}
+
+        {selectedChart === 'commit-tree' && (
+          <>
+            <Button
+              className="commit-tree-refresh-button"
+              variant="outline-secondary"
+              onClick={refreshCommitTreeData}
+              disabled={isCommitTreeRefreshing}
+              title={isCommitTreeRefreshing ? 'Refreshing...' : 'Refresh commit data'}
+            >
+              <SyncIcon size="small" className={isCommitTreeRefreshing ? 'spinning' : ''} />
+            </Button>
+            <EvolutionRenderingButtons />
+
+            <div className="row justify-content-center w-100 mx-0">
+              <div className="col-12">
+                <CommitTreeRepositorySelection />
+              </div>
+            </div>
+            <Suspense>
+              <CommitGraph />
             </Suspense>
           </>
         )}

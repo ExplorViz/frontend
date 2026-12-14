@@ -4,7 +4,10 @@ import { useEvolutionAnimationStore } from 'explorviz-frontend/src/stores/evolut
 import CommitChartAuthorFilters from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-chart-author-filters';
 import CommitChartFilters from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-chart-filters';
 import CommitChartSearch from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-chart-search';
-import CommitStatisticsWindow from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-statistics-window';
+import {
+  isAddToSelectionClick,
+  selectionAfterCommitClick,
+} from 'explorviz-frontend/src/components/bottom-bar/evolution/commit-click-selection';
 import { isSecondaryClick } from 'explorviz-frontend/src/components/bottom-bar/starred/is-secondary-click';
 import StarPointMenu, {
   StarPointMenuTarget,
@@ -35,15 +38,13 @@ import {
   formatCommitDate,
   getCommitAuthorLabel,
   getCommitAuthorOptionsFromCommitTree,
-  getFirstBranchWithCommits,
+  getBranchWithMostCommits,
   getMetricLabel,
   getMetricValue,
   hasAverageMetric,
   hasSkippedCommitsBetweenVisiblePoints,
   removeCommitsNotInCommitTrees,
   removeFilteredCommitsFromSelection,
-  selectOnlyCommit,
-  toggleCommitInSelection,
 } from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   Branch,
@@ -87,9 +88,6 @@ const MARKER_TRACE_INDEX = 0;
 const LABEL_TRACE_INDEX = 1;
 const INTERACTION_SETTLE_MS = 120;
 const COMMIT_HOVER_DISTANCE_PX = 20;
-const DOUBLE_CLICK_MS = 300;
-// Lives outside the listeners, as these are attached anew whenever the chart is redrawn
-let lastCommitClick: { repoName: string; commitId: string; time: number } | null = null;
 const PLOTLY_CHART_CONFIG: Partial<Plotly.Config> = {
   displayModeBar: false,
   doubleClick: false,
@@ -292,7 +290,9 @@ function attachCommitChartListeners(plotlyDiv: PlotlyChartDiv, refs: CommitChart
     }
 
     const commitNode = refs.chartCommitsRef.current?.[pointNumber];
-    if (isSecondaryClick(data.event)) {
+    const addToSelection = isAddToSelectionClick(data.event);
+    // On macOS, Ctrl+click is a right-click; elsewhere Ctrl+click adds to the selection
+    if (!addToSelection && isSecondaryClick(data.event)) {
       if (commitNode) {
         refs.openStarMenuRef.current?.(commitNode, refs.branchNameRef.current ?? '', data.event);
       }
@@ -315,28 +315,14 @@ function attachCommitChartListeners(plotlyDiv: PlotlyChartDiv, refs: CommitChart
       branchName: refs.branchNameRef.current ?? '',
     };
 
-    const repoName = refs.selectedRepoNameRef.current ?? '';
-    const now = performance.now();
-    const isDoubleClick =
-      lastCommitClick !== null &&
-      lastCommitClick.repoName === repoName &&
-      lastCommitClick.commitId === commitId &&
-      now - lastCommitClick.time <= DOUBLE_CLICK_MS;
-    // A third quick click starts over instead of counting as another double click
-    lastCommitClick = isDoubleClick ? null : { repoName, commitId, time: now };
-
-    // The first click of a double click has already toggled the commit, so the second click sets
-    // the selection rather than toggling again.
-    const newSelectedCommits = isDoubleClick
-      ? selectOnlyCommit(refs.selectedCommitsRef.current ?? new Map(), repoName, selectedCommit)
-      : toggleCommitInSelection(
-          refs.selectedCommitsRef.current ?? new Map(),
-          repoName,
-          selectedCommit,
-          refs.repoNameCommitTreeMapRef.current ?? new Map(),
-          refs.xAxisPlacementRef.current ?? 'equidistant',
-          MAX_COMMIT_SELECTION_PER_APP
-        );
+    const newSelectedCommits = selectionAfterCommitClick(
+      refs.selectedCommitsRef.current ?? new Map(),
+      refs.selectedRepoNameRef.current ?? '',
+      selectedCommit,
+      addToSelection,
+      refs.repoNameCommitTreeMapRef.current ?? new Map(),
+      refs.xAxisPlacementRef.current ?? 'equidistant'
+    );
 
     refs.setSelectedCommitsRef.current?.(newSelectedCommits);
     refs.triggerVizRenderingRef.current?.();
@@ -373,7 +359,6 @@ export default function PlotlyCommitTree() {
   const [appliedMetricChangeThreshold, setAppliedMetricChangeThreshold] = useState(DEFAULT_METRIC_CHANGE_THRESHOLD);
   const [showFiltersRow, setShowFiltersRow] = useState(false);
   const [showAuthorsRow, setShowAuthorsRow] = useState(false);
-  const [showStatisticsWindow, setShowStatisticsWindow] = useState(false);
   const [showStarredOnly, setShowStarredOnly] = useState(false);
   const [starMenu, setStarMenu] = useState<CommitStarMenuState | null>(null);
   const [centerRequest, setCenterRequest] = useState<{ commitHash: string } | null>(null);
@@ -425,7 +410,7 @@ export default function PlotlyCommitTree() {
 
     for (const [repoName, commitTree] of repoNameCommitTreeMap) {
       if (!repoNameToSelectedBranchNameMap.has(repoName)) {
-        const branch = getFirstBranchWithCommits(commitTree);
+        const branch = getBranchWithMostCommits(commitTree);
         if (branch) {
           setBranchForRepo(repoName, branch.name);
         }
@@ -445,7 +430,7 @@ export default function PlotlyCommitTree() {
       return;
     }
 
-    const branch = getFirstBranchWithCommits(commitTreeForRepo);
+    const branch = getBranchWithMostCommits(commitTreeForRepo);
     if (branch) {
       setSelectedBranchNameForRepo(selectedRepoName, branch.name);
     } else {
@@ -1189,15 +1174,6 @@ export default function PlotlyCommitTree() {
         >
           Re-focus
         </Button>
-        <Button
-          variant="outline-secondary"
-          size="sm"
-          className="commit-metrics-chart-refocus-button"
-          onClick={() => setShowStatisticsWindow(true)}
-          title="Open commit statistics"
-        >
-          Statistics
-        </Button>
         <EvolutionAnimationButton
           variant="outline-secondary"
           size="sm"
@@ -1261,13 +1237,6 @@ export default function PlotlyCommitTree() {
               .getState()
               .setCommitNote(getCurrentLandscapeTokenValue(), starMenu.repoName, starMenu.commitHash, note)
           }
-        />
-      )}
-      {showStatisticsWindow && (
-        <CommitStatisticsWindow
-          repoNameCommitTreeMap={repoNameCommitTreeMap}
-          initialRepoName={selectedRepoName}
-          onClose={() => setShowStatisticsWindow(false)}
         />
       )}
     </div>

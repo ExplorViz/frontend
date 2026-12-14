@@ -73,33 +73,31 @@ export function getBranchesWithCommits(commitTree: CommitTree | undefined): Bran
   return commitTree.branches.filter((branch) => branch.commits.length > 0);
 }
 
-function getBranchCommits(commitTree: CommitTree | undefined, branchName: string): CommitNode[] {
-  if (!commitTree) {
-    return [];
-  }
-
-  const branch = commitTree.branches.find((candidate) => candidate.name === branchName);
-  return branch?.commits ?? [];
-}
-
-export function getCommitsForReposAndBranchNames(
+/**
+ * The commits of the selected repositories on every branch that is not excluded. A commit that
+ * appears on several branches of a repository is counted once.
+ */
+export function getCommitsForReposAndBranches(
   repoNameCommitTreeMap: RepoNameCommitTreeMap,
   selectedRepoNames: string[],
-  repoNameToBranchName: Map<string, string>
+  excludedBranchNamesByRepo: Map<string, Set<string>>
 ): CommitNode[] {
-  if (selectedRepoNames.length === 0) {
-    return [];
-  }
-
   const commits: CommitNode[] = [];
 
   for (const repoName of selectedRepoNames) {
-    const branchName = repoNameToBranchName.get(repoName);
-    if (!branchName) {
-      continue;
+    const excludedBranchNames = excludedBranchNamesByRepo.get(repoName);
+    const seenHashes = new Set<string>();
+    for (const branch of getBranchesWithCommits(repoNameCommitTreeMap.get(repoName))) {
+      if (excludedBranchNames?.has(branch.name)) {
+        continue;
+      }
+      for (const commit of branch.commits) {
+        if (!seenHashes.has(commit.hash)) {
+          seenHashes.add(commit.hash);
+          commits.push(commit);
+        }
+      }
     }
-
-    commits.push(...getBranchCommits(repoNameCommitTreeMap.get(repoName), branchName));
   }
 
   return commits;

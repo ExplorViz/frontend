@@ -36,6 +36,7 @@ interface AnalysisRequestPayload {
   username?: string;
   password?: string;
   branch?: string;
+  analyzeAllBranches: boolean;
   includeInAnalysisExpressions?: string;
   excludeFromAnalysisExpressions?: string;
   startCommit?: string;
@@ -124,6 +125,7 @@ function buildPayload(
     | 'fetchSocialData'
     | 'syncSocialWindow'
     | 'firstParentCommitsOnly'
+    | 'analyzeAllBranches'
     | 'commitSamplingPeriod'
   > & {
     /** Empty while no period is chosen */
@@ -134,6 +136,7 @@ function buildPayload(
     fetchSocialData: boolean;
     syncSocialWindow: boolean;
     firstParentCommitsOnly: boolean;
+    analyzeAllBranches: boolean;
   },
   inclusionExpressions: readonly InputOption[],
   exclusionExpressions: readonly InputOption[],
@@ -146,6 +149,7 @@ function buildPayload(
     fetchSocialData: formData.fetchSocialData && !formData.anonymize,
     syncSocialWindow: formData.syncSocialWindow,
     firstParentCommitsOnly: formData.firstParentCommitsOnly,
+    analyzeAllBranches: formData.analyzeAllBranches,
   };
 
   const landscapeToken = formData.landscapeToken.trim();
@@ -249,6 +253,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
     username: '',
     password: '',
     branch: '',
+    analyzeAllBranches: false,
     startCommit: '',
     endCommit: '',
     commitAnalysisLimit: 1 as number | undefined,
@@ -345,6 +350,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
       username: '',
       password: '',
       branch: '',
+      analyzeAllBranches: false,
       startCommit: '',
       endCommit: '',
       commitAnalysisLimit: 1,
@@ -561,6 +567,13 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             </select>
           )}
         </StackedField>
+
+        <SwitchField
+          label="Analyze All Branches"
+          help="When enabled, every branch of the repository is analyzed, not just the one above. The branch above (or the default/current branch) is analyzed first; each commit is analyzed once, on the first branch that contains it. Start and end commit apply to that branch only; the commit limit and sampling apply per branch."
+          checked={formData.analyzeAllBranches}
+          onChange={(checked) => handleInputChange('analyzeAllBranches', checked)}
+        />
 
         <StackedField
           id="code-analysis-start-commit"

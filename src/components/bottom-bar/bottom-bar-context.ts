@@ -2,7 +2,8 @@ import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { MetricOverview } from 'explorviz-frontend/src/schemes/telemetry/metrics';
 import { createContext } from 'react';
 
-export type BottomBarChartView = 'commit-chart' | 'runtime-chart' | 'runtime-metrics' | 'social-metrics';
+export type BottomBarChartView =
+  'commit-chart' | 'commit-tree' | 'runtime-chart' | 'runtime-metrics' | 'social-metrics';
 
 export type BottomBarState = {
   isExpanded: boolean;

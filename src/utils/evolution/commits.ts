@@ -601,8 +601,21 @@ export function buildNewestCommitSelectionMap(
   return result;
 }
 
-export function getFirstBranchWithCommits(commitTree: { branches: Branch[] } | undefined): Branch | undefined {
-  return commitTree?.branches.find((branch) => branch.commits.some((commit) => commitHasAnalyzedMetrics(commit)));
+/**
+ * The branch the commit chart shows initially: of the branches with analyzed commits, the one with the
+ * most commits; on a tie, the one listed first.
+ */
+export function getBranchWithMostCommits(commitTree: { branches: Branch[] } | undefined): Branch | undefined {
+  let branchWithMostCommits: Branch | undefined;
+  for (const branch of commitTree?.branches ?? []) {
+    if (
+      branchHasAnalyzedCommits(branch) &&
+      (!branchWithMostCommits || branch.commits.length > branchWithMostCommits.commits.length)
+    ) {
+      branchWithMostCommits = branch;
+    }
+  }
+  return branchWithMostCommits;
 }
 
 export function branchHasAnalyzedCommits(branch: Branch): boolean {
