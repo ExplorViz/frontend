@@ -11,6 +11,9 @@ import CreatableSelect from 'react-select/creatable';
 
 const codeAnalyzerUrl = getCodeAnalyzerUrl();
 
+// Above the icon, where the long help texts can shift sideways to stay on screen
+const TOOLTIP_PLACEMENT = 'top';
+
 type InputOption = {
   label: string;
   value: string;
@@ -29,6 +32,9 @@ type LocalRepositoryInfo = {
 type RepoType = 'remote' | 'local';
 
 type CommitSamplingPeriod = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+
+/** Empty while sampling is disabled */
+type CommitSampling = '' | 'INTERVAL' | CommitSamplingPeriod;
 
 interface AnalysisRequestPayload {
   repoPath?: string;
@@ -128,8 +134,7 @@ function buildPayload(
     | 'analyzeAllBranches'
     | 'commitSamplingPeriod'
   > & {
-    /** Empty while no period is chosen */
-    commitSamplingPeriod?: CommitSamplingPeriod | '';
+    commitSampling: CommitSampling;
     includeDataStructures: boolean;
     sendToRemote: boolean;
     anonymize: boolean;
@@ -169,17 +174,17 @@ function buildPayload(
   if (formData.password?.trim()) {
     payload.password = formData.password.trim();
   }
-  if (formData.branch?.trim()) {
-    payload.branch = formData.branch.trim();
-  }
-  if (formData.startCommit?.trim()) {
-    payload.startCommit = formData.startCommit.trim();
-  }
-  if (formData.endCommit?.trim()) {
-    payload.endCommit = formData.endCommit.trim();
-  }
-  if (formData.fetchEndDate?.trim()) {
-    payload.fetchEndDate = formData.fetchEndDate.trim();
+  // The branch and the commit range only apply to a single-branch analysis
+  if (!formData.analyzeAllBranches) {
+    if (formData.branch?.trim()) {
+      payload.branch = formData.branch.trim();
+    }
+    if (formData.startCommit?.trim()) {
+      payload.startCommit = formData.startCommit.trim();
+    }
+    if (formData.endCommit?.trim()) {
+      payload.endCommit = formData.endCommit.trim();
+    }
   }
 
   if (formData.commitAnalysisLimit !== undefined && formData.commitAnalysisLimit > 0) {
@@ -188,14 +193,21 @@ function buildPayload(
   if (formData.maxLocForFullAnalysis !== undefined && formData.maxLocForFullAnalysis > 0) {
     payload.maxLocForFullAnalysis = formData.maxLocForFullAnalysis;
   }
-  if (formData.socialDataTimeFrameDays !== undefined && formData.socialDataTimeFrameDays > 0) {
-    payload.socialDataTimeFrameDays = formData.socialDataTimeFrameDays;
+  // The social options only apply when social data is fetched
+  if (payload.fetchSocialData) {
+    if (formData.fetchEndDate?.trim()) {
+      payload.fetchEndDate = formData.fetchEndDate.trim();
+    }
+    if (formData.socialDataTimeFrameDays !== undefined && formData.socialDataTimeFrameDays > 0) {
+      payload.socialDataTimeFrameDays = formData.socialDataTimeFrameDays;
+    }
   }
-  if (formData.commitSamplingInterval !== undefined && formData.commitSamplingInterval > 1) {
-    payload.commitSamplingInterval = formData.commitSamplingInterval;
-  }
-  if (formData.commitSamplingPeriod) {
-    payload.commitSamplingPeriod = formData.commitSamplingPeriod;
+  if (formData.commitSampling === 'INTERVAL') {
+    if (formData.commitSamplingInterval !== undefined && formData.commitSamplingInterval > 1) {
+      payload.commitSamplingInterval = formData.commitSamplingInterval;
+    }
+  } else if (formData.commitSampling) {
+    payload.commitSamplingPeriod = formData.commitSampling;
   }
 
   if (inclusionExpressions.length > 0) {
@@ -258,7 +270,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
     endCommit: '',
     commitAnalysisLimit: 1 as number | undefined,
     commitSamplingInterval: undefined as number | undefined,
-    commitSamplingPeriod: '' as CommitSamplingPeriod | '',
+    commitSampling: '' as CommitSampling,
     maxLocForFullAnalysis: undefined as number | undefined,
     firstParentCommitsOnly: true,
     fetchEndDate: '',
@@ -355,7 +367,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
       endCommit: '',
       commitAnalysisLimit: 1,
       commitSamplingInterval: undefined,
-      commitSamplingPeriod: '',
+      commitSampling: '',
       maxLocForFullAnalysis: undefined,
       firstParentCommitsOnly: true,
       fetchEndDate: '',
@@ -526,89 +538,93 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           </StackedField>
         )}
 
-        <StackedField
-          id="code-analysis-branch"
-          label="Branch"
-          help={
-            repoType === 'remote'
-              ? "The branch to analyze. Uses default branch if none is given (usually 'main' or 'master')."
-              : 'The branch to analyze from the selected local repository. Uses the current branch if none is selected.'
-          }
-        >
-          {repoType === 'remote' ? (
-            <input
-              id="code-analysis-branch"
-              className="eviz-input"
-              type="text"
-              placeholder="default"
-              value={formData.branch}
-              onChange={(e) => handleInputChange('branch', e.target.value)}
-            />
-          ) : (
-            <select
-              id="code-analysis-branch"
-              className="eviz-select grow"
-              value={formData.branch}
-              disabled={!selectedLocalRepository}
-              onChange={(e) => handleInputChange('branch', e.target.value)}
-            >
-              <option value="">
-                {!selectedLocalRepository
-                  ? 'Select a repository first'
-                  : selectedLocalRepository.branches.length === 0
-                    ? 'No branches found'
-                    : 'Use current branch'}
-              </option>
-              {selectedLocalRepository?.branches.map((branch) => (
-                <option key={branch} value={branch}>
-                  {branch}
-                </option>
-              ))}
-            </select>
-          )}
-        </StackedField>
-
         <SwitchField
           label="Analyze All Branches"
-          help="When enabled, every branch of the repository is analyzed, not just the one above. The branch above (or the default/current branch) is analyzed first; each commit is analyzed once, on the first branch that contains it. Start and end commit apply to that branch only; the commit limit and sampling apply per branch."
+          help="When enabled, every branch of the repository is analyzed, starting with the default (remote) or current (local) branch. Each commit is analyzed once, on the first branch that contains it. The commit count and sampling apply per branch."
           checked={formData.analyzeAllBranches}
           onChange={(checked) => handleInputChange('analyzeAllBranches', checked)}
         />
 
-        <StackedField
-          id="code-analysis-start-commit"
-          label="Start Commit"
-          help="Optional: The hash of the commit where the analysis should start."
-        >
-          <input
-            id="code-analysis-start-commit"
-            className="eviz-input"
-            type="text"
-            placeholder="Oldest Commit"
-            value={formData.startCommit}
-            onChange={(e) => handleInputChange('startCommit', e.target.value)}
-          />
-        </StackedField>
+        {!formData.analyzeAllBranches && (
+          <>
+            <StackedField
+              id="code-analysis-branch"
+              label="Branch"
+              help={
+                repoType === 'remote'
+                  ? "The branch to analyze. Uses default branch if none is given (usually 'main' or 'master')."
+                  : 'The branch to analyze from the selected local repository. Uses the current branch if none is selected.'
+              }
+            >
+              {repoType === 'remote' ? (
+                <input
+                  id="code-analysis-branch"
+                  className="eviz-input"
+                  type="text"
+                  placeholder="default"
+                  value={formData.branch}
+                  onChange={(e) => handleInputChange('branch', e.target.value)}
+                />
+              ) : (
+                <select
+                  id="code-analysis-branch"
+                  className="eviz-select grow"
+                  value={formData.branch}
+                  disabled={!selectedLocalRepository}
+                  onChange={(e) => handleInputChange('branch', e.target.value)}
+                >
+                  <option value="">
+                    {!selectedLocalRepository
+                      ? 'Select a repository first'
+                      : selectedLocalRepository.branches.length === 0
+                        ? 'No branches found'
+                        : 'Use current branch'}
+                  </option>
+                  {selectedLocalRepository?.branches.map((branch) => (
+                    <option key={branch} value={branch}>
+                      {branch}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </StackedField>
 
-        <StackedField
-          id="code-analysis-end-commit"
-          label="End Commit"
-          help="Optional: The hash of the commit where the analysis should end."
-        >
-          <input
-            id="code-analysis-end-commit"
-            className="eviz-input"
-            type="text"
-            placeholder="Newest Commit"
-            value={formData.endCommit}
-            onChange={(e) => handleInputChange('endCommit', e.target.value)}
-          />
-        </StackedField>
+            <StackedField
+              id="code-analysis-start-commit"
+              label="Start Commit"
+              help="Optional: The hash of the commit where the analysis should start."
+            >
+              <input
+                id="code-analysis-start-commit"
+                className="eviz-input"
+                type="text"
+                placeholder="Oldest Commit"
+                value={formData.startCommit}
+                onChange={(e) => handleInputChange('startCommit', e.target.value)}
+              />
+            </StackedField>
+
+            <StackedField
+              id="code-analysis-end-commit"
+              label="End Commit"
+              help="Optional: The hash of the commit where the analysis should end."
+            >
+              <input
+                id="code-analysis-end-commit"
+                className="eviz-input"
+                type="text"
+                placeholder="Newest Commit"
+                value={formData.endCommit}
+                onChange={(e) => handleInputChange('endCommit', e.target.value)}
+              />
+            </StackedField>
+          </>
+        )}
 
         <InlineField
           id="code-analysis-commit-limit"
           label="Analyze Commit Count"
-          help="Determines how many of the newest commits should be analyzed (remote and local)."
+          help="Determines how many of the newest commits should be analyzed (remote and local). Applies per branch when analyzing all branches."
         >
           <input
             id="code-analysis-commit-limit"
@@ -639,7 +655,7 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
 
         <SwitchField
           label="First-Parent Commits Only"
-          help="When enabled, only commits on the first-parent chain are analyzed. Commits from merged feature branches are excluded."
+          help="When enabled, only commits on the first-parent chain are analyzed. Commits from merged feature branches are excluded. When analyzing all branches, they are instead attributed to their feature branch, as long as it still exists; when disabled, they belong to the branch they were merged into."
           checked={formData.firstParentCommitsOnly}
           onChange={(checked) => handleInputChange('firstParentCommitsOnly', checked)}
         />
@@ -696,43 +712,6 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           />
         </StackedField>
 
-        <InlineField
-          id="code-analysis-sampling-interval"
-          label="Commit Sampling Interval"
-          help="Analyze every Nth commit (e.g. 5 = commits 1, 6, 11, …). All commits are still stored in the history; only sampled commits receive full file analysis. Leave empty to disable interval sampling."
-        >
-          <input
-            id="code-analysis-sampling-interval"
-            className="eviz-number"
-            type="number"
-            min={2}
-            placeholder="disabled"
-            value={formData.commitSamplingInterval ?? ''}
-            disabled={!!formData.commitSamplingPeriod}
-            onChange={(e) => handleInputChange('commitSamplingInterval', parseOptionalInt(e.target.value))}
-          />
-        </InlineField>
-
-        <InlineField
-          id="code-analysis-sampling-period"
-          label="Commit Sampling Period"
-          help="Alternative to interval sampling: analyze the first commit in each day, week, month, or year. All other commits are stored as metadata-only entries."
-        >
-          <select
-            id="code-analysis-sampling-period"
-            className="eviz-select"
-            value={formData.commitSamplingPeriod}
-            disabled={formData.commitSamplingInterval != null && formData.commitSamplingInterval > 1}
-            onChange={(e) => handleInputChange('commitSamplingPeriod', e.target.value as CommitSamplingPeriod | '')}
-          >
-            <option value="">disabled</option>
-            <option value="DAY">Day</option>
-            <option value="WEEK">Week</option>
-            <option value="MONTH">Month</option>
-            <option value="YEAR">Year</option>
-          </select>
-        </InlineField>
-
         <details className="code-analysis-details">
           <summary>Example expressions</summary>
           <dl className="code-analysis-examples">
@@ -746,12 +725,51 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
             ))}
           </dl>
         </details>
+
+        <InlineField
+          id="code-analysis-sampling"
+          label="Commit Sampling"
+          help="Analyze only a sample of the commits: every Nth commit (interval), or the first commit in each day, week, month, or year. Commits that are not selected are skipped."
+        >
+          <select
+            id="code-analysis-sampling"
+            className="eviz-select"
+            value={formData.commitSampling}
+            onChange={(e) => handleInputChange('commitSampling', e.target.value as CommitSampling)}
+          >
+            <option value="">disabled</option>
+            <option value="INTERVAL">Interval</option>
+            <option value="DAY">Day</option>
+            <option value="WEEK">Week</option>
+            <option value="MONTH">Month</option>
+            <option value="YEAR">Year</option>
+          </select>
+        </InlineField>
+
+        {formData.commitSampling === 'INTERVAL' && (
+          <InlineField
+            id="code-analysis-sampling-interval"
+            label="Commit Sampling Interval"
+            help="Analyze every Nth commit (e.g. 5 = commits 1, 6, 11, …)."
+          >
+            <input
+              id="code-analysis-sampling-interval"
+              className="eviz-number"
+              type="number"
+              min={2}
+              placeholder="N"
+              value={formData.commitSamplingInterval ?? ''}
+              onChange={(e) => handleInputChange('commitSamplingInterval', parseOptionalInt(e.target.value))}
+            />
+          </InlineField>
+        )}
       </FormGroup>
 
       <FormGroup id="code-analysis-configuration" title="Analysis Configuration">
         <div className="eviz-row stacked">
           <SettingLabel
             name="Applications"
+            tooltipPlacement={TOOLTIP_PLACEMENT}
             description="One or more logical applications: each has a name and an optional project root path relative to the repository root. Use multiple rows for monorepos."
           />
           {applications.map((application, index) => (
@@ -814,37 +832,6 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           </small>
         </StackedField>
 
-        <StackedField
-          id="code-analysis-fetch-end-date"
-          label="Social Fetch End Date"
-          help="Optional: Date to end fetching social data (e.g. 2026-05-10 or ISO timestamp)."
-        >
-          <input
-            id="code-analysis-fetch-end-date"
-            className="eviz-input"
-            type="text"
-            placeholder="current date"
-            value={formData.fetchEndDate}
-            onChange={(e) => handleInputChange('fetchEndDate', e.target.value)}
-          />
-        </StackedField>
-
-        <InlineField
-          id="code-analysis-social-time-frame"
-          label="Social Fetch Time Frame"
-          help="How many days in the past social data will be fetched."
-        >
-          <input
-            id="code-analysis-social-time-frame"
-            className="eviz-number"
-            type="number"
-            min={1}
-            placeholder="365"
-            value={formData.socialDataTimeFrameDays ?? ''}
-            onChange={(e) => handleInputChange('socialDataTimeFrameDays', parseOptionalInt(e.target.value))}
-          />
-        </InlineField>
-
         <SwitchField
           label="Include Data Structures"
           help="Whether to include classes, functions, and parameters in exported file data. Metrics are always computed; when disabled, only file-level metadata and metrics are sent."
@@ -858,11 +845,12 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           onChange={(checked) => handleInputChange('sendToRemote', checked)}
         />
         <SwitchField
-          label="Anonymize Contributors"
+          label="Pseudonymize Contributors"
           help="Replaces contributor names and emails with pseudonyms and skips social data. Code structure, commit hashes and the repository URL are kept, so data of public repositories can still be traced back to its origin."
           checked={formData.anonymize}
           onChange={(checked) => handleInputChange('anonymize', checked)}
         />
+
         <SwitchField
           label="Fetch Social Data"
           help="Whether to fetch social data."
@@ -870,12 +858,48 @@ export default function CodeAnalysisTriggerForm({ landscapeToken, assignRandomTo
           disabled={formData.anonymize}
           onChange={(checked) => handleInputChange('fetchSocialData', checked)}
         />
-        <SwitchField
-          label="Sync Social Window"
-          help="When enabled, the social data fetch window is derived from the date range of the analyzed commits instead of the fixed end date time frame above."
-          checked={formData.syncSocialWindow}
-          onChange={(checked) => handleInputChange('syncSocialWindow', checked)}
-        />
+
+        {formData.fetchSocialData && !formData.anonymize && (
+          <>
+            <StackedField
+              id="code-analysis-fetch-end-date"
+              label="Social Fetch End Date"
+              help="Optional: Date to end fetching social data (e.g. 2026-05-10 or ISO timestamp)."
+            >
+              <input
+                id="code-analysis-fetch-end-date"
+                className="eviz-input"
+                type="text"
+                placeholder="current date"
+                value={formData.fetchEndDate}
+                onChange={(e) => handleInputChange('fetchEndDate', e.target.value)}
+              />
+            </StackedField>
+
+            <InlineField
+              id="code-analysis-social-time-frame"
+              label="Social Fetch Time Frame"
+              help="How many days in the past social data will be fetched."
+            >
+              <input
+                id="code-analysis-social-time-frame"
+                className="eviz-number"
+                type="number"
+                min={1}
+                placeholder="365"
+                value={formData.socialDataTimeFrameDays ?? ''}
+                onChange={(e) => handleInputChange('socialDataTimeFrameDays', parseOptionalInt(e.target.value))}
+              />
+            </InlineField>
+
+            <SwitchField
+              label="Sync Social Window"
+              help="When enabled, the social data fetch window is derived from the date range of the analyzed commits instead of the fixed end date time frame above."
+              checked={formData.syncSocialWindow}
+              onChange={(checked) => handleInputChange('syncSocialWindow', checked)}
+            />
+          </>
+        )}
       </FormGroup>
 
       <section className="eviz-card">
@@ -921,7 +945,7 @@ type FieldProps = { id: string; label: string; help: string; children: React.Rea
 function StackedField({ id, label, help, children }: FieldProps) {
   return (
     <div className="eviz-row stacked">
-      <SettingLabel name={label} description={help} htmlFor={id} />
+      <SettingLabel name={label} description={help} htmlFor={id} tooltipPlacement={TOOLTIP_PLACEMENT} />
       {children}
     </div>
   );
@@ -931,7 +955,7 @@ function StackedField({ id, label, help, children }: FieldProps) {
 function InlineField({ id, label, help, children }: FieldProps) {
   return (
     <div className="eviz-row">
-      <SettingLabel name={label} description={help} htmlFor={id} />
+      <SettingLabel name={label} description={help} htmlFor={id} tooltipPlacement={TOOLTIP_PLACEMENT} />
       <div className="eviz-control">{children}</div>
     </div>
   );
@@ -952,7 +976,7 @@ function SwitchField({
 }) {
   return (
     <div className="eviz-row">
-      <SettingLabel name={label} description={help} />
+      <SettingLabel name={label} description={help} tooltipPlacement={TOOLTIP_PLACEMENT} />
       {/* A disabled fieldset disables the switch, which has no disabled prop */}
       <fieldset className="eviz-control" disabled={disabled}>
         <WideCheckbox value={checked} label={label} onToggle={onChange} />
