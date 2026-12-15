@@ -6,7 +6,11 @@ import BrowserRendering from 'explorviz-frontend/src/components/canvas/browser-r
 import PausedIndicator from 'explorviz-frontend/src/components/canvas/overlays/paused-indicator';
 import PlayPauseButton from 'explorviz-frontend/src/components/canvas/overlays/play-pause-button';
 import XrRendering from 'explorviz-frontend/src/components/canvas/xr-rendering';
-import { useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
+import { useOwnTileIndex, useXrAllowed } from 'explorviz-frontend/src/collaboration/screen-wall-tile';
+import OnboardingTour from 'explorviz-frontend/src/components/onboarding/onboarding-tour';
+import WhatsThis from 'explorviz-frontend/src/components/onboarding/whats-this';
+import { useOnboardingStore } from 'explorviz-frontend/src/stores/ui/onboarding';
+import { hasSeenTour } from 'explorviz-frontend/src/utils/onboarding/tour';
 import { useLocalUserStore } from 'explorviz-frontend/src/stores/collaboration/local-user';
 import { useAnnotationHandlerStore } from 'explorviz-frontend/src/stores/ui/annotation-handler';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
@@ -60,6 +64,9 @@ import {
 } from 'explorviz-frontend/src/components/bottom-bar/bottom-bar-context';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { usePopupHandlerStore } from 'explorviz-frontend/src/stores/ui/popup-handler';
+
+/** Time for the bottom bar and the panels to settle after the Landscape is shown, before the tour starts. */
+const TOUR_START_DELAY_MS = 800;
 
 const RUNTIME_VISUALIZATION_DEFAULTS: EvolutionModeRenderingConfiguration = {
   renderDynamic: true,
@@ -165,6 +172,7 @@ export default function Visualization() {
     (state) => state.triggerRenderingForSelectedCommits
   );
   const xrAllowed = useXrAllowed();
+  const isScreenWallTile = useOwnTileIndex() !== undefined;
   const storedVisualizationMode = useLocalUserStore((state) => state.visualizationMode);
   const localUserVisualizationMode = xrAllowed ? storedVisualizationMode : 'browser';
   const setVisualizationMode = useLocalUserStore((state) => state.setVisualizationMode);
@@ -496,6 +504,25 @@ export default function Visualization() {
     };
   }, [landscapeSwitches]);
 
+  // The first visit starts the onboarding tour once the Landscape is shown. A Tile of a Screen Wall has nobody
+  // in front of it to take the tour.
+  const showsBrowserVisualization = localUserVisualizationMode === 'browser' && !showAR && !showVR;
+  useEffect(() => {
+    if (!allLandscapeDataExistsAndNotEmpty || !showsBrowserVisualization || isScreenWallTile || hasSeenTour()) {
+      return;
+    }
+    const timeout = setTimeout(() => useOnboardingStore.getState().startTour(), TOUR_START_DELAY_MS);
+    return () => clearTimeout(timeout);
+  }, [allLandscapeDataExistsAndNotEmpty, showsBrowserVisualization, isScreenWallTile]);
+
+  // Leaving the page ends the tour and "What's this?" mode. The tour isn't marked as seen then.
+  useEffect(
+    () => () => {
+      useOnboardingStore.setState({ tourOpen: false, whatsThis: false });
+    },
+    []
+  );
+
   // Countdown timer for loading screen - syncs with actual fetch intervals
   useEffect(() => {
     if (!allLandscapeDataExistsAndNotEmpty && !isLandscapeExistentAndEmpty) {
@@ -570,6 +597,9 @@ export default function Visualization() {
 
       <PlayPauseButton />
       <PausedIndicator />
+
+      <OnboardingTour />
+      <WhatsThis />
     </BottomBarContext>
   );
 

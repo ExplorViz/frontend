@@ -3,12 +3,12 @@ import {
   IdBadgeIcon,
   LawIcon,
   PersonIcon,
-  QuestionIcon,
   ShieldLockIcon,
   SignOutIcon,
   UndoIcon,
   VscodeIcon,
 } from '@primer/octicons-react';
+import HelpMenu from 'explorviz-frontend/src/components/onboarding/help-menu';
 import PanelButtons from 'explorviz-frontend/src/components/app-shell/panel-buttons';
 import ShortcutOverlay from 'explorviz-frontend/src/components/app-shell/shortcut-overlay';
 import StatusIcons from 'explorviz-frontend/src/components/app-shell/status-icons';
@@ -17,10 +17,7 @@ import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useIdeWebsocketFacadeStore } from 'explorviz-frontend/src/stores/ide/ide-websocket-facade';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
-import { usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
-import { useShortcutOverlayStore } from 'explorviz-frontend/src/stores/ui/shortcut-overlay-store';
 import { useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
-import { formatShortcut, isMacPlatform, SHORTCUTS } from 'explorviz-frontend/src/components/canvas/input/shortcuts';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 
@@ -38,10 +35,6 @@ export default function Navbar() {
   const setSnapshotToken = useSnapshotTokenStore((state) => state.setToken);
   const setSnapshotSelected = useSnapshotTokenStore((state) => state.setSnapshotSelected);
   const setLandscapeToken = useLandscapeTokenStore((state) => state.setToken);
-
-  const visualizationShown = usePanelsStore((state) => state.available);
-  const showShortcuts = useShortcutOverlayStore((state) => state.show);
-  const setShowShortcuts = useShortcutOverlayStore((state) => state.setShow);
 
   const navigate = useNavigate();
 
@@ -90,6 +83,8 @@ export default function Navbar() {
                   type="button"
                   className="navbar-change-token navbar-token-title mw-100 pointer-events-all"
                   onClick={goToLandscapeSelection}
+                  data-tour="landscape"
+                  data-help="The open Landscape. Click to return to the list of Landscapes."
                 >
                   <UndoIcon size="small" />
                   &nbsp;{landscapeToken.alias}
@@ -153,20 +148,7 @@ export default function Navbar() {
               <Dropdown.Item disabled>Version: {versionTag()}</Dropdown.Item>
             </DropdownButton>
           </div>
-          {visualizationShown && (
-            <button
-              type="button"
-              className="panel-button navbar-shortcuts-button"
-              aria-label="Keyboard shortcuts"
-              aria-haspopup="dialog"
-              aria-expanded={showShortcuts}
-              aria-keyshortcuts={formatShortcut(SHORTCUTS.toggleShortcutOverlay, isMacPlatform())}
-              title={`Keyboard shortcuts (${formatShortcut(SHORTCUTS.toggleShortcutOverlay, isMacPlatform())})`}
-              onClick={() => setShowShortcuts(true)}
-            >
-              <QuestionIcon size="small" />
-            </button>
-          )}
+          <HelpMenu />
         </div>
       </div>
       <ShortcutOverlay />

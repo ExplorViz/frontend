@@ -58,6 +58,7 @@ export default function BottomBarChartDropdown({ selectedView, onSelectView }: B
       <button
         type="button"
         className="btn dropdown-toggle bottom-bar-chart-button"
+        data-help="Choose what the bottom bar shows: the runtime timeline of Timestamps, the Commit tree, or metrics."
         aria-haspopup="true"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}

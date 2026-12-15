@@ -13,6 +13,7 @@ export default function HelpTooltip({ title, placement = 'left' }: HelpTooltipPr
     <OverlayTrigger placement={placement} trigger={['hover', 'focus']} overlay={<Tooltip>{title}</Tooltip>}>
       <div
         className="inline"
+        data-help={title}
         style={{
           marginLeft: '0.25rem',
           marginRight: '0.25rem',

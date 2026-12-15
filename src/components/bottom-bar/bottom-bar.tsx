@@ -77,12 +77,13 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
   };
 
   return (
-    <div id="bottom-bar-container">
+    <div id="bottom-bar-container" data-tour="bottom-bar">
       <Button
         onClick={() => setIsExpanded(!isExpanded)}
         variant="secondary"
         className="bottom-bar-toggle-btn"
         title={isExpanded ? 'Hide Bottom Bar' : 'Show Bottom Bar'}
+        data-help="Shows or hides the bottom bar with the runtime timeline, the Commit tree and metrics."
       >
         {!isExpanded && <span>Bottom Bar</span>}
         <ChevronUpIcon size="small" className={isExpanded ? 'hide-bottom-bar-icon-down' : ''} />

@@ -1,0 +1,119 @@
+// Onboarding tour and "What's this?" mode. Both lie above everything else on the page,
+// including the navbar's menus and the chatbot.
+$onboarding-z-index: 10000100;
+
+.onboarding-tour {
+  position: fixed;
+  inset: 0;
+  z-index: $onboarding-z-index;
+  // Blocks the page while the tour is shown
+  pointer-events: auto;
+}
+
+// A step without a target dims the whole page
+.onboarding-tour-dimmed {
+  background: var(--eviz-scrim);
+}
+
+.onboarding-tour-spotlight {
+  position: fixed;
+  border-radius: var(--eviz-radius-md);
+  outline: 2px solid var(--eviz-accent);
+  // Dims everything around the target
+  box-shadow: 0 0 0 100vmax var(--eviz-scrim);
+  transition:
+    top var(--eviz-transition-fast),
+    left var(--eviz-transition-fast),
+    width var(--eviz-transition-fast),
+    height var(--eviz-transition-fast);
+  pointer-events: none;
+}
+
+.onboarding-tour-popover {
+  position: fixed;
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 1rem;
+  background: var(--eviz-surface);
+  color: var(--eviz-text);
+  border: 1px solid var(--eviz-border);
+  border-radius: var(--eviz-radius-lg);
+  box-shadow: var(--eviz-shadow-overlay);
+  font-size: var(--eviz-font-md);
+
+  &:focus-visible {
+    outline: var(--eviz-focus-outline);
+  }
+}
+
+.onboarding-tour-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.onboarding-tour-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.onboarding-tour-counter {
+  flex-shrink: 0;
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-xs);
+}
+
+.onboarding-tour-body {
+  margin-bottom: 1rem;
+}
+
+.onboarding-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.onboarding-tour-skip {
+  padding-left: 0;
+  color: var(--eviz-muted);
+}
+
+.onboarding-tour-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+// "What's this?" mode
+
+.whats-this-active [data-help] {
+  outline: 2px dashed var(--eviz-accent);
+  outline-offset: 2px;
+  cursor: help;
+}
+
+.whats-this-banner {
+  position: fixed;
+  bottom: var(--eviz-canvas-inset);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: $onboarding-z-index;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.75rem;
+  background: var(--eviz-accent);
+  color: var(--eviz-on-fill);
+  border-radius: var(--eviz-radius-md);
+  box-shadow: var(--eviz-shadow-overlay);
+  font-size: var(--eviz-font-sm);
+}
+
+.whats-this-tooltip {
+  z-index: $onboarding-z-index;
+  // The pointer passing over the tooltip must not take it away from the part it explains
+  pointer-events: none;
+}
