@@ -44,6 +44,7 @@ import {
   getCommitDateMs,
   getCommitAuthorOptionsFromCommitTree,
   getBranchWithMostCommits,
+  getCommitSubject,
   getMetricLabel,
   getMetricValue,
   hasAverageMetric,
@@ -1688,9 +1689,16 @@ function getApplyFiltersStatus(state: { isFiltering: boolean; isLoading: boolean
   return state.isLoading ? 'Loading…' : '';
 }
 
+const HOVER_SUBJECT_MAX_LENGTH = 72;
+
 function buildHoverText(chartCommits: CommitNode[], metricName: string, aggregation: MetricAggregation): string[] {
   return chartCommits.map((commit) => {
     const lines = [`Commit ID: ${commit.hash}`];
+    // Plotly does not wrap hover labels, so long subjects are cut off to keep the label narrow
+    const subject = getCommitSubject(commit.message, HOVER_SUBJECT_MAX_LENGTH);
+    if (subject) {
+      lines.push(`Message: ${escapeHoverHtml(subject)}`);
+    }
     const formattedCommitDate = formatCommitDate(commit);
     if (formattedCommitDate) {
       lines.push(`Date: ${formattedCommitDate}`);

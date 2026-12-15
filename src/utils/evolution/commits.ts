@@ -16,10 +16,13 @@ export type CommitSearchResult = {
   branchName: string;
   commitDate?: string;
   tags?: string[];
+  /** First line of the commit message. */
+  subject?: string;
 };
 
 const DEFAULT_MAX_COMMIT_SELECTION = 2;
 const DEFAULT_COMMIT_SEARCH_LIMIT = 20;
+const COMMIT_SEARCH_SUBJECT_MAX_LENGTH = 60;
 
 /** Commit hash to use for source-file links in the current repository selection. */
 export function getSourceReferenceCommitHash(
@@ -657,6 +660,38 @@ export function getMetricLabel(metricName: string, aggregation: MetricAggregatio
   return aggregation === 'average' ? `${metricName} (avg)` : metricName;
 }
 
+/**
+ * The first line of a commit message, as git shows it in one-line logs. Cut off with an ellipsis
+ * after `maxLength` characters when given. Undefined for missing or blank messages.
+ */
+export function getCommitSubject(message: string | undefined, maxLength?: number): string | undefined {
+  const subject = message?.trim().split('\n', 1)[0].trim();
+  if (!subject) {
+    return undefined;
+  }
+  if (maxLength !== undefined && subject.length > maxLength) {
+    return `${subject.slice(0, maxLength - 1).trimEnd()}…`;
+  }
+  return subject;
+}
+
+/**
+ * Whether a commit matches a commit search, the same in the commit tree and the commit chart: the
+ * query, ignoring case and surrounding whitespace, is part of its hash, its message or one of its
+ * tags. Blank queries match every commit.
+ */
+export function commitMatchesSearch(commit: CommitNode, query: string): boolean {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) {
+    return true;
+  }
+  return (
+    commit.hash.toLowerCase().includes(normalizedQuery) ||
+    (commit.message?.toLowerCase().includes(normalizedQuery) ?? false) ||
+    (commit.tags?.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ?? false)
+  );
+}
+
 export function formatCommitDate(commit: CommitNode): string | undefined {
   const commitDateMs = getCommitDateMs(commit);
   if (commitDateMs == null) {
@@ -677,8 +712,7 @@ export function searchCommitsInRepository(
   query: string,
   maxResults = DEFAULT_COMMIT_SEARCH_LIMIT
 ): CommitSearchResult[] {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) {
+  if (!query.trim()) {
     return [];
   }
 
@@ -690,18 +724,17 @@ export function searchCommitsInRepository(
         continue;
       }
 
-      const hashMatches = commit.hash.toLowerCase().includes(normalizedQuery);
-      const tagMatches = commit.tags?.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ?? false;
-
-      if (!hashMatches && !tagMatches) {
+      if (!commitMatchesSearch(commit, query)) {
         continue;
       }
 
+      const subject = getCommitSubject(commit.message, COMMIT_SEARCH_SUBJECT_MAX_LENGTH);
       results.push({
         commitId: commit.hash,
         branchName: branch.name,
         commitDate: formatCommitDate(commit),
         ...(commit.tags?.length && { tags: commit.tags }),
+        ...(subject && { subject }),
       });
     }
   }

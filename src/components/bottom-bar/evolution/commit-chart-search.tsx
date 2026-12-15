@@ -19,7 +19,8 @@ function formatCommitSearchLabel(result: CommitSearchResult): string {
     result.commitDate,
     result.tags?.length ? result.tags.join(', ') : undefined,
   ].filter(Boolean);
-  return details.length > 0 ? `${result.commitId} (${details.join(' · ')})` : result.commitId;
+  const commit = result.subject ? `${result.commitId} ${result.subject}` : result.commitId;
+  return details.length > 0 ? `${commit} (${details.join(' · ')})` : commit;
 }
 
 export default function CommitChartSearch({ commitTree, onSelectCommit }: CommitChartSearchProps) {
@@ -38,7 +39,9 @@ export default function CommitChartSearch({ commitTree, onSelectCommit }: Commit
       return label;
     }
 
-    const parts = label.split(new RegExp(`(${searchString.trim()})`, 'gi'));
+    // Escaped, as messages can be searched for text like "fix(" that is no valid regular expression
+    const escapedQuery = searchString.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const parts = label.split(new RegExp(`(${escapedQuery})`, 'gi'));
 
     return keyedItems(parts, (part) => part).map(({ item: part, key }) =>
       part.toLowerCase() === searchString.trim().toLowerCase() ? <strong key={key}>{part}</strong> : part
@@ -85,8 +88,8 @@ export default function CommitChartSearch({ commitTree, onSelectCommit }: Commit
           }}
           onMenuClose={() => setMenuOpen(false)}
           menuIsOpen={menuOpen && searchResults.length > 0}
-          placeholder="Search by commit hash or tag..."
-          noOptionsMessage={() => (isBlank(searchString) ? 'Type a commit hash or tag' : 'No matches')}
+          placeholder="Search hash, message or tag..."
+          noOptionsMessage={() => (isBlank(searchString) ? 'Type a commit hash, message or tag' : 'No matches')}
           isClearable={false}
           controlShouldRenderValue={false}
           blurInputOnSelect={false}

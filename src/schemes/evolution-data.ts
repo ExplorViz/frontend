@@ -67,6 +67,8 @@ export type CommitNode = {
   tags?: string[];
   /** Hashes of the parent commits, the first parent first. Missing for root commits and in older data. */
   parents?: string[];
+  /** Full commit message. Missing in older data. */
+  message?: string;
 };
 
 /** Metrics of a commit summed over only the files a filter keeps, shaped like those of a commit node. */
@@ -121,6 +123,7 @@ export function normalizeCommitNode(commit: CommitNode | string): CommitNode {
     ...(hasAccumulatedMetrics && commit.metricFileCounts && { metricFileCounts: commit.metricFileCounts }),
     ...(tags.length > 0 && { tags }),
     ...(parents.length > 0 && { parents }),
+    ...(commit.message?.trim() && { message: commit.message }),
     hasAccumulatedMetrics,
   };
 }

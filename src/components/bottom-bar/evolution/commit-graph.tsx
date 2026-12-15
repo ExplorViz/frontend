@@ -22,7 +22,12 @@ import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution
 import { useRenderingServiceStore } from 'explorviz-frontend/src/stores/rendering-service';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { CommitTree } from 'explorviz-frontend/src/schemes/evolution-data';
-import { formatCommitDate, getCommitAuthorLabel } from 'explorviz-frontend/src/utils/evolution/commits';
+import {
+  commitMatchesSearch,
+  formatCommitDate,
+  getCommitAuthorLabel,
+  getCommitSubject,
+} from 'explorviz-frontend/src/utils/evolution/commits';
 import {
   CommitGraphEdge,
   CommitGraphNode,
@@ -30,7 +35,7 @@ import {
 } from 'explorviz-frontend/src/utils/evolution/commit-graph';
 import { fetchCommitTreeForRepoName } from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { Button, Spinner } from 'react-bootstrap';
+import { Button, Form, Spinner } from 'react-bootstrap';
 
 const ROW_HEIGHT = 28;
 const LANE_WIDTH = 16;
@@ -102,6 +107,7 @@ export default function CommitGraph() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showStatisticsWindow, setShowStatisticsWindow] = useState(false);
   const [commitMenu, setCommitMenu] = useState<CommitMenuState | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const landscapeStars = useLandscapeStars();
 
   // The commit chart's tree may be sampled or reduced to first parents, so the graph fetches every
@@ -137,6 +143,13 @@ export default function CommitGraph() {
   }, [selectedRepoName, storedRepoNameCommitTreeMap]);
 
   const graph = useMemo(() => layoutCommitGraph(tree), [tree]);
+
+  const isSearching = searchQuery.trim() !== '';
+  // Matching commits keep their lane but move up into consecutive rows
+  const visibleNodes = useMemo(
+    () => (isSearching ? graph.nodes.filter((node) => commitMatchesSearch(node.commit, searchQuery)) : graph.nodes),
+    [graph, isSearching, searchQuery]
+  );
 
   const branchColors = useMemo(() => {
     const colors = new Map<string, string>();
@@ -220,15 +233,31 @@ export default function CommitGraph() {
   }
 
   const graphWidth = GRAPH_PADDING * 2 + graph.laneCount * LANE_WIDTH;
-  const graphHeight = graph.nodes.length * ROW_HEIGHT;
+  const graphHeight = visibleNodes.length * ROW_HEIGHT;
 
   return (
-    <div className="commit-graph" role="list" aria-label={`Commits of ${selectedRepoName}`}>
+    <div className="commit-graph">
       <div className="commit-graph-toolbar">
         <span className="commit-graph-hint">
-          {graph.nodes.length} commits on {tree?.branches.length ?? 0} branches. Click a commit to show it;{' '}
-          {ADD_TO_SELECTION_KEY_LABEL} + click a second one to compare both.
+          {isSearching
+            ? `${visibleNodes.length} of ${graph.nodes.length} commits match.`
+            : `${graph.nodes.length} commits on ${tree?.branches.length ?? 0} branches.`}{' '}
+          Click a commit to show it; {ADD_TO_SELECTION_KEY_LABEL} + click a second one to compare both.
         </span>
+        <Form.Control
+          type="search"
+          size="sm"
+          className="commit-graph-search"
+          placeholder="Search hash, message or tag..."
+          aria-label="Search commits by hash, message or tag"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setSearchQuery('');
+            }
+          }}
+        />
         <Button
           variant="outline-secondary"
           size="sm"
@@ -241,38 +270,49 @@ export default function CommitGraph() {
       {showStatisticsWindow && (
         <CommitStatisticsWindow initialRepoName={selectedRepoName} onClose={() => setShowStatisticsWindow(false)} />
       )}
-      <div className="commit-graph-body" style={{ height: graphHeight }}>
+      {isSearching && visibleNodes.length === 0 && (
+        <div className="commit-graph-message">No commit hash, message or tag contains “{searchQuery.trim()}”.</div>
+      )}
+      <div
+        className="commit-graph-body"
+        style={{ height: graphHeight }}
+        role="list"
+        aria-label={`Commits of ${selectedRepoName}`}
+      >
         <svg className="commit-graph-lines" width={graphWidth} height={graphHeight} aria-hidden="true">
-          {graph.edges.map((edge) => (
-            <path
-              key={`${edge.fromRow}-${edge.toRow}-${edge.isFirstParent}`}
-              d={edgePath(edge)}
-              stroke={colorOf(edge.branchName)}
-              strokeWidth={2}
-              fill="none"
-            />
-          ))}
-          {graph.nodes
-            .filter((node) => node.hasMissingParents)
-            .map((node) => (
-              <line
-                key={`missing-${node.commit.hash}`}
-                x1={laneX(node.lane)}
-                y1={rowY(node.row)}
-                x2={laneX(node.lane)}
-                y2={rowY(node.row) + ROW_HEIGHT / 2}
-                stroke={colorOf(node.branchName)}
+          {/* Lines between the matches of a search would show parents that are not theirs */}
+          {!isSearching &&
+            graph.edges.map((edge) => (
+              <path
+                key={`${edge.fromRow}-${edge.toRow}-${edge.isFirstParent}`}
+                d={edgePath(edge)}
+                stroke={colorOf(edge.branchName)}
                 strokeWidth={2}
-                strokeDasharray="2 3"
+                fill="none"
               />
             ))}
-          {graph.nodes.map((node) => {
+          {!isSearching &&
+            graph.nodes
+              .filter((node) => node.hasMissingParents)
+              .map((node) => (
+                <line
+                  key={`missing-${node.commit.hash}`}
+                  x1={laneX(node.lane)}
+                  y1={rowY(node.row)}
+                  x2={laneX(node.lane)}
+                  y2={rowY(node.row) + ROW_HEIGHT / 2}
+                  stroke={colorOf(node.branchName)}
+                  strokeWidth={2}
+                  strokeDasharray="2 3"
+                />
+              ))}
+          {visibleNodes.map((node, visibleRow) => {
             const isSelected = selectedHashes.has(node.commit.hash);
             return (
               <circle
                 key={node.commit.hash}
                 cx={laneX(node.lane)}
-                cy={rowY(node.row)}
+                cy={rowY(visibleRow)}
                 r={isSelected ? SELECTED_NODE_RADIUS : NODE_RADIUS}
                 fill={node.commit.hasAccumulatedMetrics ? colorOf(node.branchName) : 'var(--eviz-surface)'}
                 stroke={isSelected ? 'var(--eviz-text, currentColor)' : colorOf(node.branchName)}
@@ -282,10 +322,11 @@ export default function CommitGraph() {
           })}
         </svg>
 
-        {graph.nodes.map((node) => {
+        {visibleNodes.map((node) => {
           const isSelected = selectedHashes.has(node.commit.hash);
           const author = getCommitAuthorLabel(node.commit.author);
           const star = starsByHash.get(node.commit.hash);
+          const subject = getCommitSubject(node.commit.message);
           return (
             <div
               key={node.commit.hash}
@@ -293,8 +334,8 @@ export default function CommitGraph() {
               className={`commit-graph-row${isSelected ? ' selected' : ''}`}
               style={{ height: ROW_HEIGHT, paddingLeft: graphWidth }}
               title={`${node.commit.hash}\nBranch: ${node.branchName}${
-                node.commit.hasAccumulatedMetrics ? '' : '\nMetrics are still being analyzed'
-              }`}
+                node.commit.message ? `\n\n${node.commit.message.trim()}\n` : ''
+              }${node.commit.hasAccumulatedMetrics ? '' : '\nMetrics are still being analyzed'}`}
               onClick={(event) => handleCommitClick(event, node.commit.hash, node.branchName)}
               onContextMenu={(event) => openCommitMenu(event, node)}
             >
@@ -314,6 +355,7 @@ export default function CommitGraph() {
                 </span>
               ))}
               <code className="commit-graph-hash">{shortCommitHash(node.commit.hash)}</code>
+              {subject && <span className="commit-graph-subject">{subject}</span>}
               {author && <span className="commit-graph-author">{author}</span>}
               <span className="commit-graph-date">{formatCommitDate(node.commit) ?? ''}</span>
             </div>

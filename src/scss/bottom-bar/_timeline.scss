@@ -1522,13 +1522,24 @@
 .commit-graph {
   width: 100%;
   padding: 0 0.5rem 0.5rem;
+  container-type: inline-size;
 }
 
 .commit-graph-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
+}
+
+// The hint takes the free space, so the search sits right next to the statistics button
+.commit-graph-toolbar .commit-graph-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.commit-graph-search {
+  flex: 0 1 16rem;
+  min-width: 8rem;
 }
 
 .commit-graph-hint,
@@ -1595,10 +1606,28 @@
   color: var(--eviz-text);
 }
 
-.commit-graph-author {
+// The subject takes the space that is left and is the first to shrink and then disappear, so
+// that narrow bottom bars still show the author and date
+.commit-graph-subject {
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--eviz-text);
+
+  // A few letters and an ellipsis say nothing, so narrow commit trees leave the subject out
+  @container (max-width: 32rem) {
+    display: none;
+  }
+}
+
+.commit-graph-author {
+  flex-shrink: 0;
+  max-width: 12rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--eviz-muted);
 }
 
 .commit-graph-date {
