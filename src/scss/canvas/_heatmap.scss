@@ -69,3 +69,14 @@
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
 }
+
+// Says when the social metric shown is narrowed to some contributors or a time frame
+.heatmap-social-filter {
+  max-width: 200px;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.4rem;
+  font-size: var(--eviz-font-xs);
+  border-radius: var(--eviz-radius-sm);
+  color: var(--eviz-text);
+  background: var(--eviz-accent-soft);
+}

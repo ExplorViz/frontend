@@ -1,3 +1,5 @@
+import IgnoredSelectionBadge from 'explorviz-frontend/src/components/bottom-bar/social-metrics/ignored-selection-badge';
+import useHeatmapSocialMetric from 'explorviz-frontend/src/components/bottom-bar/social-metrics/use-heatmap-social-metric';
 import HelpTooltip from 'explorviz-frontend/src/components/ui/help-tooltip';
 import { ContributorDto } from 'explorviz-frontend/src/utils/evolution/evolution-requests';
 import { useSocialMetricsStore } from 'explorviz-frontend/src/stores/evolution/social-metrics';
@@ -23,6 +25,13 @@ const PRESETS: { key: Preset; label: string; title: string; filter: (c: Contribu
 // Below this, the list fits at a glance and a search field would only take up room
 const MIN_CONTRIBUTORS_FOR_SEARCH = 8;
 
+type SortOrder = 'commits' | 'name';
+
+const COMPARATORS: Record<SortOrder, (a: ContributorDto, b: ContributorDto) => number> = {
+  commits: (a, b) => b.commitCount - a.commitCount || displayName(a).localeCompare(displayName(b)),
+  name: (a, b) => displayName(a).localeCompare(displayName(b), undefined, { sensitivity: 'base' }),
+};
+
 const sameIds = (a: Set<number>, b: Set<number>) => a.size === b.size && [...a].every((id) => b.has(id));
 
 export default function ContributorSelection() {
@@ -34,6 +43,9 @@ export default function ContributorSelection() {
     }))
   );
   const [query, setQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('commits');
+  const heatmapMetric = useHeatmapSocialMetric();
+  const isIgnored = heatmapMetric !== null && !heatmapMetric.info.usesContributorSelection;
 
   const toggle = (id: number) => {
     const next = new Set(selectedContributorIds);
@@ -52,14 +64,18 @@ export default function ContributorSelection() {
   const isPresetActive = (filter: (c: ContributorDto) => boolean) => sameIds(idsOf(filter), selectedContributorIds);
 
   const normalizedQuery = query.trim().toLowerCase();
-  const visibleContributors = normalizedQuery
-    ? contributors.filter((c) =>
-        [c.githubLogin, c.gitUsername, c.email].some((name) => name?.toLowerCase().includes(normalizedQuery))
-      )
-    : contributors;
+  const visibleContributors = (
+    normalizedQuery
+      ? contributors.filter((c) =>
+          [c.githubLogin, c.gitUsername, c.email].some((name) => name?.toLowerCase().includes(normalizedQuery))
+        )
+      : [...contributors]
+  ).sort(COMPARATORS[sortOrder]);
+  const totalCommits = contributors.reduce((sum, c) => sum + c.commitCount, 0);
+  const maxCommits = Math.max(1, ...contributors.map((c) => c.commitCount));
 
   return (
-    <div className="social-metrics-control-block social-metrics-contributors">
+    <div className={`social-metrics-control-block social-metrics-contributors${isIgnored ? ' is-ignored' : ''}`}>
       <div className="social-metrics-control-header">
         <span className="social-metrics-control-label">
           Contributors
@@ -68,6 +84,7 @@ export default function ContributorSelection() {
             placement="top"
           />
         </span>
+        {isIgnored && <IgnoredSelectionBadge metric={heatmapMetric.info} />}
         <span className="social-metrics-selection-count">
           {selectedContributorIds.size} / {contributors.length} selected
         </span>
@@ -85,16 +102,28 @@ export default function ContributorSelection() {
           </Button>
         ))}
       </div>
-      {contributors.length >= MIN_CONTRIBUTORS_FOR_SEARCH && (
-        <Form.Control
-          type="search"
+      <div className="social-metrics-list-tools">
+        {contributors.length >= MIN_CONTRIBUTORS_FOR_SEARCH && (
+          <Form.Control
+            type="search"
+            size="sm"
+            placeholder="Filter contributors…"
+            aria-label="Filter contributors"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        )}
+        <Form.Select
           size="sm"
-          placeholder="Filter contributors…"
-          aria-label="Filter contributors"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      )}
+          aria-label="Sort contributors"
+          className="social-metrics-sort-select"
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+        >
+          <option value="commits">Most commits</option>
+          <option value="name">Name</option>
+        </Form.Select>
+      </div>
       <div className="social-metrics-contributor-list">
         {visibleContributors.map((c) => (
           <Form.Check
@@ -113,9 +142,17 @@ export default function ContributorSelection() {
                 />
                 <span className="social-metrics-contributor-name">{displayName(c)}</span>
                 {c.isCore && <span className="social-metrics-core-badge">core</span>}
-                <span className="social-metrics-commit-count" title={`${c.commitCount} commits`}>
-                  {c.commitCount}
+                <span
+                  className="social-metrics-commit-share"
+                  title={`${c.commitCount} commits, ${formatShare(c.commitCount, totalCommits)} of all`}
+                >
+                  <span
+                    className="social-metrics-commit-bar"
+                    style={{ width: `${(c.commitCount / maxCommits) * 100}%` }}
+                    aria-hidden
+                  />
                 </span>
+                <span className="social-metrics-commit-count">{c.commitCount}</span>
               </span>
             }
           />
@@ -129,4 +166,10 @@ export default function ContributorSelection() {
       )}
     </div>
   );
+}
+
+function formatShare(part: number, total: number): string {
+  if (total === 0) return '0%';
+  const percent = (part / total) * 100;
+  return percent > 0 && percent < 1 ? '<1%' : `${Math.round(percent)}%`;
 }

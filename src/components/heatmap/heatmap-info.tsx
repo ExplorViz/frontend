@@ -1,5 +1,6 @@
 import HeatmapLegend from 'explorviz-frontend/src/components/heatmap/heatmap-legend.tsx';
 import MetricSelector from 'explorviz-frontend/src/components/heatmap/heatmap-metric-selector';
+import SocialMetricsFilterLabel from 'explorviz-frontend/src/components/heatmap/social-metrics-filter-label';
 import { BuildingMetricIds, useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { Position2D } from 'explorviz-frontend/src/types/pointer-types';
 import React, { useEffect, useRef } from 'react';
@@ -88,6 +89,7 @@ export default function HeatmapInfo() {
     >
       <HeatmapLegend />
       <MetricSelector />
+      <SocialMetricsFilterLabel />
     </div>
   );
 }

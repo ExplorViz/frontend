@@ -171,15 +171,7 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
 
         {selectedChart === 'social-metrics' && (
           <>
-            <Button
-              className="commit-tree-refresh-button"
-              variant="outline-secondary"
-              onClick={refreshCommitTreeData}
-              disabled={isCommitTreeRefreshing}
-              title={isCommitTreeRefreshing ? 'Refreshing...' : 'Refresh commit data'}
-            >
-              <SyncIcon size="small" className={isCommitTreeRefreshing ? 'spinning' : ''} />
-            </Button>
+            {/* No refresh of the commit data here: it deselects the commits, whose metrics this tab shows */}
             <EvolutionRenderingButtons />
 
             <SocialMetricsPanel />

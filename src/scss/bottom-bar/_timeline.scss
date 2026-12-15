@@ -1013,7 +1013,7 @@
 .social-metrics-selection-row {
   flex: 1 0 auto;
   display: grid;
-  grid-template-columns: minmax(18rem, 2fr) minmax(15rem, 1fr) minmax(10rem, 13rem);
+  grid-template-columns: minmax(18rem, 3fr) minmax(16rem, 2fr);
   grid-template-rows: 1fr;
   gap: 1.5rem;
 
@@ -1028,6 +1028,115 @@
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
+  transition: opacity var(--eviz-transition-fast);
+
+  // The heatmap metric ignores this selection; it stays usable for Building Config
+  &.is-ignored > :not(.social-metrics-control-header) {
+    opacity: 0.5;
+  }
+}
+
+.social-metrics-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--eviz-border);
+}
+
+.social-metrics-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  .form-label {
+    margin: 0;
+  }
+
+  .form-check {
+    margin: 0;
+  }
+}
+
+.social-metrics-metric-select {
+  width: auto;
+  min-width: 13rem;
+}
+
+.social-metrics-link-button {
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.social-metrics-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--eviz-muted);
+}
+
+.social-metrics-status-failed {
+  color: var(--eviz-danger-strong);
+}
+
+.social-metrics-ignored-badge {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--eviz-radius-pill);
+  color: var(--eviz-warning-text);
+  background: var(--eviz-warning-soft);
+  border: 1px solid var(--eviz-warning-line);
+  cursor: help;
+  white-space: nowrap;
+}
+
+.social-metrics-empty-state {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.social-metrics-list-tools {
+  display: flex;
+  gap: 0.35rem;
+
+  .form-control {
+    flex: 1 1 auto;
+  }
+}
+
+.social-metrics-sort-select {
+  flex: 0 0 auto;
+  width: auto;
+  margin-left: auto;
+}
+
+.social-metrics-activity-chart {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  cursor: crosshair;
+  touch-action: none;
+  border-bottom: 1px solid var(--eviz-border);
+}
+
+.social-metrics-activity-bar {
+  fill: var(--eviz-accent);
+
+  &.is-outside {
+    fill: var(--eviz-muted);
+    opacity: 0.4;
+  }
+}
+
+.social-metrics-activity-selection {
+  fill: var(--eviz-accent-soft);
 }
 
 .social-metrics-control-header {
@@ -1063,12 +1172,6 @@
 .social-metrics-preset-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.social-metrics-shortcut-buttons {
-  display: flex;
-  flex-direction: column;
   gap: 0.35rem;
 }
 
@@ -1137,9 +1240,24 @@
   white-space: nowrap;
 }
 
+.social-metrics-commit-share {
+  flex: 0 0 3.5rem;
+  height: 0.35rem;
+  border-radius: var(--eviz-radius-pill);
+  background: var(--eviz-track);
+  overflow: hidden;
+}
+
+.social-metrics-commit-bar {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+  background: var(--eviz-accent);
+}
+
 .social-metrics-commit-count {
   flex: 0 0 auto;
-  min-width: 3ch;
+  min-width: 4ch;
   text-align: right;
   color: var(--eviz-muted);
   font-size: 0.85em;
@@ -1179,34 +1297,18 @@
   color: var(--eviz-warning-text);
 }
 
-.social-metrics-metric-note {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.35rem;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.8rem;
-  border-radius: var(--eviz-radius-md);
-  background: var(--eviz-subtle);
-  border: 1px solid var(--eviz-border);
-}
-
-// Too narrow for three columns: contributors on top, the rest side by side.
+// Too narrow for two columns: the time frame below the contributors.
 // The bar scrolls then, so the list gets a fixed height back
 @media (max-width: 960px) {
   .social-metrics-selection-row {
     flex: 0 0 auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
 
     > .social-metrics-control-block + .social-metrics-control-block {
       border-left: none;
       padding-left: 0;
     }
-  }
-
-  .social-metrics-contributors {
-    grid-column: 1 / -1;
   }
 
   .social-metrics-contributor-list {

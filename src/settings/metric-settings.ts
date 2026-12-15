@@ -6,6 +6,15 @@ import {
   ToggleableMetric,
   VisualizationSettings,
 } from 'explorviz-frontend/src/settings/settings-schemas';
+import {
+  SOCIAL_METRIC_INFO,
+  SOCIAL_METRIC_NAMES,
+  SocialMetricName,
+} from 'explorviz-frontend/src/utils/landscape/social-metrics';
+
+const SOCIAL_METRIC_DESCRIPTIONS = Object.fromEntries(
+  SOCIAL_METRIC_NAMES.map((name) => [name, `Social metric: ${SOCIAL_METRIC_INFO[name].description}`])
+) as Record<SocialMetricName, string>;
 
 /** Metrics that can be enabled and disabled, in the order in which they are listed. */
 const METRIC_DESCRIPTIONS: Record<ToggleableMetric, string> = {
@@ -23,14 +32,7 @@ const METRIC_DESCRIPTIONS: Record<ToggleableMetric, string> = {
   nestedBlockDepth: 'Deepest nesting of control structures.',
   lcom4: 'Lack of cohesion of methods: largest number of unrelated groups of methods in a class.',
   unmaintainabilityIndex: 'Inverse of the maintainability index, from 0 (maintainable) to 100.',
-  commitCount: 'Social metric: number of commits.',
-  commitActivity: 'Social metric: commit activity.',
-  coreContributorActivity: 'Social metric: activity of the core contributors.',
-  knowledgeSilo: 'Social metric: share of the most active contributor.',
-  issueActivity: 'Social metric: issue activity.',
-  reviewFriction: 'Social metric: review friction.',
-  knowledgeStaleness: 'Social metric: time since the last commit.',
-  abandonedKnowledgeSilo: 'Social metric: knowledge silos that have been abandoned.',
+  ...SOCIAL_METRIC_DESCRIPTIONS,
   spanCount: 'Telemetry metric: number of spans that start in the loaded time range.',
   traceCount: 'Telemetry metric: number of traces with a span that starts in the loaded time range.',
   logCount: 'Telemetry metric: number of log records in the loaded time range.',
