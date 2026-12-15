@@ -10,6 +10,7 @@ import { RightPanelComponent, usePanelsStore } from 'explorviz-frontend/src/stor
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import useRequest from 'explorviz-frontend/src/hooks/fetch/useRequest';
 import {
+  deleteAllSnapshots,
   deleteSnapshot,
   exportSnapshotFile,
   requestSnapshots,
@@ -165,6 +166,24 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
     loadSnapshots();
   };
 
+  const personalSnapshots = snapshots?.filter(({ kind }) => kind === 'personal').map(({ snapshot }) => snapshot) ?? [];
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
+
+  // Deletes the user's own snapshots of this landscape; shared and subscribed ones stay, as on the landscapes page
+  const removeAllSnapshots = async () => {
+    const count = personalSnapshots.length;
+    const question = `Delete all ${count === 1 ? 'your snapshot' : `${count} of your snapshots`} of this landscape? This cannot be undone.`;
+    if (count === 0 || !confirm(question)) return;
+
+    setIsDeletingAll(true);
+    try {
+      await deleteAllSnapshots(personalSnapshots);
+    } finally {
+      setIsDeletingAll(false);
+      loadSnapshots();
+    }
+  };
+
   return (
     <div className="eviz-stack">
       <section className="eviz-card" aria-labelledby="snapshot-create-title">
@@ -224,6 +243,16 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
             aria-label="Reload snapshots"
           >
             <SyncIcon size={14} />
+          </button>
+          <button
+            type="button"
+            className="eviz-button danger"
+            onClick={() => void removeAllSnapshots()}
+            disabled={loading || isDeletingAll || personalSnapshots.length === 0}
+            title="Delete all your snapshots of this landscape"
+          >
+            <TrashIcon size={14} />
+            {isDeletingAll ? 'Deleting…' : 'Delete all'}
           </button>
         </header>
         <div className="eviz-card-body">

@@ -197,6 +197,41 @@ export async function deleteSnapshot(snapshot: TinySnapshot, isShared: boolean, 
   }
 }
 
+/**
+ * Deletes all the given personal snapshots, one request each, and reports the outcome in one toast instead of one
+ * per snapshot. Resolves to how many were deleted.
+ */
+export async function deleteAllSnapshots(snapshots: readonly TinySnapshot[]): Promise<number> {
+  let reachable = true;
+  const results = await Promise.all(
+    snapshots.map(async (snapshot) => {
+      try {
+        const response = await fetch(
+          `${userService}/snapshot/delete?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&isShared=false`,
+          { method: 'DELETE', headers: snapshotAuthHeaders() }
+        );
+        return response.ok;
+      } catch {
+        reachable = false;
+        return false;
+      }
+    })
+  );
+  const deleted = results.filter(Boolean).length;
+  const failed = snapshots.length - deleted;
+
+  if (failed === 0) {
+    toast().showSuccessToastMessage(
+      deleted === 1 ? 'Successfully deleted 1 snapshot.' : `Successfully deleted ${deleted} snapshots.`
+    );
+  } else if (!reachable && deleted === 0) {
+    toast().showErrorToastMessage('Snapshot server could not be reached.');
+  } else {
+    toast().showErrorToastMessage(`${failed} of ${snapshots.length} snapshots could not be deleted.`);
+  }
+  return deleted;
+}
+
 /** Resolves to undefined, after reporting it, if the snapshot server could not be reached. */
 async function sendSnapshotChange(url: string, method: 'PUT' | 'DELETE'): Promise<Response | undefined> {
   try {

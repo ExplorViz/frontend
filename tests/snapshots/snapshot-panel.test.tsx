@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Snapshot from 'explorviz-frontend/src/components/right-panel/snapshot';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
@@ -11,12 +11,14 @@ const requests = vi.hoisted(() => ({
   requestSnapshots: vi.fn(),
   shareSnapshotForLink: vi.fn(),
   copySnapshotLink: vi.fn(),
+  deleteAllSnapshots: vi.fn(),
 }));
 
 vi.mock('explorviz-frontend/src/utils/snapshot/snapshot-requests', () => ({
   requestSnapshots: requests.requestSnapshots,
   shareSnapshotForLink: requests.shareSnapshotForLink,
   deleteSnapshot: vi.fn(),
+  deleteAllSnapshots: requests.deleteAllSnapshots,
   exportSnapshotFile: vi.fn(),
   saveSnapshot: vi.fn(),
 }));
@@ -100,4 +102,33 @@ it('copies the link of a snapshot that is shared already without sharing it agai
 
   expect(requests.shareSnapshotForLink).not.toHaveBeenCalled();
   expect(requests.copySnapshotLink).toHaveBeenCalledWith(sharedLater);
+});
+
+it('deletes all personal snapshots of the landscape after confirming', async () => {
+  requests.requestSnapshots.mockResolvedValue(snapshotInfo([sharedLater]));
+  requests.deleteAllSnapshots.mockResolvedValue(2);
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  renderSnapshot();
+
+  const deleteAll = await screen.findByRole('button', { name: 'Delete all' });
+  await waitFor(() => expect(deleteAll).toBeEnabled());
+  fireEvent.click(deleteAll);
+
+  expect(confirm).toHaveBeenCalledWith('Delete all 2 of your snapshots of this landscape? This cannot be undone.');
+  await waitFor(() => expect(requests.requestSnapshots).toHaveBeenCalledTimes(2));
+  expect(requests.deleteAllSnapshots).toHaveBeenCalledWith([sharedLater, personal]);
+  confirm.mockRestore();
+});
+
+it('deletes nothing when deleting all is not confirmed', async () => {
+  requests.requestSnapshots.mockResolvedValue(snapshotInfo());
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderSnapshot();
+
+  const deleteAll = await screen.findByRole('button', { name: 'Delete all' });
+  await waitFor(() => expect(deleteAll).toBeEnabled());
+  fireEvent.click(deleteAll);
+
+  expect(requests.deleteAllSnapshots).not.toHaveBeenCalled();
+  confirm.mockRestore();
 });

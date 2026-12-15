@@ -1,10 +1,10 @@
-import { FileAddedIcon, ShareAndroidIcon } from '@primer/octicons-react';
+import { FileAddedIcon, ShareAndroidIcon, TrashIcon } from '@primer/octicons-react';
 import AdditionalSnapshotInfo from 'explorviz-frontend/src/components/landscapes/additional-snapshot-info';
 import DeleteSnapshot from 'explorviz-frontend/src/components/landscapes/delete-snapshot';
 import ShareSnapshot from 'explorviz-frontend/src/components/landscapes/share-snapshot';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { SnapshotInfo, SnapshotToken, TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
-import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
+import { deleteAllSnapshots, saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { parseSnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
 import { copySnapshotLink } from 'explorviz-frontend/src/utils/snapshot/snapshot-link';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
@@ -33,6 +33,8 @@ export default function SnapshotSelection({
   const [displayName, setDisplayName] = useState<boolean>(false);
   const [snapshotData, setSnapshotData] = useState<SnapshotToken | null>(null);
   const [name, setName] = useState<string>('');
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState<boolean>(false);
+  const [isDeletingAll, setIsDeletingAll] = useState<boolean>(false);
 
   const sortSnapshots = (snapshots: TinySnapshot[], property: keyof TinySnapshot, order: 'asc' | 'desc') => {
     return [...snapshots].sort((a, b) => {
@@ -125,6 +127,19 @@ export default function SnapshotSelection({
     }
   };
 
+  const personalSnapshots = snapshotInfo.personalSnapshots;
+
+  const deleteAll = async () => {
+    setIsDeletingAll(true);
+    try {
+      await deleteAllSnapshots(personalSnapshots);
+    } finally {
+      setIsDeletingAll(false);
+      setConfirmDeleteAll(false);
+      reload();
+    }
+  };
+
   return (
     <div className="eviz-stack">
       <SnapshotCard
@@ -137,10 +152,21 @@ export default function SnapshotSelection({
         onSelect={selectPersonalToken}
         emptyText="There are no saved snapshots."
         headerAction={
-          <button type="button" className="eviz-button primary" onClick={() => setUploadSnapshotMenu(true)}>
-            <FileAddedIcon size="small" />
-            Upload snapshot
-          </button>
+          <>
+            <button
+              type="button"
+              className="eviz-button danger"
+              disabled={personalSnapshots.length === 0}
+              onClick={() => setConfirmDeleteAll(true)}
+            >
+              <TrashIcon size="small" />
+              Delete all
+            </button>
+            <button type="button" className="eviz-button primary" onClick={() => setUploadSnapshotMenu(true)}>
+              <FileAddedIcon size="small" />
+              Upload snapshot
+            </button>
+          </>
         }
         rowActions={(personalToken) => (
           <>
@@ -192,6 +218,20 @@ export default function SnapshotSelection({
           </>
         )}
       />
+      <Modal show={confirmDeleteAll} onHide={() => !isDeletingAll && setConfirmDeleteAll(false)}>
+        <Modal.Header closeButton={!isDeletingAll}>
+          <Modal.Title>Delete all snapshots</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>Delete all {personalSnapshots.length} personal snapshots? This cannot be undone.</Modal.Body>
+        <Modal.Footer>
+          <Button variant="outline-secondary" disabled={isDeletingAll} onClick={() => setConfirmDeleteAll(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" disabled={isDeletingAll} onClick={() => void deleteAll()}>
+            {isDeletingAll ? 'Deleting…' : 'Delete all'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
       <Modal show={uploadSnapshotMenu} onHide={closeMenu}>
         <Modal.Header closeButton>
           <Modal.Title>Upload Snapshot</Modal.Title>
