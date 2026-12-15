@@ -100,6 +100,6 @@ export const VISUALIZATION_TOUR_STEPS: readonly TourStep[] = [
     id: 'help',
     target: 'help-menu',
     title: 'Help',
-    body: 'Restart this tour, turn on “What’s this?” mode or list the keyboard shortcuts from this menu. In that mode, pointing at or clicking a part of the page explains it.',
+    body: 'Restart this tour, turn on “What’s this?” mode or list the keyboard shortcuts from this menu. In that mode, pointing at an outlined part of the page explains it.',
   },
 ];

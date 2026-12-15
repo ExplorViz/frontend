@@ -6,20 +6,36 @@ import { WhatsThisLayer } from 'explorviz-frontend/src/components/onboarding/wha
 import 'explorviz-frontend/tests/setup-dom';
 
 describe('WhatsThisLayer', () => {
-  it('explains a clicked part of the page instead of acting on it', async () => {
-    const onAct = vi.fn();
+  it('explains a part when it is pointed at', async () => {
     render(
-      <button type="button" data-help="Opens the Search." onClick={onAct}>
+      <button type="button" data-help="Opens the Search.">
         Search
       </button>
     );
     render(<WhatsThisLayer onClose={vi.fn()} />);
 
     expect(document.body).toHaveClass('whats-this-active');
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    fireEvent.pointerOver(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Opens the Search.');
+  });
+
+  it('does nothing when an outlined part is clicked or focused', () => {
+    const onAct = vi.fn();
+    render(
+      <button type="button" data-help="Opens the Search." onClick={onAct} onMouseDown={onAct}>
+        Search
+      </button>
+    );
+    render(<WhatsThisLayer onClose={vi.fn()} />);
+
+    const button = screen.getByRole('button', { name: 'Search' });
+    fireEvent.mouseDown(button);
+    fireEvent.click(button);
+    fireEvent.focusIn(button);
 
     expect(onAct).not.toHaveBeenCalled();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Opens the Search.');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('lets parts without a help text act as usual', () => {

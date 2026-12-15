@@ -24,6 +24,9 @@ interface Explained {
 
 const TOOLTIP_ID = 'whats-this-tooltip';
 
+/** The events of pressing a part, all kept from an outlined part so it doesn't act or take focus. */
+const PRESS_EVENTS = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu'] as const;
+
 /** Whether the event happened in the layer itself or its tooltip, which explain nothing and change nothing. */
 function isInLayer(event: Event, layer: HTMLElement | null): boolean {
   return (
@@ -41,8 +44,8 @@ function explainedPart(event: Event): Explained | null {
 }
 
 /**
- * Outlines the parts of the page that have a help text, and shows that text when one is pointed at, focused
- * or clicked. Clicking such a part only explains it, without acting on it. Escape or "Done" turns the mode off.
+ * Outlines the parts of the page that have a help text, and shows that text when one is pointed at. Clicking
+ * or focusing such a part does nothing, so it can't be used by accident. Escape or "Done" turns the mode off.
  */
 export function WhatsThisLayer({ onClose }: { onClose(): void }) {
   const [explained, setExplained] = useState<Explained | null>(null);
@@ -61,13 +64,12 @@ export function WhatsThisLayer({ onClose }: { onClose(): void }) {
       if (isInLayer(event, layerRef.current)) return;
       update(explainedPart(event));
     };
-    const onClick = (event: MouseEvent) => {
-      if (isInLayer(event, layerRef.current)) return;
-      const part = explainedPart(event);
-      if (!part) return;
+    // Swallows presses on an outlined part before it sees them; preventing the default of the press also
+    // keeps it from taking focus
+    const swallow = (event: Event) => {
+      if (isInLayer(event, layerRef.current) || !explainedPart(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      update(part);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -77,14 +79,12 @@ export function WhatsThisLayer({ onClose }: { onClose(): void }) {
     };
 
     document.addEventListener('pointerover', show, true);
-    document.addEventListener('focusin', show, true);
-    document.addEventListener('click', onClick, true);
+    for (const type of PRESS_EVENTS) document.addEventListener(type, swallow, true);
     window.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.body.classList.remove(WHATS_THIS_CLASS);
       document.removeEventListener('pointerover', show, true);
-      document.removeEventListener('focusin', show, true);
-      document.removeEventListener('click', onClick, true);
+      for (const type of PRESS_EVENTS) document.removeEventListener(type, swallow, true);
       window.removeEventListener('keydown', onKeyDown, true);
     };
   }, [onClose]);
@@ -92,7 +92,7 @@ export function WhatsThisLayer({ onClose }: { onClose(): void }) {
   return createPortal(
     <div ref={layerRef}>
       <div className="whats-this-banner" role="region" aria-label="What's this? mode">
-        <span>Point at, focus or click an outlined part of the page to learn what it does.</span>
+        <span>Point at an outlined part of the page to learn what it does.</span>
         <Button ref={doneRef} size="sm" variant="light" onClick={onClose}>
           Done
         </Button>
