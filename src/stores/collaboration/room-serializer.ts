@@ -5,6 +5,8 @@ import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/lands
 
 import { useTimestampStore } from 'explorviz-frontend/src/stores/landscape/timestamp';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
+import { captureFilterSettings } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { serializeFilterSettings } from 'explorviz-frontend/src/utils/filter/filter-presets';
 import {
   SerializedAnnotation,
   SerializedLandscape,
@@ -50,6 +52,7 @@ export const useRoomSerializerStore = create<RoomSerializerState>((set, get) => 
       serializedRoom.visualizationSettings = JSON.parse(
         JSON.stringify(useUserSettingsStore.getState().visualizationSettings)
       );
+      serializedRoom.filterSettings = serializeFilterSettings(captureFilterSettings());
     }
 
     return serializedRoom;

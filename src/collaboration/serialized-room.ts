@@ -9,6 +9,12 @@ export type SerializedRoom = {
   popups: SerializedPopup[];
   annotations?: SerializedAnnotation[];
   visualizationSettings?: VisualizationSettings;
+  /**
+   * The settings of all filters (`SerializedFilterSettings`), only in Snapshots: in a Room,
+   * filters stay each Participant's own. Missing in Snapshots saved before; read it with
+   * `parseFilterSettings`, as it may come from another version.
+   */
+  filterSettings?: unknown;
 };
 
 export type SerializedLandscape = {

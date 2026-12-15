@@ -2,6 +2,7 @@ import { SyncIcon } from '@primer/octicons-react';
 import { useImperativeHandle, useRef } from 'react';
 
 import { EntityFilteringController } from 'explorviz-frontend/src/components/chatbot/chatbot-context-store';
+import FilterPresets from 'explorviz-frontend/src/components/left-panel/filter/filter-presets';
 import FqnFiltering from 'explorviz-frontend/src/components/left-panel/filter/fqn-filtering';
 import RuntimeFiltering from 'explorviz-frontend/src/components/left-panel/filter/runtime-filtering';
 import LanguageFiltering from 'explorviz-frontend/src/components/left-panel/filter/language-filtering';
@@ -75,6 +76,8 @@ const EntityFiltering = function EntityFiltering({
         </button>
       </div>
       <div className="eviz-stack filter-panel">
+        <FilterPresets />
+
         <FilterGroup id="mode" title="Filter Mode">
           <div className="eviz-row">
             <FilterLabel
