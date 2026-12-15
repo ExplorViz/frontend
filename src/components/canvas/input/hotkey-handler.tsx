@@ -2,8 +2,15 @@ import {
   FOCUS_LANDSCAPE_SEARCH_EVENT,
   LeftPanelContext,
 } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
+import {
+  findShortcut,
+  Shortcut,
+  ShortcutId,
+  SHORTCUTS,
+} from 'explorviz-frontend/src/components/canvas/input/shortcuts';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
+import { useShortcutOverlayStore } from 'explorviz-frontend/src/stores/ui/shortcut-overlay-store';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
@@ -13,6 +20,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 /**
  * Component responsible for handling global keyboard hotkeys to quickly change settings.
+ * The hotkeys are declared in shortcuts.ts, which the shortcut overlay lists.
  */
 export default function HotkeyHandler() {
   const { openSearch } = use(LeftPanelContext);
@@ -50,89 +58,64 @@ export default function HotkeyHandler() {
   );
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      const hasModKey = event.metaKey || event.ctrlKey;
+    const toggleSetting = (
+      setting: 'enableAnimations' | 'showFpsCounter' | 'isMagnifierActive' | 'isMinimapEnabled' | 'showAxesHelper',
+      name: string
+    ) => {
+      const newValue = !visualizationSettings[setting].value;
+      updateSetting(setting, newValue);
+      showInfoToastMessage(`${name} ${newValue ? 'enabled' : 'disabled'}`);
+    };
 
-      // Cmd+F (macOS) / Ctrl+F (other) opens the landscape search instead of browser find
-      // or the plain "f" FPS-counter toggle.
-      if (hasModKey && key === 'f' && !event.altKey && !event.shiftKey) {
-        event.preventDefault();
+    // One action per shortcut of the table, see shortcuts.ts; the immersive view handles its own.
+    const actions: Record<Exclude<ShortcutId, 'exitImmersiveView'>, () => void> = {
+      toggleShortcutOverlay: () => useShortcutOverlayStore.getState().toggle(),
+      searchLandscape: () => {
         openSearch('landscape');
         // Delay so the landscape search can mount before focusing its input.
         setTimeout(() => {
           window.dispatchEvent(new Event(FOCUS_LANDSCAPE_SEARCH_EVENT));
         }, 0);
+      },
+      toggleAnimations: () => toggleSetting('enableAnimations', 'Animations'),
+      toggleCommunication: () => {
+        const newValue = !isCommRendered;
+        setIsCommRendered(newValue);
+        showInfoToastMessage(`Communications ${newValue ? 'enabled' : 'disabled'}`);
+      },
+      toggleFpsCounter: () => toggleSetting('showFpsCounter', 'FPS Counter'),
+      toggleHeatmap: () => {
+        const newValue = !useHeatmapStore.getState().heatmapEnabled;
+        useHeatmapStore.getState().setHeatmapEnabled(newValue);
+        showInfoToastMessage(`Heatmap ${newValue ? 'enabled' : 'disabled'}`);
+      },
+      toggleMagnifier: () => toggleSetting('isMagnifierActive', 'Magnifier'),
+      toggleMinimap: () => toggleSetting('isMinimapEnabled', 'Mini Map'),
+      toggleAxesHelper: () => toggleSetting('showAxesHelper', 'Axes Helper'),
+      resetCamera: () => {
+        resetCamera();
+        showInfoToastMessage('Returned to origin');
+      },
+      resetVisualization: () => {
+        resetVisualizationState();
+        showInfoToastMessage('Visualization state reset');
+      },
+    };
+    const ids = Object.keys(actions) as (keyof typeof actions)[];
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const id = findShortcut(event, ids);
+      if (!id) {
         return;
       }
-
-      // Ignore letter hotkeys while typing or when modifiers are held
-      // (e.g. Ctrl/Cmd+F must not toggle the FPS counter).
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        (event.target as HTMLElement).isContentEditable ||
-        hasModKey ||
-        event.altKey
-      ) {
+      // While the overlay lists the shortcuts, keys only close it, so nothing changes behind it.
+      if (useShortcutOverlayStore.getState().show && id !== 'toggleShortcutOverlay') {
         return;
       }
-
-      switch (key) {
-        case 'a': {
-          const newValue = !visualizationSettings.enableAnimations.value;
-          updateSetting('enableAnimations', newValue);
-          showInfoToastMessage(`Animations ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        case 'c': {
-          const newValue = !isCommRendered;
-          setIsCommRendered(newValue);
-          showInfoToastMessage(`Communications ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        case 'f': {
-          const newValue = !visualizationSettings.showFpsCounter.value;
-          updateSetting('showFpsCounter', newValue);
-          showInfoToastMessage(`FPS Counter ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        case 'h': {
-          const newValue = !useHeatmapStore.getState().heatmapEnabled;
-          useHeatmapStore.getState().setHeatmapEnabled(newValue);
-          showInfoToastMessage(`Heatmap ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        // Use L for lens since m is reserved to toggle the mini map
-        case 'l': {
-          const newValue = !visualizationSettings.isMagnifierActive.value;
-          updateSetting('isMagnifierActive', newValue);
-          showInfoToastMessage(`Magnifier ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        case 'm': {
-          const newValue = !visualizationSettings.isMinimapEnabled.value;
-          updateSetting('isMinimapEnabled', newValue);
-          showInfoToastMessage(`Mini Map ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        case 'o':
-          resetCamera();
-          showInfoToastMessage('Returned to origin');
-          break;
-        case 'r':
-          resetVisualizationState();
-          showInfoToastMessage('Visualization state reset');
-          break;
-        case 'x': {
-          const newValue = !visualizationSettings.showAxesHelper.value;
-          updateSetting('showAxesHelper', newValue);
-          showInfoToastMessage(`Axes Helper ${newValue ? 'enabled' : 'disabled'}`);
-          break;
-        }
-        default:
-          break;
+      if ((SHORTCUTS[id] as Shortcut).preventDefault) {
+        event.preventDefault();
       }
+      actions[id]();
     };
 
     window.addEventListener('keydown', handleKeyDown);

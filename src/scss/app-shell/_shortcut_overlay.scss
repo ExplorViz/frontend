@@ -1,0 +1,64 @@
+// The overlay that lists the keyboard shortcuts, see shortcut-overlay.tsx.
+// A react-bootstrap modal; its frame and header come from _bootstrap_theme.scss.
+
+// Above the panels (10000001), the bottom bar (up to 10000005) and the navbar menus
+// (10000006), below tooltips (10000010)
+.shortcut-overlay-backdrop {
+  --bs-backdrop-zindex: 10000007;
+  z-index: 10000007;
+}
+
+.shortcut-overlay {
+  --bs-modal-zindex: 10000008;
+  z-index: 10000008;
+}
+
+.shortcut-overlay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: var(--eviz-font-md);
+}
+
+.shortcut-overlay-list {
+  margin: 0;
+}
+
+.shortcut-overlay-description {
+  font-weight: 400;
+  color: var(--eviz-text);
+}
+
+.shortcut-overlay-keys {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-xs);
+}
+
+// Keys look like keycaps
+.shortcut-overlay kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--eviz-border);
+  border-bottom-width: 2px;
+  border-radius: var(--eviz-radius-sm);
+  background: var(--eviz-subtle);
+  color: var(--eviz-text);
+  font-family: var(--eviz-font-mono);
+  font-size: var(--eviz-font-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: none;
+}
+
+.shortcut-overlay-hint {
+  margin: 0;
+  color: var(--eviz-muted);
+  font-size: var(--eviz-font-xs);
+}

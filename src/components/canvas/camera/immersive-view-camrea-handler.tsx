@@ -1,4 +1,5 @@
 import { CameraControls } from '@react-three/drei';
+import { matchesShortcut, SHORTCUTS } from 'explorviz-frontend/src/components/canvas/input/shortcuts';
 import { useImmersiveViewStore } from 'explorviz-frontend/src/stores/interaction/immersive-view-store';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
@@ -58,7 +59,7 @@ export default function ImmersiveCameraHandler({ controlsRef }: Props) {
     if (!targetPosition) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') exitImmersive();
+      if (matchesShortcut(e, SHORTCUTS.exitImmersiveView)) exitImmersive();
     };
 
     const handleWheel = (e: WheelEvent) => {
