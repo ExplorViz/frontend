@@ -82,8 +82,7 @@ EOF
 location = /v1/traces {
   limit_except POST { deny all; }
   client_max_body_size 1m;
-  set \$upstream_otel_http $OTEL_HTTP_ENDPOINT;
-  proxy_pass \$upstream_otel_http;
+  proxy_pass $OTEL_HTTP_ENDPOINT;
 }
 EOF
 fi
