@@ -6,6 +6,7 @@ import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { SnapshotInfo, SnapshotToken, TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { saveSnapshot } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
 import { parseSnapshotJson } from 'explorviz-frontend/src/utils/snapshot/snapshot-json';
+import { copySnapshotLink } from 'explorviz-frontend/src/utils/snapshot/snapshot-link';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import SortableHeader from 'explorviz-frontend/src/components/ui/sortable-header';
 import React, { ReactNode, useState } from 'react';
@@ -17,8 +18,6 @@ interface SnapshotSelectionArgs {
   selectSharedToken(token: TinySnapshot): void;
   reload(): void;
 }
-
-const shareSnapshot = import.meta.env.VITE_SHARE_SNAPSHOT_URL || `${window.location.origin}/`;
 
 export default function SnapshotSelection({
   snapshotInfo,
@@ -126,17 +125,6 @@ export default function SnapshotSelection({
     }
   };
 
-  const createLink = async (snapshot: TinySnapshot) => {
-    try {
-      await navigator.clipboard.writeText(
-        `${shareSnapshot}visualization?landscapeToken=${snapshot.landscapeToken.value}&owner=${snapshot.owner}&createdAt=${snapshot.createdAt}&sharedSnapshot=${true}`
-      );
-      useToastHandlerStore.getState().showSuccessToastMessage('Snapshot URL copied to clipboard.');
-    } catch (e) {
-      useToastHandlerStore.getState().showErrorToastMessage('Failed to generate URL for snapshot.');
-    }
-  };
-
   return (
     <div className="eviz-stack">
       <SnapshotCard
@@ -179,7 +167,7 @@ export default function SnapshotSelection({
                 className="eviz-icon-button"
                 type="button"
                 aria-label={`Copy link to ${sharedToken.name}`}
-                onClick={() => createLink(sharedToken)}
+                onClick={() => void copySnapshotLink(sharedToken)}
               >
                 <ShareAndroidIcon size="small" />
               </button>

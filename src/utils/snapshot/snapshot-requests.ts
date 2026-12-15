@@ -124,22 +124,40 @@ export function exportSnapshotFile(exportData: SnapshotToken): void {
 
 /** Success and errors are reported via toasts. */
 export async function shareSnapshot(snapshot: TinySnapshot, expDate: number): Promise<void> {
-  const url = `${userService}/snapshot/share?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&deleteAt=${expDate}`;
-
-  const response = await sendSnapshotChange(url, 'PUT');
-  if (!response) return;
-
-  if (response.status === 200) {
+  const result = await requestSharedCopy(snapshot, expDate);
+  if (result === 'shared') {
     toast().showSuccessToastMessage(
       'Successfully shared snapshot. Use the share button of the shared snapshot to copy its URL.'
     );
-  } else if (response.status === 222) {
+  } else if (result === 'already-shared') {
     toast().showInfoToastMessage('A shared version already exists.');
-  } else {
-    toast().showErrorToastMessage(
-      await getResponseErrorMessage(response, 'Something went wrong. Snapshot could not be shared.')
-    );
   }
+}
+
+/**
+ * Shares the snapshot without expiry unless it is shared already, so that anyone logged in can open it by its link.
+ * Resolves to false, after reporting it, if it could not be shared.
+ */
+export async function shareSnapshotForLink(snapshot: TinySnapshot): Promise<boolean> {
+  return (await requestSharedCopy(snapshot, 0)) !== 'failed';
+}
+
+/** Creates the shared copy of a personal snapshot. Only failures are reported. */
+async function requestSharedCopy(
+  snapshot: TinySnapshot,
+  expDate: number
+): Promise<'shared' | 'already-shared' | 'failed'> {
+  const url = `${userService}/snapshot/share?owner=${encodeURIComponent(snapshot.owner)}&createdAt=${snapshot.createdAt}&deleteAt=${expDate}`;
+
+  const response = await sendSnapshotChange(url, 'PUT');
+  if (!response) return 'failed';
+
+  if (response.status === 200) return 'shared';
+  if (response.status === 222) return 'already-shared';
+  toast().showErrorToastMessage(
+    await getResponseErrorMessage(response, 'Something went wrong. Snapshot could not be shared.')
+  );
+  return 'failed';
 }
 
 /** Deletes the snapshot, or unsubscribes from it if `subscribed`. Success and errors are reported via toasts. */

@@ -1,23 +1,51 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Snapshot from 'explorviz-frontend/src/components/right-panel/snapshot';
+import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
+import { SnapshotInfo, TinySnapshot } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { RightPanelComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import 'explorviz-frontend/tests/setup-dom';
 
+const requests = vi.hoisted(() => ({
+  requestSnapshots: vi.fn(),
+  shareSnapshotForLink: vi.fn(),
+  copySnapshotLink: vi.fn(),
+}));
+
 vi.mock('explorviz-frontend/src/utils/snapshot/snapshot-requests', () => ({
-  requestSnapshots: () => new Promise(() => {}),
+  requestSnapshots: requests.requestSnapshots,
+  shareSnapshotForLink: requests.shareSnapshotForLink,
   deleteSnapshot: vi.fn(),
   exportSnapshotFile: vi.fn(),
   saveSnapshot: vi.fn(),
 }));
 
+vi.mock('explorviz-frontend/src/utils/snapshot/snapshot-link', () => ({
+  copySnapshotLink: requests.copySnapshotLink,
+}));
+
+const landscapeToken = { value: 'landscape-1' } as TinySnapshot['landscapeToken'];
+const personal: TinySnapshot = { owner: 'me', createdAt: 1, name: 'Personal', landscapeToken };
+const sharedLater: TinySnapshot = { owner: 'me', createdAt: 2, name: 'Shared later', landscapeToken };
+const snapshotInfo = (shared: TinySnapshot[] = []): SnapshotInfo => ({
+  personalSnapshots: [personal, sharedLater],
+  sharedSnapshots: shared,
+  subscribedSnapshots: [],
+});
+
 const renderSnapshot = () =>
-  render(<Snapshot landscapeData={null} landscapeToken={null} annotationData={[]} minimizedAnnotations={[]} />);
+  render(
+    <Snapshot landscapeData={null} landscapeToken={landscapeToken} annotationData={[]} minimizedAnnotations={[]} />
+  );
 const nameInput = () => screen.getByLabelText('Name of the new snapshot');
 
 beforeEach(() => {
   usePanelsStore.getState().reset();
+  vi.clearAllMocks();
+  requests.requestSnapshots.mockReturnValue(new Promise(() => {}));
+  requests.copySnapshotLink.mockResolvedValue(true);
+  useAuthStore.setState({ user: { sub: 'me', name: 'Me', nickname: 'me' } as never });
 });
 
 it('focuses the name input when the right panel opens with the Snapshot', () => {
@@ -46,4 +74,30 @@ it('leaves the focus alone while another component is shown', () => {
   act(() => usePanelsStore.getState().open('right', RightPanelComponent.Settings));
 
   expect(nameInput()).not.toHaveFocus();
+});
+
+it('shares a personal snapshot before copying its link', async () => {
+  requests.requestSnapshots.mockResolvedValue(snapshotInfo());
+  requests.shareSnapshotForLink.mockResolvedValue(true);
+  renderSnapshot();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Copy link to snapshot Personal' }));
+
+  expect(requests.shareSnapshotForLink).toHaveBeenCalledWith(personal);
+  const [snapshot, shared] = requests.copySnapshotLink.mock.calls[0];
+  expect(snapshot).toBe(personal);
+  expect(await shared).toBe(true);
+  // The shared copy is listed after reloading
+  await vi.waitFor(() => expect(requests.requestSnapshots).toHaveBeenCalledTimes(2));
+});
+
+it('copies the link of a snapshot that is shared already without sharing it again', async () => {
+  requests.requestSnapshots.mockResolvedValue(snapshotInfo([sharedLater]));
+  renderSnapshot();
+
+  const [personalRow] = await screen.findAllByRole('button', { name: 'Copy link to snapshot Shared later' });
+  fireEvent.click(personalRow);
+
+  expect(requests.shareSnapshotForLink).not.toHaveBeenCalled();
+  expect(requests.copySnapshotLink).toHaveBeenCalledWith(sharedLater);
 });

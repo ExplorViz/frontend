@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { DownloadIcon, PlusIcon, SyncIcon, TrashIcon } from '@primer/octicons-react';
+import { DownloadIcon, LinkIcon, PlusIcon, SyncIcon, TrashIcon } from '@primer/octicons-react';
 import AnnotationData from 'explorviz-frontend/src/stores/ui/annotation-data';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
@@ -14,7 +14,9 @@ import {
   exportSnapshotFile,
   requestSnapshots,
   saveSnapshot as requestSnapshotSave,
+  shareSnapshotForLink,
 } from 'explorviz-frontend/src/utils/snapshot/snapshot-requests';
+import { copySnapshotLink } from 'explorviz-frontend/src/utils/snapshot/snapshot-link';
 import { buildSnapshotToken } from 'explorviz-frontend/src/utils/snapshot/snapshots';
 import { switchSnapshot } from 'explorviz-frontend/src/utils/snapshot/switch-snapshot';
 import { useShallow } from 'zustand/react/shallow';
@@ -136,6 +138,22 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
     void switchSnapshot({ snapshot: entry.snapshot, isShared: entry.kind !== 'personal' });
   };
 
+  const isSharedAlready = (snapshot: TinySnapshot) =>
+    snapshotInfo?.sharedSnapshots.some(
+      (shared) => shared.owner === snapshot.owner && shared.createdAt === snapshot.createdAt
+    ) ?? false;
+
+  // A personal snapshot can only be opened by others through its shared copy, so it is shared first if needed.
+  const copyLink = async ({ snapshot, kind }: ListedSnapshot) => {
+    if (kind !== 'personal' || isSharedAlready(snapshot)) {
+      await copySnapshotLink(snapshot);
+      return;
+    }
+    const shared = shareSnapshotForLink(snapshot);
+    await copySnapshotLink(snapshot, shared);
+    if (await shared) loadSnapshots();
+  };
+
   const removeSnapshot = async ({ snapshot, kind }: ListedSnapshot) => {
     const question =
       kind === 'subscribed'
@@ -253,6 +271,19 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
                         {kindLabel && <span className="eviz-badge">{kindLabel}</span>}
                       </span>
                       <span className="snapshot-date">{new Date(entry.snapshot.createdAt).toLocaleString()}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="eviz-icon-button"
+                      onClick={() => void copyLink(entry)}
+                      title={
+                        entry.kind === 'personal' && !isSharedAlready(entry.snapshot)
+                          ? 'Share the snapshot and copy a link that anyone logged in can open'
+                          : 'Copy a link that anyone logged in can open'
+                      }
+                      aria-label={`Copy link to snapshot ${entry.snapshot.name}`}
+                    >
+                      <LinkIcon size={14} />
                     </button>
                     <button
                       type="button"
