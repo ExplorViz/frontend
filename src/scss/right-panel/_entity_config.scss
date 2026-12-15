@@ -1,5 +1,19 @@
 // Entity Config tab of the right panel, built from the shared blocks in ui/_controls.scss
 
+// Tabs on the left, Reset All on the right of the sticky chip bar
+.entity-config-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.entity-config-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
 // Rows and blocks of a group are divided by lines, not only adjacent rows
 .entity-config-body > * + *,
 .entity-config-link-group > * + * {
