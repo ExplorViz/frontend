@@ -19,6 +19,8 @@ import {
 } from 'explorviz-frontend/src/components/bottom-bar/animation/floating-panel.ts';
 import useDisabledMetrics from 'explorviz-frontend/src/hooks/useDisabledMetrics';
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
+import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
+import { branchHasAnalyzedCommits } from 'explorviz-frontend/src/utils/evolution/commits';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { getSelectableMetrics } from 'explorviz-frontend/src/settings/metric-settings';
 import {
@@ -97,6 +99,14 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
   const updateSetting = useUserSettingsStore((s) => s.updateSetting);
 
   const repositoryName = useCommitTreeStateStore((state) => state._currentSelectedRepositoryName);
+  // The animation replays the branch that is selected in the commit tree, so the commit tree can
+  // highlight the commit of the current frame on its branch line.
+  const selectedBranchName = useCommitTreeStateStore(
+    (state) => state._repoNameToSelectedBranchNameMap.get(state._currentSelectedRepositoryName) ?? ''
+  );
+  const setSelectedBranchNameForRepo = useCommitTreeStateStore((state) => state.setSelectedBranchNameForRepo);
+  const commitTree = useEvolutionDataRepositoryStore((state) => state._repoNameCommitTreeMap.get(repositoryName));
+  const branchNames = (commitTree?.branches ?? []).filter(branchHasAnalyzedCommits).map((branch) => branch.name);
   const hasFrames = useEvolutionAnimationStore((state) => state.totalCount > 0);
 
   //Sync when layout is toggeled
@@ -138,6 +148,11 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     useCommitTreeStateStore.getState().resetSelectedCommits();
   }, []);
 
+  // Frames of another branch no longer apply, so switching the branch drops them.
+  useEffect(() => {
+    useEvolutionAnimationStore.getState().actions.setBranchName(selectedBranchName);
+  }, [selectedBranchName]);
+
   const handleStart = async () => {
     if (!repositoryName) return;
     setIsLoading(true);
@@ -152,7 +167,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
         .updateSetting('buildingLayoutAlgorithm', store.layoutMode === 'spiral' ? 'spiral' : 'None');
 
       if (!store.stableFrame) {
-        const skeleton = await fetchSkeleton(repositoryName, store.rangeFrom, store.rangeTo);
+        const skeleton = await fetchSkeleton(repositoryName, store.branchName, store.rangeFrom, store.rangeTo);
         actions.setSkeleton(skeleton);
         store = useEvolutionAnimationStore.getState();
       }
@@ -160,6 +175,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
       if (store.deltaMode) {
         const firstWindow = await fetchDeltaWindow(
           repositoryName,
+          store.branchName,
           0,
           WINDOW_SIZE,
           store.granularity,
@@ -174,6 +190,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
       } else {
         const firstWindow = await fetchWindow(
           repositoryName,
+          store.branchName,
           0,
           WINDOW_SIZE,
           store.granularity,
@@ -201,6 +218,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     if (store.deltaMode) {
       const win = await fetchDeltaWindow(
         repositoryName,
+        store.branchName,
         0,
         WINDOW_SIZE,
         store.granularity,
@@ -215,6 +233,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
     } else {
       const win = await fetchWindow(
         repositoryName,
+        store.branchName,
         0,
         WINDOW_SIZE,
         store.granularity,
@@ -260,6 +279,21 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
       </div>
       <Tabs defaultActiveKey="scope" className="mb-3" fill>
         <Tab eventKey="scope" title="Scope">
+          <Form.Group className="mb-3">
+            <Form.Label>Branch (first-parent commits)</Form.Label>
+            <Form.Select
+              size="sm"
+              value={selectedBranchName}
+              disabled={!repositoryName || branchNames.length === 0}
+              onChange={(e) => setSelectedBranchNameForRepo(repositoryName, e.target.value)}
+            >
+              {branchNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </Form.Select>
+          </Form.Group>
           <Form.Group className="mb-3">
             <Form.Label> Time frame (empty = whole history)</Form.Label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -529,7 +563,7 @@ export default function EvolutionAnimationPanel({ onClose }: { onClose: () => vo
         variant="primary"
         size="sm"
         className="w-100"
-        disabled={isLoading || !repositoryName}
+        disabled={isLoading || !repositoryName || !selectedBranchName}
         onClick={handleStart}
       >
         {isLoading ? 'Loading...' : hasFrames ? 'Restart' : 'Start Animation'}

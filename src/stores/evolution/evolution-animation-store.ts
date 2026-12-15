@@ -26,6 +26,8 @@ interface EvolutionAnimationState {
   bucketSize: number;
   rangeFrom: number;
   rangeTo: number;
+  /** The branch whose first-parent history is replayed; empty until the commit tree selects one. */
+  branchName: string;
   orderedCommitTimestamps: number[];
   agingEnabled: boolean;
   agingCommits: number;
@@ -55,6 +57,7 @@ interface EvolutionAnimationState {
     setSpeed: (ms: number) => void;
     setBucketSize: (bucketSize: number) => void;
     setRange: (from: number, to: number) => void;
+    setBranchName: (branchName: string) => void;
     setAgingEnabled: (enabled: boolean) => void;
     setAgingCommits: (commits: number) => void;
     setAgingMs: (ms: number) => void;
@@ -96,6 +99,25 @@ function frameMeaningPatch(): Partial<EvolutionAnimationState> {
     loadedFrames: new Map(),
     deltaFrames: new Map(),
     requestedBlocks: new Set(),
+    buildingVisualStates: new Map(),
+    frameVersion: 0,
+    changedBuildingIds: new Set(),
+  };
+}
+
+/** Drops everything that was loaded for the previously replayed commits. */
+function commitSelectionPatch(): Partial<EvolutionAnimationState> {
+  return {
+    stableFrame: null,
+    fqnToFirstFrame: new Map(),
+    orderedCommitHashes: [],
+    orderedCommitTimestamps: [],
+    totalCount: 0,
+    loadedFrames: new Map(),
+    deltaFrames: new Map(),
+    requestedBlocks: new Set(),
+    currentFrameIndex: 0,
+    isPlaying: false,
     buildingVisualStates: new Map(),
     frameVersion: 0,
     changedBuildingIds: new Set(),
@@ -160,6 +182,7 @@ export const useEvolutionAnimationStore = create<EvolutionAnimationState>((set) 
   bucketSize: 86400000,
   rangeFrom: 0,
   rangeTo: 0,
+  branchName: '',
   loadedAgingWindow: 1,
   orderedCommitTimestamps: [],
   agingEnabled: false,
@@ -251,20 +274,10 @@ export const useEvolutionAnimationStore = create<EvolutionAnimationState>((set) 
       set({
         rangeFrom: Math.max(0, from),
         rangeTo: Math.max(0, to),
-        stableFrame: null,
-        fqnToFirstFrame: new Map(),
-        orderedCommitHashes: [],
-        orderedCommitTimestamps: [],
-        totalCount: 0,
-        loadedFrames: new Map(),
-        deltaFrames: new Map(),
-        requestedBlocks: new Set(),
-        currentFrameIndex: 0,
-        isPlaying: false,
-        buildingVisualStates: new Map(),
-        frameVersion: 0,
-        changedBuildingIds: new Set(),
+        ...commitSelectionPatch(),
       }),
+    setBranchName: (branchName) =>
+      set((s) => (s.branchName === branchName ? {} : { branchName, ...commitSelectionPatch() })),
     setAgingEnabled: (enabled) =>
       set((s) => {
         const invalidation = agingWindowPatch(s, enabled, s.agingCommits, s.agingMs);

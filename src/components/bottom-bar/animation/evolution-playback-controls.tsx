@@ -80,6 +80,7 @@ export default function EvolutionPlaybackControls() {
       if (s.deltaMode) {
         const windowData = await fetchDeltaWindow(
           repositoryName,
+          s.branchName,
           start,
           WINDOW_SIZE,
           s.granularity,
@@ -93,6 +94,7 @@ export default function EvolutionPlaybackControls() {
       } else {
         const windowData = await fetchWindow(
           repositoryName,
+          s.branchName,
           start,
           WINDOW_SIZE,
           s.granularity,
