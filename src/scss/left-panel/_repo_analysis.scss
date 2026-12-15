@@ -86,3 +86,17 @@
 .repo-analysis-progress-actions {
   justify-content: flex-end;
 }
+
+// Recorded analysis runs of a repository, above the form
+
+.analysis-runs {
+  // The panel body is a flex column. As a card clips its overflow, it would otherwise shrink to
+  // nothing next to the long form.
+  flex-shrink: 0;
+  margin-bottom: 1rem;
+}
+
+.analysis-runs-message {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+}

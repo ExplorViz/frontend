@@ -1,3 +1,4 @@
+import { AnalysisRunList } from 'explorviz-frontend/src/components/repo-analysis/analysis-run-list';
 import { RepoAnalysisProgress } from 'explorviz-frontend/src/components/repo-analysis/repo-analysis-progress';
 import { useWatchAnalysisState } from 'explorviz-frontend/src/hooks/useWatchAnalysisState';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
@@ -13,6 +14,7 @@ type Props = {
 export const CodeAnalysisSection = ({ landscapeToken }: Props) => {
   const [mode, setMode] = useState<'form' | 'running'>('form');
   const [isCancelling, setIsCancelling] = useState(false);
+  const [analysisRunsRefreshKey, setAnalysisRunsRefreshKey] = useState(0);
   const activeLandscapeTokenRef = useRef<string | null>(null);
 
   const { state: progress, start } = useWatchAnalysisState({
@@ -20,6 +22,7 @@ export const CodeAnalysisSection = ({ landscapeToken }: Props) => {
       activeLandscapeTokenRef.current = null;
       useToastHandlerStore.getState().showSuccessToastMessage('Analysis finished successfully.');
       setMode('form');
+      setAnalysisRunsRefreshKey((key) => key + 1);
       await reloadLandscapeAfterCodeAnalysis();
     },
     onFailed: () => {
@@ -68,6 +71,7 @@ export const CodeAnalysisSection = ({ landscapeToken }: Props) => {
 
   return (
     <>
+      {landscapeToken && <AnalysisRunList refreshKey={analysisRunsRefreshKey} />}
       {mode === 'running' ? (
         <RepoAnalysisProgress state={progress} onCancel={handleCancel} isCancelling={isCancelling} />
       ) : (

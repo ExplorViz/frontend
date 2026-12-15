@@ -1,3 +1,4 @@
+import { AnalysisRun } from 'explorviz-frontend/src/utils/code-analysis/analysis-runs';
 import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { useLandscapeTokenStore } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import {
@@ -45,6 +46,11 @@ export type SocialMetricDto = {
 
 export function fetchRepositories(): Promise<string[]> {
   return fetchFromLandscapeService<string[]>(landscapeResourceUrl('repositories'));
+}
+
+/** Runs of the code analyzer on a repository of the selected landscape, the latest first. */
+export function fetchAnalysisRuns(repoName: string): Promise<AnalysisRun[]> {
+  return fetchFromLandscapeService<AnalysisRun[]>(landscapeResourceUrl('analysis-runs', repoName));
 }
 
 export async function fetchCommitTreeForRepoName(
