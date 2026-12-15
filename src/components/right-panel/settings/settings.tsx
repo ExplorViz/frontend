@@ -1,8 +1,10 @@
-import React, { useRef } from 'react';
+import { FoldIcon, UnfoldIcon } from '@primer/octicons-react';
+import { useEffect, useRef, useState } from 'react';
 
 import ColorPicker from 'explorviz-frontend/src/components/right-panel/settings/color-picker';
 import ColorSchemeSelector from 'explorviz-frontend/src/components/right-panel/settings/color-scheme-selector';
-import SettingPresets from 'explorviz-frontend/src/components/right-panel/settings/setting-presets';
+import GroupToggle from 'explorviz-frontend/src/components/right-panel/settings/group-toggle';
+import SettingPresets, { PRESETS_GROUP } from 'explorviz-frontend/src/components/right-panel/settings/setting-presets';
 import ButtonSetting from 'explorviz-frontend/src/components/right-panel/settings/button-setting';
 import FlagSetting from 'explorviz-frontend/src/components/right-panel/settings/flag-setting';
 import RangeSetting from 'explorviz-frontend/src/components/right-panel/settings/range-setting';
@@ -36,8 +38,44 @@ interface SettingsProps {
   setGamepadSupport(support: boolean): void;
 }
 
+// Groups start collapsed, so the expanded ones are remembered
+const EXPANDED_GROUPS_STORAGE_KEY = 'settingsExpandedGroups';
+
+function loadExpandedGroups(): Set<string> {
+  try {
+    const stored = JSON.parse(localStorage.getItem(EXPANDED_GROUPS_STORAGE_KEY) ?? '[]');
+    return new Set(Array.isArray(stored) ? stored : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveExpandedGroups(groups: Set<string>) {
+  try {
+    localStorage.setItem(EXPANDED_GROUPS_STORAGE_KEY, JSON.stringify([...groups]));
+  } catch {
+    // Without storage, the groups are only remembered for this session
+  }
+}
+
+const sectionIdOf = (groupId: string) => `settings-group-${groupId.toLowerCase().replace(/\s+/g, '-')}`;
+
+const camelCaseToLabel = (name: string) => {
+  name = name.replace(/[A-Z]/g, (upperCaseLetter) => ` ${upperCaseLetter}`);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+
+/** Whether every word of the query occurs in one of the texts */
+function matchesQuery(queryWords: string[], ...texts: string[]) {
+  const searchable = texts.join(' ').toLowerCase();
+  return queryWords.every((word) => searchable.includes(word));
+}
+
 export default function Settings({ enterFullscreen, setGamepadSupport }: SettingsProps) {
   const stickyNavRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState(loadExpandedGroups);
+  const [activeGroup, setActiveGroup] = useState('');
   const visualizationSettings = useUserSettingsStore((state) => state.visualizationSettings);
   const updateSetting = useUserSettingsStore((state) => state.updateSetting);
   const showSuccessToastMessage = useToastHandlerStore((state) => state.showSuccessToastMessage);
@@ -52,6 +90,9 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
       setColorScheme: state.setColorScheme,
     }))
   );
+
+  const queryWords = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const isSearching = queryWords.length > 0;
 
   const filteredSettingsByGroup = (() => {
     // Building Config settings live in their own panel (entity config), not here
@@ -82,6 +123,17 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
         // Check if dependency condition is met
         if (isSettingDependencyMet(setting.dependsOn, visualizationSettings)) {
           if (setting.group === 'Building Config') {
+            continue;
+          }
+          if (
+            !matchesQuery(
+              queryWords,
+              setting.group,
+              setting.displayName,
+              camelCaseToLabel(setting.displayName),
+              setting.description
+            )
+          ) {
             continue;
           }
           settingGroupToSettingIds[setting.group].push(settingId);
@@ -244,11 +296,12 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
       }
       current = current.parentElement;
     }
-    return document.scrollingElement as HTMLElement;
+    return (document.scrollingElement ?? document.documentElement) as HTMLElement;
   };
 
   const scrollToSection = (groupId: string) => {
-    const htmlSettingGroup = document.getElementById(`settings-group-${groupId.toLowerCase().replace(/\s+/g, '-')}`);
+    setActiveGroup(groupId);
+    const htmlSettingGroup = document.getElementById(sectionIdOf(groupId));
     if (!htmlSettingGroup) return;
 
     const navHeight = stickyNavRef.current ? stickyNavRef.current.offsetHeight : 0;
@@ -264,50 +317,120 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
     });
   };
 
-  const camelCaseToLabel = (name: string) => {
-    name = name.replace(/[A-Z]/g, (upperCaseLetter) => ` ${upperCaseLetter}`);
-    return name.charAt(0).toUpperCase() + name.slice(1);
+  const setGroupCollapsed = (groupIds: string[], collapsed: boolean) => {
+    setExpandedGroups((previous) => {
+      const next = new Set(previous);
+      groupIds.forEach((groupId) => (collapsed ? next.delete(groupId) : next.add(groupId)));
+      saveExpandedGroups(next);
+      return next;
+    });
   };
 
-  const groupedSettings = Object.entries(filteredSettingsByGroup).map(([groupId, settingIdArray]) => {
-    if (settingIdArray.length === 0) {
-      return <React.Fragment key={groupId}></React.Fragment>;
+  // Get available setting groups for navigation
+  const availableGroups = Object.entries(filteredSettingsByGroup)
+    .filter(([, settingIdArray]) => settingIdArray.length > 0)
+    .map(([groupId]) => groupId);
+
+  // While searching, every matching group is shown expanded
+  const isCollapsed = (groupId: string) => !isSearching && !expandedGroups.has(groupId);
+  // The presets are hidden while searching, so they only fold along with the groups otherwise
+  const foldableGroups = isSearching ? availableGroups : [PRESETS_GROUP, ...availableGroups];
+  const allCollapsed = foldableGroups.every(isCollapsed);
+
+  const jumpToGroup = (groupId: string) => {
+    if (isCollapsed(groupId)) {
+      setGroupCollapsed([groupId], false);
     }
-    const sectionId = `settings-group-${groupId.toLowerCase().replace(/\s+/g, '-')}`;
+    // Wait for an expanded group to render before measuring where it is
+    requestAnimationFrame(() => scrollToSection(groupId));
+  };
+
+  // Track which group is at the top of the scroll area for the group selector
+  const availableGroupsKey = availableGroups.join('|');
+  useEffect(() => {
+    let frame = 0;
+    const updateActiveGroup = (scrollArea?: Element) => {
+      const nav = stickyNavRef.current;
+      if (!nav || availableGroups.length === 0) return;
+      const navBottom = nav.getBoundingClientRect().bottom;
+      // At the end of the scroll area, the last groups can never reach the top
+      if (scrollArea && scrollArea.scrollTop + scrollArea.clientHeight >= scrollArea.scrollHeight - 2) {
+        setActiveGroup(availableGroups[availableGroups.length - 1]);
+        return;
+      }
+      let current = availableGroups[0];
+      for (const groupId of availableGroups) {
+        const section = document.getElementById(sectionIdOf(groupId));
+        if (section && section.getBoundingClientRect().top <= navBottom + 8) {
+          current = groupId;
+        }
+      }
+      setActiveGroup(current);
+    };
+    const onScroll = (event: Event) => {
+      const scrollArea = event.target;
+      // Only scrolling of an area that contains the settings moves the groups
+      if (!(scrollArea instanceof Element) || !scrollArea.contains(stickyNavRef.current)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => updateActiveGroup(scrollArea));
+    };
+    updateActiveGroup();
+    document.addEventListener('scroll', onScroll, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', onScroll, true);
+    };
+    // The groups are compared by their ids, not the array identity
+  }, [availableGroupsKey]);
+
+  const groupedSettings = availableGroups.map((groupId) => {
+    const settingIdArray = filteredSettingsByGroup[groupId as keyof typeof filteredSettingsByGroup];
+    const sectionId = sectionIdOf(groupId);
+    const collapsed = isCollapsed(groupId);
+    // Notes and extra controls of a group only show when the group itself is wanted
+    const showGroupExtras = !isSearching || matchesQuery(queryWords, groupId);
     return (
       <section key={groupId} id={sectionId} className="eviz-card" aria-labelledby={`${sectionId}-title`}>
         <header className="eviz-card-header">
           <h6 className="eviz-card-title" id={`${sectionId}-title`}>
-            {groupId}
+            <GroupToggle
+              title={groupId}
+              collapsed={collapsed}
+              bodyId={`${sectionId}-body`}
+              disabled={isSearching}
+              onToggle={() => setGroupCollapsed([groupId], !collapsed)}
+            />
           </h6>
           <ResetButton onClick={resetGroup} args={groupId} label={`Reset ${groupId} to defaults`} />
         </header>
 
-        <div className="eviz-card-body">
-          {groupId === 'Colors' && (
-            <ColorSchemeSelector colorSchemes={colorSchemes} applyColorScheme={applyColorScheme} />
-          )}
-          {groupId === 'Metrics' && (
-            <p className="text-muted small mb-2">
-              Only enabled metrics are shown in the commit chart, heatmap, filters, popups and Building Config.
-            </p>
-          )}
-          {groupId === 'Layout' && layoutDecidedByHost && (
-            <p className="text-muted small mb-2">In this room, the Host decides the layout.</p>
-          )}
-          {settingIdArray.map((settingId) => {
-            const control = renderSetting(settingId);
-            // In a Room the Host decides the layout for everyone
-            if (control && layoutDecidedByHost && (isLayoutSetting(settingId) || settingId === 'recomputeLayout')) {
-              return (
-                <fieldset key={settingId} disabled title="The Host decides the layout in this room">
-                  {control}
-                </fieldset>
-              );
-            }
-            return control;
-          })}
-        </div>
+        {!collapsed && (
+          <div className="eviz-card-body" id={`${sectionId}-body`}>
+            {showGroupExtras && groupId === 'Colors' && (
+              <ColorSchemeSelector colorSchemes={colorSchemes} applyColorScheme={applyColorScheme} />
+            )}
+            {showGroupExtras && groupId === 'Metrics' && (
+              <p className="text-muted small mb-2">
+                Only enabled metrics are shown in the commit chart, heatmap, filters, popups and Building Config.
+              </p>
+            )}
+            {groupId === 'Layout' && layoutDecidedByHost && (
+              <p className="text-muted small mb-2">In this room, the Host decides the layout.</p>
+            )}
+            {settingIdArray.map((settingId) => {
+              const control = renderSetting(settingId);
+              // In a Room the Host decides the layout for everyone
+              if (control && layoutDecidedByHost && (isLayoutSetting(settingId) || settingId === 'recomputeLayout')) {
+                return (
+                  <fieldset key={settingId} disabled title="The Host decides the layout in this room">
+                    {control}
+                  </fieldset>
+                );
+              }
+              return control;
+            })}
+          </div>
+        )}
       </section>
     );
   });
@@ -335,25 +458,57 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
     return null;
   }
 
-  // Get available setting groups for navigation
-  const availableGroups = Object.entries(filteredSettingsByGroup)
-    .filter(([, settingIdArray]) => settingIdArray.length > 0)
-    .map(([groupId]) => groupId);
-
   return (
     <>
-      {availableGroups.length > 1 && (
-        <nav ref={stickyNavRef} className="eviz-chips" aria-label="Quick navigation">
-          {availableGroups.map((groupId) => (
-            <button key={groupId} type="button" className="eviz-chip" onClick={() => scrollToSection(groupId)}>
-              {groupId}
-            </button>
-          ))}
-        </nav>
-      )}
+      <nav ref={stickyNavRef} className="settings-nav" aria-label="Settings navigation">
+        <input
+          type="search"
+          className="eviz-input settings-search"
+          placeholder="Search settings"
+          aria-label="Search settings"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setQuery('');
+          }}
+        />
+        {availableGroups.length > 1 && (
+          <select
+            className="eviz-select"
+            aria-label="Jump to group"
+            value={activeGroup}
+            onChange={(event) => jumpToGroup(event.target.value)}
+          >
+            {availableGroups.map((groupId) => (
+              <option key={groupId} value={groupId}>
+                {groupId}
+              </option>
+            ))}
+          </select>
+        )}
+        {!isSearching && availableGroups.length > 1 && (
+          <button
+            type="button"
+            className="eviz-icon-button"
+            title={allCollapsed ? 'Expand all groups' : 'Collapse all groups'}
+            aria-label={allCollapsed ? 'Expand all groups' : 'Collapse all groups'}
+            onClick={() => setGroupCollapsed(foldableGroups, !allCollapsed)}
+          >
+            {allCollapsed ? <UnfoldIcon size={16} /> : <FoldIcon size={16} />}
+          </button>
+        )}
+      </nav>
       <div className="eviz-stack">
-        <SettingPresets />
+        {!isSearching && (
+          <SettingPresets
+            collapsed={isCollapsed(PRESETS_GROUP)}
+            onToggleCollapsed={() => setGroupCollapsed([PRESETS_GROUP], !isCollapsed(PRESETS_GROUP))}
+          />
+        )}
         {groupedSettings}
+        {isSearching && availableGroups.length === 0 && (
+          <p className="text-muted small text-center">No settings match &ldquo;{query}&rdquo;.</p>
+        )}
       </div>
     </>
   );

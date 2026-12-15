@@ -100,6 +100,11 @@ function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
+/** Built-in, read-only preset that holds the default settings */
+export const DEFAULT_PRESET_NAME = 'Default Settings';
+
+const isDefaultPreset = (presetName: string) => presetName.trim() === DEFAULT_PRESET_NAME;
+
 export const useUserSettingsStore = create<UserSettingsState>()(
   persist(
     (set, get) => ({
@@ -233,7 +238,7 @@ export const useUserSettingsStore = create<UserSettingsState>()(
        * Returns true when preset successfully created/overwritten.
        */
       addPreset: (presetName: string, overwrite = false) => {
-        if (!presetName || presetName.trim().length === 0) return false;
+        if (!presetName || presetName.trim().length === 0 || isDefaultPreset(presetName)) return false;
         const normalized = presetName.trim();
         const existing = get().presets[normalized];
         if (existing && !overwrite) return false;
@@ -249,7 +254,7 @@ export const useUserSettingsStore = create<UserSettingsState>()(
        * Returns true when saved.
        */
       savePreset: (presetName: string) => {
-        if (!presetName || presetName.trim().length === 0) return false;
+        if (!presetName || presetName.trim().length === 0 || isDefaultPreset(presetName)) return false;
         const normalized = presetName.trim();
         const serialized = deepClone(get().visualizationSettings);
         const newPresets = { ...get().presets, [normalized]: serialized };
@@ -264,6 +269,10 @@ export const useUserSettingsStore = create<UserSettingsState>()(
       loadPreset: (presetName: string) => {
         if (!presetName || presetName.trim().length === 0) return false;
         const normalized = presetName.trim();
+        if (isDefaultPreset(normalized)) {
+          get().applyDefaultSettings();
+          return true;
+        }
         const preset = get().presets[normalized];
         if (!preset) return false;
 
@@ -279,7 +288,7 @@ export const useUserSettingsStore = create<UserSettingsState>()(
        * Remove a preset by name. Returns true if removed, false if not existing.
        */
       removePreset: (presetName: string) => {
-        if (!presetName || presetName.trim().length === 0) return false;
+        if (!presetName || presetName.trim().length === 0 || isDefaultPreset(presetName)) return false;
         const normalized = presetName.trim();
         if (!get().presets[normalized]) return false;
         const newPresets = { ...get().presets };
@@ -300,7 +309,7 @@ export const useUserSettingsStore = create<UserSettingsState>()(
         if (!oldName || !newName) return false;
         const a = oldName.trim();
         const b = newName.trim();
-        if (!a || !b) return false;
+        if (!a || !b || isDefaultPreset(a) || isDefaultPreset(b)) return false;
         const presets = get().presets;
         if (!presets[a]) return false;
         if (presets[b] && !overwrite) return false;
@@ -315,8 +324,9 @@ export const useUserSettingsStore = create<UserSettingsState>()(
         return true;
       },
 
+      // The presets of the user, without the built-in default preset
       listPresets: () => {
-        return Object.keys(get().presets);
+        return Object.keys(get().presets).filter((presetName) => !isDefaultPreset(presetName));
       },
 
       setSelectedPreset: (presetName: string | null) => {

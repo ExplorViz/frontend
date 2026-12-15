@@ -62,58 +62,64 @@ const EntityFiltering = function EntityFiltering({
   }));
 
   return (
-    <div className="eviz-stack filter-panel">
-      <FilterGroup id="mode" title="Filter Mode">
-        <div className="eviz-row">
-          <FilterLabel
-            name="Filter Mode"
-            htmlFor="entity-filter-mode"
-            description="Hide keeps the layout and only hides filtered entities. Remove drops them from the layout, so it becomes more compact."
-          />
-          <div className="eviz-control">
-            <select
-              id="entity-filter-mode"
-              className="eviz-select"
-              value={filterMode}
-              onChange={(event) => setFilterMode(event.target.value as EntityFilterMode)}
-            >
-              <option value="Hide">Hide</option>
-              <option value="Remove">Remove</option>
-            </select>
-          </div>
-        </div>
-      </FilterGroup>
-
-      <FilterGroup id="model-types" title="Model Types">
-        <ModelTypeFiltering />
-      </FilterGroup>
-
-      <FilterGroup id="languages" title="Languages">
-        <LanguageFiltering />
-      </FilterGroup>
-
-      <FilterGroup id="fqn" title="FQN Filtering">
-        <FqnFiltering
-          inclusionExpressions={inclusionExpressions}
-          exclusionExpressions={exclusionExpressions}
-          onInclusionChange={setInclusionExpressions}
-          onExclusionChange={setExclusionExpressions}
-        />
-      </FilterGroup>
-
-      <StructureFiltering ref={structureFilteringRef} flatLandscapeData={landscapeData.flatLandscapeData} />
-
-      <FilterGroup id="runtime" title="Runtime">
-        <RuntimeFiltering />
-      </FilterGroup>
-
-      <div className="d-flex">
-        <button type="button" className="eviz-button grow" onClick={() => resetFilters()}>
-          <SyncIcon size={14} />
-          Reset All Filters
+    <>
+      <div className="eviz-chips">
+        <button
+          type="button"
+          className="eviz-chip eviz-chip-reset"
+          title="Reset all filters"
+          onClick={() => resetFilters()}
+        >
+          <SyncIcon size={12} />
+          Reset All
         </button>
       </div>
-    </div>
+      <div className="eviz-stack filter-panel">
+        <FilterGroup id="mode" title="Filter Mode">
+          <div className="eviz-row">
+            <FilterLabel
+              name="Filter Mode"
+              htmlFor="entity-filter-mode"
+              description="Hide keeps the layout and only hides filtered entities. Remove drops them from the layout, so it becomes more compact."
+            />
+            <div className="eviz-control">
+              <select
+                id="entity-filter-mode"
+                className="eviz-select"
+                value={filterMode}
+                onChange={(event) => setFilterMode(event.target.value as EntityFilterMode)}
+              >
+                <option value="Hide">Hide</option>
+                <option value="Remove">Remove</option>
+              </select>
+            </div>
+          </div>
+        </FilterGroup>
+
+        <FilterGroup id="model-types" title="Model Types">
+          <ModelTypeFiltering />
+        </FilterGroup>
+
+        <FilterGroup id="languages" title="Languages">
+          <LanguageFiltering />
+        </FilterGroup>
+
+        <FilterGroup id="fqn" title="FQN Filtering">
+          <FqnFiltering
+            inclusionExpressions={inclusionExpressions}
+            exclusionExpressions={exclusionExpressions}
+            onInclusionChange={setInclusionExpressions}
+            onExclusionChange={setExclusionExpressions}
+          />
+        </FilterGroup>
+
+        <StructureFiltering ref={structureFilteringRef} flatLandscapeData={landscapeData.flatLandscapeData} />
+
+        <FilterGroup id="runtime" title="Runtime">
+          <RuntimeFiltering />
+        </FilterGroup>
+      </div>
+    </>
   );
 };
 

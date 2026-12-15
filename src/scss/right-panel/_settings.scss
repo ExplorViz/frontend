@@ -1,0 +1,52 @@
+// Sticky bar of the settings panel: search, group selector and collapse toggle
+.settings-nav {
+  position: sticky;
+  // Stick at the scroll area's edge rather than below the card body padding,
+  // so no scrolled content shows above it
+  top: calc(-1 * var(--bs-card-spacer-y));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--eviz-border);
+  background-color: var(--eviz-surface);
+
+  .settings-search {
+    flex: 1 1 auto;
+  }
+
+  .eviz-select {
+    flex: 0 1 11rem;
+  }
+}
+
+// The group title doubles as the toggle that folds the group
+.settings-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  svg {
+    flex: none;
+    color: var(--eviz-muted);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--eviz-focus-outline);
+    outline-offset: 2px;
+    border-radius: var(--eviz-radius-sm);
+  }
+}

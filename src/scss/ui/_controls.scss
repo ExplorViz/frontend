@@ -55,6 +55,14 @@
   }
 }
 
+// A chip that resets the whole panel, kept on the right of the chip bar
+.eviz-chip-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
 // Groups: one card each, headed by a tinted band with the title and its reset
 
 .eviz-card {

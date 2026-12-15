@@ -61,7 +61,7 @@ export default function EntityConfig() {
         </nav>
         <button
           type="button"
-          className="eviz-chip entity-config-reset"
+          className="eviz-chip eviz-chip-reset"
           title="Reset the metric mapping and the appearance of all buildings, districts and cities to defaults"
           onClick={resetAll}
         >

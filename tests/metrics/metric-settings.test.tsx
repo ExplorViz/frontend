@@ -52,11 +52,16 @@ const landscape = {
 
 function renderSettings() {
   render(<Settings enterFullscreen={() => {}} setGamepadSupport={() => {}} />);
-  return within(screen.getByRole('region', { name: 'Metrics' }));
+  const section = within(screen.getByRole('region', { name: 'Metrics' }));
+  // Groups start collapsed
+  fireEvent.click(section.getByRole('button', { name: 'Metrics' }));
+  return section;
 }
 
 beforeEach(() => {
   settings().setVisualizationSettings(structuredClone(defaultVizSettings));
+  // Settings groups remember being expanded
+  localStorage.clear();
   useEntityFilteringStore.getState().actions.resetFilters();
   useEntityFilteringStore.setState({ baselineFlatLandscape: null });
   useHeatmapStore.getState().cleanup();
