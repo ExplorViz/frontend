@@ -170,7 +170,19 @@ describe('metrics that could not be computed', () => {
     expect(getMetricBoundsForBuildings([building], metric)).toEqual({ min: 0, max: 0, anchor: 0, sortedValues: [] });
 
     expect(applyMetricMapping(null, BuildingMetricMapping.BucketCount, bounds)).toBe(0);
-    expect(applyMetricMapping(4, BuildingMetricMapping.BucketCount, bounds)).toBe(1);
+    expect(applyMetricMapping(4, BuildingMetricMapping.BucketCount, bounds)).toBeGreaterThan(0);
+  });
+
+  it('size the highest rank bucket the same for any number of buckets, the others in equal steps', () => {
+    const bounds = getMetricBoundsForBuildings([1, 2, 3, 4, 5, 6].map(withValue), metric);
+    const bucketSize = (value: number, buckets: number) =>
+      applyMetricMapping(value, BuildingMetricMapping.BucketCount, bounds, buckets);
+
+    expect(bucketSize(6, 2)).toBe(bucketSize(6, 3));
+    expect(bucketSize(6, 3)).toBe(bucketSize(6, 6));
+    // Three buckets: [1, 2], [3, 4], [5, 6]
+    expect(bucketSize(1, 3)).toBeCloseTo(bucketSize(6, 3) / 3);
+    expect(bucketSize(3, 3)).toBeCloseTo((bucketSize(6, 3) * 2) / 3);
   });
 
   it('have no difference between commits', () => {

@@ -25,6 +25,12 @@ const LOGARITHMIC_MAPPING_CONTRAST = 2.5;
 /** Scales logarithmic output to produce taller/shorter building dimensions. */
 const LOGARITHMIC_MAPPING_SCALE = 2.5;
 
+/**
+ * What the highest rank bucket maps to; lower buckets get an equal share of it each.
+ * The tallest building thus stays the same however many buckets there are.
+ */
+const BUCKET_COUNT_MAPPING_SCALE = 10;
+
 const metricMappingMultipliers = {
   [BuildingMetricMapping.Linear]: {
     [SelectedBuildingMetric.None]: 1,
@@ -299,12 +305,13 @@ export function applyMetricMapping(
     if (!sorted || sorted.length === 0) {
       return 0;
     }
-    const edges = getBucketEdges(sorted, Math.max(2, Math.round(buckets)));
+    const bucketCount = Math.max(2, Math.round(buckets));
+    const edges = getBucketEdges(sorted, bucketCount);
     let bucket = 0;
     while (bucket < edges.length - 1 && safeValue > edges[bucket]) {
       bucket++;
     }
-    return bucket + 1;
+    return ((bucket + 1) / bucketCount) * BUCKET_COUNT_MAPPING_SCALE;
   }
 
   // Rank buckets are not affected by outliers, so only the other mappings size values above the anchor like it.

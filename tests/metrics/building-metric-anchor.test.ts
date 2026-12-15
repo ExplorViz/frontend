@@ -49,6 +49,8 @@ describe('building metric anchor', () => {
 
   it('does not change the rank buckets', () => {
     const anchored = getMetricBoundsForBuildings(buildings, 'lineCount', 0.9);
-    expect(applyMetricMapping(10_000, BuildingMetricMapping.BucketCount, anchored)).toBe(3);
+    expect(applyMetricMapping(10_000, BuildingMetricMapping.BucketCount, anchored)).toBe(
+      applyMetricMapping(10_000, BuildingMetricMapping.BucketCount, getMetricBoundsForBuildings(buildings, 'lineCount'))
+    );
   });
 });
