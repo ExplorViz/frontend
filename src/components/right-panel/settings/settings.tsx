@@ -1,4 +1,5 @@
 import { FoldIcon, UnfoldIcon } from '@primer/octicons-react';
+import { saveCityScreenshot } from 'explorviz-frontend/src/utils/city-image/capture';
 import { useEffect, useRef, useState } from 'react';
 
 import ColorPicker from 'explorviz-frontend/src/components/right-panel/settings/color-picker';
@@ -191,6 +192,11 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
 
   const updateButtonSetting = (settingId: VisualizationSettingId) => {
     switch (settingId) {
+      case 'screenshot':
+        saveCityScreenshot().catch((e: unknown) =>
+          showErrorToastMessage(e instanceof Error ? e.message : String(e), 'Screenshot not saved')
+        );
+        break;
       case 'fullscreen':
         if (enterFullscreen) {
           enterFullscreen();

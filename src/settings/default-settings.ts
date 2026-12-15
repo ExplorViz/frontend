@@ -1271,6 +1271,16 @@ export const defaultVizSettings: VisualizationSettings = {
     description: 'Controls the opacity of city foundation, city districts, and code buildings',
     isRangeSetting: true,
   },
+  screenshot: {
+    level: SettingLevel.DEFAULT,
+    value: false,
+    type: 'primary',
+    group: 'Debugging',
+    displayName: 'Screenshot',
+    description: 'Save the canvas as a PNG image, at the size it is shown and without the HTML overlays.',
+    buttonText: 'Save Screenshot',
+    isButtonSetting: true,
+  },
   fullscreen: {
     level: SettingLevel.DEFAULT,
     value: false,

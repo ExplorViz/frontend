@@ -53,6 +53,7 @@ import {
 import * as THREE from 'three';
 import { useShallow } from 'zustand/react/shallow';
 import ContextMenuWorldPickRegister from 'explorviz-frontend/src/components/canvas/input/context-menu-world-pick-register';
+import CityImageCaptureRegister from 'explorviz-frontend/src/components/canvas/city-image-capture-register';
 import HotkeyHandler from 'explorviz-frontend/src/components/canvas/input/hotkey-handler';
 import ParticipantPresenceIndicators, {
   PresenceSender,
@@ -443,6 +444,7 @@ function CanvasWrapper({
         }}
       >
         <ContextMenuWorldPickRegister />
+        <CityImageCaptureRegister />
         <ImmersiveCameraHandler controlsRef={cameraControlsRef}></ImmersiveCameraHandler>
         {xrStore ? null : (
           <>

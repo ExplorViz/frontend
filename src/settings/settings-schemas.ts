@@ -136,6 +136,7 @@ type DebugSettings = {
   showAxesHelper: FlagSetting;
   showLightHelper: FlagSetting;
   entityOpacity: RangeSetting;
+  screenshot: ButtonSetting;
   fullscreen: ButtonSetting;
   resetToDefaults: ButtonSetting;
   clearTraceData: ButtonSetting;
