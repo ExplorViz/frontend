@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import HotkeyHandler from 'explorviz-frontend/src/components/canvas/input/hotkey-handler';
 import { LeftPanelContext } from 'explorviz-frontend/src/components/left-panel/left-panel-context';
 import { defaultVizSettings } from 'explorviz-frontend/src/settings/default-settings';
+import { RightPanelComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useShortcutOverlayStore } from 'explorviz-frontend/src/stores/ui/shortcut-overlay-store';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { use } from 'react';
@@ -60,4 +61,17 @@ it('ignores the other shortcuts while the overlay is shown', () => {
 
   expect(minimapEnabled()).toBe(before);
   expect(openSearch).not.toHaveBeenCalled();
+});
+
+it('opens the Snapshot with Cmd/Ctrl+S instead of saving the page', () => {
+  usePanelsStore.getState().reset();
+  render(<WithContext />);
+
+  const event = new KeyboardEvent('keydown', { key: 's', metaKey: true, cancelable: true });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+
+  expect(event.defaultPrevented).toBe(true);
+  expect(usePanelsStore.getState().right).toEqual({ open: true, component: RightPanelComponent.Snapshot });
 });

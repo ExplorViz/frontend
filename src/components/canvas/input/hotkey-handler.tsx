@@ -10,6 +10,7 @@ import {
 } from 'explorviz-frontend/src/components/canvas/input/shortcuts';
 import { useCameraControlsStore } from 'explorviz-frontend/src/stores/interaction/camera-controls-store';
 import { useConfigurationStore } from 'explorviz-frontend/src/stores/configuration';
+import { RightPanelComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { useShortcutOverlayStore } from 'explorviz-frontend/src/stores/ui/shortcut-overlay-store';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
 import { useHeatmapStore } from 'explorviz-frontend/src/stores/heatmap/heatmap-store';
@@ -100,6 +101,8 @@ export default function HotkeyHandler() {
         resetVisualizationState();
         showInfoToastMessage('Visualization state reset');
       },
+      // The Snapshot focuses its name input when opened
+      newSnapshot: () => usePanelsStore.getState().open('right', RightPanelComponent.Snapshot),
     };
     const ids = Object.keys(actions) as (keyof typeof actions)[];
 

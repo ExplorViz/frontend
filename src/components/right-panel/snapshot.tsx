@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DownloadIcon, PlusIcon, SyncIcon, TrashIcon } from '@primer/octicons-react';
 import AnnotationData from 'explorviz-frontend/src/stores/ui/annotation-data';
@@ -6,6 +6,7 @@ import { useAuthStore } from 'explorviz-frontend/src/stores/auth/auth';
 import { LandscapeToken } from 'explorviz-frontend/src/stores/auth/landscape-token';
 import { TinySnapshot, useSnapshotTokenStore } from 'explorviz-frontend/src/stores/auth/snapshot-token';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { RightPanelComponent, usePanelsStore } from 'explorviz-frontend/src/stores/ui/panels-store';
 import { LandscapeData } from 'explorviz-frontend/src/schemes/landscape-data';
 import useRequest from 'explorviz-frontend/src/hooks/fetch/useRequest';
 import {
@@ -47,6 +48,16 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
   );
 
   const [snapshotName, setSnapshotName] = useState<string>('');
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  // The store replaces the panel's state on every open, so Cmd/Ctrl+S refocuses an already shown Snapshot too
+  const rightPanel = usePanelsStore((state) => state.right);
+  useEffect(() => {
+    if (rightPanel.open && rightPanel.component === RightPanelComponent.Snapshot) {
+      nameInputRef.current?.focus();
+    }
+  }, [rightPanel]);
+
   // The snapshots are those of the logged-in user, so they are requested again when the user changes
   const requestSnapshotsOfUser = useCallback(() => requestSnapshots(), [authUser]);
   const { data: snapshotInfo, isLoading: loading, reload: loadSnapshots } = useRequest(requestSnapshotsOfUser);
@@ -147,6 +158,7 @@ export default function Snapshot({ landscapeData, landscapeToken }: SnapshotProp
         <div className="eviz-card-body">
           <div className="eviz-row eviz-row-start">
             <input
+              ref={nameInputRef}
               className="eviz-input grow"
               aria-label="Name of the new snapshot"
               placeholder="Snapshot name…"

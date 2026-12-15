@@ -50,6 +50,14 @@ export const SHORTCUTS = {
   toggleAxesHelper: { key: 'x', description: 'Show or hide the axes helper', group: 'View' },
   resetCamera: { key: 'o', description: 'Return the camera to the origin', group: 'Camera and state' },
   resetVisualization: { key: 'r', description: 'Reset the visualization state', group: 'Camera and state' },
+  newSnapshot: {
+    key: 's',
+    mod: true,
+    whileTyping: true,
+    preventDefault: true,
+    description: 'Name a new snapshot',
+    group: 'Camera and state',
+  },
 } as const satisfies Record<string, Shortcut>;
 
 export type ShortcutId = keyof typeof SHORTCUTS;
