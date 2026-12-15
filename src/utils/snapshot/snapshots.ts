@@ -19,6 +19,8 @@ import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-han
 import { useTimestampPollingStore } from 'explorviz-frontend/src/stores/landscape/timestamp-polling';
 import { useUserSettingsStore } from 'explorviz-frontend/src/stores/user-settings';
 import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualization-store';
+import { applyFilterSettings } from 'explorviz-frontend/src/stores/interaction/entity-filtering-store';
+import { parseFilterSettings } from 'explorviz-frontend/src/utils/filter/filter-presets';
 import { closeCity, closeDistrictsByList } from 'explorviz-frontend/src/utils/city-rendering/entity-manipulation';
 import { highlightOnly } from 'explorviz-frontend/src/utils/city-rendering/highlighting';
 import { canApplySnapshot } from 'explorviz-frontend/src/collaboration/snapshots';
@@ -95,6 +97,12 @@ export function applySerializedRoomState(serializedRoom: SerializedRoom): void {
   }
 
   useVisualizationStore.getState().actions.resetVisualizationState();
+
+  // Snapshots saved before filters were part of them keep the current filters.
+  const filterSettings = parseFilterSettings(serializedRoom.filterSettings);
+  if (filterSettings) {
+    applyFilterSettings(filterSettings);
+  }
 
   if (serializedRoom.closedComponentIds?.length > 0) {
     closeDistrictsByList(serializedRoom.closedComponentIds, false, false);

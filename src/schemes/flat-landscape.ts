@@ -63,7 +63,7 @@ export type FlatBaseModel = {
 };
 
 /** Classification of the analysis subject from which a model originates */
-const MODEL_TYPES = [
+export const MODEL_TYPES = [
   'unknown',
   'service',
   'instrumentation_scope',

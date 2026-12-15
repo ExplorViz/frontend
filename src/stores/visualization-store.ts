@@ -38,6 +38,8 @@ interface VisualizationStoreState {
     // Language filtering
     toggleLanguageVisibility: (language: Language) => void;
     resetLanguageFilter: () => void;
+    // Model type and language filtering at once, e.g. from a Filter Preset
+    setHiddenModelTypesAndLanguages: (modelTypes: Iterable<ModelType>, languages: Iterable<Language>) => void;
   };
 }
 
@@ -175,6 +177,9 @@ export const useVisualizationStore = create<VisualizationStoreState>((set, get) 
     },
     resetLanguageFilter: () => {
       set({ hiddenLanguages: new Set() });
+    },
+    setHiddenModelTypesAndLanguages: (modelTypes: Iterable<ModelType>, languages: Iterable<Language>) => {
+      set({ hiddenModelTypes: new Set(modelTypes), hiddenLanguages: new Set(languages) });
     },
   },
 }));

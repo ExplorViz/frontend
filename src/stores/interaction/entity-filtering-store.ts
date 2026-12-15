@@ -2,6 +2,7 @@ import { useVisualizationStore } from 'explorviz-frontend/src/stores/visualizati
 import { FlatLandscape, Language } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { normalizeLanguage, sortLanguages } from 'explorviz-frontend/src/utils/landscape/languages';
 import { BUILDING_METRIC_NAMES } from 'explorviz-frontend/src/settings/settings-schemas';
+import { FilterSettings } from 'explorviz-frontend/src/utils/filter/filter-presets';
 import { create } from 'zustand';
 
 export type EntityFilterMode = 'Hide' | 'Remove';
@@ -231,3 +232,41 @@ export const useEntityFilteringStore = create<EntityFilteringStoreState>((set) =
     },
   },
 }));
+
+/** The current settings of all filters, including the model type and language filters. */
+export function captureFilterSettings(): FilterSettings {
+  const state = useEntityFilteringStore.getState();
+  const { hiddenModelTypes, hiddenLanguages } = useVisualizationStore.getState();
+  return {
+    filterMode: state.filterMode,
+    inclusionExpressions: state.inclusionExpressions.map((expression) => expression.value),
+    exclusionExpressions: state.exclusionExpressions.map((expression) => expression.value),
+    metricRanges: state.metricRanges,
+    hideEmptyDistricts: state.hideEmptyDistricts,
+    hideEmptyCities: state.hideEmptyCities,
+    minimizeClosedDistricts: state.minimizeClosedDistricts,
+    minimizeClosedCities: state.minimizeClosedCities,
+    hideEntitiesWithoutCommunication: state.hideEntitiesWithoutCommunication,
+    hiddenModelTypes: [...hiddenModelTypes],
+    hiddenLanguages: [...hiddenLanguages],
+  };
+}
+
+/** Replaces the settings of all filters, e.g. by those of a Filter Preset or a Snapshot. */
+export function applyFilterSettings(settings: FilterSettings): void {
+  const toOption = (value: string): FqnFilterOption => ({ label: value, value });
+  useVisualizationStore
+    .getState()
+    .actions.setHiddenModelTypesAndLanguages(settings.hiddenModelTypes, settings.hiddenLanguages);
+  useEntityFilteringStore.setState({
+    filterMode: settings.filterMode,
+    inclusionExpressions: settings.inclusionExpressions.map(toOption),
+    exclusionExpressions: settings.exclusionExpressions.map(toOption),
+    metricRanges: { ...getDefaultMetricRanges(), ...settings.metricRanges },
+    hideEmptyDistricts: settings.hideEmptyDistricts,
+    hideEmptyCities: settings.hideEmptyCities,
+    minimizeClosedDistricts: settings.minimizeClosedDistricts,
+    minimizeClosedCities: settings.minimizeClosedCities,
+    hideEntitiesWithoutCommunication: settings.hideEntitiesWithoutCommunication,
+  });
+}

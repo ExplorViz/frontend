@@ -24,6 +24,10 @@ _Avoid_: Collector, Exporter (as synonyms; they only pass data on)
 A saved state of a Landscape exploration (the selected data, camera position and exploration state, such as closed Districts and Cities, highlights and annotations) that can be reopened and shared.
 _Avoid_: Snapshot Token
 
+**Filter Preset**:
+A named combination of all filter settings of the Filter panel that a person saves and applies again. Filter Presets are the person's own state, kept in their browser per Landscape and never shared with a Room; they can be exported to and imported from a file. A Snapshot carries the filter settings it was saved with, but not the Filter Presets.
+_Avoid_: Saved filter, Filter profile, View (as names for the feature)
+
 **Git Host Token**:
 A user's credential for an external Git host, stored in ExplorViz.
 _Avoid_: API Token, User API Token
