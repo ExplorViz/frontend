@@ -475,7 +475,11 @@ export default function Settings({ enterFullscreen, setGamepadSupport }: Setting
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') setQuery('');
+            // A first Escape clears the search, a second one closes the panel
+            if (event.key === 'Escape' && query !== '') {
+              event.preventDefault();
+              setQuery('');
+            }
           }}
         />
         {availableGroups.length > 1 && (

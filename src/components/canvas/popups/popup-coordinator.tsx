@@ -32,6 +32,7 @@ import { toggleHighlightById } from 'explorviz-frontend/src/utils/city-rendering
 import { isAggregatedCommunication } from 'explorviz-frontend/src/schemes/dynamic/aggregated-communication';
 import { isBuilding, isCity, isDistrict, isFlatBaseModel } from 'explorviz-frontend/src/schemes/flat-landscape';
 import { pingByModelId } from 'explorviz-frontend/src/view-objects/ping/ping-animation';
+import { closeOnEscape } from 'explorviz-frontend/src/utils/close-on-escape';
 import { Dropdown, DropdownButton } from 'react-bootstrap';
 import Button from 'react-bootstrap/Button';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
@@ -323,6 +324,10 @@ export default function PopupCoordinator({
       onPointerCancel={stopDragging}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
+      // Focusable without being in the tab order, so a click on its plain text or background
+      // also focuses it and Escape there closes it, like its close button
+      tabIndex={-1}
+      onKeyDown={closeOnEscape(() => removePopup(popupData.entity.id as string))}
       ref={element}
     >
       <>

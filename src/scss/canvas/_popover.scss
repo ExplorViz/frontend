@@ -12,6 +12,11 @@
   visibility: hidden;
 }
 
+// Focused by clicks, only so Escape reaches it (see popup-coordinator.tsx); no focus ring needed
+.draggable-popover:focus {
+  outline: none;
+}
+
 @media (min-width: 576px) {
   .draggable-popover {
     cursor: move;

@@ -54,7 +54,18 @@ export default function BottomBarChartDropdown({ selectedView, onSelectView }: B
   ];
 
   return (
-    <div ref={dropdownRef} className="bottom-bar-chart-dropdown dropdown" id="bottom-bar-chart-button-div">
+    <div
+      ref={dropdownRef}
+      className="bottom-bar-chart-dropdown dropdown"
+      id="bottom-bar-chart-button-div"
+      onKeyDown={(event) => {
+        // Escape closes an open menu first, before a second one collapses the bottom bar
+        if (event.key === 'Escape' && isOpen) {
+          event.preventDefault();
+          setIsOpen(false);
+        }
+      }}
+    >
       <button
         type="button"
         className="btn dropdown-toggle bottom-bar-chart-button"

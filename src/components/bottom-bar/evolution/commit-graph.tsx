@@ -253,7 +253,9 @@ export default function CommitGraph() {
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
+            // A first Escape clears the search, a second one collapses the bottom bar
+            if (event.key === 'Escape' && searchQuery !== '') {
+              event.preventDefault();
               setSearchQuery('');
             }
           }}

@@ -19,6 +19,7 @@ import Plotly from 'plotly.js-dist';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
+import { closeOnEscape } from 'explorviz-frontend/src/utils/close-on-escape';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 
@@ -405,6 +406,10 @@ export default function CommitStatisticsWindow({ initialRepoName, onClose }: Com
       role="dialog"
       aria-labelledby="commit-statistics-window-title"
       aria-modal="false"
+      // Focusable without being in the tab order, so a click on its plain text or background
+      // also focuses it and Escape there closes it, like its close button
+      tabIndex={-1}
+      onKeyDown={closeOnEscape(onClose)}
     >
       <div className="commit-statistics-window-header" onPointerDown={dragStart}>
         <h2 id="commit-statistics-window-title" className="commit-statistics-window-title">

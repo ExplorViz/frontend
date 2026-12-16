@@ -56,6 +56,11 @@
   right: 0;
   pointer-events: none;
   z-index: 10000001;
+
+  // Focused by clicks, only so Escape reaches it (see panel.tsx); no focus ring needed
+  &:focus {
+    outline: none;
+  }
 }
 
 .panel.left {

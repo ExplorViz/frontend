@@ -183,7 +183,11 @@ export default function FilterPresets() {
             autoFocus
             onChange={(event) => setEditing({ ...editing, name: event.target.value })}
             onKeyDown={(event) => {
-              if (event.key === 'Escape') setEditing(null);
+              if (event.key === 'Escape') {
+                // Only cancel the edit, don't also close the panel
+                event.preventDefault();
+                setEditing(null);
+              }
             }}
           />
           <button

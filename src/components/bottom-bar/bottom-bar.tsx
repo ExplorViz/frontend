@@ -3,6 +3,7 @@ import useBottomBarHeight from 'explorviz-frontend/src/hooks/useBottomBarHeight'
 import { useCommitTreeStateStore } from 'explorviz-frontend/src/stores/evolution/commit-tree-state';
 import { useEvolutionDataRepositoryStore } from 'explorviz-frontend/src/stores/repos/evolution-data-repository';
 import { useToastHandlerStore } from 'explorviz-frontend/src/stores/ui/toast-handler';
+import { closeOnEscape } from 'explorviz-frontend/src/utils/close-on-escape';
 import TimelineDataObjectHandler from 'explorviz-frontend/src/utils/timeline/timeline-data-object-handler';
 import { lazy, Suspense, use, useRef, useState, type CSSProperties } from 'react';
 import { Button } from 'react-bootstrap';
@@ -97,9 +98,13 @@ export default function BottomBar({ timelineDataObjectHandler }: BottomBarProps)
         />
       )}
 
+      {/* Focusable without being in the tab order, so a click on its plain text or background
+          also focuses it and Escape there collapses it */}
       <div
         id="bottom-bar-chart-container"
         ref={bottomBarChartContainer}
+        tabIndex={-1}
+        onKeyDown={closeOnEscape(() => setIsExpanded(false))}
         style={{ '--bottom-bar-height': `${bottomBarHeight}px` } as CSSProperties}
         className={`bottom-bar-chart
                 ${(selectedChart === 'commit-chart' || selectedChart === 'commit-tree' || selectedChart === 'social-metrics' || selectedChart === 'runtime-chart') && isExpanded ? 'bottom-bar-chart-commitTree' : ''}
