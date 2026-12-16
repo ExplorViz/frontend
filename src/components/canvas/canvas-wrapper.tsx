@@ -1,3 +1,4 @@
+import TraceOverlay from 'explorviz-frontend/src/view-objects/trace/trace-overlay';
 import { Magnify } from '@malte-hansen/magnify-r3f';
 import { CameraControls, PerspectiveCamera, Stats } from '@react-three/drei';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
@@ -533,6 +534,7 @@ function CanvasWrapper({
               {isCommRendered && layoutMap && showHAPTree && (
                 <HAPTreeView communications={allAggregatedCommunications} layoutMap={layoutMap} />
               )}
+              {isCommRendered && layoutMap && <TraceOverlay layoutMap={layoutMap} />}
             </LandscapeR3F>
           </EntityVisibilityProvider>
           <RemoteImmersiveIndicators />

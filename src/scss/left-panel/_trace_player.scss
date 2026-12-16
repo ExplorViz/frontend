@@ -63,6 +63,26 @@
   gap: 0.25rem;
 }
 
+// How a trace starts: an icon and one line, in the tree and the details
+
+.trace-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--eviz-muted);
+
+  > svg {
+    flex: none;
+  }
+}
+
+.trace-origin-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // Trace details
 
 .trace-details-header {
@@ -140,6 +160,44 @@
   .trace-tree-item.selected & {
     color: inherit;
   }
+}
+
+.trace-tree-start {
+  padding: 0.125rem 0.5rem 0.25rem;
+  font-size: 0.75rem;
+}
+
+.trace-tree-kind {
+  font-size: 0.625rem;
+}
+
+// The span that called the selected span
+
+.trace-caller-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  border: none;
+  border-radius: var(--eviz-radius-sm);
+  background: none;
+  color: var(--eviz-accent);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--eviz-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--eviz-focus-outline);
+  }
+}
+
+.trace-caller-name {
+  overflow-wrap: anywhere;
 }
 
 // Collapsible attribute tables of the selected span

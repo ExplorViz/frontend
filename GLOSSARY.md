@@ -87,6 +87,24 @@ _Avoid_: Bookmark, Favorite, Pin
 A number derived from the telemetry of a Building within the loaded Time Window, such as its number of spans, traces, logs or runtime metrics. A Building without telemetry in that Time Window counts zero.
 _Avoid_: Runtime metric (that is a metric the analyzed software itself reports, e.g. its memory usage)
 
+### Traces
+
+**Trace**:
+The record of one request through the analyzed system, made of Spans. The Trace Player steps through the Spans of one Trace and shows them in the city.
+
+**Span**:
+One operation within a Trace, such as handling a request or calling a function, carried out by one Building or, if the landscape has no Building for it, by the City of its service. A Span is called by its parent Span.
+
+**Entry Span**:
+The root Span of a Trace, where the Trace enters the Landscape. If it handles a request from elsewhere (span kind server or consumer), the Trace has an External Caller; otherwise the Trace starts within the service, e.g. as a scheduled job.
+_Avoid_: Entrypoint (except as the field name of the API)
+
+**Origin**:
+What is known about the External Caller of a Trace, such as the request, the client address and the user agent, as recorded by the collector.
+
+**External Caller**:
+Whatever sent the request that started a Trace from outside the Landscape, such as a browser, a script or a third-party system. It is not part of the Landscape and is drawn only while the Trace Player shows the Trace.
+
 ### City metaphor
 
 **City**:

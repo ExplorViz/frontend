@@ -75,6 +75,25 @@ function getCityCommunicationPoint(cityId: string, cityLayout: BoxLayout) {
   return point;
 }
 
+/**
+ * Where communication of the shown entity starts and ends, in landscape coordinates: the center of
+ * its box, or for a City the point of {@link getCityCommunicationPoint}.
+ * The entity must be shown, see {@link findFirstEntityWithOpenedParent}.
+ */
+export function getCommunicationPointOfEntity(
+  shownEntityId: string,
+  layoutMap: Map<string, BoxLayout>
+): THREE.Vector3 | undefined {
+  const entityLayout = useLayoutStore.getState().getLayout(shownEntityId);
+  const city = useModelStore.getState().getCityForModel(shownEntityId);
+  const cityLayout = city && layoutMap.get(city.id);
+  if (!entityLayout || !city || !cityLayout) return undefined;
+
+  return shownEntityId !== city.id
+    ? cityLayout.position.clone().add(entityLayout.center)
+    : getCityCommunicationPoint(city.id, cityLayout);
+}
+
 export function computeCommunicationLayout(communication: AggregatedCommunication, layoutMap: Map<string, BoxLayout>) {
   const sourceEntityId = findFirstEntityWithOpenedParent(communication.sourceEntity.id);
   const targetEntityId = findFirstEntityWithOpenedParent(communication.targetEntity.id);
@@ -83,37 +102,12 @@ export function computeCommunicationLayout(communication: AggregatedCommunicatio
     return;
   }
 
-  const sourceEntityLayout = useLayoutStore.getState().getLayout(sourceEntityId);
-  const targetEntityLayout = useLayoutStore.getState().getLayout(targetEntityId);
-  if (!sourceEntityLayout || !targetEntityLayout) {
+  const startPosition = getCommunicationPointOfEntity(sourceEntityId, layoutMap);
+  const endPosition = getCommunicationPointOfEntity(targetEntityId, layoutMap);
+  if (!startPosition || !endPosition) {
     console.error('Could not find source or target layout for communication.');
     return;
   }
-
-  const sourceCity = useModelStore.getState().getCityForModel(sourceEntityId);
-  const targetCity = useModelStore.getState().getCityForModel(targetEntityId);
-
-  if (!sourceCity || !targetCity) {
-    console.error('Could not find source or target city for communication.');
-    return;
-  }
-
-  const sourceCityLayout = layoutMap.get(sourceCity.id);
-  const targetCityLayout = layoutMap.get(targetCity.id);
-  if (!sourceCityLayout || !targetCityLayout) {
-    console.error('Could not find source or target city layout for communication.');
-    return;
-  }
-
-  const startPosition =
-    sourceEntityId !== sourceCity.id
-      ? sourceCityLayout.position.clone().add(sourceEntityLayout.center)
-      : getCityCommunicationPoint(sourceCity.id, sourceCityLayout);
-
-  const endPosition =
-    targetEntityId !== targetCity.id
-      ? targetCityLayout.position.clone().add(targetEntityLayout.center)
-      : getCityCommunicationPoint(targetCity.id, targetCityLayout);
 
   const commLayout = new CommunicationLayout(communication);
   commLayout.startPoint = startPosition;

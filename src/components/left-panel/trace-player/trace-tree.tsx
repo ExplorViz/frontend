@@ -12,10 +12,21 @@ import { formatDuration } from 'explorviz-frontend/src/utils/datetime/format-dur
 import { Building, City } from 'explorviz-frontend/src/schemes/flat-landscape';
 import React from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { SpanTree } from 'explorviz-frontend/src/components/left-panel/trace-player/trace-details';
+import SpanKindBadge from 'explorviz-frontend/src/components/ui/badges/span-kind-badge';
+import { TraceOrigin } from 'explorviz-frontend/src/schemes/telemetry/traces';
+import { SpanTree } from 'explorviz-frontend/src/utils/trace/span-tree';
+import TraceOriginLabel from 'explorviz-frontend/src/components/left-panel/trace-player/trace-origin-label';
+
+/** How the trace starts, shown above its root span. */
+export interface TraceStart {
+  origin?: TraceOrigin;
+  isExternal: boolean;
+  service: string;
+}
 
 interface TraceTreeProps {
   spanTrees: SpanTree[];
+  start?: TraceStart;
   selectedSpanId?: string;
   onSpanClick(spanId: string): void;
   onSelectPreviousSpan(spanId: string): void;
@@ -24,6 +35,7 @@ interface TraceTreeProps {
 
 export default function TraceTree({
   spanTrees,
+  start,
   selectedSpanId,
   onSpanClick,
   onSelectPreviousSpan,
@@ -31,6 +43,11 @@ export default function TraceTree({
 }: TraceTreeProps) {
   return (
     <div className="trace-tree">
+      {start && (
+        <div className="trace-tree-start">
+          <TraceOriginLabel {...start} />
+        </div>
+      )}
       {spanTrees.map((st) => {
         return (
           <SpanTreeItem
@@ -140,6 +157,8 @@ function SpanTreeItem({ spanTree, selectedSpanId, depth = 0, onClick, onSelectPr
         <span className="trace-tree-detail">
           {formatDuration(spanTree.data.endUnixNano - spanTree.data.startUnixNano)}
         </span>
+
+        <SpanKindBadge kind={spanTree.data.kind} className="trace-tree-kind" />
 
         {invalidParent && (
           <OverlayTrigger

@@ -94,6 +94,50 @@ export interface TraceOverview {
 
   /** Name of the service that created the root span. */
   entrypointService: string;
+
+  /** The root span of the trace. Missing if the telemetry service is older than this field. */
+  entrypoint?: TraceEntrypoint;
+}
+
+/**
+ * The root span of a trace, where the trace enters the landscape. If a trace has several spans
+ * without a parent, or none because its root span is missing, it is the earliest of them.
+ */
+export interface TraceEntrypoint {
+  spanId: string;
+
+  /** @see {@link Span.kind} */
+  kind: string;
+
+  /** Lookup key of the entity to which the root span belongs. */
+  telemetryKey?: string;
+
+  /**
+   * Where the request comes from that started the trace, if the root span handles a request
+   * from outside the landscape and the collector recorded its origin.
+   */
+  origin?: TraceOrigin;
+}
+
+/**
+ * Where a request comes from that enters a service, as recorded by the ExplorViz collector
+ * in the `explorviz.origin.*` span attributes.
+ */
+export interface TraceOrigin {
+  /** How the request reached the service. */
+  type: 'http' | 'rpc' | 'messaging' | 'unknown';
+
+  /** The client or peer address, or the destination a message was received from. */
+  caller?: string;
+
+  /** The user agent of an HTTP client. */
+  userAgent?: string;
+
+  /** The request as the service received it, e.g. "GET /orders/{id}". */
+  request?: string;
+
+  /** The system through which the request came, e.g. "kafka". */
+  system?: string;
 }
 
 export function isSpan(x: any): x is Span {
@@ -129,6 +173,31 @@ export function isCommSpans(x: any): x is CommSpans {
   );
 }
 
+const optionalString = (x: unknown) => x === undefined || typeof x === 'string';
+
+export function isTraceOrigin(x: any): x is TraceOrigin {
+  return (
+    x !== null &&
+    typeof x === 'object' &&
+    ['http', 'rpc', 'messaging', 'unknown'].includes(x.type) &&
+    optionalString(x.caller) &&
+    optionalString(x.userAgent) &&
+    optionalString(x.request) &&
+    optionalString(x.system)
+  );
+}
+
+function isTraceEntrypoint(x: any): x is TraceEntrypoint {
+  return (
+    x !== null &&
+    typeof x === 'object' &&
+    typeof x.spanId === 'string' &&
+    typeof x.kind === 'string' &&
+    optionalString(x.telemetryKey) &&
+    (x.origin === undefined || isTraceOrigin(x.origin))
+  );
+}
+
 export function isTraceOverview(x: any): x is TraceOverview {
   const services = x.services;
   return (
@@ -138,7 +207,8 @@ export function isTraceOverview(x: any): x is TraceOverview {
     typeof x.endUnixNano === 'bigint' &&
     Array.isArray(services) &&
     services.every((v) => typeof v === 'string') &&
-    typeof x.entrypointService === 'string'
+    typeof x.entrypointService === 'string' &&
+    (x.entrypoint === undefined || isTraceEntrypoint(x.entrypoint))
   );
 }
 
