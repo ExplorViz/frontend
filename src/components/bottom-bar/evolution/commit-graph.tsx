@@ -357,7 +357,8 @@ export default function CommitGraph() {
                 </span>
               ))}
               <code className="commit-graph-hash">{shortCommitHash(node.commit.hash)}</code>
-              {subject && <span className="commit-graph-subject">{subject}</span>}
+              {/* Rendered even without a message so that the author stays in its column */}
+              <span className="commit-graph-subject">{subject ?? ''}</span>
               {author && <span className="commit-graph-author">{author}</span>}
               <span className="commit-graph-date">{formatCommitDate(node.commit) ?? ''}</span>
             </div>

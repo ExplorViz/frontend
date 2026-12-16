@@ -1733,9 +1733,10 @@
   }
 }
 
+// A fixed width lines the authors up in one column, however long each name is
 .commit-graph-author {
   flex-shrink: 0;
-  max-width: 12rem;
+  width: 12rem;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
